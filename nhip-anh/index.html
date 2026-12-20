@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NhịpAnh — Tiếng Anh thực chiến cho người bận | Nguyễn Thanh</title>
+  <meta name="description" content="Học tiếng Anh công sở & ngành nghề theo nhịp 2–5–8 phút: luyện nói chấm phát âm từng từ, nghe rảnh tay khi di chuyển, phản xạ 60s và ôn lặp ngắt quãng SRS." />
+  <link rel="canonical" href="https://nguyenthanhazt.tech/nhip-anh/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="Nguyễn Thanh · MRT SYSTEM" />
+  <meta property="og:title" content="NhịpAnh — Tiếng Anh thực chiến cho người bận" />
+  <meta property="og:description" content="Phiên học 2–5–8 phút, 8 chủ đề công sở & ngành nghề, luyện nói chấm phát âm và nghe rảnh tay." />
+  <meta property="og:url" content="https://nguyenthanhazt.tech/nhip-anh/" />
+  <meta property="og:image" content="https://nguyenthanhazt.tech/assets/site/img/avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="10" width="3.5" height="9" rx="1.75" fill="currentColor" opacity="0.5"/>
+            <rect x="9.5" y="5" width="3.5" height="14" rx="1.75" fill="currentColor"/>
+            <rect x="16" y="8" width="3.5" height="11" rx="1.75" fill="currentColor" opacity="0.8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">NhịpAnh</h1>
+          <p class="brand-sub"><a href="/" style="color:inherit;text-decoration:none">nguyenthanhazt.tech</a></p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="stat-pill" id="streak-pill" title="Chuỗi ngày duy trì">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2c.5 3.5-2.5 5.5-2.5 9 0 2.2 1.8 4 4 4a4 4 0 0 0 4-4c0-2.8-1.5-4.8-2.5-6 3.2 1.8 5 5.2 5 8.5A8 8 0 0 1 4 13.5C4 8.8 7.6 5.2 12 2Z"/>
+          </svg>
+          <span id="streak-count">0</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện sáng/tối">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="main-content" id="main-content">
+      <!-- TAB 1: HÔM NAY -->
+      <section id="view-today" class="view active" aria-label="Hôm nay">
+        <!-- Daily Progress Strip -->
+        <div class="daily-strip">
+          <div class="progress-ring-wrap">
+            <svg class="progress-ring" width="54" height="54" viewBox="0 0 54 54">
+              <circle class="ring-track" cx="27" cy="27" r="22" stroke-width="4.5" fill="none" />
+              <circle class="ring-fill" id="daily-ring-fill" cx="27" cy="27" r="22" stroke-width="4.5" fill="none" stroke-dasharray="138.23" stroke-dashoffset="138.23" stroke-linecap="round" />
+            </svg>
+            <span class="ring-value" id="daily-mins-text">0p</span>
+          </div>
+          <div class="daily-meta">
+            <div class="daily-headline" id="daily-headline">Mục tiêu hôm nay: 5 phút</div>
+            <p class="daily-desc" id="daily-desc">Chọn quỹ thời gian bạn đang rảnh và học ngay.</p>
+          </div>
+        </div>
+
+        <!-- Due SRS Alert Banner (hidden if 0 due) -->
+        <button type="button" class="due-banner hidden" id="due-banner">
+          <div class="due-banner-left">
+            <span class="due-dot"></span>
+            <div>
+              <strong id="due-banner-title">Có 0 câu đến lịch ôn</strong>
+              <span>Ôn nhanh 1 phút để giữ trí nhớ dài hạn</span>
+            </div>
+          </div>
+          <span class="due-banner-action">Ôn ngay</span>
+        </button>
+
+        <!-- Time Budget Picker -->
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title">Bạn có bao nhiêu phút?</h2>
+            <span class="block-hint" id="slot-hint">3 mẫu câu · nghe + ghép</span>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Chọn thời lượng học">
+            <button type="button" class="seg-btn" data-mins="2" role="radio" aria-checked="false">
+              <strong>2 phút</strong>
+              <span>3 câu nhanh</span>
+            </button>
+            <button type="button" class="seg-btn active" data-mins="5" role="radio" aria-checked="true">
+              <strong>5 phút</strong>
+              <span>5 câu chuẩn</span>
+            </button>
+            <button type="button" class="seg-btn" data-mins="8" role="radio" aria-checked="false">
+              <strong>8 phút</strong>
+              <span>8 câu sâu</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Situation Picker -->
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title">Tình huống muốn dùng ngay</h2>
+          </div>
+          <div class="chip-row" id="category-chips"></div>
+        </div>
+
+        <!-- Primary Session Card -->
+        <div class="launch-card">
+          <div class="launch-preview">
+            <span class="preview-tag" id="preview-cat">Họp nhanh</span>
+            <p class="preview-en" id="preview-en">"Let's circle back to this after the call."</p>
+            <p class="preview-vi" id="preview-vi">Để ta quay lại vấn đề này sau cuộc gọi nhé.</p>
+          </div>
+          <button type="button" class="btn-primary btn-block" id="btn-start-sprint">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <span id="btn-start-label">Bắt đầu phiên 5 phút</span>
+          </button>
+          <div class="launch-secondary-row">
+            <button type="button" class="btn-ghost" id="btn-jump-speak">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              Luyện nói
+            </button>
+            <button type="button" class="btn-ghost" id="btn-jump-commute">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              Rảnh tay
+            </button>
+            <button type="button" class="btn-ghost" id="btn-jump-reflex">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Phản xạ
+            </button>
+          </div>
+        </div>
+
+        <!-- 7-Day Rhythm -->
+        <div class="block rhythm-card">
+          <div class="block-head">
+            <h2 class="block-title">Nhịp học 7 ngày qua</h2>
+            <span class="block-hint" id="mastered-summary">0/28 câu đã thuộc</span>
+          </div>
+          <div class="week-bars" id="week-bars" aria-label="Biểu đồ số phút học 7 ngày gần nhất"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LUYỆN NÓI & CHẤM PHÁT ÂM -->
+      <section id="view-speak" class="view" aria-label="Luyện nói chấm phát âm">
+        <div class="commute-header">
+          <div>
+            <h2 class="page-title">Luyện nói chấm điểm</h2>
+            <p class="page-sub">Chạm từng từ để nghe lẻ, bấm micro để chấm phát âm</p>
+          </div>
+          <span class="mono-badge" id="speak-best-badge">Cao nhất: —</span>
+        </div>
+
+        <div class="chip-row speak-cat-row" id="speak-category-chips"></div>
+
+        <div class="speak-card">
+          <div class="card-meta-row">
+            <span class="preview-tag" id="speak-cat-tag">Họp nhanh</span>
+            <span class="commute-counter" id="speak-counter">1 / 48</span>
+          </div>
+
+          <div class="speak-words" id="speak-words" aria-label="Câu tiếng Anh mẫu"></div>
+          <p class="phrase-ipa" id="speak-ipa"></p>
+          <p class="phrase-vi" id="speak-vi"></p>
+
+          <div class="speak-listen-row">
+            <button type="button" class="audio-btn primary" id="btn-speak-listen">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              Nghe mẫu
+            </button>
+            <button type="button" class="audio-btn" id="btn-speak-slow">0.75x chậm</button>
+          </div>
+
+          <div class="mic-zone">
+            <button type="button" class="mic-btn" id="btn-mic-toggle" aria-label="Bắt đầu hoặc dừng thu âm">
+              <svg class="mic-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <svg class="stop-icon hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+            </button>
+            <div class="mic-status" id="mic-status">Chạm micro rồi đọc to câu tiếng Anh phía trên</div>
+          </div>
+
+          <!-- Live & Graded Transcript Result -->
+          <div class="speak-result hidden" id="speak-result">
+            <div class="score-head">
+              <span class="score-label">Độ chuẩn phát âm</span>
+              <strong class="score-value mono-num" id="speak-score-val">0%</strong>
+            </div>
+            <div class="thin-bar"><div class="thin-bar-fill" id="speak-score-bar"></div></div>
+            <p class="transcript-line">Bạn vừa đọc: <em id="speak-transcript">...</em></p>
+            <p class="coach-tip" id="speak-coach-tip"></p>
+          </div>
+
+          <div class="speak-nav-row">
+            <button type="button" class="btn-ghost" id="btn-speak-prev">Câu trước</button>
+            <button type="button" class="btn-ghost" id="btn-speak-next">Câu tiếp</button>
+          </div>
+        </div>
+
+        <!-- Keyboard Voice Dictation Fallback (Always handy on Android WebViews) -->
+        <details class="voice-fallback" id="voice-fallback">
+          <summary>Không mở được micro trực tiếp? Dùng micro bàn phím (Gboard)</summary>
+          <p class="fallback-hint">Chạm vào ô dưới, bấm biểu tượng micro trên bàn phím điện thoại (chuyển ngôn ngữ sang tiếng Anh), đọc câu rồi bấm Chấm điểm.</p>
+          <div class="fallback-row">
+            <input type="text" id="inp-manual-speech" placeholder="Nói qua micro bàn phím hoặc nhập câu bạn đọc..." autocomplete="off" />
+            <button type="button" class="btn-small" id="btn-manual-score">Chấm điểm</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- TAB 3: NGHE RẢNH TAY -->
+      <section id="view-commute" class="view" aria-label="Nghe rảnh tay">
+        <div class="commute-header">
+          <div>
+            <h2 class="page-title">Nghe rảnh tay</h2>
+            <p class="page-sub">Bật lên khi di chuyển, pha cà phê hoặc nghỉ mắt</p>
+          </div>
+          <span class="mono-badge" id="commute-timer-display">05:00</span>
+        </div>
+
+        <div class="commute-stage" id="commute-stage">
+          <div class="commute-phase-row">
+            <span class="phase-pill" id="commute-phase-pill">Sẵn sàng phát</span>
+            <span class="commute-counter" id="commute-counter">1 / 10</span>
+          </div>
+
+          <div class="commute-text-box">
+            <p class="commute-en" id="commute-en">Let's touch base tomorrow morning.</p>
+            <p class="commute-ipa" id="commute-ipa">/tʌtʃ beɪs/</p>
+            <p class="commute-vi" id="commute-vi">Sáng mai mình trao đổi nhanh lại nhé.</p>
+          </div>
+
+          <canvas id="wave-canvas" class="wave-canvas" width="320" height="44" aria-hidden="true"></canvas>
+
+          <div class="commute-controls">
+            <button type="button" class="ctrl-btn" id="btn-commute-prev" aria-label="Câu trước">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+            <button type="button" class="ctrl-play" id="btn-commute-play" aria-label="Phát hoặc tạm dừng">
+              <svg class="play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg class="pause-icon hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </button>
+            <button type="button" class="ctrl-btn" id="btn-commute-next" aria-label="Câu tiếp">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="tts-notice hidden" id="tts-notice">
+          Trình duyệt chưa có giọng đọc hệ thống — đang phát theo nhịp đọc thầm kèm âm báo chuyển câu.
+        </div>
+
+        <!-- Commute Settings Grid -->
+        <div class="settings-grid">
+          <div class="setting-item">
+            <span class="setting-label">Kiểu phát</span>
+            <button type="button" class="setting-toggle" id="btn-commute-mode">Anh → Việt → Anh</button>
+          </div>
+          <div class="setting-item">
+            <span class="setting-label">Tốc độ</span>
+            <button type="button" class="setting-toggle" id="btn-commute-speed">0.9x rõ chữ</button>
+          </div>
+          <div class="setting-item">
+            <span class="setting-label">Hẹn giờ tắt</span>
+            <button type="button" class="setting-toggle" id="btn-commute-timer">5 phút</button>
+          </div>
+          <div class="setting-item">
+            <span class="setting-label">Lặp mỗi câu</span>
+            <button type="button" class="setting-toggle" id="btn-commute-repeat">1 lần</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h3 class="block-title">Danh sách phát</h3>
+            <span class="block-hint" id="commute-cat-label">Tất cả chủ đề</span>
+          </div>
+          <div class="queue-list" id="commute-queue"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PHẢN XẠ 60S -->
+      <section id="view-reflex" class="view" aria-label="Phản xạ 60 giây">
+        <div id="reflex-intro" class="reflex-intro">
+          <div class="reflex-badge">Luyện bật câu trong 60 giây</div>
+          <h2 class="reflex-title">Đọc tình huống tiếng Việt, chọn ngay câu tiếng Anh tự nhiên nhất</h2>
+          <p class="reflex-desc">Tránh lối dịch từng chữ. Mỗi câu đúng cộng điểm và giữ chuỗi phản xạ. Sai sẽ giải thích ngay trong 1 giây.</p>
+
+          <div class="reflex-stats-row">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Kỷ lục</span>
+              <strong class="mini-stat-val" id="reflex-best">0 điểm</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Độ chính xác</span>
+              <strong class="mini-stat-val" id="reflex-acc">—</strong>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary btn-block" id="btn-reflex-start">
+            Bắt đầu thử thách 60 giây
+          </button>
+        </div>
+
+        <div id="reflex-game" class="reflex-game hidden">
+          <div class="reflex-hud">
+            <div class="hud-timer">
+              <span class="mono-num" id="reflex-time">60</span>
+              <span class="hud-unit">giây</span>
+            </div>
+            <div class="hud-combo" id="reflex-combo">Chuỗi x0</div>
+            <div class="hud-score">
+              <strong class="mono-num" id="reflex-score">0</strong>
+              <span class="hud-unit">điểm</span>
+            </div>
+          </div>
+          <div class="thin-bar"><div class="thin-bar-fill" id="reflex-bar"></div></div>
+
+          <div class="reflex-prompt-card">
+            <span class="preview-tag" id="reflex-cat">Tình huống</span>
+            <p class="reflex-prompt-text" id="reflex-prompt"></p>
+          </div>
+
+          <div class="reflex-options" id="reflex-options"></div>
+
+          <div class="reflex-feedback hidden" id="reflex-feedback">
+            <div class="feedback-line" id="reflex-feedback-text"></div>
+            <button type="button" class="btn-small" id="btn-reflex-next">Câu tiếp</button>
+          </div>
+        </div>
+
+        <div id="reflex-summary" class="reflex-summary hidden">
+          <div class="summary-kicker">Hoàn thành 60 giây</div>
+          <div class="summary-big-score" id="reflex-final-score">0 điểm</div>
+          <p class="summary-sub" id="reflex-final-detail">Bạn trả lời đúng 0/0 tình huống.</p>
+
+          <div class="summary-mistakes hidden" id="reflex-mistakes-wrap">
+            <h3 class="block-title">Cần lưu ý lại</h3>
+            <div id="reflex-mistakes-list" class="mistakes-list"></div>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="btn-primary btn-block" id="btn-reflex-retry">Chơi lại 60 giây</button>
+            <button type="button" class="btn-ghost btn-block" id="btn-reflex-home">Về trang Hôm nay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SỔ TAY SRS -->
+      <section id="view-vault" class="view" aria-label="Sổ tay và ôn tập">
+        <div class="vault-header">
+          <div>
+            <h2 class="page-title">Sổ tay mẫu câu</h2>
+            <p class="page-sub" id="vault-subtitle">Ôn lặp ngắt quãng theo trí nhớ</p>
+          </div>
+          <button type="button" class="btn-small-primary" id="btn-open-add">+ Thêm câu</button>
+        </div>
+
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="vault-search" placeholder="Tìm theo tiếng Anh, nghĩa Việt hoặc cụm từ..." autocomplete="off" />
+        </div>
+
+        <div class="filter-tabs" id="vault-filters" role="tablist">
+          <button type="button" class="ftab active" data-filter="all" role="tab">Tất cả</button>
+          <button type="button" class="ftab" data-filter="due" role="tab">Cần ôn</button>
+          <button type="button" class="ftab" data-filter="saved" role="tab">Đã lưu</button>
+          <button type="button" class="ftab" data-filter="custom" role="tab">Của tôi</button>
+        </div>
+
+        <div class="vault-list" id="vault-list"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button type="button" class="nav-btn active" data-tab="today">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+        <span>Hôm nay</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="speak">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span>Luyện nói</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="commute">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        <span>Rảnh tay</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="reflex">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Phản xạ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="vault">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>Sổ tay</span>
+      </button>
+    </nav>
+
+    <!-- FOCUSED OVERLAY: MICRO-SPRINT SESSION -->
+    <div id="sprint-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Phiên học nhanh">
+      <div class="overlay-shell">
+        <div class="sprint-topbar">
+          <button type="button" class="icon-btn" id="btn-sprint-close" aria-label="Đóng phiên học">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+          <div class="sprint-progress-wrap">
+            <div class="thin-bar"><div class="thin-bar-fill" id="sprint-bar"></div></div>
+          </div>
+          <span class="mono-num sprint-step-text" id="sprint-count-text">1/5</span>
+        </div>
+
+        <div id="sprint-card-stage" class="sprint-stage">
+          <!-- Step 1: Listen & Absorb -->
+          <div id="sprint-step-1" class="sprint-step">
+            <div class="card-meta-row">
+              <span class="preview-tag" id="sp-cat">Họp nhanh</span>
+              <button type="button" class="star-btn" id="sp-star" aria-label="Lưu vào sổ tay">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </button>
+            </div>
+
+            <div class="phrase-hero">
+              <p class="phrase-en" id="sp-en"></p>
+              <p class="phrase-ipa" id="sp-ipa"></p>
+              <p class="phrase-vi" id="sp-vi"></p>
+            </div>
+
+            <div class="audio-bar audio-bar-3">
+              <button type="button" class="audio-btn primary" id="btn-sp-speak">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                Nghe
+              </button>
+              <button type="button" class="audio-btn" id="btn-sp-slow">
+                0.75x
+              </button>
+              <button type="button" class="audio-btn" id="btn-sp-practice-mic">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                Tập nói
+              </button>
+            </div>
+
+            <div class="insight-box">
+              <div class="insight-row">
+                <span class="insight-label">Cụm ăn tiền</span>
+                <p><strong id="sp-chunk"></strong> — <span id="sp-chunk-vi"></span></p>
+              </div>
+              <div class="insight-row avoid-row" id="sp-avoid-row">
+                <span class="insight-label">Tránh dịch máy</span>
+                <p class="avoid-text" id="sp-avoid"></p>
+              </div>
+              <div class="insight-row">
+                <span class="insight-label">Khi nào dùng</span>
+                <p id="sp-tip"></p>
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary btn-block" id="btn-to-step-2">
+              Thử ghép nhanh
+            </button>
+          </div>
+
+          <!-- Step 2: Tactile Chunk Assembly -->
+          <div id="sprint-step-2" class="sprint-step hidden">
+            <div class="step-instruction">Ghép đúng cụm từ khóa theo ngữ cảnh</div>
+            <p class="quiz-vi-prompt" id="sp-quiz-vi"></p>
+            <div class="sentence-slot-box" id="sp-sentence-slots"></div>
+
+            <div class="word-bank" id="sp-word-bank"></div>
+
+            <div class="quiz-feedback hidden" id="sp-quiz-feedback"></div>
+
+            <div class="step2-actions">
+              <button type="button" class="btn-ghost" id="btn-sp-reset-words">Xếp lại</button>
+              <button type="button" class="btn-primary" id="btn-sp-check-words">Kiểm tra</button>
+            </div>
+          </div>
+
+          <!-- Step 3: SRS Self-Rating -->
+          <div id="sprint-step-3" class="sprint-step hidden">
+            <div class="step-instruction">Nếu gặp tình huống này ngày mai, bạn nhớ đến đâu?</div>
+            <div class="srs-recap">
+              <p class="srs-en" id="sp-srs-en"></p>
+              <p class="srs-vi" id="sp-srs-vi"></p>
+            </div>
+            <div class="srs-buttons">
+              <button type="button" class="srs-btn srs-again" data-quality="1">
+                <strong>Quên / Khó</strong>
+                <span>Ôn lại ngay</span>
+              </button>
+              <button type="button" class="srs-btn srs-good" data-quality="3">
+                <strong>Hơi chần chừ</strong>
+                <span>Nhắc lại sau 1 ngày</span>
+              </button>
+              <button type="button" class="srs-btn srs-easy" data-quality="5">
+                <strong>Bật ra ngay</strong>
+                <span>Nhắc lại sau 4 ngày</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sprint Completion Screen -->
+        <div id="sprint-done" class="sprint-done hidden">
+          <div class="done-badge">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h2 class="done-title">Xong phiên ngắn!</h2>
+          <p class="done-sub" id="sprint-done-sub">Bạn vừa hoàn thành 5 mẫu câu trong 3 phút.</p>
+
+          <div class="done-stats">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Đã học</span>
+              <strong class="mini-stat-val" id="done-cards">5 câu</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Cộng mục tiêu</span>
+              <strong class="mini-stat-val" id="done-mins">+5 phút</strong>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="btn-primary btn-block" id="btn-done-commute">Nghe rảnh tay lại các câu này</button>
+            <button type="button" class="btn-ghost btn-block" id="btn-done-close">Quay về Hôm nay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ADD CUSTOM PHRASE -->
+    <div id="add-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3 id="add-modal-title">Thêm mẫu câu thực tế của bạn</h3>
+          <button type="button" class="icon-btn" id="btn-close-add" aria-label="Đóng">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="add-phrase-form" class="add-form">
+          <label class="field">
+            <span>Câu tiếng Anh *</span>
+            <input type="text" id="inp-en" required placeholder="VD: Could you send over the latest deck?" />
+          </label>
+          <label class="field">
+            <span>Nghĩa tiếng Việt tự nhiên *</span>
+            <input type="text" id="inp-vi" required placeholder="VD: Bạn gửi giúp mình bản slide mới nhất nhé?" />
+          </label>
+          <label class="field">
+            <span>Cụm từ khóa (tùy chọn)</span>
+            <input type="text" id="inp-chunk" placeholder="VD: send over" />
+          </label>
+          <label class="field">
+            <span>Tình huống</span>
+            <select id="inp-cat">
+              <option value="meetings">Họp nhanh</option>
+              <option value="email">Email & Chat</option>
+              <option value="social">Giao tiếp & Cà phê</option>
+              <option value="boundaries">Khéo từ chối</option>
+              <option value="tech">IT & Tech</option>
+              <option value="sales">Sales & Đối tác</option>
+              <option value="mgmt">Quản lý & HR</option>
+              <option value="travel">Công tác & Bay</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Ghi chú ngắn (tùy chọn)</span>
+            <input type="text" id="inp-tip" placeholder="VD: Dùng khi nhắn Slack đồng nghiệp" />
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="btn-ghost" id="btn-cancel-add">Hủy</button>
+            <button type="submit" class="btn-primary">Lưu vào sổ tay</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
