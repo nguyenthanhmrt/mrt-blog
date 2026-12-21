@@ -684,7 +684,7 @@
       <nav class="nav" aria-label="Điều hướng">
         <a href="../">Trang chủ</a>
         <a href="../projects.html" class="hide-sm">Sản phẩm &amp; Dự án</a>
-        <a href="https://github.com/nguyenthanhmrt/MrOffice-Source/releases" target="_blank" rel="noopener">GitHub Releases</a>
+        <a href="https://github.com/nguyenthanhmrt/MrOffice/releases" target="_blank" rel="noopener">GitHub Releases</a>
       </nav>
     </div>
   </header>
@@ -708,11 +708,11 @@
           </p>
 
           <div class="hero-actions">
-            <a id="win-dl-hero" class="btn btn-primary" href="https://github.com/nguyenthanhmrt/MrOffice-Source/releases/download/v4.2.1/MrOffice_4.2.1_x64-setup.exe">
+            <a id="win-dl-hero" class="btn btn-primary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.2.1/MrOffice-Setup-v4.2.1.exe">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Tải bản Windows</span>
             </a>
-            <a id="apk-dl-hero" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice-Source/releases/download/v4.2.1/MrOffice-v4.2.1-android.apk">
+            <a id="apk-dl-hero" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.2.1/MrOffice-v4.2.1-android.apk">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
               <span>Tải bản Android APK</span>
             </a>
@@ -880,10 +880,10 @@
               </ol>
             </div>
             <div class="dl-foot">
-              <a id="win-dl" class="btn btn-primary" href="https://github.com/nguyenthanhmrt/MrOffice-Source/releases/download/v4.2.1/MrOffice_4.2.1_x64-setup.exe">
+              <a id="win-dl" class="btn btn-primary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.2.1/MrOffice-Setup-v4.2.1.exe">
                 <span>Tải MrOffice Windows (<span class="ver-text">v4.2.1</span>)</span>
               </a>
-              <div id="win-filename" class="dl-file mono">MrOffice_4.2.1_x64-setup.exe</div>
+              <div id="win-filename" class="dl-file mono">MrOffice-Setup-v4.2.1.exe</div>
             </div>
           </article>
 
@@ -903,7 +903,7 @@
               </ol>
             </div>
             <div class="dl-foot">
-              <a id="apk-dl" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice-Source/releases/download/v4.2.1/MrOffice-v4.2.1-android.apk">
+              <a id="apk-dl" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.2.1/MrOffice-v4.2.1-android.apk">
                 <span>Tải MrOffice Android APK (<span class="ver-text">v4.2.1</span>)</span>
               </a>
               <div id="apk-filename" class="dl-file mono">MrOffice-v4.2.1-android.apk</div>
@@ -920,7 +920,7 @@
       <div class="ftr-links">
         <a href="../">Trang chủ</a>
         <a href="../projects.html">Sản phẩm &amp; Dự án</a>
-        <a href="https://github.com/nguyenthanhmrt/MrOffice-Source" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/nguyenthanhmrt/MrOffice/releases" target="_blank" rel="noopener">GitHub Releases</a>
         <a href="tel:0918499779" class="mono">0918.499.779</a>
       </div>
     </div>
@@ -929,7 +929,7 @@
   <script>
     (async function syncLatestRelease() {
       try {
-        const res = await fetch("https://api.github.com/repos/nguyenthanhmrt/MrOffice-Source/releases/latest", {
+        const res = await fetch("https://api.github.com/repos/nguyenthanhmrt/MrOffice/releases/latest", {
           headers: { Accept: "application/vnd.github+json" }
         });
         if (!res.ok) return;
@@ -941,7 +941,9 @@
           document.querySelectorAll(".ver-text").forEach((el) => { el.textContent = tag; });
         }
         const assets = Array.isArray(rel.assets) ? rel.assets : [];
-        const exe = assets.find((a) => /\.exe$/i.test(a.name || ""));
+        const exe =
+          assets.find((a) => /setup.*\.exe$/i.test(a.name || "")) ||
+          assets.find((a) => /\.exe$/i.test(a.name || ""));
         const apk = assets.find((a) => /\.apk$/i.test(a.name || ""));
         if (exe && exe.browser_download_url) {
           const sizeStr = exe.size ? (exe.size / (1024 * 1024)).toFixed(1) + " MB" : "6.9 MB";
