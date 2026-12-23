@@ -546,7 +546,7 @@
     /* Download & Install Comparison */
     .dl-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
 
@@ -698,7 +698,7 @@
             <span class="seal-dot" aria-hidden="true"></span>
             <span id="ver-badge">v4.6.2</span>
             <span>·</span>
-            <span>Windows &amp; Android</span>
+            <span>Windows · Linux · Android</span>
           </div>
 
           <h1>Bộ văn phòng chuẩn Nghị định 30 và ký số PDF</h1>
@@ -716,10 +716,15 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
               <span>Tải bản Android APK</span>
             </a>
+            <a id="linux-dl-hero" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.6.2/MrOffice-v4.6.2-linux-amd64.deb">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span>Tải bản Linux (.deb)</span>
+            </a>
           </div>
 
           <div class="hero-meta-row mono">
             <span id="win-meta-hero">Windows 10/11 x64 · 11.2 MB</span>
+            <span id="linux-meta-hero">Linux x64 (.deb 15.6 MB / AppImage)</span>
             <span id="apk-meta-hero">Android 8+ ARM64 · 34.4 MB</span>
           </div>
         </div>
@@ -909,6 +914,29 @@
               <div id="apk-filename" class="dl-file mono">MrOffice-v4.6.2-android.apk</div>
             </div>
           </article>
+
+          <article class="dl-card">
+            <div>
+              <div class="dl-top">
+                <div>
+                  <h3>MrOffice cho Linux</h3>
+                  <div class="dl-sub">Ubuntu / Debian / Fedora (x64) · .deb &amp; AppImage</div>
+                </div>
+                <span id="linux-size" class="dl-size mono">15.6 MB</span>
+              </div>
+              <ol class="steps" style="margin-top: 16px;">
+                <li><span class="num mono">01</span><span>Ubuntu / Debian / Mint: tải file <code>.deb</code> rồi chạy <code>sudo apt install ./MrOffice-*.deb</code></span></li>
+                <li><span class="num mono">02</span><span>Fedora / Arch / mọi distro Linux: tải bản <code>.AppImage</code>, chạy <code>chmod +x</code> rồi mở trực tiếp</span></li>
+                <li><span class="num mono">03</span><span>Đầy đủ 5 mô-đun Văn bản NĐ30, Bảng tính, Trình chiếu, PDF ký số .p12 &amp; Tách nền ảnh offline</span></li>
+              </ol>
+            </div>
+            <div class="dl-foot">
+              <a id="linux-dl" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.6.2/MrOffice-v4.6.2-linux-amd64.deb">
+                <span>Tải MrOffice Linux .deb (<span class="ver-text">v4.6.2</span>)</span>
+              </a>
+              <div id="linux-filename" class="dl-file mono">MrOffice-v4.6.2-linux-amd64.deb · <a id="linux-appimage-dl" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.6.2/MrOffice-v4.6.2-linux-x86_64.AppImage" style="text-decoration:underline;color:var(--text-secondary)">Bản AppImage (89.4 MB)</a></div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -946,6 +974,8 @@
           assets.find((a) => /\.exe$/i.test(a.name || ""));
         const portable = assets.find((a) => /^MrOffice\.exe$/i.test(a.name || ""));
         const apk = assets.find((a) => /\.apk$/i.test(a.name || ""));
+        const deb = assets.find((a) => /\.deb$/i.test(a.name || ""));
+        const appimg = assets.find((a) => /\.AppImage$/i.test(a.name || ""));
         if (exe && exe.browser_download_url) {
           const sizeStr = exe.size ? (exe.size / (1024 * 1024)).toFixed(1) + " MB" : "11.2 MB";
           document.getElementById("win-dl").href = exe.browser_download_url;
@@ -964,6 +994,25 @@
           document.getElementById("apk-filename").textContent = apk.name;
           document.getElementById("apk-size").textContent = sizeStr;
           document.getElementById("apk-meta-hero").textContent = "Android 8+ ARM64 · " + sizeStr;
+        }
+        if (deb && deb.browser_download_url) {
+          const sizeStr = deb.size ? (deb.size / (1024 * 1024)).toFixed(1) + " MB" : "15.6 MB";
+          const linuxDl = document.getElementById("linux-dl");
+          const linuxHero = document.getElementById("linux-dl-hero");
+          const linuxSize = document.getElementById("linux-size");
+          const linuxMeta = document.getElementById("linux-meta-hero");
+          if (linuxDl) linuxDl.href = deb.browser_download_url;
+          if (linuxHero) linuxHero.href = deb.browser_download_url;
+          if (linuxSize) linuxSize.textContent = sizeStr;
+          if (linuxMeta) linuxMeta.textContent = "Linux x64 (.deb " + sizeStr + " / AppImage)";
+        }
+        if (appimg && appimg.browser_download_url) {
+          const appEl = document.getElementById("linux-appimage-dl");
+          if (appEl) {
+            const appSize = appimg.size ? (appimg.size / (1024 * 1024)).toFixed(1) + " MB" : "89.4 MB";
+            appEl.href = appimg.browser_download_url;
+            appEl.textContent = "Bản AppImage (" + appSize + ")";
+          }
         }
       } catch (_) {}
     })();
