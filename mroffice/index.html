@@ -682,10 +682,11 @@
       </a>
 
       <nav class="nav" aria-label="Điều hướng">
-        <a href="../">Trang chủ</a>
-        <a href="https://nguyenthanhazt.tech/mroffice/app/" target="_blank" rel="noopener" style="color: var(--seal-red); font-weight: 500;">MrOffice Online</a>
-        <a href="../projects.html" class="hide-sm">Sản phẩm &amp; Dự án</a>
+        <a href="../" data-i18n="nav_home">Trang chủ</a>
+        <a id="web-online-nav" href="https://nguyenthanhazt.tech/mroffice/app/" target="_blank" rel="noopener" style="color: var(--seal-red); font-weight: 500;" data-i18n="nav_online">MrOffice Online</a>
+        <a href="../projects.html" class="hide-sm" data-i18n="nav_projects">Sản phẩm &amp; Dự án</a>
         <a href="https://github.com/nguyenthanhmrt/MrOffice/releases" target="_blank" rel="noopener">GitHub Releases</a>
+        <button id="lang-toggle-btn" type="button" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--hairline-strong);background:var(--bg-raised);color:var(--text-primary);font-size:12px;font-weight:600;cursor:pointer;margin-left:4px;" title="Switch Vietnamese / English">VN / EN</button>
       </nav>
     </div>
   </header>
@@ -702,28 +703,28 @@
             <span>Web Online · Windows · Linux · Android</span>
           </div>
 
-          <h1>Bộ văn phòng chuẩn Nghị định 30 và ký số PDF</h1>
+          <h1 data-i18n="hero_title">Bộ văn phòng chuẩn Nghị định 30 và ký số PDF</h1>
 
-          <p class="hero-sub">
+          <p class="hero-sub" data-i18n="hero_sub">
             Soạn văn bản hành chính 1 chạm, tính bảng lương 115 hàm, trình chiếu điều khiển qua Wi-Fi QR và ký số PDF bằng USB Token hoặc chứng thư .p12 trên cùng một ứng dụng viết bằng Rust.
           </p>
 
           <div class="hero-actions">
             <a id="web-online-hero" class="btn btn-primary" href="https://nguyenthanhazt.tech/mroffice/app/" target="_blank" rel="noopener">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <span>Mở ngay Online trên Web</span>
+              <span data-i18n="cta_online">Mở ngay Online trên Web</span>
             </a>
             <a id="win-dl-hero" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice-Setup-v4.7.1.exe">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Tải bản Windows</span>
+              <span data-i18n="cta_win">Tải bản Windows</span>
             </a>
             <a id="apk-dl-hero" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice-v4.7.1-android.apk">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-              <span>Tải bản Android APK</span>
+              <span data-i18n="cta_apk">Tải bản Android APK</span>
             </a>
             <a id="linux-dl-hero" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice-v4.7.1-linux-amd64.deb">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              <span>Tải bản Linux (.deb)</span>
+              <span data-i18n="cta_linux">Tải bản Linux (.deb)</span>
             </a>
           </div>
 
@@ -803,30 +804,30 @@
     <section class="sec">
       <div class="wrap">
         <div class="sec-head">
-          <div class="sec-kicker mono">5 mô-đun trong 1 ứng dụng</div>
-          <h2>Thiết kế cho công việc văn phòng hằng ngày tại Việt Nam</h2>
+          <div class="sec-kicker mono" data-i18n="sec1_kicker">5 mô-đun trong 1 ứng dụng</div>
+          <h2 data-i18n="sec1_title">Thiết kế cho công việc văn phòng hằng ngày tại Việt Nam</h2>
         </div>
 
         <div class="arch-top">
           <div class="card">
-            <h3>Văn bản chuẩn Nghị định 30 &amp; Chữ ký số PDF thật</h3>
-            <p>
+            <h3 data-i18n="card1_title">Văn bản chuẩn Nghị định 30 &amp; Chữ ký số PDF thật</h3>
+            <p data-i18n="card1_p1">
               Một lần bấm tự tái cấu trúc bản thảo thô sang bố cục chuẩn Phụ lục I &amp; III (bảng 40/60 không viền, Quốc hiệu, Tiêu ngữ, Số ký hiệu, Nơi nhận, Dấu đỏ đè 1/3 chữ ký). Xuất file .docx giữ chuẩn trên Word và ký số mật mã chuẩn PAdES/PKCS#7 bằng USB Token Windows (Ban Cơ yếu VGCA, VNPT-CA, Viettel-CA, BKAV-CA, FPT-CA) hoặc file chứng thư .pfx/.p12.
             </p>
-            <p style="margin-top: 12px;">
+            <p style="margin-top: 12px;" data-i18n="card1_p2">
               Khi mở bất kỳ tệp PDF đã ký nào, MrOffice tự kiểm tra mã băm SHA-256/SHA-1 và báo ngay nếu tài liệu bị chỉnh sửa sau khi ký.
             </p>
           </div>
 
           <div class="card">
-            <h3>Thông số &amp; định dạng hỗ trợ</h3>
+            <h3 data-i18n="spec_title">Thông số &amp; định dạng hỗ trợ</h3>
             <ul class="spec-list">
-              <li><span>Văn bản</span><span class="mono">.docx · .rodoc · .md · .txt</span></li>
-              <li><span>Bảng tính</span><span class="mono">.xlsx · .xls · .ods · .csv</span></li>
-              <li><span>Trình chiếu</span><span class="mono">.pptx · .roslide</span></li>
-              <li><span>PDF &amp; Ký số</span><span class="mono">.pdf · PAdES · .pfx/.p12</span></li>
-              <li><span>Chứng thư Windows</span><span class="mono">USB Token (CryptoAPI)</span></li>
-              <li><span>Truyền file LAN</span><span class="mono">Wi-Fi QR · tối đa 50 MB</span></li>
+              <li><span data-i18n="spec_doc">Văn bản</span><span class="mono">.docx · .doc · .rodoc · .md · .txt</span></li>
+              <li><span data-i18n="spec_sheet">Bảng tính</span><span class="mono">.xlsx · .xls · .ods · .csv</span></li>
+              <li><span data-i18n="spec_slide">Trình chiếu</span><span class="mono">.pptx · .roslide</span></li>
+              <li><span data-i18n="spec_pdf">PDF &amp; Ký số</span><span class="mono">.pdf · PAdES · .pfx/.p12</span></li>
+              <li><span data-i18n="spec_cert">Chứng thư Windows</span><span class="mono">USB Token (CryptoAPI)</span></li>
+              <li><span data-i18n="spec_lan">Truyền file LAN</span><span class="mono">Wi-Fi QR · max 50 MB</span></li>
             </ul>
           </div>
         </div>
@@ -837,9 +838,9 @@
               <span class="icon-box" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
               </span>
-              <span>Bảng tính 115+ hàm &amp; Pivot Table</span>
+              <span data-i18n="cap1_title">Bảng tính 115+ hàm &amp; Pivot Table</span>
             </div>
-            <p>Hỗ trợ đầy đủ hàm kế toán, đổi số thành chữ VNĐ, tạo bảng Pivot tổng hợp tự động, Dropdown chọn giá trị ô, định dạng có điều kiện và khóa công thức chống sửa nhầm.</p>
+            <p data-i18n="cap1_desc">Hỗ trợ đầy đủ hàm kế toán, đổi số thành chữ VNĐ, tạo bảng Pivot tổng hợp tự động, Dropdown chọn giá trị ô, định dạng có điều kiện và khóa công thức chống sửa nhầm.</p>
           </div>
 
           <div class="cap-item">
@@ -847,9 +848,9 @@
               <span class="icon-box" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
               </span>
-              <span>Trình chiếu &amp; Remote Wi-Fi QR</span>
+              <span data-i18n="cap2_title">Trình chiếu &amp; Remote Wi-Fi QR</span>
             </div>
-            <p>Kho mẫu bài giảng và báo cáo sẵn có, laser đỏ, bút vẽ bảng. Quét mã QR trên máy tính để chuyển slide, xem ghi chú thuyết trình và đếm giờ trực tiếp từ điện thoại.</p>
+            <p data-i18n="cap2_desc">Kho mẫu bài giảng và báo cáo sẵn có, laser đỏ, bút vẽ bảng. Quét mã QR trên máy tính để chuyển slide, xem ghi chú thuyết trình và đếm giờ trực tiếp từ điện thoại.</p>
           </div>
 
           <div class="cap-item">
@@ -857,9 +858,9 @@
               <span class="icon-box" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
               </span>
-              <span>Android thực chiến &amp; Camera Scan</span>
+              <span data-i18n="cap3_title">Android thực chiến &amp; Camera Scan</span>
             </div>
-            <p>Chọn nhóm nào tự bật thanh menu riêng của nhóm đó, phóng to 2 ngón, chụp tài liệu giấy làm trắng nền xuất PDF nhiều trang, chia sẻ sang Zalo/Gmail và truyền file PC ↔ ĐT qua Wi-Fi.</p>
+            <p data-i18n="cap3_desc">Chọn nhóm nào tự bật thanh menu riêng của nhóm đó, phóng to 2 ngón, chụp tài liệu giấy làm trắng nền xuất PDF nhiều trang, chia sẻ sang Zalo/Gmail và truyền file PC ↔ ĐT qua Wi-Fi.</p>
           </div>
         </div>
       </div>
@@ -869,8 +870,8 @@
     <section class="sec" id="download">
       <div class="wrap">
         <div class="sec-head">
-          <div class="sec-kicker mono">Tải về và cài đặt</div>
-          <h2>Chọn phiên bản cho thiết bị của bạn</h2>
+          <div class="sec-kicker mono" data-i18n="sec2_kicker">Tải về và cài đặt</div>
+          <h2 data-i18n="sec2_title">Chọn phiên bản cho thiết bị của bạn</h2>
         </div>
 
         <div class="dl-grid">
@@ -878,22 +879,22 @@
             <div>
               <div class="dl-top">
                 <div>
-                  <h3>MrOffice cho Windows</h3>
-                  <div class="dl-sub">Windows 10 / 11 (64-bit) · Bộ cài NSIS</div>
+                  <h3 data-i18n="dl_win_title">MrOffice cho Windows</h3>
+                  <div class="dl-sub" data-i18n="dl_win_sub">Windows 10 / 11 (64-bit) · Bộ cài NSIS</div>
                 </div>
                 <span id="win-size" class="dl-size mono">11.2 MB</span>
               </div>
               <ol class="steps" style="margin-top: 16px;">
-                <li><span class="num mono">01</span><span>Tải tệp cài đặt và bấm chạy; tự động đăng ký mở mặc định .docx, .xlsx, .pptx, .pdf</span></li>
-                <li><span class="num mono">02</span><span>Cắm USB Token (nếu ký số bằng Token) rồi mở PDF → Ký số (kéo chọn vùng ký trực tiếp)</span></li>
-                <li><span class="num mono">03</span><span>Ứng dụng tự thông báo và cập nhật 1-Click trực tiếp khi có bản phát hành mới</span></li>
+                <li><span class="num mono">01</span><span data-i18n="dl_win_s1">Tải tệp cài đặt và bấm chạy; tự động đăng ký mở mặc định .docx, .xlsx, .pptx, .pdf</span></li>
+                <li><span class="num mono">02</span><span data-i18n="dl_win_s2">Cắm USB Token (nếu ký số bằng Token) rồi mở PDF → Ký số (kéo chọn vùng ký trực tiếp)</span></li>
+                <li><span class="num mono">03</span><span data-i18n="dl_win_s3">Ứng dụng tự thông báo và cập nhật 1-Click trực tiếp khi có bản phát hành mới</span></li>
               </ol>
             </div>
             <div class="dl-foot">
               <a id="win-dl" class="btn btn-primary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice-Setup-v4.7.1.exe">
-                <span>Tải MrOffice Windows (<span class="ver-text">v4.7.1</span>)</span>
+                <span><span data-i18n="dl_win_btn">Tải MrOffice Windows</span> (<span class="ver-text">v4.7.1</span>)</span>
               </a>
-              <div id="win-filename" class="dl-file mono">MrOffice-Setup-v4.7.1.exe · <a id="win-portable-dl" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice.exe" style="text-decoration:underline;color:var(--text-secondary)">Bản Portable (MrOffice.exe)</a></div>
+              <div id="win-filename" class="dl-file mono">MrOffice-Setup-v4.7.1.exe · <a id="win-portable-dl" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice.exe" style="text-decoration:underline;color:var(--text-secondary)" data-i18n="dl_win_portable">Bản Portable (MrOffice.exe)</a></div>
             </div>
           </article>
 
@@ -901,20 +902,20 @@
             <div>
               <div class="dl-top">
                 <div>
-                  <h3>MrOffice cho Android</h3>
-                  <div class="dl-sub">Android 8.0+ (ARM64) · APK đã ký số</div>
+                  <h3 data-i18n="dl_apk_title">MrOffice cho Android</h3>
+                  <div class="dl-sub" data-i18n="dl_apk_sub">Android 8.0+ (ARM64) · APK đã ký số</div>
                 </div>
                 <span id="apk-size" class="dl-size mono">34.4 MB</span>
               </div>
               <ol class="steps" style="margin-top: 16px;">
-                <li><span class="num mono">01</span><span>Tải tệp APK về điện thoại và chạm mở tệp vừa tải</span></li>
-                <li><span class="num mono">02</span><span>Bật Cho phép cài ứng dụng từ nguồn này khi Android yêu cầu lần đầu</span></li>
-                <li><span class="num mono">03</span><span>Hỗ trợ ký số PDF bằng file .pfx/.p12, tách nền ảnh offline, quét tài liệu bằng Camera</span></li>
+                <li><span class="num mono">01</span><span data-i18n="dl_apk_s1">Tải tệp APK về điện thoại và chạm mở tệp vừa tải</span></li>
+                <li><span class="num mono">02</span><span data-i18n="dl_apk_s2">Bật Cho phép cài ứng dụng từ nguồn này khi Android yêu cầu lần đầu</span></li>
+                <li><span class="num mono">03</span><span data-i18n="dl_apk_s3">Hỗ trợ ký số PDF bằng file .pfx/.p12, tách nền ảnh offline, quét tài liệu bằng Camera</span></li>
               </ol>
             </div>
             <div class="dl-foot">
               <a id="apk-dl" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice-v4.7.1-android.apk">
-                <span>Tải MrOffice Android APK (<span class="ver-text">v4.7.1</span>)</span>
+                <span><span data-i18n="dl_apk_btn">Tải MrOffice Android APK</span> (<span class="ver-text">v4.7.1</span>)</span>
               </a>
               <div id="apk-filename" class="dl-file mono">MrOffice-v4.7.1-android.apk</div>
             </div>
@@ -924,22 +925,22 @@
             <div>
               <div class="dl-top">
                 <div>
-                  <h3>MrOffice cho Linux</h3>
-                  <div class="dl-sub">Ubuntu / Debian / Fedora (x64) · .deb &amp; AppImage</div>
+                  <h3 data-i18n="dl_linux_title">MrOffice cho Linux</h3>
+                  <div class="dl-sub" data-i18n="dl_linux_sub">Ubuntu / Debian / Fedora (x64) · .deb &amp; AppImage</div>
                 </div>
                 <span id="linux-size" class="dl-size mono">15.6 MB</span>
               </div>
               <ol class="steps" style="margin-top: 16px;">
-                <li><span class="num mono">01</span><span>Ubuntu / Debian / Mint: tải file <code>.deb</code> rồi chạy <code>sudo apt install ./MrOffice-*.deb</code></span></li>
-                <li><span class="num mono">02</span><span>Fedora / Arch / mọi distro Linux: tải bản <code>.AppImage</code>, chạy <code>chmod +x</code> rồi mở trực tiếp</span></li>
-                <li><span class="num mono">03</span><span>Đầy đủ 5 mô-đun Văn bản NĐ30, Bảng tính, Trình chiếu, PDF ký số .p12 &amp; Tách nền ảnh offline</span></li>
+                <li><span class="num mono">01</span><span data-i18n="dl_linux_s1">Ubuntu / Debian / Mint: tải file .deb rồi chạy sudo apt install ./MrOffice-*.deb</span></li>
+                <li><span class="num mono">02</span><span data-i18n="dl_linux_s2">Fedora / Arch / mọi distro Linux: tải bản .AppImage, chạy chmod +x rồi mở trực tiếp</span></li>
+                <li><span class="num mono">03</span><span data-i18n="dl_linux_s3">Đầy đủ 5 mô-đun Văn bản NĐ30, Bảng tính, Trình chiếu, PDF ký số .p12 &amp; Tách nền ảnh offline</span></li>
               </ol>
             </div>
             <div class="dl-foot">
               <a id="linux-dl" class="btn btn-secondary" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice-v4.7.1-linux-amd64.deb">
-                <span>Tải MrOffice Linux .deb (<span class="ver-text">v4.7.1</span>)</span>
+                <span><span data-i18n="dl_linux_btn">Tải MrOffice Linux .deb</span> (<span class="ver-text">v4.7.1</span>)</span>
               </a>
-              <div id="linux-filename" class="dl-file mono">MrOffice-v4.7.1-linux-amd64.deb · <a id="linux-appimage-dl" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice-v4.7.1-linux-x86_64.AppImage" style="text-decoration:underline;color:var(--text-secondary)">Bản AppImage (89.4 MB)</a></div>
+              <div id="linux-filename" class="dl-file mono">MrOffice-v4.7.1-linux-amd64.deb · <a id="linux-appimage-dl" href="https://github.com/nguyenthanhmrt/MrOffice/releases/download/v4.7.1/MrOffice-v4.7.1-linux-x86_64.AppImage" style="text-decoration:underline;color:var(--text-secondary)">AppImage (89.4 MB)</a></div>
             </div>
           </article>
         </div>
@@ -951,13 +952,111 @@
     <div class="wrap ftr-row">
       <div>© 2026 Nguyễn Thanh · MRT SYSTEM</div>
       <div class="ftr-links">
-        <a href="../">Trang chủ</a>
-        <a href="../projects.html">Sản phẩm &amp; Dự án</a>
+        <a href="../" data-i18n="nav_home">Trang chủ</a>
+        <a href="../projects.html" data-i18n="nav_projects">Sản phẩm &amp; Dự án</a>
         <a href="https://github.com/nguyenthanhmrt/MrOffice/releases" target="_blank" rel="noopener">GitHub Releases</a>
         <a href="tel:0918499779" class="mono">0918.499.779</a>
       </div>
     </div>
   </footer>
+
+  <script>
+    (function setupLandingI18n() {
+      const LANG_KEY = "doc_studio_lang_v1";
+      const EN = {
+        nav_home: "Home",
+        nav_online: "MrOffice Online",
+        nav_projects: "Projects",
+        hero_title: "All-in-One Office Suite & PDF Digital Signing",
+        hero_sub: "Create formatted documents in 1 click, crunch spreadsheets with 115+ formulas, present via Wi-Fi QR remote, shuffle exams, and sign PDFs with USB Token or .p12 certificates — built in Rust.",
+        cta_online: "Launch Web App Online",
+        cta_win: "Download for Windows",
+        cta_apk: "Download Android APK",
+        cta_linux: "Download Linux (.deb)",
+        sec1_kicker: "5 Modules in 1 App",
+        sec1_title: "Built for fast, reliable everyday office productivity",
+        card1_title: "Professional Documents & Real PAdES PDF Signing",
+        card1_p1: "Format official documents in 1 click, export clean .docx files compatible with Microsoft Word, shuffle MOET 2025 exams (from Word, PDF, or photos), and cryptographically sign PDFs (PAdES/PKCS#7) via Windows USB Token or .pfx/.p12 certificates.",
+        card1_p2: "Whenever you open any signed PDF, MrOffice automatically verifies its SHA-256/SHA-1 integrity hash and alerts you if the document was tampered with.",
+        spec_title: "Supported Formats & Specs",
+        spec_doc: "Documents",
+        spec_sheet: "Spreadsheets",
+        spec_slide: "Presentations",
+        spec_pdf: "PDF & Signing",
+        spec_cert: "Windows Certs",
+        spec_lan: "LAN Transfer",
+        cap1_title: "115+ Formulas, AutoFilter & Pivot Tables",
+        cap1_desc: "Full accounting & lookup formulas, Excel-style header AutoFilters, Pivot Tables, Goal Seek, conditional formatting, dropdown validation, and formula protection.",
+        cap2_title: "Slides, 60fps Animations & Wi-Fi QR Remote",
+        cap2_desc: "Built-in slide templates, 30+ transitions & animations, laser pointer, Presenter View, .webm lecture recording, and phone remote control via QR code.",
+        cap3_title: "Mobile Android & Offline Background Removal",
+        cap3_desc: "Adaptive mobile menus, pinch-to-zoom, multi-page camera document scanner, smart offline image background removal, and instant PC ↔ Phone Wi-Fi transfer.",
+        sec2_kicker: "Download & Install",
+        sec2_title: "Choose the edition for your device",
+        dl_win_title: "MrOffice for Windows",
+        dl_win_sub: "Windows 10 / 11 (64-bit) · NSIS Installer",
+        dl_win_s1: "Download and run installer; automatically registers default .docx, .xlsx, .pptx, .pdf handlers",
+        dl_win_s2: "Plug in USB Token (optional) then open PDF → Digital Sign with interactive region picker",
+        dl_win_s3: "Built-in 1-Click automatic updates whenever a new version is released",
+        dl_win_btn: "Download MrOffice Windows",
+        dl_win_portable: "Portable Edition (MrOffice.exe)",
+        dl_apk_title: "MrOffice for Android",
+        dl_apk_sub: "Android 8.0+ (ARM64) · Signed APK",
+        dl_apk_s1: "Download the APK file on your Android device and tap to open",
+        dl_apk_s2: "Allow installing from this source when prompted by Android for the first time",
+        dl_apk_s3: "Full PDF .pfx/.p12 signing, offline background removal, and multi-page Camera Scanner",
+        dl_apk_btn: "Download Android APK",
+        dl_linux_title: "MrOffice for Linux",
+        dl_linux_sub: "Ubuntu / Debian / Fedora (x64) · .deb & AppImage",
+        dl_linux_s1: "Ubuntu / Debian / Mint: download .deb and run sudo apt install ./MrOffice-*.deb",
+        dl_linux_s2: "Fedora / Arch / any distro: download .AppImage, run chmod +x and launch directly",
+        dl_linux_s3: "All 5 modules: Documents, Spreadsheets, Slides, PDF .p12 Signing & Offline Image Editor",
+        dl_linux_btn: "Download Linux .deb",
+      };
+      const VI = {};
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (k && !(k in VI)) VI[k] = el.textContent;
+      });
+      function getLang() {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "en" || q === "vi") return q;
+        try {
+          const saved = localStorage.getItem(LANG_KEY);
+          if (saved === "en" || saved === "vi") return saved;
+        } catch (_) {}
+        return "vi";
+      }
+      function applyLang(lang) {
+        try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+        document.documentElement.lang = lang;
+        document.title = lang === "en"
+          ? "MrOffice — All-in-One Office Suite & PDF Digital Signing | Nguyễn Thanh"
+          : "MrOffice — Bộ văn phòng chuẩn Nghị định 30 và ký số PDF | Nguyễn Thanh";
+        const dict = lang === "en" ? EN : VI;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.getAttribute("data-i18n");
+          if (k && dict[k]) el.textContent = dict[k];
+        });
+        const appUrl = "https://nguyenthanhazt.tech/mroffice/app/?lang=" + lang;
+        const heroOnline = document.getElementById("web-online-hero");
+        const navOnline = document.getElementById("web-online-nav");
+        if (heroOnline) heroOnline.href = appUrl;
+        if (navOnline) navOnline.href = appUrl;
+        const btn = document.getElementById("lang-toggle-btn");
+        if (btn) btn.textContent = lang === "en" ? "EN ⇄ VN" : "VN ⇄ EN";
+      }
+      let cur = getLang();
+      applyLang(cur);
+      const toggleBtn = document.getElementById("lang-toggle-btn");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          cur = cur === "en" ? "vi" : "en";
+          applyLang(cur);
+        });
+      }
+    })();
+  </script>
 
   <script>
     (async function syncLatestRelease() {
