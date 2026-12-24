@@ -34,7 +34,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Cache-first for hashed static assets (/assets/*, fonts, icons)
-  if (url.pathname.includes("/assets/") || /\.(?:woff2?|ttf|png|svg|moa|webmanifest)$/i.test(url.pathname)) {
+  if (url.pathname.includes("/assets/") || /\.(?:woff2?|ttf|png|svg|moa|wasm|webmanifest)$/i.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;
