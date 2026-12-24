@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Thống kê Truy cập &amp; Lượt tải — MrOffice Pro</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --purple: #a855f7;
+      --orange: #f97316;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 28px 18px 48px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.9);
+      color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { border-color: var(--accent); background: rgba(59, 130, 246, 0.18); }
+    .grid-kpi {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px;
+      backdrop-filter: blur(12px);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 30px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .section-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bars {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; align-items: end; height: 150px; padding-top: 16px;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar-num { font-size: 12px; font-weight: 700; color: #93c5fd; }
+    .bar-fill {
+      width: 100%; max-width: 48px; min-height: 6px; border-radius: 8px 8px 3px 3px;
+      background: linear-gradient(180deg, #3b82f6, #6366f1);
+      transition: height 300ms ease;
+    }
+    .bar-day { font-size: 11px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid rgba(148,163,184,0.14); text-align: left; }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      background: rgba(59, 130, 246, 0.2); color: #93c5fd;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>📊 Thống kê Truy cập &amp; Lượt tải — MrOffice Pro</h1>
+        <div class="sub" id="updatedAt">Đang tải số liệu thời gian thực...</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="refreshBtn" type="button">↻ Làm mới</button>
+        <a class="btn" href="/mroffice/">Trang tải MrOffice</a>
+        <a class="btn" href="/mroffice/app/">Mở MrOffice Online</a>
+      </div>
+    </div>
+
+    <div class="grid-kpi">
+      <div class="card">
+        <div class="kpi-label">Tổng lượt truy cập Web</div>
+        <div class="kpi-val" style="color:var(--accent)" id="kpiTotalViews">...</div>
+        <div class="kpi-sub" id="kpiHomeProjects">Trang chủ: ... · Dự án: ...</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Lượt mở MrOffice Online</div>
+        <div class="kpi-val" style="color:var(--purple)" id="kpiOnlineApp">...</div>
+        <div class="kpi-sub">nguyenthanhazt.tech/mroffice/app/</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Lượt vào trang tải MrOffice</div>
+        <div class="kpi-val" style="color:var(--orange)" id="kpiLanding">...</div>
+        <div class="kpi-sub">nguyenthanhazt.tech/mroffice/</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Tổng lượt tải bộ cài (GitHub)</div>
+        <div class="kpi-val" style="color:var(--green)" id="kpiDownloads">...</div>
+        <div class="kpi-sub" id="kpiDownloadsSub">Windows · Android · Linux</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Lượt truy cập Website 7 ngày gần nhất</span>
+        <span class="muted">Đếm tự động qua Abacus Counter (không cookie)</span>
+      </div>
+      <div class="bars" id="chart7d"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Chi tiết lượt tải từng phiên bản (nguyenthanhmrt/MrOffice)</span>
+        <span class="muted" id="releaseCount">Đang tải từ GitHub API...</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Phiên bản</th>
+              <th>Tệp cài đặt</th>
+              <th class="num">Dung lượng</th>
+              <th class="num">Lượt tải</th>
+            </tr>
+          </thead>
+          <tbody id="releaseTableBody">
+            <tr><td colspan="4" class="muted">Đang tải dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NS = "nguyenthanhazt-tech";
+    async function getCount(key) {
+      try {
+        const res = await fetch(`https://abacus.jasoncameron.dev/get/${NS}/${encodeURIComponent(key)}`);
+        if (!res.ok) return 0;
+        const data = await res.json();
+        return typeof data.value === "number" ? data.value : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function last7DayKeys() {
+      const out = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        out.push({ key: `day-${y}-${m}-${day}`, label: `${day}/${m}` });
+      }
+      return out;
+    }
+
+    async function loadAll() {
+      document.getElementById("updatedAt").textContent = "Đang đồng bộ số liệu...";
+      const days = last7DayKeys();
+
+      const [totalViews, homeViews, projViews, landingViews, appViews, dayVals, releasesRes] = await Promise.all([
+        getCount("total-views"),
+        getCount("page-home"),
+        getCount("page-projects"),
+        getCount("page-mroffice-landing"),
+        getCount("page-mroffice-app"),
+        Promise.all(days.map((d) => getCount(d.key))),
+        fetch("https://api.github.com/repos/nguyenthanhmrt/MrOffice/releases").then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      ]);
+
+      document.getElementById("kpiTotalViews").textContent = totalViews.toLocaleString("vi-VN");
+      document.getElementById("kpiHomeProjects").textContent = `Trang chủ: ${homeViews.toLocaleString("vi-VN")} · Dự án: ${projViews.toLocaleString("vi-VN")}`;
+      document.getElementById("kpiOnlineApp").textContent = appViews.toLocaleString("vi-VN");
+      document.getElementById("kpiLanding").textContent = landingViews.toLocaleString("vi-VN");
+
+      // Render 7-day bar chart
+      const maxVal = Math.max(1, ...dayVals);
+      const chart = document.getElementById("chart7d");
+      chart.innerHTML = days
+        .map((d, idx) => {
+          const v = dayVals[idx];
+          const pct = Math.max(6, Math.round((v / maxVal) * 100));
+          return `<div class="bar-col">
+            <div class="bar-num">${v}</div>
+            <div class="bar-fill" style="height:${pct}%"></div>
+            <div class="bar-day">${d.label}</div>
+          </div>`;
+        })
+        .join("");
+
+      // Render GitHub Releases table
+      const releases = Array.isArray(releasesRes) ? releasesRes : [];
+      let totalDl = 0;
+      let winDl = 0, andDl = 0, linDl = 0;
+      const rows = [];
+      for (const rel of releases) {
+        for (const a of rel.assets || []) {
+          const dl = a.download_count || 0;
+          totalDl += dl;
+          const n = (a.name || "").toLowerCase();
+          if (n.endsWith(".exe")) winDl += dl;
+          else if (n.endsWith(".apk")) andDl += dl;
+          else if (n.endsWith(".deb") || n.endsWith(".appimage")) linDl += dl;
+          rows.push(`<tr>
+            <td><span class="badge">${rel.tag_name}</span></td>
+            <td>${a.name}</td>
+            <td class="num muted">${((a.size || 0) / 1048576).toFixed(1)} MB</td>
+            <td class="num"><strong>${dl.toLocaleString("vi-VN")}</strong></td>
+          </tr>`);
+        }
+      }
+      document.getElementById("kpiDownloads").textContent = totalDl.toLocaleString("vi-VN");
+      document.getElementById("kpiDownloadsSub").textContent = `Windows: ${winDl} · Android: ${andDl} · Linux: ${linDl}`;
+      document.getElementById("releaseCount").textContent = `${releases.length} phiên bản phát hành`;
+      document.getElementById("releaseTableBody").innerHTML = rows.length
+        ? rows.join("")
+        : `<tr><td colspan="4" class="muted">Không tải được dữ liệu GitHub (có thể vượt giới hạn API tạm thời).</td></tr>`;
+
+      document.getElementById("updatedAt").textContent = `Cập nhật lúc ${new Date().toLocaleTimeString("vi-VN")} — ${new Date().toLocaleDateString("vi-VN")}`;
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadAll);
+    loadAll();
+  </script>
+</body>
+</html>
