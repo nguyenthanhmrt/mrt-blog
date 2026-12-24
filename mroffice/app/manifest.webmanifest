@@ -1,0 +1,23 @@
+{
+  "name": "MrOffice Pro — Văn phòng Online",
+  "short_name": "MrOffice Pro",
+  "description": "Bộ ứng dụng văn phòng Việt 5 trong 1 (Văn bản, Bảng tính, Trình chiếu, PDF Pro & Hình ảnh Pro) chạy ngay trên trình duyệt & offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e4ebf5",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}

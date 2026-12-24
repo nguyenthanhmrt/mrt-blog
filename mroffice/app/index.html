@@ -4,14 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="MrOffice Pro Online — Bộ ứng dụng văn phòng Việt miễn phí chạy ngay trên trình duyệt: Văn bản, Bảng tính, Trình chiếu, PDF, Hình ảnh & Trộn Đề Thi chuẩn Bộ GD&ĐT." />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <title>MrOffice Pro — Văn phòng Online</title>
-    <script type="module" crossorigin src="/mroffice/app/assets/index-xaV51v6v.js"></script>
+    <script type="module" crossorigin src="/mroffice/app/assets/index-BgDy6CZB.js"></script>
     <link rel="modulepreload" crossorigin href="/mroffice/app/assets/vendor-react-DM4H5rnV.js">
     <link rel="modulepreload" crossorigin href="/mroffice/app/assets/vendor-pdf-CiZ0-MLE.js">
-    <link rel="modulepreload" crossorigin href="/mroffice/app/assets/vendor-lucide-D9r0xWD8.js">
+    <link rel="modulepreload" crossorigin href="/mroffice/app/assets/vendor-lucide-Dff9dhl8.js">
     <link rel="stylesheet" crossorigin href="/mroffice/app/assets/index-CjLVJC7-.css">
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol === "https:" && !window.__TAURI_INTERNALS__) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    </script>
   </body>
 </html>
