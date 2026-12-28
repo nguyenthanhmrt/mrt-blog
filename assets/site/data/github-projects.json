@@ -83,7 +83,7 @@
     "cat": "ai",
     "badge": "19 AI Agents · Three.js",
     "featured": false,
-    "desc": "Phòng Điều Hành Công Ty Phần Mềm 3D với 19 AI Agents, giọng nói CIT Voice và Xưởng Build Thật đa nền tảng.",
+    "desc": "Phòng Điều Hành Công Ty Phần Mềm 3D với 19 AI Agents, giọng nói AI và Xưởng Build Thật đa nền tảng.",
     "repo": "https://github.com/nguyenthanhmrt/mrt-soft-hub",
     "demo": "https://nguyenthanhazt.tech/mrt-soft-hub/",
     "demoLabel": "Mở Demo 3D"
@@ -129,15 +129,6 @@
     "featured": false,
     "desc": "Trợ lý AI phong cách Gemini Pro hỗ trợ đa mô hình, tự động chuyển đổi khi hết hạn mức và bảng quản trị Admin.",
     "repo": "https://github.com/nguyenthanhmrt/mrt-chat"
-  },
-  {
-    "id": "cit-voice-clone",
-    "name": "CIT Voice Clone",
-    "cat": "ai",
-    "badge": "Python · 48kHz TTS",
-    "featured": false,
-    "desc": "Công cụ nhân bản giọng nói tiếng Việt & TTS 48kHz Offline/Cloud (VieNeu-TTS v3 Turbo) kết nối với MRT SOFT HUB.",
-    "repo": "https://github.com/nguyenthanhmrt/cit-voice-clone"
   },
   {
     "id": "kho-repo",
