@@ -1,0 +1,26 @@
+# Nguyễn Thanh · MRT SYSTEM (nguyenthanhazt.tech)
+
+> Trung tâm giới thiệu trợ lý AI tiếng Việt, hệ thống Multi-Agent 3D, phần mềm Windows/Android/Web và AI Tech Hub do Nguyễn Thanh (MRT SYSTEM, TP. Hồ Chí Minh) phát triển.
+
+## Trang chính
+- [Trang chủ](https://nguyenthanhazt.tech/): Trợ lý AI J.A.R.V.I.S. 3D, hệ thống Multi-Agent, hệ sinh thái 24 dự án GitHub và Trợ lý AI trực tuyến.
+- [Sản phẩm & Dự án](https://nguyenthanhazt.tech/projects.html): Danh mục đầy đủ phần mềm Windows, Android, Linux, Web và 24 dự án GitHub công khai.
+- [AI Tech Hub](https://nguyenthanhazt.tech/ai-hub.html): Bảng xếp hạng công cụ AI, GitHub Trending và tin tức AI cập nhật mỗi ngày.
+- [Về Nguyễn Thanh](https://nguyenthanhazt.tech/about.html): Hồ sơ năng lực CNTT & AI, quy trình nhận phát triển phần mềm theo yêu cầu.
+- [Mô hình 3D](https://nguyenthanhazt.tech/models-3d.html): Bộ sưu tập 3 không gian AI 3D tương tác trực tiếp trên trình duyệt.
+
+## Sản phẩm nổi bật
+- **MrOffice Pro** ([Web Online](https://office.nguyenthanhazt.tech/) · [Tải về](https://nguyenthanhazt.tech/mroffice/)): Bộ văn phòng Việt 5-trong-1 chuẩn NĐ 30, PDF Pro ký số USB Token, Image Studio & Bảng tính.
+- **J.A.R.V.I.S. 3D Hologram** ([Demo](https://nguyenthanhazt.tech/jarvis/)): Trợ lý AI điều khiển Windows bằng giọng nói tiếng Việt và Screen-Vision.
+- **MRT SOFT HUB 3D** ([Demo](https://nguyenthanhazt.tech/mrt-soft-hub/)): Văn phòng 3D với 19 AI Agents tự phân tích, thiết kế và biên dịch phần mềm đa nền tảng.
+- **XBrowser Turbo** ([GitHub](https://github.com/nguyenthanhmrt/XBrowser-Releases)): Trình duyệt ẩn danh 4K HDR, AdBlock v2.0, hỗ trợ tiện ích Chrome & Kho Ẩn PIN.
+- **OmniSuite Pro** ([GitHub](https://github.com/nguyenthanhmrt/OmniSuitePro)): Bộ văn phòng & tiện ích Android tất-cả-trong-một.
+- **SkillHub** ([GitHub](https://github.com/nguyenthanhmrt/SkillHub)): Kho tra cứu 10.000+ Agent Skills chuẩn SKILL.md.
+- **Mrcut** ([GitHub](https://github.com/nguyenthanhmrt/Mrcut)): Trình dựng video Android 120Hz tích hợp VieNeu AI & Auto-Sub Whisper/Gemini.
+- **CLEAN PRO** ([GitHub](https://github.com/nguyenthanhmrt/clean-pro)): Công cụ dọn rác Windows & đo tốc độ Wi-Fi viết bằng Rust (Tauri v2).
+- **Liquid Glass Dynamic Island** ([Trang giới thiệu](https://nguyenthanhmrt.github.io/liquid-glass-dynamic-island/)): Dynamic Island kính lỏng cho Windows tích hợp Gemini AI.
+
+## Liên hệ
+- GitHub: https://github.com/nguyenthanhmrt
+- Zalo: https://zalo.me/0918499779
+- WhatsApp: https://wa.me/84945195552
