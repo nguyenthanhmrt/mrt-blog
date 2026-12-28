@@ -1,0 +1,243 @@
+[
+  {
+    "id": "mroffice",
+    "name": "MrOffice Pro",
+    "cat": "windows",
+    "badge": "Windows · Web · Rust",
+    "featured": true,
+    "desc": "Bộ công cụ văn phòng Việt 5-trong-1 (Văn bản NĐ 30, Bảng tính, Trình chiếu, PDF Pro ký số & Image Studio) chạy offline siêu nhẹ và bản Web Online.",
+    "repo": "https://github.com/nguyenthanhmrt/MrOffice",
+    "demo": "https://office.nguyenthanhazt.tech/",
+    "demoLabel": "Mở bản Web"
+  },
+  {
+    "id": "xbrowser",
+    "name": "XBrowser Turbo",
+    "cat": "android",
+    "badge": "Android · Windows",
+    "featured": true,
+    "desc": "Trình duyệt ẩn danh siêu tốc phát video 4K HDR, AdBlock v2.0, zoom tiêu điểm 8x, hỗ trợ tiện ích Chrome và Kho Ẩn bảo mật PIN.",
+    "repo": "https://github.com/nguyenthanhmrt/XBrowser",
+    "demo": "https://github.com/nguyenthanhmrt/XBrowser-Releases",
+    "demoLabel": "Tải APK / EXE"
+  },
+  {
+    "id": "omnisuite",
+    "name": "OmniSuite Pro v2.1",
+    "cat": "android",
+    "badge": "Android · Kotlin",
+    "featured": true,
+    "desc": "Bộ văn phòng Android tất-cả-trong-một: Word/Excel/PPT/MD, PDF Studio, Camera Scanner, Karaoke & EQ, truyền LAN và két sắt AES-256.",
+    "repo": "https://github.com/nguyenthanhmrt/OmniSuitePro"
+  },
+  {
+    "id": "skillhub",
+    "name": "SkillHub",
+    "cat": "ai",
+    "badge": "10,000+ Skills · Kotlin",
+    "featured": true,
+    "desc": "App Android & Web tra cứu hơn 10.000 Agent Skills chuẩn SKILL.md — tìm kiếm thông minh, dịch nhanh ML Kit và đồng bộ trợ lý AI.",
+    "repo": "https://github.com/nguyenthanhmrt/SkillHub"
+  },
+  {
+    "id": "mrcut",
+    "name": "Mrcut Video Editor",
+    "cat": "android",
+    "badge": "Android · 120Hz",
+    "featured": true,
+    "desc": "Trình dựng video phong cách CapCut tích hợp giọng đọc VieNeu AI, tự động tạo phụ đề Whisper/Gemini, Karaoke và giao diện mượt 120Hz.",
+    "repo": "https://github.com/nguyenthanhmrt/Mrcut"
+  },
+  {
+    "id": "clean-pro",
+    "name": "CLEAN PRO v4.1",
+    "cat": "windows",
+    "badge": "Windows · Rust/Tauri",
+    "featured": true,
+    "desc": "Công cụ dọn rác Windows, gỡ cài đặt sạch, dọn trình duyệt và đo tốc độ Wi-Fi hiệu năng cao viết bằng Rust (Tauri v2).",
+    "repo": "https://github.com/nguyenthanhmrt/clean-pro"
+  },
+  {
+    "id": "liquid-glass-island",
+    "name": "Liquid Glass Dynamic Island",
+    "cat": "windows",
+    "badge": "Windows · Glass UI",
+    "featured": true,
+    "desc": "Dynamic Island kính lỏng cho Windows — thông báo kiểu macOS, lời bài hát trực tiếp, sóng nhạc Taskbar và tích hợp Gemini AI.",
+    "repo": "https://github.com/nguyenthanhmrt/liquid-glass-dynamic-island",
+    "demo": "https://nguyenthanhmrt.github.io/liquid-glass-dynamic-island/",
+    "demoLabel": "Xem trang giới thiệu"
+  },
+  {
+    "id": "camau-satellite",
+    "name": "Cà Mau Satellite 2D/3D",
+    "cat": "web",
+    "badge": "Web · GIS 2D/3D",
+    "featured": true,
+    "desc": "Bản đồ toàn cảnh TP. Cà Mau từ vệ tinh 2D/3D, radar mưa trực tiếp, đo diện tích/khoảng cách và so sánh rèm thời gian.",
+    "repo": "https://github.com/nguyenthanhmrt/camau-satellite"
+  },
+  {
+    "id": "mrt-soft-hub",
+    "name": "MRT SOFT HUB 3D",
+    "cat": "ai",
+    "badge": "19 AI Agents · Three.js",
+    "featured": false,
+    "desc": "Phòng Điều Hành Công Ty Phần Mềm 3D với 19 AI Agents, giọng nói CIT Voice và Xưởng Build Thật đa nền tảng.",
+    "repo": "https://github.com/nguyenthanhmrt/mrt-soft-hub",
+    "demo": "https://nguyenthanhazt.tech/mrt-soft-hub/",
+    "demoLabel": "Mở Demo 3D"
+  },
+  {
+    "id": "3d-ai-agent-office",
+    "name": "3D AI Agent Office",
+    "cat": "ai",
+    "badge": "Three.js · TypeScript",
+    "featured": false,
+    "desc": "Văn phòng AI 3D Isometric điều phối đa tác tử (Multi-Agent Dashboard), Local CLI Hooks và cổng kiểm duyệt QA B1–B9.",
+    "repo": "https://github.com/nguyenthanhmrt/3d-ai-agent-office",
+    "demo": "https://nguyenthanhazt.tech/agent-office/",
+    "demoLabel": "Mở Agent Office"
+  },
+  {
+    "id": "3d-ai-engineering-hub",
+    "name": "3D AI Engineering Hub v4",
+    "cat": "ai",
+    "badge": "3D · 8-Agent SDLC",
+    "featured": false,
+    "desc": "Phòng Kỹ Thuật Phần Mềm 3D tương tác với quy trình 8-Agent SDLC và hiệu ứng Satellite Zoom.",
+    "repo": "https://github.com/nguyenthanhmrt/3d-ai-engineering-hub",
+    "demo": "https://nguyenthanhmrt.github.io/3d-ai-engineering-hub/",
+    "demoLabel": "Mở Demo"
+  },
+  {
+    "id": "voiceai-assistant-ultra",
+    "name": "VoiceAI Assistant Ultra",
+    "cat": "ai",
+    "badge": "Windows · Tauri v2",
+    "featured": false,
+    "desc": "Trợ lý ảo điều khiển máy tính Windows bằng giọng nói tiếng Việt xây dựng trên Tauri v2 + React + Google Gemini.",
+    "repo": "https://github.com/nguyenthanhmrt/voiceai-assistant-ultra",
+    "demo": "https://nguyenthanhmrt.github.io/voiceai-assistant-ultra/",
+    "demoLabel": "Xem giới thiệu"
+  },
+  {
+    "id": "mrt-chat",
+    "name": "MRT Chat",
+    "cat": "ai",
+    "badge": "Web · Multi-Model AI",
+    "featured": false,
+    "desc": "Trợ lý AI phong cách Gemini Pro hỗ trợ đa mô hình, tự động chuyển đổi khi hết hạn mức và bảng quản trị Admin.",
+    "repo": "https://github.com/nguyenthanhmrt/mrt-chat"
+  },
+  {
+    "id": "cit-voice-clone",
+    "name": "CIT Voice Clone",
+    "cat": "ai",
+    "badge": "Python · 48kHz TTS",
+    "featured": false,
+    "desc": "Công cụ nhân bản giọng nói tiếng Việt & TTS 48kHz Offline/Cloud (VieNeu-TTS v3 Turbo) kết nối với MRT SOFT HUB.",
+    "repo": "https://github.com/nguyenthanhmrt/cit-voice-clone"
+  },
+  {
+    "id": "kho-repo",
+    "name": "Kho Repo AI (774 Repos)",
+    "cat": "ai",
+    "badge": "Web · Open Source",
+    "featured": false,
+    "desc": "Kho tổng hợp 774 repository GitHub mã nguồn mở AI chọn lọc, phân loại rõ ràng giúp lập trình viên tìm nhanh.",
+    "repo": "https://github.com/nguyenthanhmrt/kho-repo"
+  },
+  {
+    "id": "mrt-lives-studio",
+    "name": "MRT LIVES STUDIO",
+    "cat": "windows",
+    "badge": "Windows · Audio/DJ",
+    "featured": false,
+    "desc": "Phòng thu & giải trí: Karaoke, Vang Số, Auto-Tune, DJ Pro Deck 2026 và kết nối Micro không dây từ điện thoại Android.",
+    "repo": "https://github.com/nguyenthanhmrt/mrt-lives-studio"
+  },
+  {
+    "id": "wifi-on-air",
+    "name": "WiFi On Air",
+    "cat": "windows",
+    "badge": "Windows 11 · Mirroring",
+    "featured": false,
+    "desc": "Chiếu màn hình không dây từ điện thoại Android, Android TV và iPhone lên máy tính Windows 11 độ trễ thấp.",
+    "repo": "https://github.com/nguyenthanhmrt/wifi-on-air"
+  },
+  {
+    "id": "idm",
+    "name": "IDM Rust Downloader",
+    "cat": "windows",
+    "badge": "Windows · Rust",
+    "featured": false,
+    "desc": "Trình tăng tốc tải xuống đa luồng gọn nhẹ viết bằng Rust, tối ưu tốc độ mạng và tiêu thụ RAM cực thấp.",
+    "repo": "https://github.com/nguyenthanhmrt/idm"
+  },
+  {
+    "id": "mrtube",
+    "name": "MrTube Android",
+    "cat": "android",
+    "badge": "Android · APK",
+    "featured": false,
+    "desc": "Ứng dụng xem video Android tối ưu hiệu năng — kênh phát hành APK chính thức từ MRT SYSTEM.",
+    "repo": "https://github.com/nguyenthanhmrt/MrTube"
+  },
+  {
+    "id": "tv-adb-remote",
+    "name": "TV ADB Remote",
+    "cat": "android",
+    "badge": "Android · ADB Wi-Fi",
+    "featured": false,
+    "desc": "Điều khiển Android TV qua Wi-Fi ADB: xem màn hình scrcpy H.264, điều khiển giọng nói tiếng Việt và cài/gỡ APK nhanh.",
+    "repo": "https://github.com/nguyenthanhmrt/TvAdbRemote-Releases"
+  },
+  {
+    "id": "drowsy-guard",
+    "name": "Drowsy Guard",
+    "cat": "android",
+    "badge": "Android · CameraX/ML",
+    "featured": false,
+    "desc": "Ứng dụng phát hiện buồn ngủ khi lái xe thời gian thực bằng CameraX & ML Kit Face Detection (nhắm mắt, gục đầu, PERCLOS).",
+    "repo": "https://github.com/nguyenthanhmrt/drowsy-guard"
+  },
+  {
+    "id": "viet-ai-assistant",
+    "name": "Viet AI Assistant",
+    "cat": "android",
+    "badge": "Android · Kotlin",
+    "featured": false,
+    "desc": "Ứng dụng trợ lý AI di động tối ưu cho tiếng Việt xây dựng thuần Kotlin trên nền tảng Android.",
+    "repo": "https://github.com/nguyenthanhmrt/viet-ai-assistant"
+  },
+  {
+    "id": "tra-cuu-bhyt",
+    "name": "Tra cứu BHYT Việt Nam",
+    "cat": "web",
+    "badge": "Web · Tiện ích VN",
+    "featured": false,
+    "desc": "Trang tra cứu nhanh hạn sử dụng và quyền lợi chế độ mã Bảo hiểm Y tế Việt Nam bằng CCCD, mã thẻ và mã QR.",
+    "repo": "https://github.com/nguyenthanhmrt/tra-cuu-bhyt",
+    "demo": "https://nguyenthanhmrt.github.io/tra-cuu-bhyt/",
+    "demoLabel": "Mở công cụ"
+  },
+  {
+    "id": "mrt-github-portfolio",
+    "name": "MRT GitHub Portfolio",
+    "cat": "web",
+    "badge": "Web · Showcase",
+    "featured": false,
+    "desc": "Trang web tổng hợp 28+ dự án GitHub (cả Public & Private) do Nguyễn Thanh MRT xây dựng.",
+    "repo": "https://github.com/nguyenthanhmrt/mrt-github-portfolio"
+  },
+  {
+    "id": "nguyenthannew-tech",
+    "name": "nguyenthannew.tech",
+    "cat": "web",
+    "badge": "Web · Soft UI",
+    "featured": false,
+    "desc": "Website công nghệ cá nhân và cổng xác thực thiết kế theo phong cách Soft UI / Neumorphism.",
+    "repo": "https://github.com/nguyenthanhmrt/nguyenthannew-tech"
+  }
+]

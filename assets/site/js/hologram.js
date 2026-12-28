@@ -1,4 +1,4 @@
-// Mô hình Hologram 3D thuần canvas (không video, không thư viện) — nhẹ, tự dừng khi ra khỏi màn hình.
+// Mô hình Hologram 3D thuần canvas — tự thích ứng Dark/Light Mode, tự dừng khi ra khỏi màn hình.
 (function () {
   'use strict';
   var cv = document.getElementById('holo');
@@ -7,6 +7,10 @@
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var W = 0, H = 0, visible = true, t = 0;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function isLight() {
+    return document.documentElement.getAttribute('data-theme') === 'light';
+  }
 
   function resize() {
     var r = cv.getBoundingClientRect();
@@ -30,7 +34,6 @@
   F.forEach(function (f) { var a = mid(f[0], f[1]), b = mid(f[1], f[2]), c = mid(f[2], f[0]); F2.push([f[0], a, c], [f[1], b, a], [f[2], c, b], [a, b, c]); });
   var edges = {}; F2.forEach(function (f) { for (var i = 0; i < 3; i++) { var a = f[i], b = f[(i + 1) % 3]; edges[a < b ? a + '_' + b : b + '_' + a] = [a, b]; } });
   var E = Object.keys(edges).map(function (k) { return edges[k]; });
-  var P = []; for (var i = 0; i < 70; i++) { var u = Math.random() * 6.283, v = Math.acos(2 * Math.random() - 1), r = 1.15 + Math.random() * .7; P.push([r * Math.sin(v) * Math.cos(u), r * Math.cos(v), r * Math.sin(v) * Math.sin(u), Math.random()]); }
 
   function rot(p, ax, ay) {
     var x = p[0], y = p[1], z = p[2];
@@ -42,30 +45,55 @@
 
   function frame() {
     ctx.clearRect(0, 0, W, H);
-    var cx = W / 2, cy = H / 2, s = Math.min(W, H) * 0.34, ax = .35 + Math.sin(t * .25) * .08, ay = t * .3;
-    // bóng mờ dưới quả cầu: một đường mảnh, không phát sáng
-    ctx.strokeStyle = 'rgba(238,240,245,.08)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(cx, cy + s * 1.2, s * 1.1, s * .14, 0, 0, 6.283); ctx.stroke();
+    var light = isLight();
+    var cx = W / 2, cy = H / 2, s = Math.min(W, H) * 0.35, ax = .35 + Math.sin(t * .25) * .08, ay = t * .32;
+
+    // ánh sáng lõi nhẹ tinh tế
+    var glow = ctx.createRadialGradient(cx, cy, s * 0.08, cx, cy, s * 1.35);
+    if (light) {
+      glow.addColorStop(0, 'rgba(37,99,235,0.12)');
+      glow.addColorStop(1, 'rgba(37,99,235,0)');
+    } else {
+      glow.addColorStop(0, 'rgba(96,165,250,0.16)');
+      glow.addColorStop(1, 'rgba(96,165,250,0)');
+    }
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // vòng quỹ đạo dưới quả cầu
+    ctx.strokeStyle = light ? 'rgba(15,23,42,.10)' : 'rgba(238,240,245,.10)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(cx, cy + s * 1.18, s * 1.08, s * .14, 0, 0, 6.283); ctx.stroke();
+
     // cạnh
     var R = V.map(function (p) { return rot(p, ax, ay); });
     ctx.lineWidth = 1;
     E.forEach(function (e) {
       var a = R[e[0]], b = R[e[1]], d = (a[2] + b[2]) / 2;
-      ctx.strokeStyle = 'rgba(238,240,245,' + (0.05 + 0.3 * (d + 1) / 2).toFixed(3) + ')';
+      var alpha = (0.06 + 0.34 * (d + 1) / 2).toFixed(3);
+      ctx.strokeStyle = light ? 'rgba(15,23,42,' + alpha + ')' : 'rgba(226,232,248,' + alpha + ')';
       ctx.beginPath(); ctx.moveTo(cx + a[0] * s, cy + a[1] * s); ctx.lineTo(cx + b[0] * s, cy + b[1] * s); ctx.stroke();
     });
+
     // đỉnh
     R.forEach(function (p, i) {
       if (i > 41) return;
-      ctx.fillStyle = p[2] > .55 ? 'rgba(110,168,255,.95)' : 'rgba(238,240,245,' + (0.15 + 0.45 * (p[2] + 1) / 2).toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(cx + p[0] * s, cy + p[1] * s, 1.2 + (p[2] + 1) * .6, 0, 6.283); ctx.fill();
+      if (p[2] > .52) {
+        ctx.fillStyle = light ? 'rgba(37,99,235,.95)' : 'rgba(96,165,250,.95)';
+      } else {
+        var pa = (0.16 + 0.45 * (p[2] + 1) / 2).toFixed(2);
+        ctx.fillStyle = light ? 'rgba(15,23,42,' + pa + ')' : 'rgba(238,240,245,' + pa + ')';
+      }
+      ctx.beginPath(); ctx.arc(cx + p[0] * s, cy + p[1] * s, 1.3 + (p[2] + 1) * .65, 0, 6.283); ctx.fill();
     });
   }
+
   function loop(ts) {
     if (visible && !reduce) { t = ts / 1000; frame(); }
     requestAnimationFrame(loop);
   }
   resize(); window.addEventListener('resize', resize);
+  window.addEventListener('nt:theme', frame);
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(cv);
   if (reduce) { t = 1.2; frame(); } else requestAnimationFrame(loop);
 })();
