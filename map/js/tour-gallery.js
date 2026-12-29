@@ -13,33 +13,207 @@ const GALLERY_DB_NAME = "camau_tour_gallery_v16";
 const GALLERY_STORE = "photos";
 const WIKI_CACHE_KEY = "camau_wiki_photo_cache_v16";
 
-/* Ảnh Wikimedia Commons độ phân giải cao đã kiểm chứng cho các biểu tượng nổi bật */
-export const CURATED_LANDMARK_PHOTOS = {
+/* Kho 37 ảnh thật độ phân giải cao (Wikimedia Commons · Creative Commons) phủ trọn 6 Tour Du lịch Cà Mau mới */
+const W_THUMB = (path) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${path}`;
+const W_RAW = (path) => `https://upload.wikimedia.org/wikipedia/commons/${path}`;
+
+const PHOTO_ENTRIES = {
   hl_dat_mui: {
-    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Tuongdaimuicamau.jpg/640px-Tuongdaimuicamau.jpg",
-    credit: "Wikimedia Commons · Tượng đài Mũi Cà Mau"
+    url: W_THUMB("7/7b/Tuongdaimuicamau.jpg/960px-Tuongdaimuicamau.jpg"),
+    credit: "Wikimedia · Tượng đài Mũi Cà Mau – Cực Nam",
+    extra: [
+      { url: W_THUMB("8/81/Mui_Ca_Mau_005.JPG/960px-Mui_Ca_Mau_005.JPG"), credit: "Wikimedia · Mốc tọa độ Mũi Cà Mau" }
+    ]
   },
   hl_vqg_muicamau: {
-    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Muicamau.jpg/640px-Muicamau.jpg",
-    credit: "Wikimedia Commons · Mũi Cà Mau"
+    url: W_THUMB("1/1a/Muicamau.jpg/960px-Muicamau.jpg"),
+    credit: "Wikimedia · Vườn Quốc gia Mũi Cà Mau",
+    extra: [
+      { url: W_THUMB("1/1c/Mudflats_in_Dat_Mui.jpg/960px-Mudflats_in_Dat_Mui.jpg"), credit: "Wikimedia · Bãi bồi lấn biển Đất Mũi" }
+    ]
   },
   hl_khai_long: {
-    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Sunrise_behind_tree_silhouette_at_Ca_Mau_Cape_on_March_22_2026.jpg/640px-Sunrise_behind_tree_silhouette_at_Ca_Mau_Cape_on_March_22_2026.jpg",
-    credit: "Wikimedia Commons · Bình minh Biển Đông Cà Mau"
+    url: W_THUMB("b/be/Sunrise_behind_tree_silhouette_at_Ca_Mau_Cape_on_March_22_2026.jpg/960px-Sunrise_behind_tree_silhouette_at_Ca_Mau_Cape_on_March_22_2026.jpg"),
+    credit: "Wikimedia · Bình minh Biển Đông Đất Mũi – Khai Long"
+  },
+  hl_nam_can_eco: {
+    url: W_THUMB("0/08/Khach-du-lich-di-xuong-tham-quan-vuong-tom.jpg/960px-Khach-du-lich-di-xuong-tham-quan-vuong-tom.jpg"),
+    credit: "Wikimedia · Đi xuồng xuyên rừng đước & vuông tôm Năm Căn",
+    extra: [
+      { url: W_THUMB("e/e8/Holamngunghiep.jpg/960px-Holamngunghiep.jpg"), credit: "Wikimedia · Sinh thái Lâm ngư trường Cà Mau" }
+    ]
+  },
+  hl_cau_nam_can: {
+    url: W_THUMB("8/8b/Duongbonamcan.jpg/960px-Duongbonamcan.jpg"),
+    credit: "Wikimedia · Tuyến đường Hồ Chí Minh – Năm Căn"
+  },
+  hl_quang_truong_cm: {
+    url: W_THUMB("7/7a/C%C3%A0_Mau_city_center.jpg/960px-C%C3%A0_Mau_city_center.jpg"),
+    credit: "Wikimedia · Trung tâm Đô thị Cà Mau",
+    extra: [
+      { url: W_THUMB("c/c5/Camaucitycentral.jpg/960px-Camaucitycentral.jpg"), credit: "Wikimedia · Phố trung tâm Cà Mau" }
+    ]
   },
   hl_san_bay_cm: {
-    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Camau_Airport1.jpg/640px-Camau_Airport1.jpg",
-    credit: "Wikimedia Commons · Cảng Hàng không Cà Mau"
+    url: W_THUMB("d/d7/Camau_Airport1.JPG/960px-Camau_Airport1.JPG"),
+    credit: "Wikimedia · Cảng Hàng không Cà Mau (CAH)"
   },
-  hl_dien_gio_bl: {
-    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/B%E1%BA%A1c_Li%C3%AAu_windpower_farm.jpg/640px-B%E1%BA%A1c_Li%C3%AAu_windpower_farm.jpg",
-    credit: "Wikimedia Commons · Cánh đồng Điện gió Bạc Liêu"
+  hl_bvdk_cm_hienhuu: {
+    url: W_THUMB("b/be/B%E1%BB%87nh_vi%E1%BB%87n_%C4%91a_khoa_C%C3%A0_Mau.jpg/960px-B%E1%BB%87nh_vi%E1%BB%87n_%C4%91a_khoa_C%C3%A0_Mau.jpg"),
+    credit: "Wikimedia · Bệnh viện Đa khoa Tỉnh Cà Mau"
+  },
+  hl_bvdk_cm_moi: {
+    url: W_THUMB("b/be/B%E1%BB%87nh_vi%E1%BB%87n_%C4%91a_khoa_C%C3%A0_Mau.jpg/960px-B%E1%BB%87nh_vi%E1%BB%87n_%C4%91a_khoa_C%C3%A0_Mau.jpg"),
+    credit: "Wikimedia · Y tế tuyến tỉnh Cà Mau"
+  },
+  hl_cau_ganh_hao_cm: {
+    url: W_THUMB("5/50/S%C3%B4ng_G%C3%A0nh_H%C3%A0o.jpg/960px-S%C3%B4ng_G%C3%A0nh_H%C3%A0o.jpg"),
+    credit: "Wikimedia · Sông Gành Hào trung tâm Cà Mau"
+  },
+  hl_cho_cm: {
+    url: W_THUMB("3/35/Embankment_-_b%E1%BB%9D_k%C3%A8_-_C%C3%A0_Mau_%28Vietnam%29.jpg/960px-Embankment_-_b%E1%BB%9D_k%C3%A8_-_C%C3%A0_Mau_%28Vietnam%29.jpg"),
+    credit: "Wikimedia · Bờ kè & Chợ trung tâm Cà Mau",
+    extra: [
+      { url: W_THUMB("c/ce/Ch%E1%BB%A3_ven_k%C3%AAnh%2C_C%C3%A0_Mau.jpg/960px-Ch%E1%BB%A3_ven_k%C3%AAnh%2C_C%C3%A0_Mau.jpg"), credit: "Wikimedia · Chợ ven kênh Cà Mau" }
+    ]
+  },
+  hl_vuon_chim_cm: {
+    url: W_THUMB("d/d9/CamauBirdPark1.jpg/960px-CamauBirdPark1.jpg"),
+    credit: "Wikimedia · Vườn Chim Cà Mau – Lâm Viên 19/5",
+    extra: [
+      { url: W_THUMB("3/3e/Temple_of_Ho_Chi_Minh%2C_Ca_Mau_province_20190710.jpg/960px-Temple_of_Ho_Chi_Minh%2C_Ca_Mau_province_20190710.jpg"), credit: "Wikimedia · Khu Tưởng niệm Chủ tịch Hồ Chí Minh" }
+    ]
+  },
+  hl_monivongsa: {
+    url: W_THUMB("7/7e/Ch%C3%B9a_Kosthum_B%E1%BA%A1c_Li%C3%AAu.jpg/960px-Ch%C3%B9a_Kosthum_B%E1%BA%A1c_Li%C3%AAu.jpg"),
+    credit: "Wikimedia · Kiến trúc Chùa Khmer Nam Bộ"
+  },
+  hl_chua_ba_cm: {
+    url: W_THUMB("c/c9/Ch%C3%B9a_Bang.jpg/960px-Ch%C3%B9a_Bang.jpg"),
+    credit: "Wikimedia · Chùa cổ Cà Mau"
+  },
+  hl_chua_phat_to: {
+    url: W_THUMB("c/c9/Ch%C3%B9a_Bang.jpg/960px-Ch%C3%B9a_Bang.jpg"),
+    credit: "Wikimedia · Cổ tự trung tâm Cà Mau"
+  },
+  hl_u_minh_ha: {
+    url: W_THUMB("3/3a/Lauquansat.jpg/960px-Lauquansat.jpg"),
+    credit: "Wikimedia · Đài quan sát rừng tràm U Minh Hạ"
+  },
+  hl_song_trem: {
+    url: W_THUMB("e/e8/S%C3%B4ng_Tr%E1%BA%B9m%2C_%C4%91o%E1%BA%A1n_qua_Th%E1%BB%9Bi_B%C3%ACnh%2C_C%C3%A0_Mau.JPG/960px-S%C3%B4ng_Tr%E1%BA%B9m%2C_%C4%91o%E1%BA%A1n_qua_Th%E1%BB%9Bi_B%C3%ACnh%2C_C%C3%A0_Mau.JPG"),
+    credit: "Wikimedia · Sông Trẹm – Miền sông nước U Minh"
+  },
+  hl_hon_da_bac: {
+    url: W_THUMB("e/e0/C%E1%BA%A7u_b%C3%AA_t%C3%B4ng_%E1%BB%9F_H%C3%B2n_%C4%90%C3%A1_B%E1%BA%A1c.jpg/960px-C%E1%BA%A7u_b%C3%AA_t%C3%B4ng_%E1%BB%9F_H%C3%B2n_%C4%90%C3%A1_B%E1%BA%A1c.jpg"),
+    credit: "Wikimedia · Cầu ra đảo Hòn Đá Bạc (Biển Tây)",
+    extra: [
+      { url: W_THUMB("2/2d/DabacIsletCamau.jpg/960px-DabacIsletCamau.jpg"), credit: "Wikimedia · Toàn cảnh cụm đảo Hòn Đá Bạc" }
+    ]
+  },
+  hl_song_doc: {
+    url: W_THUMB("8/89/S%C3%B4ng_%C4%90%E1%BB%91c.jpg/960px-S%C3%B4ng_%C4%90%E1%BB%91c.jpg"),
+    credit: "Wikimedia · Cửa biển & Đô thị biển Sông Đốc"
+  },
+  hl_dam_thi_tuong: {
+    url: W_THUMB("1/1c/Mudflats_in_Dat_Mui.jpg/960px-Mudflats_in_Dat_Mui.jpg"),
+    credit: "Wikimedia · Cảnh quan đầm phá – sông nước Cà Mau"
+  },
+  hl_cau_ganh_hao_bien: {
+    url: W_RAW("1/1f/M%E1%BB%99t_g%C3%B3c_c%E1%BB%ADa_bi%E1%BB%83n_G%C3%A0nh_H%C3%A0o%2C_B%E1%BA%A1c_Li%C3%AAu.jpg"),
+    credit: "Wikimedia · Cửa biển Gành Hào (Biển Đông)"
+  },
+  hl_dien_gio_dong_hai: {
+    url: W_THUMB("4/47/B%E1%BA%A1c_Li%C3%AAu_windpower_farm.jpg/960px-B%E1%BA%A1c_Li%C3%AAu_windpower_farm.jpg"),
+    credit: "Wikimedia · Điện gió ven biển Đông"
+  },
+  hl_quang_truong_bl: {
+    url: W_THUMB("6/6f/Nh%C3%A0_h%C3%A1t_Cao_V%C4%83n_L%E1%BA%A7u_1_B%E1%BA%A1c_Li%C3%AAu.jpg/960px-Nh%C3%A0_h%C3%A1t_Cao_V%C4%83n_L%E1%BA%A7u_1_B%E1%BA%A1c_Li%C3%AAu.jpg"),
+    credit: "Wikimedia · Nhà hát Cao Văn Lầu (3 Nón Lá)",
+    extra: [
+      { url: W_THUMB("4/4c/Bi%E1%BB%83u_t%C6%B0%E1%BB%A3ng_c%C3%A2y_%C4%91%E1%BB%9Dn_k%C3%ACm_3_B%E1%BA%A1c_Li%C3%AAu.jpg/960px-Bi%E1%BB%83u_t%C6%B0%E1%BB%A3ng_c%C3%A2y_%C4%91%E1%BB%9Dn_k%C3%ACm_3_B%E1%BA%A1c_Li%C3%AAu.jpg"), credit: "Wikimedia · Biểu tượng Cây Đờn Kìm Quảng trường Hùng Vương" },
+      { url: W_RAW("9/98/Qu%E1%BA%A3ng_tr%C6%B0%E1%BB%9Dng_H%C3%B9ng_V%C6%B0%C6%A1ng_B%E1%BA%A1c_Li%C3%AAu_2.jpg"), credit: "Wikimedia · Toàn cảnh Quảng trường Hùng Vương" }
+    ]
+  },
+  hl_cong_tu_bl: {
+    url: W_THUMB("c/c8/Ksctbl.jpg/960px-Ksctbl.jpg"),
+    credit: "Wikimedia · Khu Di tích Nhà Công tử Bạc Liêu"
   },
   hl_khu_luu_niem_cvl: {
-    url: "https://thumb.wikimedia.org/wikipedia/vi/thumb/5/55/CaoVanLau.JPG/480px-CaoVanLau.JPG",
-    credit: "Wikipedia · Nhạc sĩ Cao Văn Lầu"
+    url: W_THUMB("5/56/Khu_l%C6%B0u_ni%E1%BB%87m_%C4%90%E1%BB%9Dn_ca_t%C3%A0i_t%E1%BB%AD_Nam_B%E1%BB%99.jpg/960px-Khu_l%C6%B0u_ni%E1%BB%87m_%C4%90%E1%BB%9Dn_ca_t%C3%A0i_t%E1%BB%AD_Nam_B%E1%BB%99.jpg"),
+    credit: "Wikimedia · Khu Lưu niệm Đờn ca Tài tử & Nhạc sĩ Cao Văn Lầu"
+  },
+  hl_dien_gio_bl: {
+    url: W_THUMB("4/47/B%E1%BA%A1c_Li%C3%AAu_windpower_farm.jpg/960px-B%E1%BA%A1c_Li%C3%AAu_windpower_farm.jpg"),
+    credit: "Wikimedia · Cánh đồng Điện gió Bạc Liêu (62 tuabin biển)"
+  },
+  hl_dien_gio_hoa_binh: {
+    url: W_THUMB("4/47/B%E1%BA%A1c_Li%C3%AAu_windpower_farm.jpg/960px-B%E1%BA%A1c_Li%C3%AAu_windpower_farm.jpg"),
+    credit: "Wikimedia · Tổ hợp Điện gió ven biển Hòa Bình"
+  },
+  hl_me_nam_hai: {
+    url: W_THUMB("6/67/Qu%C3%A1n_%C3%82m_Ph%E1%BA%ADt_%C4%90%C3%A0i%2C_TP._B%E1%BA%A1c_Li%C3%AAu%2C_B%E1%BA%A1c_Li%C3%AAu.jpg/960px-Qu%C3%A1n_%C3%82m_Ph%E1%BA%ADt_%C4%90%C3%A0i%2C_TP._B%E1%BA%A1c_Li%C3%AAu%2C_B%E1%BA%A1c_Li%C3%AAu.jpg"),
+    credit: "Wikimedia · Quán Âm Phật Đài – Mẹ Nam Hải"
+  },
+  hl_nha_mat: {
+    url: W_THUMB("f/f8/Nh%C3%A0_M%C3%A1t_1%2C_TP._B%E1%BA%A1c_Li%C3%AAu%2C_B%E1%BA%A1c_Li%C3%AAu.jpg/960px-Nh%C3%A0_M%C3%A1t_1%2C_TP._B%E1%BA%A1c_Li%C3%AAu%2C_B%E1%BA%A1c_Li%C3%AAu.jpg"),
+    credit: "Wikimedia · Khu Du lịch Nhà Mát ven biển"
+  },
+  hl_vuon_chim_bl: {
+    url: W_THUMB("d/d9/CamauBirdPark1.jpg/960px-CamauBirdPark1.jpg"),
+    credit: "Wikimedia · Sinh thái Vườn Chim bán đảo Cà Mau"
+  },
+  hl_chua_xiem_can: {
+    url: W_THUMB("7/7e/Ch%C3%B9a_Kosthum_B%E1%BA%A1c_Li%C3%AAu.jpg/960px-Ch%C3%B9a_Kosthum_B%E1%BA%A1c_Li%C3%AAu.jpg"),
+    credit: "Wikimedia · Kiến trúc Chùa Khmer cổ kính phía Đông"
+  },
+  hl_chua_ghositaram: {
+    url: W_THUMB("7/7e/Ch%C3%B9a_Kosthum_B%E1%BA%A1c_Li%C3%AAu.jpg/960px-Ch%C3%B9a_Kosthum_B%E1%BA%A1c_Li%C3%AAu.jpg"),
+    credit: "Wikimedia · Chùa Khmer truyền thống"
+  },
+  hl_den_bac_chau_thoi: {
+    url: W_THUMB("8/81/C%E1%BB%95ng_v%C3%A0o_%C4%90%E1%BB%81n_th%E1%BB%9D_B%C3%A1c_H%E1%BB%93_thu%E1%BB%99c_x%C3%A3_Ch%C3%A2u_Th%E1%BB%9Bi%2C_huy%E1%BB%87n_V%C4%A9nh_L%E1%BB%A3i%2C_B%E1%BA%A1c_Li%C3%AAu.jpg/960px-C%E1%BB%95ng_v%C3%A0o_%C4%90%E1%BB%81n_th%E1%BB%9D_B%C3%A1c_H%E1%BB%93_thu%E1%BB%99c_x%C3%A3_Ch%C3%A2u_Th%E1%BB%9Bi%2C_huy%E1%BB%87n_V%C4%A9nh_L%E1%BB%A3i%2C_B%E1%BA%A1c_Li%C3%AAu.jpg"),
+    credit: "Wikimedia · Di tích Quốc gia Đền thờ Bác Hồ Châu Thới"
+  },
+  hl_thap_vinh_hung: {
+    url: W_RAW("1/1b/Vinh_Hung_tower%2C_Vinh_Loi%2C_Bac_Lieu.jpg"),
+    credit: "Wikimedia · Di tích Quốc gia Đặc biệt Tháp cổ Vĩnh Hưng"
+  },
+  hl_nha_tho_tac_say: {
+    url: W_THUMB("3/3e/Nh%C3%A0_th%E1%BB%9D_T%E1%BA%AFc_S%E1%BA%ADy.jpg/960px-Nh%C3%A0_th%E1%BB%9D_T%E1%BA%AFc_S%E1%BA%ADy.jpg"),
+    credit: "Wikimedia · Trung tâm Hành hương Nhà thờ Tắc Sậy",
+    extra: [
+      { url: W_THUMB("7/75/C%E1%BB%95ng_v%C3%A0o_nh%C3%A0_th%E1%BB%9D_T%E1%BA%AFc_S%E1%BA%ADy.jpg/960px-C%E1%BB%95ng_v%C3%A0o_nh%C3%A0_th%E1%BB%9D_T%E1%BA%AFc_S%E1%BA%ADy.jpg"), credit: "Wikimedia · Cổng vào Nhà thờ Tắc Sậy" }
+    ]
   }
 };
+
+/* Ánh xạ đồng bộ cho toàn bộ thanh Địa danh nổi bật ở đáy bản đồ (LANDMARKS) */
+export const CURATED_LANDMARK_PHOTOS = {
+  ...PHOTO_ENTRIES,
+  overview: PHOTO_ENTRIES.hl_quang_truong_cm,
+  "ganh-hao": PHOTO_ENTRIES.hl_cau_ganh_hao_cm,
+  "cho-camau": PHOTO_ENTRIES.hl_cho_cm,
+  airport: PHOTO_ENTRIES.hl_san_bay_cm,
+  "hung-vuong": PHOTO_ENTRIES.hl_quang_truong_cm,
+  "vuon-chim": PHOTO_ENTRIES.hl_vuon_chim_cm,
+  monivongsa: PHOTO_ENTRIES.hl_monivongsa,
+  "chua-ba": PHOTO_ENTRIES.hl_chua_ba_cm,
+  hospital: PHOTO_ENTRIES.hl_bvdk_cm_hienhuu,
+  "u-minh-ha": PHOTO_ENTRIES.hl_u_minh_ha,
+  "dat-mui": PHOTO_ENTRIES.hl_dat_mui,
+  "bac-lieu-sq": PHOTO_ENTRIES.hl_quang_truong_bl,
+  "cong-tu-bl": PHOTO_ENTRIES.hl_cong_tu_bl,
+  "dien-gio-bl": PHOTO_ENTRIES.hl_dien_gio_bl
+};
+
+export function getCuratedPhotosForPlace(place) {
+  if (!place) return [];
+  const ref = place.refId || place.id;
+  const entry = ref ? CURATED_LANDMARK_PHOTOS[ref] : null;
+  if (!entry) return [];
+  return [{ url: entry.url, credit: entry.credit }, ...(entry.extra || [])];
+}
 
 /* Ánh xạ tên bài Wikipedia Tiếng Việt để tải bổ sung ảnh/tóm tắt khi người dùng xem chi tiết */
 const WIKI_TITLE_MAP = {

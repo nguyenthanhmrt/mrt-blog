@@ -118,12 +118,13 @@ import {
   fetchWikiLandmarkMedia,
   generateTourPosterDataUrl,
   getAllTourPhotos,
+  getCuratedPhotosForPlace,
   getPlaceCoverPhoto,
   importPhotosBackupJson,
   makePlacePhotoKey,
   processTourPhotoFile,
   saveTourPhotoRecord
-} from "./tour-gallery.js?v=160";
+} from "./tour-gallery.js?v=161";
 import {
   fetchTrafficReport,
   formatCompactCount,
@@ -6563,10 +6564,24 @@ function openPlaceCinema(place) {
       lat: p.lat,
       lng: p.lng
     }));
-  const cov = getPlaceCoverPhoto(place, []);
-  const items = [
-    ...userPics,
-    {
+  const curatedList = getCuratedPhotosForPlace(place);
+  const items = [...userPics];
+  if (curatedList.length) {
+    curatedList.forEach((cp, idx) => {
+      items.push({
+        id: `cov_${pKey}_${idx}`,
+        isUser: false,
+        url: cp.url,
+        title: place.shortName || place.name,
+        sub: `${place.ward || findMergedUnitAt(place.lat, place.lng)?.name || "Tỉnh Cà Mau"}${place.desc ? ` · ${place.desc.slice(0, 90)}` : ""}`,
+        sourceLabel: cp.credit || "🌍 Ảnh địa danh",
+        lat: place.lat,
+        lng: place.lng
+      });
+    });
+  } else {
+    const cov = getPlaceCoverPhoto(place, []);
+    items.push({
       id: `cov_${pKey}`,
       isUser: false,
       url: cov.url,
@@ -6575,10 +6590,10 @@ function openPlaceCinema(place) {
       sourceLabel: cov.credit || "🌍 Ảnh địa danh",
       lat: place.lat,
       lng: place.lng
-    }
-  ];
-  // Thêm ảnh vệ tinh HD góc nhìn trên cao làm slide bổ sung nếu ảnh chính là Wikimedia
-  if (cov.source !== "satellite") {
+    });
+  }
+  // Thêm ảnh vệ tinh HD góc nhìn trên cao làm slide bổ sung nếu ảnh chính là ảnh thật
+  if (curatedList.length) {
     items.push({
       id: `sat_${pKey}`,
       isUser: false,
@@ -6612,17 +6627,33 @@ function openTourAlbumCinema(tour, autoSlide = false) {
       });
     });
   stops.forEach((st, i) => {
-    const cov = getPlaceCoverPhoto(st, []);
-    items.push({
-      id: `alb_${i}_${st.id}`,
-      isUser: false,
-      url: cov.url,
-      title: `${i + 1}. ${st.shortName || st.name}`,
-      sub: `${st.ward || "Tỉnh Cà Mau"}${st.note ? ` · ${st.note}` : ""}`,
-      sourceLabel: cov.credit || "🌍 Ảnh địa danh",
-      lat: st.lat,
-      lng: st.lng
-    });
+    const curatedList = getCuratedPhotosForPlace(st);
+    if (curatedList.length) {
+      curatedList.forEach((cp, j) => {
+        items.push({
+          id: `alb_${i}_${j}_${st.id}`,
+          isUser: false,
+          url: cp.url,
+          title: `${i + 1}. ${st.shortName || st.name}`,
+          sub: `${st.ward || "Tỉnh Cà Mau"}${st.note ? ` · ${st.note}` : ""}`,
+          sourceLabel: cp.credit || "🌍 Ảnh địa danh",
+          lat: st.lat,
+          lng: st.lng
+        });
+      });
+    } else {
+      const cov = getPlaceCoverPhoto(st, []);
+      items.push({
+        id: `alb_${i}_${st.id}`,
+        isUser: false,
+        url: cov.url,
+        title: `${i + 1}. ${st.shortName || st.name}`,
+        sub: `${st.ward || "Tỉnh Cà Mau"}${st.note ? ` · ${st.note}` : ""}`,
+        sourceLabel: cov.credit || "🌍 Ảnh địa danh",
+        lat: st.lat,
+        lng: st.lng
+      });
+    }
   });
   if (!items.length) {
     showToast("Chưa có ảnh nào trong Tour này");
