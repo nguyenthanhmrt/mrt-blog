@@ -1,0 +1,31 @@
+{
+  "name": "Cà Mau Satellite Pro v14 — Bay Giả Lập Độ Cao 3D, Xem Phố & 64 Xã/Phường Cà Mau",
+  "short_name": "Cà Mau Map",
+  "description": "Bay giả lập độ cao 3D nhìn từ trên xuống (80m–15km), Xem Phố 360° trực tiếp 1 chạm, Định vị GPS live, 64 Xã/Phường đậm màu & Du lịch/Công trình lớn gần đây.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070d17",
+  "theme_color": "#070d17",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
