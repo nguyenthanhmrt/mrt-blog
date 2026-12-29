@@ -1,5 +1,6 @@
-const CACHE_NAME = "camau-sat-v164";
+const CACHE_NAME = "camau-sat-v165";
 const TILE_CACHE_NAME = "camau-sat-tiles-v6";
+const AUDIO_CACHE_NAME = "camau-sat-audio-v165";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -38,7 +39,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== TILE_CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== CACHE_NAME && k !== TILE_CACHE_NAME && k !== AUDIO_CACHE_NAME)
+          .map((k) => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
@@ -57,6 +62,25 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.origin !== self.location.origin) return;
+
+  // Cache-First cho gói âm thanh Giọng Nữ Miền Tây tích hợp (audio/guide/*.mp3)
+  // Giúp phát tức thì 0ms và chạy offline 100% sau lần nghe đầu tiên
+  if (url.pathname.includes("/audio/guide/") && url.pathname.endsWith(".mp3")) {
+    event.respondWith(
+      caches.open(AUDIO_CACHE_NAME).then((cache) =>
+        cache.match(req).then((hit) => {
+          if (hit) return hit;
+          return fetch(req).then((res) => {
+            if (res && res.status === 200) {
+              cache.put(req, res.clone());
+            }
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(req, { cache: "no-cache" })

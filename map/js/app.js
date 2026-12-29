@@ -69,20 +69,21 @@ import {
   buildTourCompleteGuideScript,
   computeEtaString,
   computeHeadingDeg,
-  describeVietnameseVoice,
   fetchTurnByTurnRoutes,
   formatNavDist,
   formatNavDuration,
-  getPreferredTourVoiceName,
-  getVietnameseVoices,
+  getGuideVoiceSummary,
+  getTourVoiceRate,
   minDistanceToRouteMeters,
+  preloadTourStopAudio,
   releaseNavWakeLock,
   requestNavWakeLock,
-  setPreferredTourVoiceName,
+  setTourVoiceRate,
   speakTourGuide,
   speakVi,
-  stopTourSpeech
-} from "./navigation.js?v=164";
+  stopTourSpeech,
+  unlockGuideAudio
+} from "./navigation.js?v=165";
 import {
   MERGED_UNITS_64,
   MERGED_WARDS,
@@ -4524,21 +4525,19 @@ async function shareTourObject(tour) {
 
 function populateTourVoiceSelector() {
   if (!el.tourVoiceSelect) return;
-  const saved = getPreferredTourVoiceName();
-  const voices = getVietnameseVoices();
-  const curVal = el.tourVoiceSelect.value || saved;
-  el.tourVoiceSelect.innerHTML = `<option value="">🌸 Tự động — HDV Nữ Miền Tây (khuyên dùng)</option>`;
-  voices.forEach((v) => {
-    const opt = document.createElement("option");
-    opt.value = v.name;
-    opt.textContent = describeVietnameseVoice(v);
-    el.tourVoiceSelect.appendChild(opt);
-  });
-  if (curVal && voices.some((v) => v.name === curVal)) {
-    el.tourVoiceSelect.value = curVal;
-  } else {
-    el.tourVoiceSelect.value = "";
-  }
+  const savedRate = getTourVoiceRate();
+  const presets = [
+    { val: "1.0", label: "🔒 Nữ Miền Tây chuẩn · 1.0x (Tích hợp mọi máy)" },
+    { val: "0.94", label: "🔒 Nữ Miền Tây dịu dàng · 0.94x (Tích hợp)" },
+    { val: "1.08", label: "🔒 Nữ Miền Tây nhanh nhẹn · 1.08x (Tích hợp)" }
+  ];
+  el.tourVoiceSelect.innerHTML = presets
+    .map((p) => `<option value="${p.val}">${p.label}</option>`)
+    .join("");
+  const bestMatch = presets.reduce((best, p) =>
+    Math.abs(parseFloat(p.val) - savedRate) < Math.abs(parseFloat(best.val) - savedRate) ? p : best
+  , presets[0]);
+  el.tourVoiceSelect.value = bestMatch.val;
 }
 
 function setTourSpeakingUi(speaking, scriptText = "") {
@@ -4607,7 +4606,7 @@ function openTourCompleteModal(finishedTour) {
   el.tourCompleteModal.classList.remove("hidden");
   if (state.tourVoiceEnabled) {
     const closing = buildTourCompleteGuideScript(tour.name, stopCnt);
-    speakTourGuide(closing, { voiceName: getPreferredTourVoiceName() });
+    speakTourGuide(closing, { tourPhase: "complete" });
   }
 }
 
@@ -4622,6 +4621,7 @@ function finishTourAndAskNext() {
 }
 
 function startTour(customTour = null) {
+  unlockGuideAudio();
   if (state.measureActive) toggleMeasure(false);
   closePanels();
   closeStreetView();
@@ -4685,15 +4685,23 @@ function runTourStep(explicitIdx = null) {
 
   if (state.tourVoiceEnabled) {
     const speech = buildSouthernTourNarration(stop, idx, stops.length, state.tourDraft?.name || "");
+    const tourPhase = idx === 0 ? "start" : (idx === stops.length - 1 && stops.length > 1 ? "end" : "mid");
     setTourSpeakingUi(true, speech);
-    // An toàn tối đa 28s nếu trình duyệt không trả sự kiện onend
+    // Preload sẵn âm thanh trạm kế tiếp để chuyển trạm tức thì không độ trễ
+    if (idx + 1 < stops.length) {
+      preloadTourStopAudio(stops[idx + 1], idx + 1, stops.length);
+    }
+    // An toàn tối đa 32s nếu mạng chập chờn hoặc trình duyệt chặn sự kiện onended
     const speechSafetyTimer = setTimeout(() => {
       speechDone = true;
       setTourSpeakingUi(false, speech);
       tryAdvanceNext();
-    }, 28000);
+    }, 32000);
     speakTourGuide(speech, {
-      voiceName: getPreferredTourVoiceName(),
+      place: stop,
+      tourPhase,
+      stopIndex: idx,
+      onBlocked: () => showToast("🔊 Chạm nút HDV Miền Tây hoặc 🔁 để bật tiếng trên trình duyệt này"),
       onEnd: () => {
         clearTimeout(speechSafetyTimer);
         speechDone = true;
@@ -5519,7 +5527,7 @@ function enterLiveNavUi(firstRoute) {
   el.navLiveFooter.classList.remove("hidden");
   const st0 = firstRoute.steps[0];
   updateLiveNavHud(0, st0 ? st0.distance : firstRoute.distanceMeters, firstRoute.distanceMeters, firstRoute.durationSec, 0);
-  if (st0) speakVi(`${st0.text}. Quãng đường ${formatNavDist(firstRoute.distanceMeters)}`, state.navVoiceOn);
+  if (st0) speakVi(`${st0.text}. Quãng đường ${formatNavDist(firstRoute.distanceMeters)}`, state.navVoiceOn, 2600, { maneuver: st0 });
 }
 
 function placeOrMoveNavCar(lat, lng, headingDeg = null) {
@@ -5549,6 +5557,7 @@ function placeOrMoveNavCar(lat, lng, headingDeg = null) {
 }
 
 function startLiveGpsNavigation() {
+  unlockGuideAudio();
   const active = state.navRoutes[state.navSelectedIdx];
   if (!active) { showToast("Chưa có tuyến đường"); return; }
   stopLiveNavigation(false);
@@ -5587,11 +5596,11 @@ function startLiveGpsNavigation() {
       const distToNext = nextSt?.latlng ? haversineMeters(lat, lng, nextSt.latlng[0], nextSt.latlng[1]) : 0;
       if (nextSt && distToNext <= 220 && distToNext > 60 && navPreAlertStepIdx !== state.navCurrentStepIdx + 1) {
         navPreAlertStepIdx = state.navCurrentStepIdx + 1;
-        speakVi(`Còn ${formatNavDist(distToNext)}, ${nextSt.text}`, state.navVoiceOn);
+        speakVi(`Còn ${formatNavDist(distToNext)}, ${nextSt.text}`, state.navVoiceOn, 2600, { maneuver: nextSt });
       }
       if (nextSt && distToNext < 40) {
         state.navCurrentStepIdx++;
-        speakVi(nextSt.text, state.navVoiceOn);
+        speakVi(nextSt.text, state.navVoiceOn, 2600, { maneuver: nextSt });
       }
 
       const remDist = state.navDestination ? haversineMeters(lat, lng, state.navDestination.lat, state.navDestination.lng) : 0;
@@ -5610,6 +5619,7 @@ function startLiveGpsNavigation() {
 }
 
 function startDemoDriveNavigation() {
+  unlockGuideAudio();
   const active = state.navRoutes[state.navSelectedIdx];
   if (!active || !active.coordsLatLng.length) { showToast("Chưa có tuyến đường"); return; }
   stopLiveNavigation(false);
@@ -5650,7 +5660,7 @@ function startDemoDriveNavigation() {
     let distToTurn = nextSt?.latlng ? haversineMeters(lat, lng, nextSt.latlng[0], nextSt.latlng[1]) : remDist;
     if (nextSt && distToTurn < 55) {
       state.navCurrentStepIdx++;
-      speakVi(nextSt.text, state.navVoiceOn);
+      speakVi(nextSt.text, state.navVoiceOn, 2600, { maneuver: nextSt });
       const afterSt = active.steps[state.navCurrentStepIdx + 1];
       distToTurn = afterSt?.latlng ? haversineMeters(lat, lng, afterSt.latlng[0], afterSt.latlng[1]) : remDist;
     }
@@ -5671,7 +5681,7 @@ function stopLiveNavigation(notify = true) {
   el.app.classList.remove("nav-driving");
   el.navLiveBanner.classList.add("hidden");
   el.navLiveFooter.classList.add("hidden");
-  try { window.speechSynthesis?.cancel(); } catch {}
+  stopTourSpeech();
   if (notify) showToast("Đã kết thúc dẫn đường");
 }
 
@@ -6148,6 +6158,7 @@ function bindEvents() {
   });
   el.btnTourPlayPause?.addEventListener("click", toggleTourPause);
   el.btnTourPlayVoice?.addEventListener("click", () => {
+    unlockGuideAudio();
     state.tourVoiceEnabled = !state.tourVoiceEnabled;
     const stops = state.tourPlayingStops || [];
     const cur = stops[state.tourIndex];
@@ -6155,47 +6166,53 @@ function bindEvents() {
       stopTourSpeech();
       setTourSpeakingUi(false, "");
     } else if (cur) {
+      const tourPhase = state.tourIndex === 0 ? "start" : (state.tourIndex === stops.length - 1 && stops.length > 1 ? "end" : "mid");
       const speech = buildSouthernTourNarration(cur, state.tourIndex, stops.length, state.tourDraft?.name || "");
       setTourSpeakingUi(true, speech);
       speakTourGuide(speech, {
-        voiceName: getPreferredTourVoiceName(),
+        place: cur,
+        tourPhase,
+        stopIndex: state.tourIndex,
         onEnd: () => setTourSpeakingUi(false, speech)
       });
     }
     if (cur) updateTourPlayHud(cur, state.tourIndex, stops.length, null);
   });
   el.btnTourPlayReplayVoice?.addEventListener("click", () => {
+    unlockGuideAudio();
     const stops = state.tourPlayingStops || [];
     const cur = stops[state.tourIndex];
     if (!cur) return;
     state.tourVoiceEnabled = true;
     updateTourPlayHud(cur, state.tourIndex, stops.length, null);
+    const tourPhase = state.tourIndex === 0 ? "start" : (state.tourIndex === stops.length - 1 && stops.length > 1 ? "end" : "mid");
     const speech = buildSouthernTourNarration(cur, state.tourIndex, stops.length, state.tourDraft?.name || "");
     setTourSpeakingUi(true, speech);
     speakTourGuide(speech, {
-      voiceName: getPreferredTourVoiceName(),
+      place: cur,
+      tourPhase,
+      stopIndex: state.tourIndex,
       onEnd: () => setTourSpeakingUi(false, speech)
     });
   });
   el.tourVoiceSelect?.addEventListener("change", () => {
-    setPreferredTourVoiceName(el.tourVoiceSelect.value || "");
-    showToast(el.tourVoiceSelect.value ? `🎙️ Đã chọn giọng: ${el.tourVoiceSelect.selectedOptions[0]?.textContent || ""}` : "🌸 Đã đặt tự động giọng HDV Nữ Miền Tây");
+    const rate = setTourVoiceRate(parseFloat(el.tourVoiceSelect.value || "1.0"));
+    showToast(`🔒 ${getGuideVoiceSummary()} · ${rate.toFixed(2)}x`);
   });
   el.btnTourVoiceTest?.addEventListener("click", () => {
+    unlockGuideAudio();
     populateTourVoiceSelector();
-    const sample = "Dạ em xin kính chào quý cô chú, anh chị và cả nhà mình nghen! Em là hướng dẫn viên du lịch Cà Mau, rất vui được đồng hành cùng đoàn mình khám phá miền sông nước Đất Mũi hôm nay nè!";
-    showToast("🎙️ Đang phát thử giọng HDV Nữ Miền Tây…");
-    speakTourGuide(sample, { voiceName: getPreferredTourVoiceName() });
+    const sample = "Dạ em xin kính chào quý cô chú, anh chị và cả nhà mình nha! Em là hướng dẫn viên du lịch Cà Mau, rất vui được đồng hành cùng đoàn mình khám phá miền sông nước Đất Mũi hôm nay nè!";
+    showToast("🔒 Đang phát giọng Nữ Miền Tây chuẩn tích hợp…");
+    speakTourGuide(sample, { tourPhase: "sample" });
   });
   el.btnDetailNarrate?.addEventListener("click", () => {
     if (!currentDetailPlace) return;
+    unlockGuideAudio();
     const script = buildSinglePlaceGuideScript(currentDetailPlace);
     showToast(`🎙️ HDV Miền Tây đang thuyết minh: ${currentDetailPlace.shortName || currentDetailPlace.name}`);
-    speakTourGuide(script, { voiceName: getPreferredTourVoiceName() });
+    speakTourGuide(script, { place: currentDetailPlace, tourPhase: "single" });
   });
-  try {
-    window.speechSynthesis?.addEventListener?.("voiceschanged", populateTourVoiceSelector);
-  } catch {}
   el.btnTourPlaySv?.addEventListener("click", () => {
     const stops = state.tourPlayingStops || [];
     const cur = stops[state.tourIndex];

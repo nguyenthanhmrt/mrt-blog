@@ -34,51 +34,71 @@ export function translateManeuverVi(step) {
 
   let icon = "↑";
   let text = `Đi thẳng${onRoad}`;
+  let navCue = "nav_straight";
 
   if (type === "depart") {
     icon = "🚩";
     text = road ? `Xuất phát trên ${road}` : "Xuất phát theo tuyến đường";
+    navCue = "nav_depart";
   } else if (type === "arrive") {
     icon = "🏁";
-    if (mod === "left") text = "Đến nơi ở bên trái";
-    else if (mod === "right") text = "Đến nơi ở bên phải";
-    else text = "Đã đến điểm đến";
+    if (mod === "left") {
+      text = "Đến nơi ở bên trái";
+      navCue = "nav_arrive_left";
+    } else if (mod === "right") {
+      text = "Đến nơi ở bên phải";
+      navCue = "nav_arrive_right";
+    } else {
+      text = "Đã đến điểm đến";
+      navCue = "nav_arrive";
+    }
   } else if (type === "roundabout" || type === "rotary") {
     icon = "↻";
     const exitStr = m.exit ? `ra lối thứ ${m.exit}` : "đi qua vòng xoay";
     text = `Vào vòng xoay, ${exitStr}${intoRoad}`;
+    navCue = "nav_roundabout";
   } else if (mod === "uturn") {
     icon = "↺";
     text = `Quay đầu lại${onRoad}`;
+    navCue = "nav_uturn";
   } else if (mod === "left") {
     icon = "↰";
     text = `Rẽ trái${intoRoad}`;
+    navCue = "nav_left";
   } else if (mod === "slight left") {
     icon = "↖";
     text = `Chếch trái${intoRoad}`;
+    navCue = "nav_slight_left";
   } else if (mod === "sharp left") {
     icon = "↲";
     text = `Quẹo gắt trái${intoRoad}`;
+    navCue = "nav_sharp_left";
   } else if (mod === "right") {
     icon = "↱";
     text = `Rẽ phải${intoRoad}`;
+    navCue = "nav_right";
   } else if (mod === "slight right") {
     icon = "↗";
     text = `Chếch phải${intoRoad}`;
+    navCue = "nav_slight_right";
   } else if (mod === "sharp right") {
     icon = "↳";
     text = `Quẹo gắt phải${intoRoad}`;
+    navCue = "nav_sharp_right";
   } else if (type === "new name") {
     icon = "↑";
     text = road ? `Tiếp tục đi thẳng vào ${road}` : "Tiếp tục đi thẳng";
+    navCue = "nav_straight";
   } else {
     icon = "↑";
     text = `Đi thẳng${onRoad}`;
+    navCue = "nav_straight";
   }
 
   return {
     icon,
     text,
+    navCue,
     road,
     distance: step.distance || 0,
     duration: step.duration || 0,
@@ -151,12 +171,330 @@ export async function fetchTurnByTurnRoutes(origin, destination, modeId = "moto"
   });
 }
 
+/* ============================================================================
+   HỆ THỐNG GIỌNG NỮ MIỀN TÂY CHUẨN TÍCH HỢP & KHÓA CỨNG (v16.5)
+   - Tích hợp 66 file MP3 giọng Nữ Miền Tây thật (Mỹ Duyên · VieNeu-TTS v3 48kHz)
+   - Phát qua 1 phần tử HTML5 <audio> duy nhất đã unlock => chạy đồng nhất 100%
+     trên mọi thiết bị & trình duyệt (iOS Safari, Android Chrome, Windows, macOS,
+     Zalo/Facebook WebView, hỗ trợ cache offline PWA)
+   - Khóa cứng 100% giọng Nữ Miền Tây, không bao giờ rơi về giọng nam/Bắc robot
+   ============================================================================ */
+
+export const MEKONG_VOICE_LOCKED_ID = "mekong-locked";
+export const GUIDE_AUDIO_VER = "165";
+const GUIDE_AUDIO_BASE = "./audio/guide";
+const VOICE_PREF_KEY = "camau_tour_guide_voice_v165";
+const VOICE_RATE_KEY = "camau_tour_guide_rate_v165";
+const SILENT_WAV_URI = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+
+const GUIDE_CLIP_IDS = new Set([
+  // Hệ thống & chuyển trạm Tour
+  "sample",
+  "intro_start",
+  "tr_1",
+  "tr_2",
+  "tr_3",
+  "tr_last",
+  "tour_complete",
+  "place_custom",
+  // 14 hiệu lệnh dẫn đường giọng Nữ Miền Tây
+  "nav_depart",
+  "nav_straight",
+  "nav_left",
+  "nav_slight_left",
+  "nav_sharp_left",
+  "nav_right",
+  "nav_slight_right",
+  "nav_sharp_right",
+  "nav_uturn",
+  "nav_roundabout",
+  "nav_reroute",
+  "nav_arrive",
+  "nav_arrive_left",
+  "nav_arrive_right",
+  // 44 địa danh Du lịch & Công trình lớn toàn tỉnh Cà Mau mới
+  "hl_quang_truong_cm",
+  "hl_nam_can_eco",
+  "hl_cau_nam_can",
+  "hl_vqg_muicamau",
+  "hl_dat_mui",
+  "hl_khai_long",
+  "hl_vuon_chim_cm",
+  "hl_u_minh_ha",
+  "hl_song_trem",
+  "hl_hon_da_bac",
+  "hl_dam_thi_tuong",
+  "hl_nha_tho_tac_say",
+  "hl_cong_tu_bl",
+  "hl_quang_truong_bl",
+  "hl_khu_luu_niem_cvl",
+  "hl_me_nam_hai",
+  "hl_chua_xiem_can",
+  "hl_dien_gio_bl",
+  "hl_chua_ba_cm",
+  "hl_monivongsa",
+  "hl_thap_vinh_hung",
+  "hl_chua_ghositaram",
+  "hl_cho_cm",
+  "hl_chua_phat_to",
+  "hl_hon_khoai",
+  "hl_san_bay_cm",
+  "hl_bvdk_cm_moi",
+  "hl_bvdk_cm_hienhuu",
+  "hl_cau_ganh_hao_cm",
+  "hl_cao_toc_cm",
+  "hl_khi_dien_dam",
+  "hl_song_doc",
+  "hl_khanh_hoi",
+  "hl_kcn_hoa_trung",
+  "hl_san_chim_dam_doi",
+  "hl_cau_ganh_hao_bien",
+  "hl_dien_gio_dong_hai",
+  "hl_dh_bac_lieu",
+  "hl_bvdk_bl",
+  "hl_nha_mat",
+  "hl_vuon_chim_bl",
+  "hl_den_bac_chau_thoi",
+  "hl_dien_gio_hoa_binh",
+  "hl_kcn_tra_kha"
+]);
+
+const PLACE_CLIP_ALIASES = {
+  "quang-truong": "hl_quang_truong_cm",
+  "hung-vuong": "hl_quang_truong_cm",
+  "dat-mui": "hl_dat_mui",
+  "vuon-chim": "hl_vuon_chim_cm",
+  "u-minh-ha": "hl_u_minh_ha",
+  "hon-da-bac": "hl_hon_da_bac",
+  "dam-thi-tuong": "hl_dam_thi_tuong",
+  "chua-ba": "hl_chua_ba_cm",
+  "chua-monivongsa": "hl_monivongsa",
+  "monivongsa": "hl_monivongsa",
+  "cho-ca-mau": "hl_cho_cm",
+  "cho-camau": "hl_cho_cm",
+  "chua-phat-to": "hl_chua_phat_to",
+  "ganh-hao": "hl_cau_ganh_hao_cm",
+  "airport": "hl_san_bay_cm",
+  "hospital": "hl_bvdk_cm_hienhuu",
+  "khi-dien-dam": "hl_khi_dien_dam",
+  "bac-lieu-sq": "hl_quang_truong_bl",
+  "cong-tu-bl": "hl_cong_tu_bl",
+  "dien-gio-bl": "hl_dien_gio_bl"
+};
+
+const NAME_KEYWORD_CLIPS = [
+  [/mũi cà mau|đất mũi|gps\s*0001/i, "hl_dat_mui"],
+  [/vqg mũi cà mau|vườn quốc gia mũi/i, "hl_vqg_muicamau"],
+  [/khai long/i, "hl_khai_long"],
+  [/hòn khoai/i, "hl_hon_khoai"],
+  [/rừng đước.*năm căn|lâm ngư trường 184/i, "hl_nam_can_eco"],
+  [/cầu năm căn/i, "hl_cau_nam_can"],
+  [/phan ngọc hiển/i, "hl_quang_truong_cm"],
+  [/sân bay cà mau|cảng hàng không cà mau/i, "hl_san_bay_cm"],
+  [/1\.?200\s*giường/i, "hl_bvdk_cm_moi"],
+  [/bệnh viện đa khoa.*cà mau|hải thượng lãn ông/i, "hl_bvdk_cm_hienhuu"],
+  [/chợ cà mau/i, "hl_cho_cm"],
+  [/vườn chim bạc liêu/i, "hl_vuon_chim_bl"],
+  [/vườn chim|lâm viên 19/i, "hl_vuon_chim_cm"],
+  [/monivongsa/i, "hl_monivongsa"],
+  [/thiên hậu|chùa bà/i, "hl_chua_ba_cm"],
+  [/phật tổ|quan âm cổ tự/i, "hl_chua_phat_to"],
+  [/cao tốc.*cà mau/i, "hl_cao_toc_cm"],
+  [/khí.*điện.*đạm/i, "hl_khi_dien_dam"],
+  [/u minh hạ/i, "hl_u_minh_ha"],
+  [/sông trẹm/i, "hl_song_trem"],
+  [/hòn đá bạc/i, "hl_hon_da_bac"],
+  [/sông đốc/i, "hl_song_doc"],
+  [/thị tường/i, "hl_dam_thi_tuong"],
+  [/khánh hội/i, "hl_khanh_hoi"],
+  [/hòa trung/i, "hl_kcn_hoa_trung"],
+  [/sân chim.*đầm dơi|sân chim ngọc hiển/i, "hl_san_chim_dam_doi"],
+  [/cầu gành hào.*đông hải|cửa biển.*gành hào/i, "hl_cau_ganh_hao_bien"],
+  [/cầu.*gành hào|ngã ba.*gành hào/i, "hl_cau_ganh_hao_cm"],
+  [/điện gió đông hải/i, "hl_dien_gio_dong_hai"],
+  [/điện gió hòa bình/i, "hl_dien_gio_hoa_binh"],
+  [/điện gió bạc liêu|cánh đồng điện gió/i, "hl_dien_gio_bl"],
+  [/công tử bạc liêu/i, "hl_cong_tu_bl"],
+  [/hùng vương.*bạc liêu|3 nón lá|ba nón lá|đờn kìm/i, "hl_quang_truong_bl"],
+  [/cao văn lầu|đờn ca tài tử/i, "hl_khu_luu_niem_cvl"],
+  [/đại học bạc liêu/i, "hl_dh_bac_lieu"],
+  [/bệnh viện đa khoa bạc liêu/i, "hl_bvdk_bl"],
+  [/mẹ nam hải|quán âm phật đài/i, "hl_me_nam_hai"],
+  [/nhà mát/i, "hl_nha_mat"],
+  [/xiêm cán/i, "hl_chua_xiem_can"],
+  [/ghositaram|chùa cù lao/i, "hl_chua_ghositaram"],
+  [/châu thới/i, "hl_den_bac_chau_thoi"],
+  [/tháp cổ vĩnh hưng|vĩnh hưng/i, "hl_thap_vinh_hung"],
+  [/tắc sậy|trương bửu diệp/i, "hl_nha_tho_tac_say"],
+  [/trà kha/i, "hl_kcn_tra_kha"]
+];
+
 let lastSpokenText = "";
 let lastSpokenAt = 0;
 let cachedVoices = [];
 let speechSessionId = 0;
 let speechChainTimer = null;
-const VOICE_PREF_KEY = "camau_tour_guide_voice_v164";
+let singletonAudio = null;
+let audioUnlocked = false;
+const preloadedClips = new Set();
+
+function getClipUrl(clipId) {
+  return `${GUIDE_AUDIO_BASE}/${encodeURIComponent(clipId)}.mp3?v=${GUIDE_AUDIO_VER}`;
+}
+
+function getOrCreateGuideAudio() {
+  if (typeof window === "undefined" || typeof Audio === "undefined") return null;
+  if (!singletonAudio) {
+    singletonAudio = new Audio();
+    singletonAudio.preload = "auto";
+    singletonAudio.setAttribute("playsinline", "true");
+    singletonAudio.setAttribute("webkit-playsinline", "true");
+    try {
+      singletonAudio.preservesPitch = true;
+      singletonAudio.mozPreservesPitch = true;
+      singletonAudio.webkitPreservesPitch = true;
+    } catch {}
+  }
+  return singletonAudio;
+}
+
+/**
+ * Mở khóa HTML5 Audio 1 lần duy nhất trong user gesture (giải quyết Autoplay Policy
+ * trên iOS Safari, Android Chrome, Samsung Internet, Zalo/Facebook WebView).
+ */
+export function unlockGuideAudio() {
+  if (audioUnlocked) return true;
+  const audio = getOrCreateGuideAudio();
+  if (!audio) return false;
+  try {
+    // Chỉ unlock khi audio chưa đang phát clip thật
+    if (!audio.src || audio.paused) {
+      const prevVol = audio.volume;
+      audio.volume = 0;
+      audio.src = SILENT_WAV_URI;
+      const p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          try {
+            audio.pause();
+            audio.currentTime = 0;
+            audio.volume = prevVol || 1;
+            audioUnlocked = true;
+          } catch {}
+        }).catch(() => {
+          try { audio.volume = prevVol || 1; } catch {}
+        });
+      } else {
+        audio.volume = prevVol || 1;
+        audioUnlocked = true;
+      }
+    } else {
+      audioUnlocked = true;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+if (typeof window !== "undefined") {
+  const autoUnlock = () => {
+    unlockGuideAudio();
+    if (audioUnlocked) {
+      window.removeEventListener("pointerdown", autoUnlock, true);
+      window.removeEventListener("touchstart", autoUnlock, true);
+      window.removeEventListener("keydown", autoUnlock, true);
+    }
+  };
+  window.addEventListener("pointerdown", autoUnlock, { capture: true, passive: true });
+  window.addEventListener("touchstart", autoUnlock, { capture: true, passive: true });
+  window.addEventListener("keydown", autoUnlock, { capture: true, passive: true });
+}
+
+export function preloadGuideClip(clipId) {
+  if (!clipId || !GUIDE_CLIP_IDS.has(clipId) || preloadedClips.has(clipId)) return;
+  if (typeof fetch === "undefined") return;
+  preloadedClips.add(clipId);
+  fetch(getClipUrl(clipId), { cache: "force-cache" }).catch(() => {
+    preloadedClips.delete(clipId);
+  });
+}
+
+export function resolvePlaceClipId(placeOrId) {
+  if (!placeOrId) return null;
+  if (typeof placeOrId === "string") {
+    if (GUIDE_CLIP_IDS.has(placeOrId)) return placeOrId;
+    if (PLACE_CLIP_ALIASES[placeOrId]) return PLACE_CLIP_ALIASES[placeOrId];
+    const cleanId = placeOrId.replace(/_[a-z0-9]{4}$/i, "");
+    if (GUIDE_CLIP_IDS.has(cleanId)) return cleanId;
+    if (PLACE_CLIP_ALIASES[cleanId]) return PLACE_CLIP_ALIASES[cleanId];
+    return null;
+  }
+
+  const candidates = [placeOrId.refId, placeOrId.id].filter(Boolean);
+  for (const raw of candidates) {
+    const hit = resolvePlaceClipId(String(raw));
+    if (hit) return hit;
+  }
+
+  const label = `${placeOrId.shortName || ""} ${placeOrId.name || ""}`;
+  for (const [re, clipId] of NAME_KEYWORD_CLIPS) {
+    if (re.test(label)) return clipId;
+  }
+  return null;
+}
+
+export function preloadTourStopAudio(stop, idx = 1, total = 1) {
+  if (!stop) return;
+  const clip = resolvePlaceClipId(stop) || "place_custom";
+  preloadGuideClip(clip);
+  if (idx === 0) preloadGuideClip("intro_start");
+  else if (idx === total - 1 && total > 1) preloadGuideClip("tr_last");
+  else preloadGuideClip(["tr_1", "tr_2", "tr_3"][idx % 3]);
+}
+
+export function resolveNavCueClipId(text = "", maneuver = null) {
+  if (maneuver?.navCue && GUIDE_CLIP_IDS.has(maneuver.navCue)) return maneuver.navCue;
+  const t = String(text || "").toLowerCase();
+  if (/tính lại lộ trình/.test(t)) return "nav_reroute";
+  if (/bên trái/.test(t) && /đến|tới/.test(t)) return "nav_arrive_left";
+  if (/bên phải/.test(t) && /đến|tới/.test(t)) return "nav_arrive_right";
+  if (/đã đến|tới điểm đến|đến nơi/.test(t)) return "nav_arrive";
+  if (/quay đầu/.test(t)) return "nav_uturn";
+  if (/vòng xoay/.test(t)) return "nav_roundabout";
+  if (/quẹo gắt trái/.test(t)) return "nav_sharp_left";
+  if (/chếch trái/.test(t)) return "nav_slight_left";
+  if (/rẽ trái/.test(t)) return "nav_left";
+  if (/quẹo gắt phải/.test(t)) return "nav_sharp_right";
+  if (/chếch phải/.test(t)) return "nav_slight_right";
+  if (/rẽ phải/.test(t)) return "nav_right";
+  if (/xuất phát/.test(t)) return "nav_depart";
+  if (/đi thẳng/.test(t)) return "nav_straight";
+  return null;
+}
+
+export function getTourVoiceRate() {
+  try {
+    const v = parseFloat(localStorage.getItem(VOICE_RATE_KEY) || "1.0");
+    if (Number.isFinite(v) && v >= 0.85 && v <= 1.25) return v;
+  } catch {}
+  return 1.0;
+}
+
+export function setTourVoiceRate(rate = 1.0) {
+  const clamped = Math.max(0.85, Math.min(1.25, Number(rate) || 1.0));
+  try {
+    localStorage.setItem(VOICE_RATE_KEY, String(clamped));
+  } catch {}
+  if (singletonAudio) {
+    try { singletonAudio.playbackRate = clamped; } catch {}
+  }
+  return clamped;
+}
+
+export function getGuideVoiceSummary() {
+  return "🔒 Nữ Miền Tây Chuẩn (Mỹ Duyên · Tích hợp mọi thiết bị)";
+}
 
 function refreshVoicesList() {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return [];
@@ -174,16 +512,17 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
 
 export function getPreferredTourVoiceName() {
   try {
-    return localStorage.getItem(VOICE_PREF_KEY) || "";
+    return localStorage.getItem(VOICE_PREF_KEY) || MEKONG_VOICE_LOCKED_ID;
   } catch {
-    return "";
+    return MEKONG_VOICE_LOCKED_ID;
   }
 }
 
-export function setPreferredTourVoiceName(voiceName = "") {
+export function setPreferredTourVoiceName(voiceName = MEKONG_VOICE_LOCKED_ID) {
+  // Luôn giữ khóa cứng vào bộ giọng Nữ Miền Tây chuẩn tích hợp (tránh rơi về giọng hệ thống sai vùng miền)
+  const val = voiceName || MEKONG_VOICE_LOCKED_ID;
   try {
-    if (voiceName) localStorage.setItem(VOICE_PREF_KEY, voiceName);
-    else localStorage.removeItem(VOICE_PREF_KEY);
+    localStorage.setItem(VOICE_PREF_KEY, val);
   } catch {}
 }
 
@@ -192,25 +531,17 @@ export function isMaleVietnameseVoice(voice) {
   return /namminh|nam\s*minh|\bmale\b|vi-vn-x-vid|vi-vn-x-vif|microsoft\s*an\b|\bminh\b|giong\s*nam|giọng\s*nam/.test(name);
 }
 
-/**
- * Ưu tiên chọn giọng NỮ Tiếng Việt Miền Nam / Miền Tây ấm áp, truyền cảm
- * - Tuyệt đối hạ điểm giọng nam (NamMinh, An, Google vid/vif…)
- * - Ưu tiên cao nhất: Apple Linh (Nữ Miền Nam), Microsoft HoaiMy (Nữ Neural), Google Nữ (vie/vic/gft)
- */
 export function pickSouthernVietnameseVoice(voices = refreshVoicesList()) {
-  const viVoices = (voices || []).filter((v) => v.lang && v.lang.toLowerCase().startsWith("vi"));
+  const viVoices = (voices || []).filter(
+    (v) => v.lang && v.lang.toLowerCase().startsWith("vi") && !isMaleVietnameseVoice(v)
+  );
   if (!viVoices.length) return null;
 
   const scoreVoice = (v) => {
     const name = `${v.name || ""} ${v.voiceURI || ""}`.toLowerCase();
     let score = 0;
-    // Hạ điểm mạnh các giọng nam để luôn ưu tiên giọng nữ hướng dẫn viên
-    if (isMaleVietnameseVoice(v)) score -= 220;
-    // Ưu tiên cao nhất: giọng nữ Miền Nam chuẩn (Apple Linh, giọng Nam Bộ / Miền Tây / Sài Gòn)
     if (/\blinh\b|mien\s*nam|mien\s*tay|nam\s*bo|southern|sai\s*gon|saigon/.test(name)) score += 180;
-    // Giọng nữ truyền cảm, mềm mại trên Edge/Windows/VN TTS
     if (/hoaimy|hoai\s*my|banmai|ngoc\s*lan|lan\s*nhi|my\s*an|ngoc|mai|thao|trinh|huong/.test(name)) score += 135;
-    // Google TTS Android: các biến thể giọng nữ ngọt (vie: truyền cảm, vic: dịu ấm, gft: chuẩn nữ)
     if (/vi-vn-x-vie/.test(name)) score += 115;
     if (/vi-vn-x-vic/.test(name)) score += 108;
     if (/vi-vn-x-gft/.test(name)) score += 95;
@@ -225,74 +556,67 @@ export function pickSouthernVietnameseVoice(voices = refreshVoicesList()) {
 }
 
 export function getVietnameseVoices() {
-  const list = refreshVoicesList().filter((v) => v.lang && v.lang.toLowerCase().startsWith("vi"));
-  const best = pickSouthernVietnameseVoice(list);
-  return [...list].sort((a, b) => {
-    if (best && a.name === best.name) return -1;
-    if (best && b.name === best.name) return 1;
-    return (isMaleVietnameseVoice(a) ? 1 : 0) - (isMaleVietnameseVoice(b) ? 1 : 0);
-  });
+  return refreshVoicesList().filter(
+    (v) => v.lang && v.lang.toLowerCase().startsWith("vi") && !isMaleVietnameseVoice(v)
+  );
 }
 
 export function describeVietnameseVoice(v) {
   const raw = `${v?.name || ""} ${v?.voiceURI || ""}`.toLowerCase();
-  if (/\blinh\b/.test(raw)) return `🌸 ${v.name} (Nữ Miền Nam chuẩn)`;
-  if (/hoaimy|hoai\s*my/.test(raw)) return `🌸 Hoài My (Nữ truyền cảm)`;
-  if (/vi-vn-x-vie/.test(raw)) return `🌸 Google Nữ dịu ngọt (vie)`;
-  if (/vi-vn-x-vic/.test(raw)) return `🌸 Google Nữ ấm áp (vic)`;
-  if (/vi-vn-x-gft/.test(raw)) return `🌸 Google Nữ rõ lời (gft)`;
-  if (isMaleVietnameseVoice(v)) return `🎙️ ${v.name} (Giọng nam)`;
+  if (/\blinh\b/.test(raw)) return `🌸 ${v.name} (Nữ Miền Nam)`;
+  if (/hoaimy|hoai\s*my/.test(raw)) return `🌸 Hoài My (Nữ)`;
   return `🌸 ${v?.name || "Giọng Việt nữ"}`;
 }
 
 /**
- * Kho lời thuyết minh Hướng dẫn viên Du lịch Nữ Miền Tây giàu cảm xúc cho các địa danh Cà Mau
+ * Kho lời thuyết minh Hướng dẫn viên Du lịch Nữ Miền Tây (44/44 địa danh toàn Tỉnh Cà Mau mới)
+ * Khớp đồng bộ 100% với gói âm thanh giọng Nữ Miền Tây tích hợp tại audio/guide/*.mp3
  */
 export const TOUR_GUIDE_STORIES = {
   hl_quang_truong_cm:
-    "Đây là Quảng trường Phan Ngọc Hiển ngay trung tâm Cà Mau, nổi bật với biểu tượng con tôm Cà Mau khổng lồ vươn mình ra biển lớn. Cả nhà nhớ chụp một tấm hình mở màn hành trình thật tươi tắn ở đây nghen!",
+    "Đây là Quảng trường Phan Ngọc Hiển ngay trung tâm Cà Mau, nổi bật với biểu tượng con tôm Cà Mau khổng lồ vươn mình ra biển lớn. Cả nhà nhớ chụp một tấm hình mở màn hành trình thật tươi tắn ở đây nha!",
   "quang-truong":
-    "Đây là Quảng trường Phan Ngọc Hiển, trái tim rộn ràng của vùng đất Cà Mau với biểu tượng con tôm đặc trưng. Buổi sáng hay chiều mát ra đây hóng gió, uống ly cà phê sữa đá là đúng điệu Miền Tây luôn đó!",
+    "Đây là Quảng trường Phan Ngọc Hiển ngay trung tâm Cà Mau, nổi bật với biểu tượng con tôm Cà Mau khổng lồ vươn mình ra biển lớn. Cả nhà nhớ chụp một tấm hình mở màn hành trình thật tươi tắn ở đây nha!",
   hl_nam_can_eco:
-    "Về tới Năm Căn là mình được ngồi vỏ lãi lướt xuyên tán rừng đước xanh mướt, hít thở gió sông Cửa Lớn mát rượi. Nhắc tới Năm Căn là hông thể bỏ qua món cua biển chắc thịt, gạch son ngọt lịm trứ danh xứ mình nha cả nhà!",
+    "Về tới rừng đước Năm Căn là mình được ngồi vỏ lãi lướt xuyên tán rừng xanh mướt, hít thở gió sông Cửa Lớn mát rượi. Nhắc tới Năm Căn là hông thể bỏ qua món cua biển chắc thịt, gạch son ngọt lịm trứ danh xứ mình nha cả nhà!",
   hl_cau_nam_can:
     "Cầu Năm Căn bắc ngang dòng sông Cửa Lớn rộng mênh mông trên tuyến đường Hồ Chí Minh lịch sử. Đứng trên cầu nhìn xuống mặt nước lấp lánh và những rặng đước bạt ngàn hai bên bờ đẹp nao lòng luôn quý khách ơi!",
   hl_vqg_muicamau:
-    "Vườn Quốc gia Mũi Cà Mau là khu dự trữ sinh quyển và vùng đất ngập nước Ramsar nổi tiếng thế giới. Nơi đây phù sa mỗi năm vẫn bồi đắp lấn ra biển hàng chục mét, nuôi dưỡng hệ sinh thái rừng ngập mặn trù phú lắm luôn!",
+    "Vườn Quốc gia Mũi Cà Mau là khu dự trữ sinh quyển và vùng đất ngập nước nổi tiếng thế giới. Nơi đây phù sa mỗi năm vẫn bồi đắp lấn ra biển hàng chục mét, nuôi dưỡng hệ sinh thái rừng ngập mặn trù phú lắm luôn!",
   hl_dat_mui:
-    "Đây chính là Đất Mũi Cà Mau thiêng liêng — nơi đất biết nở, rừng biết đi và biển sinh sôi. Cả nhà mình nhớ check-in Mốc tọa độ quốc gia GPS không không không một, Cột cờ Hà Nội uy nghi và tiểu cảnh con tàu hướng thẳng ra biển Đông nghen!",
+    "Đây chính là Đất Mũi Cà Mau thiêng liêng — nơi đất biết nở, rừng biết đi và biển sinh sôi. Cả nhà mình nhớ chụp hình tại Mốc tọa độ quốc gia GPS 0001, Cột cờ Hà Nội uy nghi và tiểu cảnh con tàu hướng thẳng ra biển Đông nha!",
   "dat-mui":
-    "Đặt chân tới Mũi Cà Mau là chạm tới cực Nam thiêng liêng của Tổ quốc mình đó quý cô chú anh chị ơi. Từ Mốc GPS không không không một nhìn ra biển trời bao la, lòng ai cũng thấy tự hào và xúc động lắm luôn!",
+    "Đây chính là Đất Mũi Cà Mau thiêng liêng — nơi đất biết nở, rừng biết đi và biển sinh sôi. Cả nhà mình nhớ chụp hình tại Mốc tọa độ quốc gia GPS 0001, Cột cờ Hà Nội uy nghi và tiểu cảnh con tàu hướng thẳng ra biển Đông nha!",
   hl_khai_long:
     "Biển Khai Long mang vẻ đẹp hoang sơ yên bình với bờ cát thoai thoải và những rặng phi lao rì rào trong gió. Những buổi chiều trời trong, đứng từ đây mình còn ngắm được cụm đảo Hòn Khoai ẩn hiện ngoài khơi xa nữa nè!",
   hl_vuon_chim_cm:
-    "Giữa lòng phố thị nhộn nhịp lại có hẳn một Vườn Chim nguyên sinh xanh mát ngay trong Lâm Viên 19 tháng 5. Chiều chiều hàng ngàn cánh cò, diệc, vạc bay rợp trời về tổ tạo nên khung cảnh thanh bình hiếm nơi nào có được!",
+    "Giữa lòng phố thị nhộn nhịp lại có hẳn một Vườn Chim nguyên sinh xanh mát ngay trong Lâm Viên 19/5. Chiều chiều hàng ngàn cánh cò, diệc, vạc bay rợp trời về tổ tạo nên khung cảnh thanh bình hiếm nơi nào có được!",
   "vuon-chim":
-    "Vườn Chim Cà Mau nằm ngay trung tâm thành phố, kết nối Khu Tưởng niệm Bác Hồ trang nghiêm. Không khí dưới tán cây cổ thụ mát rượi, nghe tiếng chim kêu ríu rít rất là thư thái nha cả nhà!",
+    "Giữa lòng phố thị nhộn nhịp lại có hẳn một Vườn Chim nguyên sinh xanh mát ngay trong Lâm Viên 19/5. Chiều chiều hàng ngàn cánh cò, diệc, vạc bay rợp trời về tổ tạo nên khung cảnh thanh bình hiếm nơi nào có được!",
   hl_u_minh_ha:
-    "Chào mừng cả nhà đến với rừng tràm U Minh Hạ huyền thoại gắn liền với câu chuyện Bác Ba Phi dí dỏm! Mình có thể leo đài quan sát cao 24 mét ngắm biển rừng bạt ngàn, rồi ngồi xuồng ba lá len lỏi kênh rạch và thưởng thức cá lóc nướng trui chấm muối ớt nghen!",
+    "Chào mừng cả nhà đến với rừng tràm U Minh Hạ huyền thoại gắn liền với câu chuyện Bác Ba Phi dí dỏm! Mình có thể leo đài quan sát cao 24 mét ngắm biển rừng bạt ngàn, rồi ngồi xuồng ba lá len lỏi kênh rạch và thưởng thức cá lóc nướng trui chấm muối ớt nha!",
   "u-minh-ha":
-    "Vườn Quốc gia U Minh Hạ nổi tiếng với thảm rừng tràm ngập phèn rộng lớn và hương hoa tràm thoang thoảng. Tới đây nhớ thử mật ong rừng U Minh nguyên chất và lẩu mắm bông súng đúng vị quê nhà nha quý khách!",
+    "Chào mừng cả nhà đến với rừng tràm U Minh Hạ huyền thoại gắn liền với câu chuyện Bác Ba Phi dí dỏm! Mình có thể leo đài quan sát cao 24 mét ngắm biển rừng bạt ngàn, rồi ngồi xuồng ba lá len lỏi kênh rạch và thưởng thức cá lóc nướng trui chấm muối ớt nha!",
   hl_song_trem:
     "Khu du lịch sinh thái Sông Trẹm giữ trọn nét mộc mạc miệt vườn Miền Tây với vườn thú bán hoang dã và nghề gác kèo ong truyền thống. Không gian yên ả, cây trái sum suê, rất hợp cho gia đình mình nghỉ trưa thư giãn nè!",
   hl_hon_da_bac:
     "Hòn Đá Bạc là cụm đảo đá hoa cương kỳ thú có tuổi đời khoảng 180 triệu năm nằm sát bờ biển Tây. Đi bộ qua cây cầu nối ra đảo, cả nhà vừa ngắm sóng vỗ trắng xóa vừa ghé thăm Lăng Ông Nam Hải linh thiêng của ngư dân miền biển nha!",
   "hon-da-bac":
-    "Hòn Đá Bạc mang vẻ đẹp vừa hùng vĩ vừa nên thơ với những tảng đá xếp chồng tự nhiên giữa làn nước xanh biếc. Hoàng hôn trên biển Tây nhìn từ Hòn Đá Bạc đẹp mê hồn luôn đó cả nhà ơi!",
+    "Hòn Đá Bạc là cụm đảo đá hoa cương kỳ thú có tuổi đời khoảng 180 triệu năm nằm sát bờ biển Tây. Đi bộ qua cây cầu nối ra đảo, cả nhà vừa ngắm sóng vỗ trắng xóa vừa ghé thăm Lăng Ông Nam Hải linh thiêng của ngư dân miền biển nha!",
   hl_dam_thi_tuong:
     "Đầm Thị Tường được mệnh danh là biển hồ giữa lòng đồng bằng sông Cửu Long với mặt nước mênh mông phẳng lặng. Chiều tà ngồi nhà chòi giữa đầm ngắm nắng vàng buông xuống và ăn sò huyết nướng mọi thì còn gì tuyệt bằng nữa nè!",
   "dam-thi-tuong":
-    "Đầm Thị Tường rộng lớn, yên bình với những căn nhà lá nhỏ nổi trên mặt nước lấp lánh ánh chiều. Hải sản vùng đầm phá ở đây tươi rói, ngọt thanh, làm nức lòng biết bao du khách phương xa!",
+    "Đầm Thị Tường được mệnh danh là biển hồ giữa lòng đồng bằng sông Cửu Long với mặt nước mênh mông phẳng lặng. Chiều tà ngồi nhà chòi giữa đầm ngắm nắng vàng buông xuống và ăn sò huyết nướng mọi thì còn gì tuyệt bằng nữa nè!",
   hl_nha_tho_tac_say:
     "Nhà thờ Tắc Sậy nằm ngay tuyến Quốc lộ 1A là điểm hành hương nổi tiếng khắp miền Nam gắn với Cha Trương Bửu Diệp. Công trình có kiến trúc rộng lớn, khang trang và bầu không khí vô cùng trang nghiêm, ấm áp!",
   hl_cong_tu_bl:
-    "Đây là Nhà Công tử Bạc Liêu nổi danh một thời, được xây dựng theo kiến trúc Pháp sang trọng hơn một trăm năm trước. Bước vô bên trong, quý khách sẽ được nghe kể bao giai thoại thú vị về cuộc sống hào hoa của xứ Nam Kỳ lục tỉnh xưa nghen!",
+    "Đây là Nhà Công tử Bạc Liêu nổi danh một thời, được xây dựng theo kiến trúc Pháp sang trọng hơn 100 năm trước. Bước vô bên trong, quý khách sẽ được nghe kể bao giai thoại thú vị về cuộc sống hào hoa của xứ Nam Kỳ lục tỉnh xưa nha!",
   hl_quang_truong_bl:
-    "Quảng trường Hùng Vương nổi bật với biểu tượng cây Đờn Kìm cách điệu vươn cao và Nhà hát Cao Văn Lầu mang dáng ba chiếc Nón Lá duyên dáng. Đây là góc check-in không thể thiếu khi ghé phía Đông tỉnh Cà Mau mới đó cả nhà!",
+    "Quảng trường Hùng Vương nổi bật với biểu tượng cây Đờn Kìm cách điệu vươn cao và Nhà hát Cao Văn Lầu mang dáng ba chiếc Nón Lá duyên dáng. Đây là góc chụp hình không thể thiếu khi ghé phía Đông tỉnh Cà Mau mới đó cả nhà!",
   hl_khu_luu_niem_cvl:
     "Khu lưu niệm Nghệ thuật Đờn ca Tài tử Nam Bộ và Nhạc sĩ Cao Văn Lầu là nơi tôn vinh tác giả bản Dạ Cổ Hoài Lang bất hủ. Đến đây mình sẽ cảm nhận sâu sắc tâm hồn hào sảng mà chan chứa nghĩa tình của người Miền Tây mình!",
   hl_me_nam_hai:
-    "Quán Âm Phật Đài Mẹ Nam Hải tọa lạc bên bờ biển Nhà Mát lộng gió, tượng Đức Mẹ cao uy nghiêm hướng mặt ra biển Đông che chở cho bà con ngư dân. Cả nhà vào dâng hương cầu bình an cho gia đình nghen!",
+    "Quán Âm Phật Đài Mẹ Nam Hải tọa lạc bên bờ biển Nhà Mát lộng gió, tượng Đức Mẹ cao uy nghiêm hướng mặt ra biển Đông che chở cho bà con ngư dân. Cả nhà vào dâng hương cầu bình an cho gia đình nha!",
   hl_chua_xiem_can:
     "Chùa Xiêm Cán được xây dựng từ năm 1887 là một trong những ngôi chùa Khmer lộng lẫy và cổ kính bậc nhất đồng bằng. Những mái vòm chạm khắc tinh xảo rực rỡ sắc vàng hòa cùng vườn nhãn cổ rợp bóng đẹp như tranh vẽ luôn!",
   hl_dien_gio_bl:
@@ -300,23 +624,64 @@ export const TOUR_GUIDE_STORIES = {
   hl_chua_ba_cm:
     "Chùa Bà Thiên Hậu tọa lạc tại đường Lê Lợi mang đậm dấu ấn kiến trúc cổ kính hơn 130 năm của cộng đồng người Hoa tại Cà Mau. Nơi đây lưu giữ nhiều bức hoành phi, liễn đối chạm trổ vô cùng tinh tế!",
   "chua-ba":
-    "Chùa Bà Thiên Hậu là di tích văn hóa tâm linh lâu đời ngay trung tâm Cà Mau, nổi tiếng linh thiêng và yên tĩnh giữa nhịp sống phố chợ!",
+    "Chùa Bà Thiên Hậu tọa lạc tại đường Lê Lợi mang đậm dấu ấn kiến trúc cổ kính hơn 130 năm của cộng đồng người Hoa tại Cà Mau. Nơi đây lưu giữ nhiều bức hoành phi, liễn đối chạm trổ vô cùng tinh tế!",
   hl_monivongsa:
-    "Chùa Monivongsa Bopharam rực rỡ sắc vàng với những ngôi tháp uy nghi mang đậm nghệ thuật Phật giáo Nam tông Khmer. Không gian khuôn viên rộng thoáng, thanh tịnh, rất đẹp để cả nhà tham quan và tìm hiểu văn hóa bản địa!",
+    "Chùa Monivongsa rực rỡ sắc vàng với những ngôi tháp uy nghi mang đậm nghệ thuật Phật giáo Nam tông Khmer. Không gian khuôn viên rộng thoáng, thanh tịnh, rất đẹp để cả nhà tham quan và tìm hiểu văn hóa bản địa!",
   "chua-monivongsa":
-    "Chùa Monivongsa Bopharam nổi bật với hoa văn phù điêu Khmer sắc sảo và màu vàng son rực rỡ, là điểm nhấn văn hóa đặc sắc giữa lòng Cà Mau!",
+    "Chùa Monivongsa rực rỡ sắc vàng với những ngôi tháp uy nghi mang đậm nghệ thuật Phật giáo Nam tông Khmer. Không gian khuôn viên rộng thoáng, thanh tịnh, rất đẹp để cả nhà tham quan và tìm hiểu văn hóa bản địa!",
   hl_thap_vinh_hung:
-    "Tháp cổ Vĩnh Hưng là Di tích Quốc gia Đặc biệt hiếm hoi còn lưu giữ nguyên vẹn dấu tích nền văn hóa Óc Eo rực rỡ từ hơn một ngàn năm trước. Mỗi viên gạch cổ nơi đây đều kể lại câu chuyện lịch sử đầy tự hào của vùng đất phương Nam!",
+    "Tháp cổ Vĩnh Hưng là Di tích Quốc gia Đặc biệt hiếm hoi còn lưu giữ nguyên vẹn dấu tích nền văn hóa Óc Eo rực rỡ từ hơn 1.000 năm trước. Mỗi viên gạch cổ nơi đây đều kể lại câu chuyện lịch sử đầy tự hào của vùng đất phương Nam!",
   hl_chua_ghositaram:
-    "Chùa Ghositaram gây choáng ngợp ngay từ ánh nhìn đầu tiên với chánh điện đồ sộ, sắc đỏ vàng rực rỡ và từng đường nét hoa văn đắp nổi cầu kỳ. Đây xứng đáng là tuyệt tác kiến trúc chùa Khmer của vùng đồng bằng sông Cửu Long!",
+    "Chùa Cù Lao Ghositaram gây choáng ngợp ngay từ ánh nhìn đầu tiên với chánh điện đồ sộ, sắc đỏ vàng rực rỡ và từng đường nét hoa văn đắp nổi cầu kỳ. Đây xứng đáng là tuyệt tác kiến trúc chùa Khmer của vùng đồng bằng sông Cửu Long!",
   hl_cho_cm:
-    "Ghé Chợ Cà Mau là chạm ngay nhịp sống rộn ràng, mộc mạc nhất của bà con xứ mình! Quanh chợ có đủ thứ đặc sản trứ danh như bánh tằm cay nóng hổi, tôm khô Rạch Gốc, mắm ba khía và khô cá bổi thơm lừng để cả nhà mua về làm quà nghen!",
+    "Ghé Chợ Cà Mau là chạm ngay nhịp sống rộn ràng, mộc mạc nhất của bà con xứ mình! Quanh chợ có đủ thứ đặc sản trứ danh như bánh tằm cay nóng hổi, tôm khô Rạch Gốc, mắm ba khía và khô cá bổi thơm lừng để cả nhà mua về làm quà nha!",
   "cho-ca-mau":
-    "Chợ Cà Mau nằm bên bờ sông Gành Hào tấp nập ghe xuồng, là thiên đường đặc sản quê hương từ hải sản tươi ngon tới bánh dân gian Miền Tây đậm đà!",
+    "Ghé Chợ Cà Mau là chạm ngay nhịp sống rộn ràng, mộc mạc nhất của bà con xứ mình! Quanh chợ có đủ thứ đặc sản trứ danh như bánh tằm cay nóng hổi, tôm khô Rạch Gốc, mắm ba khía và khô cá bổi thơm lừng để cả nhà mua về làm quà nha!",
   hl_chua_phat_to:
     "Quan Âm Cổ Tự hay còn gọi là Chùa Phật Tổ được lập từ năm 1842, là ngôi chùa lâu đời gắn bó sâu sắc với bao thế hệ người dân Cà Mau. Không gian trầm mặc, rợp bóng cây xanh giúp lòng người nhẹ nhàng, thanh thản lắm luôn!",
   "chua-phat-to":
-    "Chùa Phật Tổ Cà Mau cổ kính từ thế kỷ 19 mang vẻ đẹp trang nghiêm, thanh tịnh giữa lòng đô thị sông nước!"
+    "Quan Âm Cổ Tự hay còn gọi là Chùa Phật Tổ được lập từ năm 1842, là ngôi chùa lâu đời gắn bó sâu sắc với bao thế hệ người dân Cà Mau. Không gian trầm mặc, rợp bóng cây xanh giúp lòng người nhẹ nhàng, thanh thản lắm luôn!",
+  // 20 địa danh du lịch & công trình lớn bổ sung (44/44 phủ kín)
+  hl_hon_khoai:
+    "Cụm đảo Hòn Khoai là hòn đảo tiền tiêu cực Nam tuyệt đẹp với ngọn hải đăng cổ hơn 100 năm tuổi và định hướng xây dựng cảng biển nước sâu chiến lược của vùng Đất Mũi nha cả nhà!",
+  hl_san_bay_cm:
+    "Đây là Cảng Hàng không Cà Mau trên đường Lý Thường Kiệt, phường Tân Thành, cửa ngõ hàng không quan trọng đang được đầu tư nâng cấp mở rộng kết nối Cà Mau với cả nước nha!",
+  hl_bvdk_cm_moi:
+    "Dự án Bệnh viện Đa khoa tỉnh Cà Mau quy mô 1.200 giường hiện đại tại phường Hòa Thành, là công trình y tế trọng điểm phục vụ chăm sóc sức khỏe cho bà con toàn vùng bán đảo Cà Mau nè!",
+  hl_bvdk_cm_hienhuu:
+    "Bệnh viện Đa khoa tỉnh Cà Mau tọa lạc trên trục đường Hải Thượng Lãn Ông, phường Hòa Thành, là cơ sở y tế tuyến tỉnh quen thuộc và tin cậy của người dân địa phương nha!",
+  hl_cau_ganh_hao_cm:
+    "Cầu Gành Hào và ngã ba sông trung tâm là nút giao đường thủy, đường bộ sầm uất kết nối các phường trung tâm An Xuyên, Tân Thành và Lý Văn Lâm đó cả nhà!",
+  hl_cao_toc_cm:
+    "Điểm cuối Cao tốc Bắc – Nam tuyến Cần Thơ đi Cà Mau tại xã Hồ Thị Kỷ, tuyến đường huyết mạch giúp rút ngắn đáng kể thời gian di chuyển từ TP.HCM về tới Đất Mũi nha!",
+  hl_khi_dien_dam:
+    "Cụm công nghiệp Khí – Điện – Đạm Cà Mau tại xã Khánh An là tổ hợp năng lượng và phân bón quy mô quốc gia, đóng góp nguồn lực phát triển kinh tế mạnh mẽ cho cả khu vực Đồng bằng sông Cửu Long nè!",
+  hl_song_doc:
+    "Cảng cá và đô thị biển Sông Đốc là trung tâm nghề cá sầm uất bậc nhất vùng biển Tây Nam Bộ, nổi tiếng với hàng ngàn tàu cá vươn khơi và lễ hội Nghinh Ông truyền thống đặc sắc nha cả nhà!",
+  hl_khanh_hoi:
+    "Cảng cá Khánh Hội và tuyến đê biển Tây thuộc xã Khánh Lâm là khu neo đậu tránh trú bão an toàn và điểm giao thương hải sản tươi ngon của ngư dân ven biển nè!",
+  hl_kcn_hoa_trung:
+    "Khu Công nghiệp Hòa Trung nằm dọc Quốc lộ 1A và sông Gành Hào tập trung nhiều nhà máy chế biến thủy sản xuất khẩu quy mô lớn của tỉnh Cà Mau nha!",
+  hl_san_chim_dam_doi:
+    "Khu bảo tồn Sân Chim Đầm Dơi tại xã Tân Duyệt là vùng sinh thái rừng ngập mặn lâu đời, nơi quy tụ hàng chục ngàn cá thể chim trời về làm tổ cực kỳ thanh bình luôn đó cả nhà!",
+  hl_cau_ganh_hao_bien:
+    "Cầu Gành Hào vượt cửa biển kết nối trực tiếp vùng ven biển Đông giữa Đầm Dơi và Đông Hải, mở ra tuyến giao thương và du lịch ven biển thông thoáng vô cùng thuận tiện nha!",
+  hl_dien_gio_dong_hai:
+    "Cụm Nhà máy Điện gió Đông Hải trải dài dọc bờ biển gió lộng với hàng chục trụ tuabin trắng muốt giữa biển khơi, là công trình năng lượng xanh và điểm ngắm biển cực kỳ ấn tượng nè!",
+  hl_dh_bac_lieu:
+    "Trường Đại học Bạc Liêu trên đường Võ Thị Sáu là trung tâm đào tạo đại học đa ngành trọng điểm của khu vực phía Đông tỉnh Cà Mau mới đó quý khách!",
+  hl_bvdk_bl:
+    "Bệnh viện Đa khoa Bạc Liêu là bệnh viện tuyến tỉnh hạng I khang trang, đảm nhận nhiệm vụ chăm sóc sức khỏe cho bà con khu vực phía Đông tỉnh nha!",
+  hl_nha_mat:
+    "Khu du lịch Nhà Mát ven biển nổi bật với công viên nước biển nhân tạo sôi động, cầu ngắm biển lộng gió và nhiều quán hải sản tươi ngon đúng vị Miền Tây nè!",
+  hl_vuon_chim_bl:
+    "Khu bảo tồn thiên nhiên Vườn Chim Bạc Liêu rộng hơn 380 ha rừng ngập mặn xanh mát, là mái nhà chung của hơn 100 loài chim quý hiếm rất đáng ghé tham quan nha cả nhà!",
+  hl_den_bac_chau_thoi:
+    "Đền thờ Chủ tịch Hồ Chí Minh tại xã Châu Thới là Di tích lịch sử quốc gia thiêng liêng, được nhân dân địa phương lập nên từ năm 1972 với tấm lòng kính yêu Bác vô bờ bến!",
+  hl_dien_gio_hoa_binh:
+    "Tổ hợp Điện gió Hòa Bình có cây cầu dẫn uốn lượn xuyên rừng phòng hộ ven biển tuyệt đẹp, rất lý tưởng để cả nhà dạo mát ngắm hoàng hôn và chụp những bức ảnh lưu niệm thật lung linh nha!",
+  hl_kcn_tra_kha:
+    "Khu Công nghiệp Trà Kha nằm ngay trục Quốc lộ 1A thuộc phường Vĩnh Trạch, là trung tâm chế biến nông thủy sản và hậu cần trọng điểm phía Đông tỉnh nha!"
 };
 
 function softenToMekongWording(text = "") {
@@ -324,29 +689,25 @@ function softenToMekongWording(text = "") {
     .replace(/(^|[\s,.;!?])nhé(?=$|[\s,.;!?])/gi, "$1nha")
     .replace(/(^|[\s,.;!?])vào(?=$|[\s,.;!?])/gi, "$1vô")
     .replace(/(^|[\s,.;!?])đến(?=$|[\s,.;!?])/gi, "$1tới")
-    .replace(/(^|[\s,.;!?])không(?=$|[\s,.;!?])/gi, (m, p1) => `${p1}không`)
     .trim();
 }
 
 const MEKONG_MID_TRANSITIONS = [
-  (idx, name, ward) => `Dạ tiếp theo trong hành trình, em mời quý cô chú anh chị cùng ghé điểm số ${idx + 1}, ${name}${ward} nghen.`,
+  (idx, name, ward) => `Dạ tiếp theo trong hành trình, em mời quý cô chú anh chị cùng ghé điểm số ${idx + 1}, ${name}${ward} nha.`,
   (idx, name, ward) => `Cả nhà mình ơi, trước mắt tụi mình bây giờ chính là điểm số ${idx + 1}, ${name}${ward} nè.`,
-  (idx, name, ward) => `Đi dọc miền sông nước hữu tình, trạm thứ ${idx + 1} em xin giới thiệu tới quý khách là ${name}${ward} nha.`,
-  (idx, name, ward) => `Dạ tới điểm tham quan thứ ${idx + 1} rồi nè cả nhà ơi, đó là ${name}${ward}.`,
-  (idx, name, ward) => `Bây giờ em mời đoàn mình dừng chân tham quan và chụp hình lưu niệm tại ${name}${ward} nha.`
+  (idx, name, ward) => `Dạ bây giờ em mời đoàn mình dừng chân tham quan và chụp hình lưu niệm tại ${name}${ward} nha.`
 ];
 
 export function getTourGuideStoryForStop(stop) {
   if (!stop) return "";
+  const clipKey = resolvePlaceClipId(stop);
+  if (clipKey && TOUR_GUIDE_STORIES[clipKey]) return TOUR_GUIDE_STORIES[clipKey];
   const key = stop.refId || stop.id || "";
   if (key && TOUR_GUIDE_STORIES[key]) return TOUR_GUIDE_STORIES[key];
   const rawNote = softenToMekongWording(stop.note || stop.desc || "");
   return rawNote ? `${rawNote}.` : "";
 }
 
-/**
- * Tạo kịch bản thuyết minh theo phong cách Hướng dẫn viên Du lịch Nữ Miền Tây (ngọt ngào, ấm áp, chuyên nghiệp)
- */
 export function buildSouthernTourNarration(stop, idx, total, tourName = "") {
   const name = stop?.shortName || stop?.name || "điểm tham quan";
   const wardPart = stop?.ward ? `, thuộc ${stop.ward}` : "";
@@ -354,10 +715,10 @@ export function buildSouthernTourNarration(stop, idx, total, tourName = "") {
   const storyPart = story ? ` ${story}` : "";
 
   if (idx === 0) {
-    return `Dạ em xin kính chào quý cô chú, anh chị và cả nhà mình đã đến với hành trình ${tourName || "du lịch Cà Mau"} nghen! Em là hướng dẫn viên du lịch đồng hành cùng đoàn mình hôm nay nè. Điểm dừng đầu tiên em mời cả nhà ghé thăm là ${name}${wardPart}.${storyPart}`;
+    return `Dạ em xin kính chào quý cô chú, anh chị và cả nhà mình đã đến với hành trình ${tourName || "du lịch Cà Mau"} nha! Điểm dừng đầu tiên em mời cả nhà ghé thăm là ${name}${wardPart}.${storyPart}`;
   }
   if (idx === total - 1 && total > 1) {
-    return `Dạ mình đã tới điểm dừng chân cuối cùng của chuyến đi hôm nay rồi nè quý cô chú anh chị ơi: ${name}${wardPart}.${storyPart} Cả nhà tranh thủ lưu lại những tấm hình thật đẹp ở xứ Đất Mũi nghen!`;
+    return `Dạ mình đã tới điểm dừng chân cuối cùng của chuyến đi hôm nay rồi nè quý cô chú anh chị ơi: ${name}${wardPart}.${storyPart}`;
   }
   const tpl = MEKONG_MID_TRANSITIONS[idx % MEKONG_MID_TRANSITIONS.length];
   return `${tpl(idx, name, wardPart)}${storyPart}`;
@@ -367,12 +728,12 @@ export function buildSinglePlaceGuideScript(place) {
   const name = place?.shortName || place?.name || "địa danh Cà Mau";
   const wardPart = place?.ward ? `, thuộc ${place.ward}` : "";
   const story = getTourGuideStoryForStop(place);
-  const body = story || (place?.desc ? `${softenToMekongWording(place.desc)}.` : "Đây là một địa điểm thú vị rất đáng ghé trải nghiệm tại vùng đất sông nước Cà Mau.");
-  return `Dạ em chào quý khách nghen! Trước mắt mình là ${name}${wardPart}. ${body} Chúc cả nhà có những trải nghiệm thật vui tại đất mũi Cà Mau nha!`;
+  const body = story || (place?.desc ? `${softenToMekongWording(place.desc)}.` : "Đây là một điểm dừng chân rất đáng ghé trải nghiệm tại vùng đất sông nước Cà Mau.");
+  return `Dạ em chào quý khách nha! Trước mắt mình là ${name}${wardPart}. ${body}`;
 }
 
 export function buildTourCompleteGuideScript(tourName, stopCount) {
-  return `Dạ vậy là đoàn mình vừa tham quan trọn vẹn ${stopCount} điểm tuyệt đẹp trong hành trình ${tourName || "du lịch Cà Mau"} rồi đó cả nhà ơi! Em cảm ơn quý cô chú, anh chị đã đồng hành cùng em nghen. Mình có muốn cùng em khám phá thêm một chuyến du lịch khác ở Cà Mau nữa hông nè?`;
+  return `Dạ vậy là đoàn mình vừa tham quan trọn vẹn ${stopCount} điểm tuyệt đẹp trong hành trình ${tourName || "du lịch Cà Mau"} rồi đó cả nhà ơi! Em cảm ơn quý cô chú, anh chị đã đồng hành cùng em nha. Mình có muốn cùng em khám phá thêm một chuyến du lịch khác ở Cà Mau nữa hông nè?`;
 }
 
 export function stopTourSpeech() {
@@ -380,6 +741,14 @@ export function stopTourSpeech() {
   if (speechChainTimer) {
     clearTimeout(speechChainTimer);
     speechChainTimer = null;
+  }
+  if (singletonAudio) {
+    try {
+      singletonAudio.onended = null;
+      singletonAudio.onerror = null;
+      singletonAudio.pause();
+      singletonAudio.currentTime = 0;
+    } catch {}
   }
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     try {
@@ -395,44 +764,27 @@ function splitIntoGuideClauses(text) {
     .filter(Boolean);
 }
 
-function resolveTourGuideVoiceAndProsody(options = {}) {
-  const voices = refreshVoicesList();
-  const preferredName = options.voiceName || getPreferredTourVoiceName();
-  let chosen = preferredName ? voices.find((v) => v.name === preferredName) : null;
-  const southern = options.southern !== false;
-  if (!chosen) {
-    chosen = southern
-      ? pickSouthernVietnameseVoice(voices)
-      : voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("vi"));
-  }
-  const vName = `${chosen?.name || ""} ${chosen?.voiceURI || ""}`.toLowerCase();
-  const isNativeSouthernOrNeural = /\blinh\b|hoaimy|hoai\s*my|natural|neural/.test(vName);
-  const rate = Number.isFinite(options.rate)
-    ? options.rate
-    : (southern ? (isNativeSouthernOrNeural ? 0.94 : 0.92) : 1.04);
-  const pitch = Number.isFinite(options.pitch)
-    ? options.pitch
-    : (southern ? (isNativeSouthernOrNeural ? 1.05 : 1.12) : 1.0);
-  return { chosen, rate, pitch };
-}
-
 /**
- * Thuyết minh phong cách Hướng dẫn viên Du lịch Nữ Miền Tây (ngắt nhịp thở tự nhiên từng câu + callback onEnd)
+ * Dự phòng chỉ khi mất mạng hoàn toàn & file MP3 chưa được cache offline.
+ * Tuyệt đối CHẶN giọng nam; nếu thiết bị không có giọng nữ tiếng Việt thì
+ * giữ im lặng + hiện phụ đề sạch đẹp (không bao giờ phát giọng nam/lạ).
  */
-export function speakTourGuide(text, options = {}) {
+function speakFemaleWebSpeechFallback(text, mySession, options = {}) {
   if (!text || typeof window === "undefined" || !("speechSynthesis" in window)) {
     options.onEnd?.();
     return false;
   }
-  stopTourSpeech();
-  const mySession = speechSessionId;
+  const chosen = pickSouthernVietnameseVoice(refreshVoicesList());
+  if (!chosen) {
+    options.onEnd?.();
+    return false;
+  }
   const clauses = splitIntoGuideClauses(text);
   if (!clauses.length) {
     options.onEnd?.();
     return false;
   }
 
-  const { chosen, rate, pitch } = resolveTourGuideVoiceAndProsody({ ...options, southern: true });
   let finished = false;
   const done = () => {
     if (finished || mySession !== speechSessionId) return;
@@ -440,8 +792,7 @@ export function speakTourGuide(text, options = {}) {
     options.onEnd?.();
   };
 
-  options.onStart?.({ voice: chosen, clauses });
-
+  const baseRate = Math.max(0.84, Math.min(1.12, getTourVoiceRate() * 0.94));
   const speakAt = (i) => {
     if (mySession !== speechSessionId) return;
     if (i >= clauses.length) {
@@ -451,18 +802,16 @@ export function speakTourGuide(text, options = {}) {
     try {
       const utter = new SpeechSynthesisUtterance(clauses[i]);
       utter.lang = "vi-VN";
-      // Giọng hướng dẫn viên nữ Miền Tây nhấn nhá nhẹ ở câu chào/kết
-      const isWarmHook = i === 0 || i === clauses.length - 1;
-      utter.rate = Math.max(0.84, Math.min(1.08, rate + (isWarmHook ? -0.02 : 0)));
-      utter.pitch = Math.max(0.95, Math.min(1.22, pitch + (isWarmHook ? 0.02 : 0)));
-      if (chosen) utter.voice = chosen;
+      utter.voice = chosen;
+      utter.rate = baseRate;
+      utter.pitch = 1.06;
       utter.onend = () => {
         if (mySession !== speechSessionId) return;
-        speechChainTimer = setTimeout(() => speakAt(i + 1), 210);
+        speechChainTimer = setTimeout(() => speakAt(i + 1), 190);
       };
       utter.onerror = () => {
         if (mySession !== speechSessionId) return;
-        speechChainTimer = setTimeout(() => speakAt(i + 1), 120);
+        done();
       };
       window.speechSynthesis.speak(utter);
     } catch {
@@ -474,22 +823,157 @@ export function speakTourGuide(text, options = {}) {
   return true;
 }
 
+/**
+ * Phát tuần tự danh sách clip MP3 giọng Nữ Miền Tây chuẩn qua 1 <audio> duy nhất.
+ */
+function playMekongClipQueue(clipIds, mySession, fallbackText, options = {}) {
+  const validClips = (clipIds || []).filter((id) => id && GUIDE_CLIP_IDS.has(id));
+  const audio = getOrCreateGuideAudio();
+  if (!audio || !validClips.length) {
+    return speakFemaleWebSpeechFallback(fallbackText, mySession, options);
+  }
+
+  let finished = false;
+  const done = () => {
+    if (finished || mySession !== speechSessionId) return;
+    finished = true;
+    options.onEnd?.();
+  };
+
+  // Preload clip tiếp theo trong chuỗi ngay lập tức
+  if (validClips.length > 1) preloadGuideClip(validClips[1]);
+  options.onStart?.({ voice: { name: getGuideVoiceSummary() }, clips: validClips });
+
+  const playIdx = (i) => {
+    if (mySession !== speechSessionId) return;
+    if (i >= validClips.length) {
+      done();
+      return;
+    }
+    if (i + 1 < validClips.length) preloadGuideClip(validClips[i + 1]);
+
+    const clipId = validClips[i];
+    const url = getClipUrl(clipId);
+
+    const onEnd = () => {
+      if (mySession !== speechSessionId) return;
+      audio.onended = null;
+      audio.onerror = null;
+      if (i + 1 < validClips.length) {
+        speechChainTimer = setTimeout(() => playIdx(i + 1), 170);
+      } else {
+        done();
+      }
+    };
+
+    const onErr = () => {
+      if (mySession !== speechSessionId) return;
+      audio.onended = null;
+      audio.onerror = null;
+      // Nếu lỗi tải mạng ở clip đầu -> thử fallback nữ offline an toàn
+      if (i === 0 && fallbackText) {
+        speakFemaleWebSpeechFallback(fallbackText, mySession, options);
+      } else {
+        done();
+      }
+    };
+
+    try {
+      audio.onended = onEnd;
+      audio.onerror = onErr;
+      audio.volume = 1;
+      audio.src = url;
+      const rate = Number.isFinite(options.rate) ? options.rate : getTourVoiceRate();
+      audio.playbackRate = Math.max(0.85, Math.min(1.25, rate));
+      try {
+        audio.preservesPitch = true;
+        audio.mozPreservesPitch = true;
+        audio.webkitPreservesPitch = true;
+      } catch {}
+
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            audioUnlocked = true;
+          })
+          .catch((err) => {
+            if (mySession !== speechSessionId) return;
+            audio.onended = null;
+            audio.onerror = null;
+            if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) {
+              if (err.name === "NotAllowedError") options.onBlocked?.();
+              done();
+            } else {
+              onErr();
+            }
+          });
+      }
+    } catch {
+      onErr();
+    }
+  };
+
+  playIdx(0);
+  return true;
+}
+
+function buildClipPlaylistForGuide(options = {}) {
+  const phase = options.tourPhase || "";
+  if (Array.isArray(options.clips) && options.clips.length) {
+    return options.clips;
+  }
+  if (phase === "sample") return ["sample"];
+  if (phase === "complete") return ["tour_complete"];
+
+  const placeClip = resolvePlaceClipId(options.place || options.placeId);
+  const stopClip = placeClip || "place_custom";
+
+  if (phase === "start") return ["intro_start", stopClip];
+  if (phase === "end") return ["tr_last", stopClip];
+  if (phase === "mid") {
+    const idx = Number.isFinite(options.stopIndex) ? options.stopIndex : 1;
+    const tr = ["tr_1", "tr_2", "tr_3"][Math.abs(idx) % 3];
+    return [tr, stopClip];
+  }
+  if (phase === "single" || options.place || options.placeId) {
+    return [stopClip];
+  }
+  return ["sample"];
+}
+
+/**
+ * Thuyết minh Hướng dẫn viên Du lịch Nữ Miền Tây Chuẩn (Khóa cứng tích hợp mọi thiết bị & trình duyệt)
+ */
+export function speakTourGuide(text, options = {}) {
+  if (!text && !options.clips && !options.tourPhase && !options.place) {
+    options.onEnd?.();
+    return false;
+  }
+  stopTourSpeech();
+  const mySession = speechSessionId;
+  const playlist = buildClipPlaylistForGuide(options);
+  return playMekongClipQueue(playlist, mySession, text, options);
+}
+
+/**
+ * Dẫn đường giọng Nữ Miền Tây chuẩn tích hợp (khóa cứng trên mọi thiết bị)
+ */
 export function speakVi(text, enabled = true, minGapMs = 2600, options = {}) {
-  if (!enabled || !text || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  if (!enabled || !text) return;
   const now = Date.now();
   if (minGapMs > 0 && text === lastSpokenText && now - lastSpokenAt < minGapMs) return;
   lastSpokenText = text;
   lastSpokenAt = now;
-  try {
-    stopTourSpeech();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "vi-VN";
-    const { chosen, rate, pitch } = resolveTourGuideVoiceAndProsody(options);
-    utter.rate = rate;
-    utter.pitch = pitch;
-    if (chosen) utter.voice = chosen;
-    window.speechSynthesis.speak(utter);
-  } catch {}
+
+  const navClip = resolveNavCueClipId(text, options.maneuver);
+  stopTourSpeech();
+  const mySession = speechSessionId;
+  if (navClip) {
+    playMekongClipQueue([navClip], mySession, text, options);
+  } else {
+    speakFemaleWebSpeechFallback(text, mySession, options);
+  }
 }
 
 let wakeLockSentinel = null;

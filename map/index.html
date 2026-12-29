@@ -21,7 +21,7 @@
   <title>Cà Mau Satellite Pro v16 — Tours Du Lịch, Xem Phố Theo Năm, Bay 3D & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=164" />
+  <link rel="stylesheet" href="css/style.css?v=165" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -261,10 +261,12 @@
         </div>
 
         <div class="tour-voice-bar">
-          <select id="tourVoiceSelect" class="crm-input sm-inp" aria-label="Chọn giọng đọc Hướng dẫn viên Nữ Miền Tây">
-            <option value="">🌸 Tự động — HDV Nữ Miền Tây (khuyên dùng)</option>
+          <select id="tourVoiceSelect" class="crm-input sm-inp" aria-label="Tốc độ giọng Hướng dẫn viên Nữ Miền Tây khóa cứng">
+            <option value="1.0">🔒 Nữ Miền Tây chuẩn · 1.0x (Tích hợp mọi máy)</option>
+            <option value="0.94">🔒 Nữ Miền Tây dịu dàng · 0.94x (Tích hợp)</option>
+            <option value="1.08">🔒 Nữ Miền Tây nhanh nhẹn · 1.08x (Tích hợp)</option>
           </select>
-          <button id="btnTourVoiceTest" type="button" class="mini-btn accent" title="Nghe thử giọng Hướng dẫn viên Nữ Miền Tây">🔊 Nghe thử</button>
+          <button id="btnTourVoiceTest" type="button" class="mini-btn accent" title="Nghe thử giọng Hướng dẫn viên Nữ Miền Tây tích hợp">🔊 Nghe thử</button>
         </div>
 
         <div id="tourKpiStrip" class="tour-kpi-strip">
@@ -1310,6 +1312,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=164"></script>
+  <script type="module" src="js/app.js?v=165"></script>
 </body>
 </html>
