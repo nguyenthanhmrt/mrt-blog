@@ -1,4 +1,4 @@
-const CACHE_NAME = "vn-sat-v500";
+const CACHE_NAME = "vn-sat-v501";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const APP_SHELL = [
   "./js/vn-province-meta.js?v=500",
   "./js/vn-tours.js?v=500",
   "./js/vn-services.js?v=500",
-  "./js/vn-food-passport.js?v=500",
+  "./js/vn-food-passport.js?v=501",
   "./js/vn-pro-tools.js?v=500",
   "./js/vn-ultra-v3.js?v=500",
   "./js/vn-flagship-v4.js?v=500",

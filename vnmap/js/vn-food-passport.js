@@ -100,15 +100,20 @@ export const VN_FOOD_PHOTOS = {
   "f_qn_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Ch%E1%BA%A3_m%E1%BB%B1c.jpg/960px-Ch%E1%BA%A3_m%E1%BB%B1c.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_qn_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sipuncula.jpg/960px-Sipuncula.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_bn_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Phu_The_Cake.jpg/960px-Phu_The_Cake.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_bn_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Litchi_chinensis_fruits.JPG/960px-Litchi_chinensis_fruits.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_hy_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Longan_tree_at_Pine_Island_Nursery.jpg/960px-Longan_tree_at_Pine_Island_Nursery.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_hy_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/B%C3%A1nh_c%C3%A1y.JPG/960px-B%C3%A1nh_c%C3%A1y.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_nb_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/C%C6%A1m_ch%C3%A1y_kho_qu%E1%BA%B9t_t%E1%BA%A1i_B%C3%ADch_La_Th%C3%B4n-%C4%90%C3%B4ng_H%C3%A0_%281%29.jpg/960px-C%C6%A1m_ch%C3%A1y_kho_qu%E1%BA%B9t_t%E1%BA%A1i_B%C3%ADch_La_Th%C3%B4n-%C4%90%C3%B4ng_H%C3%A0_%281%29.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_nb_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Banh_cuon.jpg/960px-Banh_cuon.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_pt_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Mystu_plani_080519_9414_ckoep.jpg/960px-Mystu_plani_080519_9414_ckoep.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_pt_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Paung_din.JPG/960px-Paung_din.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_tn_1": "https://upload.wikimedia.org/wikipedia/commons/3/36/Green_tea_3_appearances.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f_tn_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Khu_%E1%BA%A9m_th%E1%BB%B1c_B%E1%BA%BFn_Ngh%C3%A9_ng13th8n2023_%28c%C3%A1_n%C6%B0%E1%BB%9Bng_T%C3%A2y_B%E1%BA%AFc_Pa_t%E1%BB%89nh_t%E1%BB%99p%29_%287%29.jpg/960px-Khu_%E1%BA%A9m_th%E1%BB%B1c_B%E1%BA%BFn_Ngh%C3%A9_ng13th8n2023_%28c%C3%A1_n%C6%B0%E1%BB%9Bng_T%C3%A2y_B%E1%BA%AFc_Pa_t%E1%BB%89nh_t%E1%BB%99p%29_%287%29.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_tq_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Th%E1%BA%AFng_c%E1%BB%91.jpg/960px-Th%E1%BA%AFng_c%E1%BB%91.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_tq_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Banh_gai_Tu_Tru_-_a_Vietnamese_traditional_dumpling_%282%29.JPG/960px-Banh_gai_Tu_Tru_-_a_Vietnamese_traditional_dumpling_%282%29.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_lc_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Salmon_leaping_at_Willamette_Falls.jpg/960px-Salmon_leaping_at_Willamette_Falls.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_lc_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/C%E1%BB%91m_M%E1%BB%85_Tr%C3%AC_-_NKS.jpg/960px-C%E1%BB%91m_M%E1%BB%85_Tr%C3%AC_-_NKS.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_cb_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/And_%2824559569447%29.jpg/960px-And_%2824559569447%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_cb_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Ch%C3%A2taignier_120807_1.jpg/960px-Ch%C3%A2taignier_120807_1.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_ls_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Knyuk.jpg/960px-Knyuk.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_ls_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Banh_cuon.jpg/960px-Banh_cuon.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -116,16 +121,20 @@ export const VN_FOOD_PHOTOS = {
   "f_lch_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/X%C3%B4i_%C4%91%E1%BB%97_xanh.jpg/960px-X%C3%B4i_%C4%91%E1%BB%97_xanh.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_db_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/L%E1%BB%85_h%E1%BB%99i_%E1%BA%A9m_th%E1%BB%B1c_C%E1%BB%ADa_Vi%E1%BB%87t_th4n2023_%C4%91%E1%BA%B7c_s%E1%BA%A3n_T%C3%A2y_B%E1%BA%AFc%2C_th%E1%BB%8Bt_tr%C3%A2u_g%C3%A1c_b%E1%BA%BFp_m%E1%BA%AFc_kh%C3%A9n_%284%29.jpg/960px-L%E1%BB%85_h%E1%BB%99i_%E1%BA%A9m_th%E1%BB%B1c_C%E1%BB%ADa_Vi%E1%BB%87t_th4n2023_%C4%91%E1%BA%B7c_s%E1%BA%A3n_T%C3%A2y_B%E1%BA%AFc%2C_th%E1%BB%8Bt_tr%C3%A2u_g%C3%A1c_b%E1%BA%BFp_m%E1%BA%AFc_kh%C3%A9n_%284%29.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_db_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/X%C3%B4i_%C4%91%E1%BB%97_xanh.jpg/960px-X%C3%B4i_%C4%91%E1%BB%97_xanh.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_sl_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Salmon_leaping_at_Willamette_Falls.jpg/960px-Salmon_leaping_at_Willamette_Falls.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_sl_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Plums.jpg/960px-Plums.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_th_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Fermented_pork_wrapped_in_leaves.jpg/960px-Fermented_pork_wrapped_in_leaves.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_th_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Portunus_pelagicus_male.jpg/960px-Portunus_pelagicus_male.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_na_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Vietnamese_chao.JPG/960px-Vietnamese_chao.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_na_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Loligo_vulgaris.jpg/960px-Loligo_vulgaris.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_ht_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/KeoCudo.JPG/960px-KeoCudo.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_ht_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Loligo_vulgaris.jpg/960px-Loligo_vulgaris.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_qt_1": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Banh-Canh-Noodle-Soup.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
   "f_qt_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Chicken_BBQ.jpg/960px-Chicken_BBQ.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_hue_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Bun-Bo-Hue-from-Huong-Giang-2011.jpg/960px-Bun-Bo-Hue-from-Huong-Giang-2011.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_hue_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/H%E1%BA%BFn_tr%E1%BB%99n.jpg/960px-H%E1%BA%BFn_tr%E1%BB%99n.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_dn_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Mi_Quang_1A_Danang.jpg/960px-Mi_Quang_1A_Danang.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_dn_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Summer_roll.jpg/960px-Summer_roll.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_qng_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Ly_Son3.jpg/960px-Ly_Son3.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_qng_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Paung_din.JPG/960px-Paung_din.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_gl_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg/960px-Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -146,13 +155,17 @@ export const VN_FOOD_PHOTOS = {
   "f_dt_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/C%C3%A1_l%C3%B3c_n%C6%B0%E1%BB%9Bng_trui.JPG/960px-C%C3%A1_l%C3%B3c_n%C6%B0%E1%BB%9Bng_trui.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_vl_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Osphronemus_Gourami_%28better%29.png/960px-Osphronemus_Gourami_%28better%29.png?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_vl_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/B%C3%BAn_n%C6%B0%E1%BB%9Bc_l%C3%A8o.jpg/960px-B%C3%BAn_n%C6%B0%E1%BB%9Bc_l%C3%A8o.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_ag_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg/960px-B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_ag_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/2023-07-28_Cuisine_of_Hanoi_%E4%B8%80%E8%88%AC%E5%AE%B6%E5%BA%AD%E3%83%99%E3%83%88%E3%83%8A%E3%83%A0%E6%96%99%E7%90%86DSCF0706.jpg/960px-2023-07-28_Cuisine_of_Hanoi_%E4%B8%80%E8%88%AC%E5%AE%B6%E5%BA%AD%E3%83%99%E3%83%88%E3%83%8A%E3%83%A0%E6%96%99%E7%90%86DSCF0706.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f_ct_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Day177lilybday.JPG/960px-Day177lilybday.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_ct_2": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Bakpia_pathok.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
   "f_cm_1": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Blue_crab_on_market_in_Piraeus_-_Callinectes_sapidus_Rathbun_20020819-317.jpg/960px-Blue_crab_on_market_in_Piraeus_-_Callinectes_sapidus_Rathbun_20020819-317.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "f_cm_2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/B%C3%A1nh_x%C3%A8o_with_n%C6%B0%E1%BB%9Bc_m%E1%BA%AFm.jpg/960px-B%C3%A1nh_x%C3%A8o_with_n%C6%B0%E1%BB%9Bc_m%E1%BA%AFm.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
 };
 
 export function getFoodPhoto(foodItem, fallbackPhoto = "") {
-  return VN_FOOD_PHOTOS[foodItem?.id] || fallbackPhoto || "";
+  const key = typeof foodItem === "string" ? foodItem : foodItem?.id;
+  return VN_FOOD_PHOTOS[key] || fallbackPhoto || "";
 }
 
 export function getFoodsForProvince(provId) {

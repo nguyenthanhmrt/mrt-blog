@@ -388,7 +388,7 @@ export async function renderTravelPostcardPng({ title = "Việt Nam 2026", subti
 }
 
 /* ---------- GÓI 6B: TẢI GÓI OFFLINE 1 CHẠM (44 MP3 + DỮ LIỆU VÀO CACHE PWA) ---------- */
-export const OFFLINE_CACHE_NAME = "vn-sat-v500";
+export const OFFLINE_CACHE_NAME = "vn-sat-v501";
 
 export async function getOfflinePackStatus() {
   if (typeof caches === "undefined") return { supported: false, cached: 0 };

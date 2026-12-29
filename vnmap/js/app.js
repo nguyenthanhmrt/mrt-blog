@@ -43,7 +43,7 @@ import {
   saveCustomTourStops,
   saveVnPassport,
   toggleProvinceStamp
-} from "./vn-food-passport.js?v=500";
+} from "./vn-food-passport.js?v=501";
 import {
   CRM_TAGS,
   LOCKED_REGION_VOICES,
