@@ -35,7 +35,50 @@ export const BASEMAPS = [
     url: "https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}&hl=vi",
     maxZoom: 18,
     attribution: "Terrain · Google"
+  },
+  {
+    id: "wayback_2014",
+    name: "🕰️ Vệ tinh 2014 (Wayback)",
+    desc: "Ảnh lịch sử 02/2014 — đối chiếu lấn biển & công trình",
+    url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/10/{z}/{y}/{x}",
+    maxZoom: 18,
+    attribution: "Wayback 2014 · Esri",
+    isHistorical: true
+  },
+  {
+    id: "wayback_2018",
+    name: "🕰️ Vệ tinh 2018 (Wayback)",
+    desc: "Ảnh lịch sử 11/2018 — trước cao tốc & điện gió mới",
+    url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/{z}/{y}/{x}",
+    maxZoom: 18,
+    attribution: "Wayback 2018 · Esri",
+    isHistorical: true
+  },
+  {
+    id: "wayback_2021",
+    name: "🕰️ Vệ tinh 2021 (Wayback)",
+    desc: "Ảnh lịch sử 12/2021 — giai đoạn khởi công nhiều dự án",
+    url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/26120/{z}/{y}/{x}",
+    maxZoom: 18,
+    attribution: "Wayback 2021 · Esri",
+    isHistorical: true
+  },
+  {
+    id: "wayback_2024",
+    name: "🕰️ Vệ tinh 2024 (Wayback)",
+    desc: "Ảnh lịch sử 12/2024 — trước sáp nhập 2025",
+    url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/16453/{z}/{y}/{x}",
+    maxZoom: 18,
+    attribution: "Wayback 2024 · Esri",
+    isHistorical: true
   }
+];
+
+export const WAYBACK_HOTSPOTS = [
+  { id: "wb_dat_mui", label: "🧭 Đất Mũi lấn biển", lat: 8.6079, lng: 104.7193, zoom: 15, compareId: "wayback_2014" },
+  { id: "wb_cao_toc", label: "🛣️ Cao tốc Cà Mau", lat: 9.2185, lng: 105.1415, zoom: 14, compareId: "wayback_2018" },
+  { id: "wb_ganh_hao", label: "🌉 Cầu Gành Hào", lat: 9.0352, lng: 105.4242, zoom: 15, compareId: "wayback_2018" },
+  { id: "wb_dien_gio", label: "🌬️ Điện gió Bạc Liêu", lat: 9.2367, lng: 105.8223, zoom: 14, compareId: "wayback_2014" }
 ];
 
 export const SPECTRUM_FILTERS = [

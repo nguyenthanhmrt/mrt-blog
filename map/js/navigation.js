@@ -342,6 +342,14 @@ function getClipUrl(clipId) {
   return `${GUIDE_AUDIO_BASE}/${encodeURIComponent(clipId)}.mp3?v=${GUIDE_AUDIO_VER}`;
 }
 
+export function getGuideClipUrl(clipId) {
+  return getClipUrl(clipId);
+}
+
+export function getAllGuideClipIds() {
+  return [...GUIDE_CLIP_IDS];
+}
+
 function getOrCreateGuideAudio() {
   if (typeof window === "undefined" || typeof Audio === "undefined") return null;
   if (!singletonAudio) {

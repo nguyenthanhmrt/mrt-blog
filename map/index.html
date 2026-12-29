@@ -18,10 +18,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-  <title>Cà Mau Satellite Pro v16 — Tours Du Lịch, Xem Phố Theo Năm, Bay 3D & 64 Xã/Phường</title>
+  <title>Cà Mau Satellite Pro v17 — Tours 3D HDV Miền Tây, Ẩm Thực, Biển, Tra Cứu Cũ→Mới & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=166" />
+  <link rel="stylesheet" href="css/style.css?v=170" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -38,6 +38,17 @@
       <div id="swipeHandle" class="swipe-handle" role="slider" aria-label="Kéo để so sánh" aria-valuemin="8" aria-valuemax="92" aria-valuenow="50" tabindex="0">
         <div class="swipe-line"></div>
         <div class="swipe-knob">⇄</div>
+      </div>
+      <div id="swipeWaybackBar" class="swipe-wayback-bar" aria-label="Mốc ảnh vệ tinh lịch sử ESRI Wayback">
+        <button type="button" class="wb-chip" data-wb-year="wayback_2014">🕰️ 2014</button>
+        <button type="button" class="wb-chip" data-wb-year="wayback_2018">🕰️ 2018</button>
+        <button type="button" class="wb-chip" data-wb-year="wayback_2021">🕰️ 2021</button>
+        <button type="button" class="wb-chip" data-wb-year="wayback_2024">🕰️ 2024</button>
+        <span class="wb-sep" aria-hidden="true">|</span>
+        <button type="button" class="wb-chip spot" data-wb-spot="wb_dat_mui">🧭 Đất Mũi lấn biển</button>
+        <button type="button" class="wb-chip spot" data-wb-spot="wb_cao_toc">🛣️ Cao tốc</button>
+        <button type="button" class="wb-chip spot" data-wb-spot="wb_ganh_hao">🌉 Cầu Gành Hào</button>
+        <button type="button" class="wb-chip spot" data-wb-spot="wb_dien_gio">🌬️ Điện gió</button>
       </div>
     </div>
 
@@ -135,7 +146,7 @@
         <button id="btnWeather" class="omni-weather-btn" type="button" title="Xem thời tiết 24h & thông tin Tỉnh Cà Mau">
           <span class="live-dot" aria-hidden="true"></span>
           <div class="omni-brand-col">
-            <span class="omni-title">Cà Mau <span class="ver-tag">v16</span></span>
+            <span class="omni-title">Cà Mau <span class="ver-tag">v17</span></span>
             <span id="weatherLine" class="omni-sub">Vệ tinh HD…</span>
           </div>
         </button>
@@ -162,6 +173,12 @@
       <div class="quick-tools-row" id="quickToolsRow">
         <button id="btnQuickGps" class="tool-chip gps-chip" type="button" title="Lấy vị trí hiện tại của bạn (GPS trực tiếp)">📍 Vị trí tôi</button>
         <button id="btnTourStudio" class="tool-chip tour-chip" type="button" title="Thiết lập lịch trình & trình chiếu Tours Du lịch Cà Mau">🧳 Tours Du lịch</button>
+        <button id="btnFoodPanel" class="tool-chip food-chip" type="button" title="Bản đồ 26 đặc sản & ẩm thực Cà Mau gần đây">🍽️ Ẩm thực</button>
+        <button id="btnLegacyPanel" class="tool-chip legacy-chip" type="button" title="Tra cứu chuyển đổi địa chỉ xã/phường Cũ sang 64 Xã/Phường Mới 2025">🔄 Cũ → Mới</button>
+        <button id="btnMarinePanel" class="tool-chip marine-chip" type="button" title="Sóng gió biển, thủy triều & giờ vàng Bình minh / Hoàng hôn Cà Mau">🌊 Biển &amp; Giờ vàng</button>
+        <button id="btnSosPanel" class="tool-chip sos-chip" type="button" title="Khẩn cấp SOS 113/114/115 & tìm cây xăng, trạm sạc EV, bệnh viện, công an gần nhất">🆘 Khẩn cấp</button>
+        <button id="btnPassportPanel" class="tool-chip passport-chip" type="button" title="Hộ chiếu Du lịch Cực Nam 5 vùng Cà Mau & huy hiệu check-in">🛂 Hộ chiếu</button>
+        <button id="btnQrShare" class="tool-chip" type="button" title="Tạo mã QR chia sẻ vị trí hoặc Tour ngay trong app">📲 Mã QR</button>
         <button id="btnThemeToggle" class="tool-chip theme-chip" type="button" title="Đổi nhanh Giao diện Sáng / Tối">☀️ Sáng</button>
         <button id="btnFlightSim" class="tool-chip flight-chip" type="button" title="Bay giả lập độ cao 3D nhìn từ trên xuống (Flycam)">🚁 Bay 3D</button>
         <button id="btnNav" class="tool-chip nav-chip" type="button">🧭 Chỉ đường</button>
@@ -184,14 +201,19 @@
       </div>
     </header>
 
-    <!-- Thanh điều khiển Trình chiếu Tour Du lịch Trực tiếp (v15) -->
+    <!-- Thanh điều khiển Trình chiếu Tour Du lịch 2D & Cinematic 3D (v17) -->
     <section id="tourPlayBar" class="floating-strip tour-play-bar hidden" aria-live="polite" aria-label="Điều khiển trình chiếu tour du lịch">
-      <div class="strip-top">
-        <span class="badge-live tour-live-badge" id="tourPlayProgress">TOUR 1/6</span>
-        <strong id="tourPlayStopName">Mũi Cà Mau – GPS 0001</strong>
+      <div class="strip-top tour-play-top-row">
+        <img id="tourPlayThumb" class="tour-play-thumb hidden" alt="Ảnh địa điểm Tour" />
+        <div class="tour-play-head-col">
+          <div class="tour-play-head-line">
+            <span class="badge-live tour-live-badge" id="tourPlayProgress">TOUR 1/6</span>
+            <strong id="tourPlayStopName">Mũi Cà Mau – GPS 0001</strong>
+          </div>
+          <div id="tourPlaySub" class="tour-play-sub">07:00 – 08:30 · Xã Đất Mũi</div>
+        </div>
         <button id="btnTourPlayStop" type="button" class="ghost-icon sm" aria-label="Dừng tour" title="Dừng trình chiếu Tour">✕</button>
       </div>
-      <div id="tourPlaySub" class="tour-play-sub">07:00 – 08:30 · Xã Đất Mũi</div>
       <div id="tourPlayScript" class="tour-play-script hidden">🎙️ HDV Nữ Miền Tây đang thuyết minh…</div>
       <div class="strip-actions">
         <button id="btnTourPlayPrev" type="button" class="mini-btn" title="Điểm trước">⏮</button>
@@ -200,7 +222,7 @@
         <button id="btnTourPlayVoice" type="button" class="mini-btn accent" title="Bật/tắt Hướng dẫn viên nữ Miền Tây">🎙️ HDV Miền Tây</button>
         <button id="btnTourPlayReplayVoice" type="button" class="mini-btn" title="Nghe lại lời thuyết minh điểm này">🔁</button>
         <button id="btnTourPlaySv" type="button" class="mini-btn sv-btn" title="Xem Phố 360° điểm này">🚶</button>
-        <button id="btnTourPlay3D" type="button" class="mini-btn" title="Chuyển sang Bay 3D tuyến Tour này">🚁 3D</button>
+        <button id="btnTourPlay3D" type="button" class="mini-btn" title="Bật/tắt Bay 3D Điện Ảnh + Thuyết minh tuyến Tour này">🎬 3D</button>
       </div>
     </section>
 
@@ -268,6 +290,14 @@
             <option value="1.08">🔒 Nữ Miền Tây nhanh nhẹn · 1.08x (Tích hợp)</option>
           </select>
           <button id="btnTourVoiceTest" type="button" class="mini-btn accent" title="Nghe thử giọng Hướng dẫn viên Nữ Miền Tây tích hợp">🔊 Nghe thử</button>
+        </div>
+
+        <div id="tourVoiceOfflineBar" class="voice-offline-bar">
+          <div class="voice-offline-info">
+            <span id="voiceOfflineStatus">📥 Chưa tải offline giọng Miền Tây (0/66)</span>
+            <div class="voice-offline-track hidden" id="voiceOfflineTrack"><div id="voiceOfflineFill" class="voice-offline-fill"></div></div>
+          </div>
+          <button id="btnDownloadOfflineVoices" type="button" class="mini-btn ok-btn" title="Tải sẵn trọn bộ 66 file giọng Nữ Miền Tây (2.55 MB) để nghe khi đi rừng U Minh / Đất Mũi không có sóng">📥 Tải Offline</button>
         </div>
 
         <div id="tourKpiStrip" class="tour-kpi-strip">
@@ -879,6 +909,7 @@
           <button id="btnDetailStreetView" type="button" class="mini-btn sv-btn" title="Xem Phố 360° trực tiếp ngay trong bản đồ">🚶 Xem Phố</button>
           <a id="btnDetailDirections" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer" title="Mở Google Maps ngoài">GMap</a>
           <button id="btnDetailShare" type="button" class="mini-btn" title="Chia sẻ link">🔗</button>
+          <button id="btnDetailQr" type="button" class="mini-btn" title="Tạo mã QR địa điểm này">📲 QR</button>
           <button id="btnDetailNext" type="button" class="mini-btn">Kế ›</button>
         </div>
       </div>
@@ -1308,67 +1339,161 @@
       </div>
     </div>
 
-    <!-- Modal Chào Mừng & Giới Thiệu Chức Năng (v16.6) -->
+    <!-- Panel Ẩm Thực & Đặc Sản Cà Mau (v17.0) -->
+    <section id="foodPanel" class="floating-panel v17-panel hidden" aria-label="Bản đồ Đặc sản và Ẩm thực Cà Mau">
+      <div class="panel-header">
+        <h2>🍽️ Đặc Sản &amp; Ẩm Thực Cà Mau</h2>
+        <div class="inline-links">
+          <button id="btnFoodPinAll" type="button" class="mini-btn accent" title="Hiện/ẩn tất cả ghim đặc sản trên bản đồ">📌 Ghim bản đồ</button>
+          <button id="btnCloseFood" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+        </div>
+      </div>
+      <input id="foodSearchInput" class="crm-input sm-inp" type="search" placeholder="Tìm cua Năm Căn, bánh tằm cay, lẩu mắm, bánh xèo…" autocomplete="off" />
+      <div id="foodCatRow" class="v17-chip-row"></div>
+      <div id="foodList" class="v17-scroll-list"></div>
+    </section>
+
+    <!-- Panel Tra Cứu Chuyển Đổi Địa Chỉ Cũ -> Mới 2025 (v17.0) -->
+    <section id="legacyPanel" class="floating-panel v17-panel hidden" aria-label="Tra cứu địa chỉ xã phường cũ sang mới 2025">
+      <div class="panel-header">
+        <h2>🔄 Tra Cứu Địa Chỉ Cũ → Mới 2025</h2>
+        <button id="btnCloseLegacy" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+      </div>
+      <p class="v17-sub-note">Gõ tên xã, phường, thị trấn, khóm/ấp cũ (Cà Mau &amp; Bạc Liêu) để xem đơn vị hành chính mới theo NQ 202 &amp; NQ 1655 và trụ sở UBND/Công an:</p>
+      <input id="legacySearchInput" class="crm-input" type="search" placeholder="VD: Phường 5, Hộ Phòng, Nhà Mát, Tắc Vân, Đất Mũi, Sông Đốc…" autocomplete="off" />
+      <div id="legacyQuickChips" class="v17-chip-row">
+        <button type="button" class="mini-btn" data-legacy-q="Phường 5">Phường 5 cũ</button>
+        <button type="button" class="mini-btn" data-legacy-q="Nhà Mát">Nhà Mát</button>
+        <button type="button" class="mini-btn" data-legacy-q="Hộ Phòng">Hộ Phòng</button>
+        <button type="button" class="mini-btn" data-legacy-q="Tắc Vân">Tắc Vân</button>
+        <button type="button" class="mini-btn" data-legacy-q="Viên An">Viên An</button>
+        <button type="button" class="mini-btn" data-legacy-q="Bạc Liêu">TP. Bạc Liêu cũ</button>
+      </div>
+      <div id="legacyResultList" class="v17-scroll-list"></div>
+    </section>
+
+    <!-- Panel Biển, Sóng Gió, Thủy Triều & Giờ Vàng Cà Mau (v17.0) -->
+    <section id="marinePanel" class="floating-panel v17-panel hidden" aria-label="Thời tiết biển, thủy triều và giờ vàng Cà Mau">
+      <div class="panel-header">
+        <h2>🌊 Biển, Thủy Triều &amp; Giờ Vàng</h2>
+        <button id="btnCloseMarine" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+      </div>
+      <div id="marineSpotTabs" class="v17-chip-row"></div>
+      <div id="marineBody" class="marine-body">Đang tải dữ liệu sóng biển &amp; mặt trời…</div>
+    </section>
+
+    <!-- Panel Khẩn Cấp SOS & Tiện Ích Đi Đường (v17.0) -->
+    <section id="sosPanel" class="floating-panel v17-panel hidden" aria-label="Khẩn cấp SOS và tiện ích đi đường Cà Mau">
+      <div class="panel-header">
+        <h2>🆘 Khẩn Cấp &amp; Tiện Ích Đi Đường</h2>
+        <button id="btnCloseSos" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+      </div>
+      <div class="sos-hotline-row">
+        <a class="mini-btn danger" href="tel:113">🚓 113 Công an</a>
+        <a class="mini-btn danger" href="tel:114">🚒 114 Cứu nạn</a>
+        <a class="mini-btn danger" href="tel:115">🚑 115 Cấp cứu</a>
+        <button id="btnSosShareGps" type="button" class="mini-btn ok-btn">📍 Gửi GPS khẩn</button>
+      </div>
+      <div id="sosTypeRow" class="v17-chip-row"></div>
+      <div id="sosResultList" class="v17-scroll-list"></div>
+    </section>
+
+    <!-- Panel Hộ Chiếu Du Lịch Cực Nam (v17.0) -->
+    <section id="passportPanel" class="floating-panel v17-panel hidden" aria-label="Hộ chiếu Du lịch Cực Nam Cà Mau">
+      <div class="panel-header">
+        <h2>🛂 Hộ Chiếu Du Lịch Cực Nam</h2>
+        <button id="btnClosePassport" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+      </div>
+      <div class="passport-head-card">
+        <strong id="passportRankTitle">🧭 KHÁCH PHƯƠNG XA</strong>
+        <span id="passportRankSub">Check-in hoặc hoàn thành Tour để nhận dấu mộc 5 vùng Cà Mau!</span>
+        <div class="passport-name-row">
+          <input id="passportNameInput" class="crm-input sm-inp" type="text" maxlength="40" placeholder="Tên chủ hộ chiếu (VD: Nguyễn Thành)…" />
+          <button id="btnExportPassport" type="button" class="mini-btn ok-btn">🃏 Xuất thẻ PNG</button>
+        </div>
+      </div>
+      <div id="passportZoneList" class="v17-scroll-list"></div>
+    </section>
+
+    <!-- Modal Mã QR Chia Sẻ (v17.0) -->
+    <div id="qrModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+      <div class="modal-box qr-modal-box">
+        <div class="panel-header">
+          <h3 id="qrModalTitle">📲 Mã QR Chia Sẻ Nhanh</h3>
+          <button id="btnCloseQrModal" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+        </div>
+        <p id="qrModalSub" class="v17-sub-note">Quét bằng Camera hoặc Zalo để mở đúng vị trí / Tour này.</p>
+        <div id="qrSvgWrap" class="qr-svg-wrap"></div>
+        <div class="qr-mode-row">
+          <button id="btnQrModeCenter" type="button" class="mini-btn">📍 Vị trí hiện tại</button>
+          <button id="btnQrModeTour" type="button" class="mini-btn accent">🧳 Tour đang chọn</button>
+          <button id="btnQrDownloadPng" type="button" class="mini-btn ok-btn">⬇ Tải ảnh QR</button>
+          <button id="btnQrCopyUrl" type="button" class="mini-btn">📋 Chép link</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Chào Mừng & Giới Thiệu Chức Năng (v17.0) -->
     <div id="welcomeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
       <div class="modal-box welcome-modal-box">
         <div class="welcome-hero">
           <div class="welcome-hero-top">
-            <span class="badge-live welcome-badge">🛰️ CÀ MAU SATELLITE PRO · v16.6</span>
+            <span class="badge-live welcome-badge">🛰️ CÀ MAU SATELLITE PRO · v17.0</span>
             <div class="inline-links">
               <button id="btnWelcomeVoice" type="button" class="mini-btn accent" title="Nghe Hướng dẫn viên Nữ Miền Tây chào mừng">🔊 Nghe chào</button>
               <button id="btnCloseWelcome" type="button" class="ghost-icon sm" aria-label="Đóng bảng chào mừng">✕</button>
             </div>
           </div>
           <h2 id="welcomeTitle" class="welcome-title">Chào mừng đến Bản đồ Vệ tinh &amp; Du lịch Tỉnh Cà Mau Mới</h2>
-          <p class="welcome-lead">Phủ trọn <strong>64 Xã/Phường</strong> sau sáp nhập 01/07/2025 · Tích hợp <strong>HDV Nữ Miền Tây chuẩn</strong> cho mọi thiết bị &amp; trình duyệt. Chạm vào tính năng bất kỳ để trải nghiệm ngay:</p>
+          <p class="welcome-lead">Phủ trọn <strong>64 Xã/Phường</strong> sau sáp nhập 01/07/2025 · Tích hợp <strong>HDV Nữ Miền Tây chuẩn khóa cứng</strong> cho mọi máy. Chạm tính năng bất kỳ để dùng ngay:</p>
         </div>
 
         <div class="welcome-grid" role="list">
           <button type="button" class="welcome-card" data-welcome-action="tour" role="listitem">
-            <span class="welcome-ico">🧳</span>
+            <span class="welcome-ico">🎬</span>
             <div class="welcome-card-body">
-              <strong>Tours Du lịch &amp; HDV Miền Tây</strong>
-              <span>6 Tour / 40 điểm dừng, giọng Nữ Miền Tây tích hợp sẵn, 37 ảnh thật &amp; xuất Poster HD.</span>
+              <strong>Tours 3D &amp; HDV Nữ Miền Tây</strong>
+              <span>6 Tour / 40 điểm, Bay 3D thuyết minh, tải offline 66 giọng (2.5MB) &amp; Poster HD.</span>
             </div>
           </button>
 
-          <button type="button" class="welcome-card" data-welcome-action="wards" role="listitem">
-            <span class="welcome-ico">🗺️</span>
+          <button type="button" class="welcome-card" data-welcome-action="food" role="listitem">
+            <span class="welcome-ico">🍽️</span>
             <div class="welcome-card-body">
-              <strong>64 Xã/Phường Cà Mau Mới</strong>
-              <span>9 Phường &amp; 55 Xã sau sáp nhập, tra cứu ranh giới, ghép xã/ấp cũ &amp; 44+ điểm gần đây.</span>
+              <strong>26 Đặc Sản &amp; Ẩm Thực Cà Mau</strong>
+              <span>Cua Năm Căn, bánh tằm cay, lẩu mắm U Minh, bánh xèo Giồng Nhãn kèm giá &amp; chỉ đường.</span>
             </div>
           </button>
 
-          <button type="button" class="welcome-card" data-welcome-action="streetview" role="listitem">
-            <span class="welcome-ico">🚶</span>
+          <button type="button" class="welcome-card" data-welcome-action="legacy" role="listitem">
+            <span class="welcome-ico">🔄</span>
             <div class="welcome-card-body">
-              <strong>Xem Phố 360° Theo Năm</strong>
-              <span>Ngắm phố 360° trực tiếp, du hành thời gian 2017–2025 &amp; so sánh ảnh Cũ / Mới.</span>
+              <strong>Tra Cứu Địa Chỉ Cũ → Mới 2025</strong>
+              <span>Chuyển đổi xã/phường/ấp cũ Cà Mau &amp; Bạc Liêu sang 64 Xã/Phường mới &amp; trụ sở UBND.</span>
             </div>
           </button>
 
-          <button type="button" class="welcome-card" data-welcome-action="flight3d" role="listitem">
-            <span class="welcome-ico">🚁</span>
+          <button type="button" class="welcome-card" data-welcome-action="marine" role="listitem">
+            <span class="welcome-ico">🌊</span>
             <div class="welcome-card-body">
-              <strong>Bản đồ 3D &amp; Bay Flycam</strong>
-              <span>Bản đồ 3D MapLibre mượt mà, bay giả lập độ cao 80m–15km &amp; xoay 360° quanh địa danh.</span>
+              <strong>Biển, Thủy Triều &amp; Giờ Vàng</strong>
+              <span>Sóng gió biển thực tế, Bình minh Biển Đông Khai Long &amp; Hoàng hôn Biển Tây Đất Mũi.</span>
             </div>
           </button>
 
-          <button type="button" class="welcome-card" data-welcome-action="nav" role="listitem">
-            <span class="welcome-ico">🧭</span>
+          <button type="button" class="welcome-card" data-welcome-action="wayback" role="listitem">
+            <span class="welcome-ico">🕰️</span>
             <div class="welcome-card-body">
-              <strong>Chỉ Đường &amp; Dẫn Đường</strong>
-              <span>Xe máy, Ô tô, Đi bộ kèm dẫn đường GPS trực tiếp &amp; chạy thử giọng Nữ Miền Tây.</span>
+              <strong>So Sánh Vệ Tinh 2014 ↔ 2025</strong>
+              <span>Kéo rèm xem Đất Mũi lấn biển, Cao tốc, Cầu Gành Hào, Điện gió &amp; Xem Phố 360°.</span>
             </div>
           </button>
 
-          <button type="button" class="welcome-card" data-welcome-action="civic" role="listitem">
-            <span class="welcome-ico">🏛️</span>
+          <button type="button" class="welcome-card" data-welcome-action="sos" role="listitem">
+            <span class="welcome-ico">🆘</span>
             <div class="welcome-card-body">
-              <strong>57 Cơ Quan, Tìm Kiếm &amp; GIS</strong>
-              <span>Công an, UBND, Sở ngành, tìm kiếm giọng nói, đo đạc bản đồ &amp; CRM Check-in GPS.</span>
+              <strong>Khẩn Cấp SOS, QR &amp; Hộ Chiếu</strong>
+              <span>Gọi 113/114/115, tìm trạm xăng/sạc EV/bệnh viện, mã QR offline &amp; Hộ chiếu 5 vùng.</span>
             </div>
           </button>
         </div>
@@ -1391,6 +1516,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=166"></script>
+  <script type="module" src="js/app.js?v=170"></script>
 </body>
 </html>
