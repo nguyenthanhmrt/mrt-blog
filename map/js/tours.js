@@ -6,8 +6,9 @@
    - Chia sẻ link Tour (?tour=...) & Lưu trữ cục bộ không giới hạn
    ============================================================================ */
 
-import { AREA_HIGHLIGHTS_DB } from "./area-highlights.js?v=174";
+import { AREA_HIGHLIGHTS_DB } from "./area-highlights.js?v=180";
 import { LANDMARKS } from "./data.js?v=174";
+import { MEKONG_HIGHLIGHTS } from "./mekong-region.js?v=180";
 import { findMergedUnitAt, normalizeVi } from "./merged-admin.js";
 
 export const SAVED_TOURS_KEY = "camau_sat_custom_tours_v15";
@@ -66,6 +67,9 @@ for (const lm of LANDMARKS) {
     });
   }
 }
+for (const mk of MEKONG_HIGHLIGHTS) {
+  if (!PLACE_INDEX.has(mk.id)) PLACE_INDEX.set(mk.id, mk);
+}
 
 export function getTourCatalog() {
   const seen = new Set();
@@ -100,6 +104,22 @@ export function getTourCatalog() {
       lng: lm.lng,
       zoom: lm.zoom || 16,
       desc: lm.desc || ""
+    });
+  }
+  for (const mk of MEKONG_HIGHLIGHTS) {
+    if (seen.has(mk.id)) continue;
+    seen.add(mk.id);
+    out.push({
+      id: mk.id,
+      kind: mk.kind,
+      icon: mk.icon || "📍",
+      shortName: mk.shortName || mk.name,
+      name: mk.name,
+      ward: mk.ward || "Miền Tây",
+      lat: mk.lat,
+      lng: mk.lng,
+      zoom: mk.zoom || 15,
+      desc: mk.desc || ""
     });
   }
   return out;
@@ -234,6 +254,68 @@ export const TOUR_PRESETS = [
       { refId: "hl_hon_da_bac", stayMin: 60, note: "Check-in Hòn Đá Bạc biển Tây" },
       { refId: "hl_nam_can_eco", stayMin: 70, note: "Ngày 3: Rừng đước & đặc sản cua biển Năm Căn" },
       { refId: "hl_dat_mui", stayMin: 90, note: "Chạm đích thiêng liêng Mũi Cà Mau – GPS 0001" }
+    ]
+  },
+  {
+    id: "preset_mk_tay_do",
+    icon: "🛶",
+    name: "Tây Đô & Sông Hậu — Cần Thơ · Sóc Trăng · Cà Mau",
+    badge: "MIỀN TÂY · 2 NGÀY",
+    durationLabel: "2 ngày (~195 km)",
+    budgetRange: "1.2tr – 2.1tr / khách",
+    bestTime: "05:30 – 17:30",
+    vehicle: "car",
+    startTime: "06:00",
+    desc: "Trục liên tỉnh Miền Tây từ Chợ nổi Cái Răng, Bến Ninh Kiều, Chùa Som Rong & Chùa Dơi về tận trung tâm Cà Mau.",
+    keywords: ["can tho", "cai rang", "ninh kieu", "soc trang", "tay do", "mien tay", "som rong"],
+    stops: [
+      { refId: "mk_cho_noi_cai_rang", stayMin: 75, note: "Đi ghe ăn hủ tiếu sáng & uống cà phê trên Chợ nổi Cái Răng" },
+      { refId: "mk_ben_ninh_kieu", stayMin: 45, note: "Dạo Bến Ninh Kiều, Cầu Đi Bộ & ngắm Cầu Cần Thơ" },
+      { refId: "mk_truc_lam_phuong_nam", stayMin: 45, note: "Chiêm bái Thiền viện Trúc Lâm Phương Nam thanh tịnh" },
+      { refId: "mk_chua_som_rong", stayMin: 45, note: "Check-in Bảo tháp trắng & Tượng Phật nằm 63m" },
+      { refId: "mk_chua_doi", stayMin: 40, note: "Tham quan Chùa Dơi cổ kính hơn 400 năm tuổi" },
+      { refId: "hl_quang_truong_cm", stayMin: 60, note: "Về tới trung tâm Tỉnh Cà Mau thưởng thức ẩm thực Đất Mũi" }
+    ]
+  },
+  {
+    id: "preset_mk_phu_quoc_ag",
+    icon: "🏝️",
+    name: "Biển Đảo Phú Quốc & Thất Sơn An Giang",
+    badge: "MIỀN TÂY · 3N2Đ",
+    durationLabel: "3 ngày (~260 km + tàu)",
+    budgetRange: "2.4tr – 4.2tr / khách",
+    bestTime: "Tháng 11 – Tháng 4",
+    vehicle: "car",
+    startTime: "07:00",
+    desc: "Khám phá Tỉnh An Giang mới lớn nhất Miền Tây: Miếu Bà Chúa Xứ Núi Sam, Rừng Tràm Trà Sư, Hà Tiên, Rạch Giá và Đảo Ngọc Phú Quốc.",
+    keywords: ["an giang", "phu quoc", "chau doc", "nui sam", "tra su", "kien giang", "rach gia", "ha tien"],
+    stops: [
+      { refId: "mk_mieu_ba_chua_xu", stayMin: 60, note: "Dâng hương Miếu Bà Chúa Xứ Núi Sam — Di sản UNESCO" },
+      { refId: "mk_tra_su", stayMin: 80, note: "Chèo xuồng xuyên thảm bèo xanh & cầu tre Rừng Tràm Trà Sư" },
+      { refId: "mk_ha_tien", stayMin: 60, note: "Ngắm biển Mũi Nai & danh thắng Thạch Động Hà Tiên" },
+      { refId: "mk_rach_gia", stayMin: 45, note: "Dạo khu đô thị lấn biển Rạch Giá & cảng tàu cao tốc" },
+      { refId: "mk_phu_quoc", stayMin: 120, note: "Tắm biển Bãi Sao & ngắm hoàng hôn Đặc khu Phú Quốc" }
+    ]
+  },
+  {
+    id: "preset_mk_song_tien",
+    icon: "🌸",
+    name: "Miệt Vườn Sông Tiền & Xứ Dừa — Đồng Tháp · Vĩnh Long",
+    badge: "MIỀN TÂY · 2 NGÀY",
+    durationLabel: "2 ngày (~210 km)",
+    budgetRange: "1.1tr – 1.9tr / khách",
+    bestTime: "Quanh năm (đẹp nhất dịp Xuân)",
+    vehicle: "car",
+    startTime: "07:30",
+    desc: "Vòng cung miệt vườn trù phú nhất Miền Tây qua Chùa Vĩnh Tràng, Cồn Phụng Xứ Dừa, Cầu Mỹ Thuận 2, Làng hoa Sa Đéc & Ao Bà Om.",
+    keywords: ["dong thap", "vinh long", "ben tre", "tra vinh", "sa dec", "con phung", "my tho", "ao ba om", "song tien"],
+    stops: [
+      { refId: "mk_chua_vinh_trang", stayMin: 45, note: "Chiêm ngưỡng kiến trúc Á – Âu tinh xảo Chùa Vĩnh Tràng" },
+      { refId: "mk_cau_rach_mieu", stayMin: 60, note: "Lướt thuyền Cù lao Thới Sơn & nghe Đờn ca tài tử" },
+      { refId: "mk_con_phung", stayMin: 70, note: "Trải nghiệm Xứ Dừa Cồn Phụng & lò kẹo dừa thủ công" },
+      { refId: "mk_ao_ba_om", stayMin: 50, note: "Check-in Ao Bà Om cổ thụ & Chùa Âng Trà Vinh" },
+      { refId: "mk_cau_my_thuan", stayMin: 25, note: "Ngắm cặp cầu dây văng Mỹ Thuận 1 & 2 bắc qua sông Tiền" },
+      { refId: "mk_sa_dec", stayMin: 75, note: "Dạo Làng Hoa Sa Đéc rực rỡ & Nhà cổ Huỳnh Thủy Lê" }
     ]
   }
 ];

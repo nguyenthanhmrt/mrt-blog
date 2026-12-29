@@ -46,7 +46,7 @@ export const LAYOUT_PRESETS = [
     id: "mobile",
     label: "📱 Mobile Siêu Gọn",
     desc: "Ưu tiên nút hay dùng + ngăn Tiện ích, rộng bản đồ",
-    visibleTools: ["btnMobileHub", "btnQuickGps", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnNav", "btnSosPanel", "btnThemeToggle", "btnCustomize"],
+    visibleTools: ["btnMobileHub", "btnMekongRegion", "btnQuickGps", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnNav", "btnSosPanel", "btnThemeToggle", "btnCustomize"],
     showBottomDock: true,
     showTelemetry: false,
     largeControls: false,
@@ -56,7 +56,7 @@ export const LAYOUT_PRESETS = [
     id: "smart",
     label: "✨ Đầy đủ Thông minh",
     desc: "Hiển thị đủ 21 công cụ, Ẩm thực, Biển & 64 Xã/Phường",
-    visibleTools: ["btnMobileHub", "btnQuickGps", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnSosPanel", "btnPassportPanel", "btnQrShare", "btnThemeToggle", "btnFlightSim", "btnNav", "btnPoi", "btnCivic", "btnWardBounds", "btnCrm", "btnRadar", "btnSwipe", "btnCorridors", "btnPinCenter", "btnShare", "btnTrafficStats", "btnWelcomeInfo", "btnCustomize"],
+    visibleTools: ["btnMobileHub", "btnMekongRegion", "btnQuickGps", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnSosPanel", "btnPassportPanel", "btnQrShare", "btnThemeToggle", "btnFlightSim", "btnNav", "btnPoi", "btnCivic", "btnWardBounds", "btnCrm", "btnRadar", "btnSwipe", "btnCorridors", "btnPinCenter", "btnShare", "btnTrafficStats", "btnWelcomeInfo", "btnCustomize"],
     showBottomDock: true,
     showTelemetry: true,
     largeControls: false,
@@ -76,7 +76,7 @@ export const LAYOUT_PRESETS = [
     id: "sales",
     label: "💼 Thị trường CRM",
     desc: "Ưu tiên Khách hàng, Cũ→Mới 2025 & 64 Xã/Phường",
-    visibleTools: ["btnMobileHub", "btnQuickGps", "btnLegacyPanel", "btnCrm", "btnWardBounds", "btnCivic", "btnNav", "btnPoi", "btnPinCenter", "btnSwipe", "btnTrafficStats", "btnCustomize"],
+    visibleTools: ["btnMobileHub", "btnMekongRegion", "btnQuickGps", "btnLegacyPanel", "btnCrm", "btnWardBounds", "btnCivic", "btnNav", "btnPoi", "btnPinCenter", "btnSwipe", "btnTrafficStats", "btnCustomize"],
     showBottomDock: true,
     showTelemetry: true,
     largeControls: false,
@@ -86,6 +86,7 @@ export const LAYOUT_PRESETS = [
 
 export const QUICK_TOOL_DEFS = [
   { id: "btnMobileHub", label: "✨ Tiện ích nhanh" },
+  { id: "btnMekongRegion", label: "🌾 Miền Tây (6 tỉnh)" },
   { id: "btnQuickGps", label: "📍 Vị trí tôi" },
   { id: "btnTourStudio", label: "🧳 Tours Du lịch" },
   { id: "btnFoodPanel", label: "🍽️ Ẩm thực Cà Mau" },
@@ -167,6 +168,10 @@ export function loadLayoutPrefs() {
         if (!visibleTools.includes(id)) visibleTools.splice(Math.min(i, visibleTools.length), 0, id);
       });
     }
+    if (!parsed.v180MekongReady && !visibleTools.includes("btnMekongRegion")) {
+      const hubIdx = visibleTools.indexOf("btnMobileHub");
+      visibleTools.splice(hubIdx >= 0 ? hubIdx + 1 : 0, 0, "btnMekongRegion");
+    }
     return {
       ...baseDefaults,
       ...parsed,
@@ -177,6 +182,7 @@ export function loadLayoutPrefs() {
       v150TourReady: true,
       v153ThemeReady: true,
       v172AdaptiveReady: true,
+      v180MekongReady: true,
       visibleTools
     };
   } catch {
@@ -230,6 +236,10 @@ export function parseVoiceCommandVi(transcript) {
     return { action: "civic", group, raw };
   }
   if (/^(vi tri cua toi|vi tri hien tai|dinh vi|toi o dau|gps)$/.test(norm)) return { action: "gps", raw };
+  if (/^(?:mo|xem|toan canh|ban do)?\s*(mien tay|dong bang song cuu long|dbscl|6 tinh)\b/.test(norm)) return { action: "mekong", provinceId: "overview", raw };
+  if (/^(?:mo|xem|ve|bay ve)\s*(ca mau|can tho|an giang|dong thap|vinh long|tay ninh|phu quoc|soc trang|hau giang|kien giang|ben tre|tra vinh|tien giang|long an|bac lieu)\b/.test(norm)) {
+    return { action: "mekong", query: norm, raw };
+  }
   if (/^(?:mo|xem|bat)?\s*(thong ke truy cap|luot truy cap|thong ke luot xem|luot xem)\b/.test(norm)) return { action: "stats", raw };
   if (/^(?:mo|xem|tao|thiet lap|lap|chay|bat)?\s*(?:ke hoach\s+|lich trinh\s+)?(?:tour|tours|tua)\b/.test(norm)) return { action: "tour", query: norm, raw };
   if (/(giao dien|che do|nen|man hinh)\s+(sang|ban ngay)\b/.test(norm)) return { action: "theme", value: "light", raw };

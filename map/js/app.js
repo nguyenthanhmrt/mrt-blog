@@ -38,7 +38,7 @@ import {
   stampPassportForPlace,
   stampPassportZoneDirect
 } from "./pro-v17-suite.js?v=170";
-import { Satellite3DController } from "./globe3d.js?v=174";
+import { Satellite3DController } from "./globe3d.js?v=180";
 import { createCustomerHeatmapLayer } from "./heatmap.js";
 import {
   CRM_LABELS,
@@ -108,7 +108,7 @@ import {
   speakVi,
   stopTourSpeech,
   unlockGuideAudio
-} from "./navigation.js?v=170";
+} from "./navigation.js?v=180";
 import {
   MERGED_UNITS_64,
   MERGED_WARDS,
@@ -117,6 +117,14 @@ import {
   findMergedUnitAt,
   normalizeVi
 } from "./merged-admin.js";
+import {
+  MEKONG_HIGHLIGHTS,
+  MEKONG_OVERVIEW,
+  MEKONG_PROVINCES_6,
+  findMekongProvinceAt,
+  getMekongProvinceById,
+  searchMekongEntities
+} from "./mekong-region.js?v=180";
 import {
   POI_LAYERS,
   buildGoogleMapsSearchEmbedUrl,
@@ -127,7 +135,7 @@ import {
   getPoiLayer,
   parseNearbyQuery,
   searchUniversalOnline
-} from "./universal-search.js?v=142";
+} from "./universal-search.js?v=180";
 import {
   DEFAULT_LAYOUT_PREFS,
   LAYOUT_DENSITIES,
@@ -140,7 +148,7 @@ import {
   loadLayoutPrefs,
   parseVoiceCommandVi,
   saveLayoutPrefs
-} from "./voice-layout.js?v=172";
+} from "./voice-layout.js?v=180";
 import {
   buildStreetViewEmbedByPano,
   buildStreetViewExternalUrl,
@@ -161,7 +169,7 @@ import {
   makePlacePhotoKey,
   processTourPhotoFile,
   saveTourPhotoRecord
-} from "./tour-gallery.js?v=175";
+} from "./tour-gallery.js?v=180";
 import {
   fetchTrafficReport,
   formatCompactCount,
@@ -183,12 +191,12 @@ import {
   resolvePresetTour,
   saveTourToStorage,
   stopFromPlace
-} from "./tours.js?v=174";
+} from "./tours.js?v=180";
 import {
   fetchAreaHighlightsOnline,
   getAreaHighlightsOffline,
   mergeAreaHighlights
-} from "./area-highlights.js?v=174";
+} from "./area-highlights.js?v=180";
 import {
   buildUnitTooltipHtml,
   fetchUnitHamletsOnline,
@@ -223,6 +231,8 @@ const state = {
   showCrosshair: true,
   showSavedShapes: true,
   showWardBounds: false,
+  showMekongBounds: true,
+  activeProvinceId: "ca-mau",
   units64Filter: "all",
   showCorridors: false,
   activeLandmarkId: "overview",
@@ -391,6 +401,13 @@ const el = {
   btnActStreetView: document.getElementById("btnActStreetView"),
   btnStreetView: document.getElementById("btnStreetView"),
   btnQuickGps: document.getElementById("btnQuickGps"),
+  btnMekongRegion: document.getElementById("btnMekongRegion"),
+  mekongPanel: document.getElementById("mekongPanel"),
+  btnCloseMekong: document.getElementById("btnCloseMekong"),
+  btnMekongFocusCaMau: document.getElementById("btnMekongFocusCaMau"),
+  btnMekongOverview: document.getElementById("btnMekongOverview"),
+  chkMekongBounds: document.getElementById("chkMekongBounds"),
+  mekongProvincesList: document.getElementById("mekongProvincesList"),
   btnFlightSim: document.getElementById("btnFlightSim"),
   btnOpenFlightFrom3D: document.getElementById("btnOpenFlightFrom3D"),
   flightReticle: document.getElementById("flightReticle"),
@@ -929,6 +946,7 @@ let zoneDraftLayer;
 let isochroneLayer;
 let crmRouteLayer;
 let wardBoundsLayer;
+let mekongBoundsLayer;
 let corridorLayer;
 let measureLayer;
 let savedShapeLayer;
@@ -1136,7 +1154,7 @@ function triggerFileDownload(content, filename, mime) {
 
 /* ---------- KHỞI TẠO ---------- */
 function initMap() {
-  map = L.map("map", { center: CAMAU_OVERVIEW.center, zoom: CAMAU_OVERVIEW.zoom, minZoom: 9, maxZoom: 20, zoomControl: false, preferCanvas: true });
+  map = L.map("map", { center: CAMAU_OVERVIEW.center, zoom: CAMAU_OVERVIEW.zoom, minZoom: 7, maxZoom: 20, zoomControl: false, preferCanvas: true });
   map.createPane("comparePane"); map.getPane("comparePane").style.zIndex = 240;
   map.createPane("radarPane"); map.getPane("radarPane").style.zIndex = 280;
 
@@ -1150,6 +1168,7 @@ function initMap() {
   customerLayer = L.layerGroup().addTo(map);
   crmRouteLayer = L.layerGroup().addTo(map);
   wardBoundsLayer = L.layerGroup();
+  mekongBoundsLayer = L.layerGroup();
   corridorLayer = L.layerGroup();
   savedShapeLayer = L.layerGroup().addTo(map);
   measureLayer = L.layerGroup().addTo(map);
@@ -1161,6 +1180,8 @@ function initMap() {
   photoMapLayer = L.layerGroup().addTo(map);
   heatmapLayer = createCustomerHeatmapLayer();
 
+  buildMekongBounds();
+  if (state.showMekongBounds) mekongBoundsLayer.addTo(map);
   buildWardBounds();
   buildCorridors();
   applyBasemap(state.basemapId, false);
@@ -2042,6 +2063,18 @@ function fly3DToPlace(place) {
 /* ---------- DEEP LINK, PWA, THỜI TIẾT, POI ---------- */
 function applyDeepLinkFromUrl() {
   const params = new URLSearchParams(window.location.search);
+  const tinhParam = params.get("tinh") || params.get("province");
+  if (tinhParam) {
+    setTimeout(() => {
+      if (normalizeVi(tinhParam) === "mien tay" || tinhParam === "mien-tay" || tinhParam === "overview") {
+        focusMekongOverview();
+      } else {
+        const prov = getMekongProvinceById(tinhParam);
+        if (prov) focusMekongProvince(prov.id);
+      }
+    }, 260);
+    return;
+  }
   const sharedTourCode = params.get("tour");
   if (sharedTourCode) {
     const decoded = decodeTourSharePayload(sharedTourCode);
@@ -3063,6 +3096,149 @@ function selectAdminUnit(u, clickLatLng = null) {
   exploreAreaAt(clickLatLng?.lat ?? u.lat, clickLatLng?.lng ?? u.lng, { unit: u, focusLabel: u.name });
 }
 
+function flyToCoords(lat, lng, zoom = 12) {
+  if (state.is3D && !state.cssTiltFallback) globe3D.flyTo(lat, lng, zoom);
+  else map?.flyTo([lat, lng], zoom, { duration: 1.15, easeLinearity: 0.25 });
+}
+
+function buildMekongBounds() {
+  if (!mekongBoundsLayer) return;
+  mekongBoundsLayer.clearLayers();
+  MEKONG_PROVINCES_6.forEach((p) => {
+    const isPrimary = Boolean(p.isPrimary);
+    (p.rings || []).forEach((ring) => {
+      const poly = L.polygon(ring, {
+        color: p.color,
+        weight: isPrimary ? 3.2 : 2.2,
+        opacity: isPrimary ? 0.92 : 0.78,
+        dashArray: isPrimary ? null : "7 5",
+        fillColor: p.color,
+        fillOpacity: isPrimary ? 0.04 : 0.08
+      }).addTo(mekongBoundsLayer);
+
+      poly.bindTooltip(
+        `<strong>${p.icon} ${escHtml(p.name)}</strong><br/><span>${escHtml(p.mergedSummary)}</span>`,
+        { sticky: true, className: "corridor-label mekong-bounds-tooltip" }
+      );
+      poly.on("click", (ev) => {
+        if (isPrimary && state.showWardBounds) return;
+        L.DomEvent.stopPropagation(ev);
+        if (state.measureActive || state.pickingForCrm || state.drawingZone) return;
+        focusMekongProvince(p.id, ev.latlng);
+      });
+    });
+
+    if (!isPrimary) {
+      L.marker([p.lat, p.lng], {
+        interactive: true,
+        icon: L.divIcon({
+          className: "mekong-prov-pin-wrap",
+          html: `<div class="mekong-prov-pin" style="border-color:${p.color}">${p.icon} ${escHtml(p.shortName)}</div>`,
+          iconSize: [120, 24],
+          iconAnchor: [60, 12]
+        })
+      })
+        .on("click", (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          focusMekongProvince(p.id);
+        })
+        .addTo(mekongBoundsLayer);
+    }
+  });
+}
+
+function toggleMekongBounds(force) {
+  state.showMekongBounds = typeof force === "boolean" ? force : !state.showMekongBounds;
+  if (el.chkMekongBounds) el.chkMekongBounds.checked = state.showMekongBounds;
+  if (state.showMekongBounds) {
+    mekongBoundsLayer?.addTo(map);
+  } else if (mekongBoundsLayer && map?.hasLayer(mekongBoundsLayer)) {
+    map.removeLayer(mekongBoundsLayer);
+  }
+}
+
+function provinceToPlace(p) {
+  return {
+    id: `prov_${p.id}`,
+    provinceId: p.id,
+    icon: p.icon,
+    name: p.name,
+    shortName: p.shortName,
+    tag: `${p.badge} · MIỀN TÂY`,
+    lat: p.lat,
+    lng: p.lng,
+    zoom: p.zoom,
+    desc: `${p.mergedSummary} · Diện tích ${p.areaKm2.toLocaleString("vi-VN")} km² · Dân số ${p.population.toLocaleString("vi-VN")} người. ${p.desc}`,
+    mergeInfo: {
+      mergedFrom: p.oldProvinces.map((x) => `Tỉnh/TP ${x} cũ`),
+      hamlets: [`${p.totalUnits} ĐVHC cấp xã: ${p.unitBreakdown}`, `Trung tâm hành chính: ${p.adminCenter}`],
+      note: p.desc
+    }
+  };
+}
+
+function focusMekongProvince(provId, clickLatLng = null) {
+  const p = getMekongProvinceById(provId) || MEKONG_PROVINCES_6[0];
+  if (!p) return;
+  state.activeProvinceId = p.id;
+  closePanels();
+  if (p.id === "ca-mau") {
+    if (!state.showWardBounds) toggleWardBounds(true);
+    flyToCoords(CAMAU_OVERVIEW.center[0], CAMAU_OVERVIEW.center[1], 12);
+    exploreAreaAt(clickLatLng?.lat ?? CAMAU_OVERVIEW.center[0], clickLatLng?.lng ?? CAMAU_OVERVIEW.center[1], { focusLabel: "Tỉnh Cà Mau (Trọng tâm · 64 Xã/Phường)" });
+    showToast("🧭 Trọng tâm Tỉnh Cà Mau — Đủ 64 Xã/Phường & 6 Tour chi tiết!", 2800);
+  } else {
+    if (!state.showMekongBounds) toggleMekongBounds(true);
+    const targetLat = clickLatLng?.lat ?? p.lat;
+    const targetLng = clickLatLng?.lng ?? p.lng;
+    focusPlace(provinceToPlace(p), true);
+    exploreAreaAt(targetLat, targetLng, { focusLabel: `${p.name} (${p.oldProvinces.join(" + ")})` });
+    showToast(`${p.icon} ${p.name} — ${p.mergedSummary}`, 3000);
+  }
+  renderMekongPanel();
+}
+
+function focusMekongOverview() {
+  closePanels();
+  if (!state.showMekongBounds) toggleMekongBounds(true);
+  flyToCoords(MEKONG_OVERVIEW.center[0], MEKONG_OVERVIEW.center[1], MEKONG_OVERVIEW.zoom);
+  showToast("🌾 Toàn cảnh Miền Tây — 6 Tỉnh/Thành sau sáp nhập 07/2025 (Trọng tâm Cà Mau)", 3200);
+}
+
+function renderMekongPanel() {
+  if (!el.mekongProvincesList) return;
+  el.mekongProvincesList.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  MEKONG_PROVINCES_6.forEach((p) => {
+    const hlCount = p.id === "ca-mau" ? 42 : MEKONG_HIGHLIGHTS.filter((h) => h.provinceId === p.id).length;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `mekong-prov-card${p.isPrimary ? " is-primary" : ""}${state.activeProvinceId === p.id ? " active" : ""}`;
+    card.innerHTML = `
+      <div class="mk-card-top">
+        <span class="mk-card-title">${p.icon} <strong>${escHtml(p.name)}</strong></span>
+        <span class="mk-card-badge" style="border-color:${p.color};color:${p.color}">${escHtml(p.badge)}</span>
+      </div>
+      <div class="mk-card-merge">🧩 ${escHtml(p.mergedSummary)}</div>
+      <div class="mk-card-meta">📐 ${p.areaKm2.toLocaleString("vi-VN")} km² · 👥 ${(p.population / 1e6).toFixed(2)}tr dân · 📍 ${hlCount}+ điểm nổi bật</div>
+    `;
+    card.addEventListener("click", () => focusMekongProvince(p.id));
+    frag.appendChild(card);
+  });
+  el.mekongProvincesList.appendChild(frag);
+}
+
+function openMekongPanel() {
+  const open = el.mekongPanel?.classList.contains("hidden");
+  closePanels();
+  if (open && el.mekongPanel) {
+    renderMekongPanel();
+    if (el.chkMekongBounds) el.chkMekongBounds.checked = state.showMekongBounds;
+    el.mekongPanel.classList.remove("hidden");
+    el.btnMekongRegion?.classList.add("active");
+  }
+}
+
 function buildWardBounds() {
   wardPolyMap.clear();
   // Vẽ trọn bộ polygon ranh giới ĐẬM MÀU (viền halo tối + viền màu đậm) cho đủ 64 Xã, Phường
@@ -3522,8 +3698,9 @@ async function exploreAreaAt(lat, lng, opts = {}) {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
   const reqId = ++state.areaExploreReqId;
   const matchedUnit = opts.unit || findMergedUnitAt(lat, lng);
-  const nearestUnit = matchedUnit || getNearestMergedUnit(lat, lng);
-  const areaName = opts.focusLabel || (matchedUnit ? matchedUnit.name : nearestUnit ? `Vùng gần ${nearestUnit.name}` : "Khu vực Tỉnh Cà Mau");
+  const mkProv = matchedUnit ? null : findMekongProvinceAt(lat, lng);
+  const nearestUnit = matchedUnit || (mkProv && mkProv.id !== "ca-mau" ? null : getNearestMergedUnit(lat, lng));
+  const areaName = opts.focusLabel || (matchedUnit ? matchedUnit.name : mkProv && mkProv.id !== "ca-mau" ? `${mkProv.name} (${mkProv.oldProvinces.join(" + ")})` : nearestUnit ? `Vùng gần ${nearestUnit.name}` : "Khu vực Miền Tây");
 
   state.areaExploreActive = true;
   state.areaExploreCenter = { lat, lng };
@@ -5136,9 +5313,10 @@ async function handleSearch(ev) {
   const civicHits = filterPool(getAllCivicPlaces(), (p) => `${p.name} ${p.address || ""} ${p.desc || ""}`).map(civicToPlace);
   const crmHits = state.crmUnlocked ? filterPool(state.customers, (c) => `${c.name} ${c.phone || ""} ${c.address || ""}`).map(customerToPlace) : [];
   const unit64Hits = cleanNorm ? MERGED_UNITS_64.filter((u) => matchVi(`${u.name} ${u.detail}`, matchKey)).map(unit64ToPlace) : [];
+  const mekongHits = cleanNorm ? searchMekongEntities(q) : [];
   const localHits = filterPool(getAllPlaces(), (p) => `${p.name} ${p.shortName || ""} ${p.desc || ""}`);
 
-  const instantLocal = sortPlacesNearestFirst([...cachedPoiHits, ...civicHits, ...crmHits, ...unit64Hits, ...localHits], origin);
+  const instantLocal = sortPlacesNearestFirst([...mekongHits, ...cachedPoiHits, ...civicHits, ...crmHits, ...unit64Hits, ...localHits], origin);
   if (instantLocal.length) renderSearchResultRows(instantLocal, sortNote);
   else el.searchResults.innerHTML = `<div class="search-item"><span>🔎 Đang tìm "${cleanQuery || "địa điểm gần đây"}" và xếp từ gần đến xa…</span></div>`;
 
@@ -5157,6 +5335,8 @@ function renderSearchSuggestions(filterText) {
     ...getAllCivicPlaces().map(civicToPlace),
     ...(state.crmUnlocked ? state.customers.map(customerToPlace) : []),
     ...MERGED_UNITS_64.map(unit64ToPlace),
+    ...MEKONG_HIGHLIGHTS,
+    ...MEKONG_PROVINCES_6.map(provinceToPlace),
     ...getAllPlaces()
   ];
   const matched = pool.filter((p) => !cleanNorm || matchVi(`${p.name} ${p.shortName || ""} ${p.desc || ""}`, cleanNorm));
@@ -5437,6 +5617,17 @@ async function handleVoiceTranscript(transcript, mode = "global") {
   if (cmd.action === "radar") { toggleRadar(cmd.value); return; }
   if (cmd.action === "wards") { toggleWardBounds(cmd.value); return; }
   if (cmd.action === "gps") { locateUserGPS(); return; }
+  if (cmd.action === "mekong") {
+    if (cmd.provinceId === "overview") { focusMekongOverview(); return; }
+    const hits = searchMekongEntities(cmd.query || cmd.raw);
+    if (hits.length) {
+      if (hits[0].isProvince) focusMekongProvince(hits[0].provinceId);
+      else focusPlace(hits[0], true);
+      return;
+    }
+    openMekongPanel();
+    return;
+  }
   if (cmd.action === "stats") { openTrafficStatsModal(); return; }
   if (cmd.action === "tour") {
     const matched = matchPresetByVoice(cmd.query || cmd.raw);
@@ -5480,9 +5671,9 @@ async function handleVoiceTranscript(transcript, mode = "global") {
 }
 
 function closePanels() {
-  el.searchPanel.classList.add("hidden"); el.layersPanel.classList.add("hidden"); el.layoutPanel.classList.add("hidden"); el.weatherPanel.classList.add("hidden"); el.crmPanel.classList.add("hidden"); el.civicPanel.classList.add("hidden"); el.units64Panel.classList.add("hidden"); el.navPanel.classList.add("hidden"); el.tourPanel?.classList.add("hidden");
+  el.searchPanel.classList.add("hidden"); el.layersPanel.classList.add("hidden"); el.layoutPanel.classList.add("hidden"); el.weatherPanel.classList.add("hidden"); el.crmPanel.classList.add("hidden"); el.civicPanel.classList.add("hidden"); el.units64Panel.classList.add("hidden"); el.navPanel.classList.add("hidden"); el.tourPanel?.classList.add("hidden"); el.mekongPanel?.classList.add("hidden");
   el.foodPanel?.classList.add("hidden"); el.legacyPanel?.classList.add("hidden"); el.marinePanel?.classList.add("hidden"); el.sosPanel?.classList.add("hidden"); el.passportPanel?.classList.add("hidden"); el.mobileHubPanel?.classList.add("hidden");
-  el.btnSearch.classList.remove("active"); el.btnLayers.classList.remove("active"); el.btnCustomize.classList.remove("active"); el.btnWeather.classList.remove("active"); el.btnCrm.classList.remove("active"); el.btnNav.classList.remove("active"); el.btnTourStudio?.classList.remove("active");
+  el.btnSearch.classList.remove("active"); el.btnLayers.classList.remove("active"); el.btnCustomize.classList.remove("active"); el.btnWeather.classList.remove("active"); el.btnCrm.classList.remove("active"); el.btnNav.classList.remove("active"); el.btnTourStudio?.classList.remove("active"); el.btnMekongRegion?.classList.remove("active");
   el.btnFoodPanel?.classList.remove("active"); el.btnLegacyPanel?.classList.remove("active"); el.btnMarinePanel?.classList.remove("active"); el.btnSosPanel?.classList.remove("active"); el.btnPassportPanel?.classList.remove("active"); el.btnMobileHub?.classList.remove("active");
   el.btnCivic.classList.toggle("active", state.activeCivicGroups.length > 0);
   el.btnWardBounds.classList.toggle("active", state.showWardBounds);
@@ -6167,7 +6358,8 @@ function initV17ResizablePanels() {
     tile.addEventListener("click", () => {
       const act = tile.dataset.hubAct;
       closePanels();
-      if (act === "tour") openTourPanel("presets");
+      if (act === "mekong") openMekongPanel();
+      else if (act === "tour") openTourPanel("presets");
       else if (act === "food") openFoodPanel();
       else if (act === "legacy") openLegacyPanel();
       else if (act === "marine") openMarinePanel();
@@ -6322,7 +6514,7 @@ async function resolveNavTextIfNeeded(field) {
   }
 
   try {
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=vn&viewbox=104.65,9.65,105.90,8.50&q=${encodeURIComponent(txt + " Cà Mau")}`, { headers: { "Accept-Language": "vi" } });
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=vn&viewbox=103.00,11.82,107.05,8.20&q=${encodeURIComponent(txt)}`, { headers: { "Accept-Language": "vi" } });
     if (res.ok) {
       const arr = await res.json();
       if (arr[0]) {
@@ -7033,6 +7225,11 @@ function bindEvents() {
     if (willOpen) openTourPanel(state.tourTab || "presets");
     else closePanels();
   });
+  el.btnMekongRegion?.addEventListener("click", openMekongPanel);
+  el.btnCloseMekong?.addEventListener("click", closePanels);
+  el.btnMekongFocusCaMau?.addEventListener("click", () => focusMekongProvince("ca-mau"));
+  el.btnMekongOverview?.addEventListener("click", focusMekongOverview);
+  el.chkMekongBounds?.addEventListener("change", () => toggleMekongBounds(Boolean(el.chkMekongBounds.checked)));
   el.btnCloseTour?.addEventListener("click", closePanels);
   el.btnTourClearMap?.addEventListener("click", clearTourMapOverlay);
   document.querySelectorAll("[data-tour-tab]").forEach((btn) => {

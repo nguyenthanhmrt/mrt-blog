@@ -186,6 +186,118 @@ const PHOTO_ENTRIES = {
     extra: [
       { url: W_THUMB("7/75/C%E1%BB%95ng_v%C3%A0o_nh%C3%A0_th%E1%BB%9D_T%E1%BA%AFc_S%E1%BA%ADy.jpg/960px-C%E1%BB%95ng_v%C3%A0o_nh%C3%A0_th%E1%BB%9D_T%E1%BA%AFc_S%E1%BA%ADy.jpg"), credit: "Wikimedia · Cổng vào Nhà thờ Tắc Sậy" }
     ]
+  },
+
+  // --- MIỀN TÂY MỞ RỘNG (5 TỈNH/THÀNH SAU SÁP NHẬP 2025) ---
+  mk_cho_noi_cai_rang: {
+    url: W_THUMB("6/62/M%E1%BB%99t_c%E1%BA%A3nh_%E1%BB%9F_ch%E1%BB%A3_n%E1%BB%95i_C%C3%A1i_R%C4%83ng.jpg/960px-M%E1%BB%99t_c%E1%BA%A3nh_%E1%BB%9F_ch%E1%BB%A3_n%E1%BB%95i_C%C3%A1i_R%C4%83ng.jpg"),
+    credit: "Wikimedia · Chợ nổi Cái Răng — TP. Cần Thơ"
+  },
+  mk_ben_ninh_kieu: {
+    url: W_RAW("7/70/Ninhkieuquay.jpg"),
+    credit: "Wikimedia · Bến Ninh Kiều — TP. Cần Thơ"
+  },
+  mk_cau_can_tho: {
+    url: W_THUMB("7/7b/Cau-can-tho-tuonglamphotos.jpg/960px-Cau-can-tho-tuonglamphotos.jpg"),
+    credit: "Wikimedia · Cầu dây văng Cần Thơ"
+  },
+  mk_truc_lam_phuong_nam: {
+    url: W_RAW("0/05/Thien-vien-truc-lam-phuong-nam-4.jpg"),
+    credit: "Wikimedia · Thiền viện Trúc Lâm Phương Nam"
+  },
+  mk_chua_doi: {
+    url: W_THUMB("5/54/Ch%C3%B9a_D%C6%A1i_%2845715215502%29.jpg/960px-Ch%C3%B9a_D%C6%A1i_%2845715215502%29.jpg"),
+    credit: "Wikimedia · Chùa Dơi (Mahatup) cổ kính"
+  },
+  mk_chua_som_rong: {
+    url: W_THUMB("0/0a/T%C6%B0%E1%BB%A3ng_ph%E1%BA%ADt_n%E1%BA%B1m_t%E1%BA%A1i_S%C3%B3c_Tr%C4%83ng_2.jpg/960px-T%C6%B0%E1%BB%A3ng_ph%E1%BA%ADt_n%E1%BA%B1m_t%E1%BA%A1i_S%C3%B3c_Tr%C4%83ng_2.jpg"),
+    credit: "Wikimedia · Chùa Som Rong & Tượng Phật Nằm"
+  },
+  mk_lung_ngoc_hoang: {
+    url: W_THUMB("2/29/Lung_Ngoc_Hoang_Trees.jpg/960px-Lung_Ngoc_Hoang_Trees.jpg"),
+    credit: "Wikimedia · Khu bảo tồn Lung Ngọc Hoàng"
+  },
+  mk_phu_quoc: {
+    url: W_THUMB("6/6e/Bai-sao-phu-quoc-tuonglamphotos.jpg/960px-Bai-sao-phu-quoc-tuonglamphotos.jpg"),
+    credit: "Wikimedia · Bãi Sao — Đặc khu Phú Quốc, An Giang",
+    extra: [
+      { url: W_THUMB("3/33/Kem_Beach_aerial_view_Phu_Quoc_Island_Vietnam.jpg/960px-Kem_Beach_aerial_view_Phu_Quoc_Island_Vietnam.jpg"), credit: "Wikimedia · Bãi Kem Phú Quốc nhìn từ trên cao" }
+    ]
+  },
+  mk_mieu_ba_chua_xu: {
+    url: W_THUMB("7/71/Mieuba2.jpg/960px-Mieuba2.jpg"),
+    credit: "Wikimedia · Miếu Bà Chúa Xứ Núi Sam — An Giang"
+  },
+  mk_tra_su: {
+    url: W_THUMB("b/b8/Tr%C3%A0_S%C6%B0_1.jpg/960px-Tr%C3%A0_S%C6%B0_1.jpg"),
+    credit: "Wikimedia · Rừng Tràm Trà Sư — An Giang"
+  },
+  mk_nui_sam: {
+    url: W_THUMB("1/18/Nh%C3%A0_ngh%E1%BB%89_tr%C3%AAn_N%C3%BAi_Sam%2C_th%C3%A0nh_ph%E1%BB%91_Ch%C3%A2u_%C4%90%E1%BB%91c.jpg/960px-Nh%C3%A0_ngh%E1%BB%89_tr%C3%AAn_N%C3%BAi_Sam%2C_th%C3%A0nh_ph%E1%BB%91_Ch%C3%A2u_%C4%90%E1%BB%91c.jpg"),
+    credit: "Wikimedia · Danh thắng Núi Sam — Châu Đốc"
+  },
+  mk_rach_gia: {
+    url: W_THUMB("d/db/Ch%C3%B9a_S%E1%BA%AFc_T%E1%BB%A9_Tam_B%E1%BA%A3o_RG.jpg/960px-Ch%C3%B9a_S%E1%BA%AFc_T%E1%BB%A9_Tam_B%E1%BA%A3o_RG.jpg"),
+    credit: "Wikimedia · Rạch Giá — Trung tâm hành chính Tỉnh An Giang"
+  },
+  mk_ha_tien: {
+    url: W_THUMB("c/ca/Quang_truong_ha_tien.jpg/960px-Quang_truong_ha_tien.jpg"),
+    credit: "Wikimedia · Biển đảo Hà Tiên — An Giang"
+  },
+  mk_sa_dec: {
+    url: W_THUMB("3/36/S%C3%B4ng_Sa_%C4%90%C3%A9c.jpg/960px-S%C3%B4ng_Sa_%C4%90%C3%A9c.jpg"),
+    credit: "Wikimedia · Làng hoa & sông Sa Đéc — Đồng Tháp"
+  },
+  mk_tram_chim: {
+    url: W_THUMB("f/fa/%C4%90%E1%BB%93ng_c%E1%BB%8F_v%C3%A0_chim_n%C6%B0%E1%BB%9Bc.jpg/960px-%C4%90%E1%BB%93ng_c%E1%BB%8F_v%C3%A0_chim_n%C6%B0%E1%BB%9Bc.jpg"),
+    credit: "Wikimedia · Vườn Quốc gia Tràm Chim — Đồng Tháp"
+  },
+  mk_go_thap: {
+    url: W_THUMB("4/44/%C4%90%E1%BB%81n_th%E1%BB%9D_V%C3%B5_Duy_D%C6%B0%C6%A1ng_v%C3%A0_%C4%90%E1%BB%91c_Binh_Ki%E1%BB%81u.jpg/960px-%C4%90%E1%BB%81n_th%E1%BB%9D_V%C3%B5_Duy_D%C6%B0%C6%A1ng_v%C3%A0_%C4%90%E1%BB%91c_Binh_Ki%E1%BB%81u.jpg"),
+    credit: "Wikimedia · Khu di tích Quốc gia Đặc biệt Gò Tháp"
+  },
+  mk_chua_vinh_trang: {
+    url: W_THUMB("6/6e/Ch%C3%B9a_V%C4%A9nh_Tr%C3%A0ng_%E1%BB%9F_M%E1%BB%B9_Tho.jpg/960px-Ch%C3%B9a_V%C4%A9nh_Tr%C3%A0ng_%E1%BB%9F_M%E1%BB%B9_Tho.jpg"),
+    credit: "Wikimedia · Chùa Vĩnh Tràng — Mỹ Tho, Đồng Tháp"
+  },
+  mk_cau_rach_mieu: {
+    url: W_THUMB("4/43/T%C3%A0u_du_l%E1%BB%8Bch_gh%C3%A9_c%E1%BB%93n_L%C3%A2n.jpg/960px-T%C3%A0u_du_l%E1%BB%8Bch_gh%C3%A9_c%E1%BB%93n_L%C3%A2n.jpg"),
+    credit: "Wikimedia · Cù lao Thới Sơn & Cầu Rạch Miễu",
+    extra: [
+      { url: W_RAW("2/2c/Rach_Mieu_Bridge_pylon.jpg"), credit: "Wikimedia · Cầu dây văng Rạch Miễu" }
+    ]
+  },
+  mk_cau_my_thuan: {
+    url: W_THUMB("2/2d/C%E1%BA%A7u_M%E1%BB%B9_Thu%E1%BA%ADn_1_v%C3%A0_2.jpg/960px-C%E1%BA%A7u_M%E1%BB%B9_Thu%E1%BA%ADn_1_v%C3%A0_2.jpg"),
+    credit: "Wikimedia · Cụm Cầu Mỹ Thuận 1 & 2 — Vĩnh Long"
+  },
+  mk_con_phung: {
+    url: W_THUMB("2/2f/Ham_Luong_River_from_Ham_Luong_Bridge.jpg/960px-Ham_Luong_River_from_Ham_Luong_Bridge.jpg"),
+    credit: "Wikimedia · Xứ Dừa sông nước — Vĩnh Long (Bến Tre cũ)"
+  },
+  mk_ao_ba_om: {
+    url: W_THUMB("1/18/Ao_B%C3%A0_Om%2C_Tr%C3%A0_Vinh.jpg/960px-Ao_B%C3%A0_Om%2C_Tr%C3%A0_Vinh.jpg"),
+    credit: "Wikimedia · Danh thắng Ao Bà Om — Vĩnh Long (Trà Vinh cũ)"
+  },
+  mk_chua_ang: {
+    url: W_THUMB("0/0e/Ch%C3%B9a_%C3%82ng.jpg/960px-Ch%C3%B9a_%C3%82ng.jpg"),
+    credit: "Wikimedia · Chùa Âng Khmer cổ kính"
+  },
+  mk_bien_ba_dong: {
+    url: W_THUMB("f/fc/Th%E1%BB%8B_x%C3%A3_Duy%C3%AAn_H%E1%BA%A3i.jpg/960px-Th%E1%BB%8B_x%C3%A3_Duy%C3%AAn_H%E1%BA%A3i.jpg"),
+    credit: "Wikimedia · Biển Ba Động — Duyên Hải, Vĩnh Long"
+  },
+  mk_tan_lap: {
+    url: W_THUMB("f/fb/Th%C3%A0nh_ph%E1%BB%91_T%C3%A2n_An.jpg/960px-Th%C3%A0nh_ph%E1%BB%91_T%C3%A2n_An.jpg"),
+    credit: "Wikimedia · Cửa ngõ Đồng Tháp Mười — Tây Ninh (Long An cũ)"
+  },
+  mk_nui_ba_den: {
+    url: W_THUMB("a/ae/Dau_Tieng_Lake_-_50766650163.png/960px-Dau_Tieng_Lake_-_50766650163.png"),
+    credit: "Wikimedia · Núi Bà Đen — Nóc nhà Nam Bộ"
+  },
+  mk_toa_thanh_tn: {
+    url: W_THUMB("1/1a/T%C3%B2a_Th%C3%A1nh_T%C3%A2y_Ninh_042013.JPG/960px-T%C3%B2a_Th%C3%A1nh_T%C3%A2y_Ninh_042013.JPG"),
+    credit: "Wikimedia · Tòa Thánh Cao Đài Tây Ninh"
   }
 };
 

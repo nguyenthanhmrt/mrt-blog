@@ -1,4 +1,5 @@
 import { findMergedUnitAt, normalizeVi } from "./merged-admin.js";
+import { MEKONG_HIGHLIGHTS, findMekongProvinceAt } from "./mekong-region.js";
 
 /* ============================================================================
    KHO DỮ LIỆU DU LỊCH & CÔNG TRÌNH LỚN TỈNH CÀ MAU MỚI (SAU SÁP NHẬP 01/07/2025)
@@ -610,7 +611,8 @@ export function getAreaHighlightsOffline(lat, lng, options = {}) {
   const unit = options.unit || findMergedUnitAt(lat, lng);
   const unitNorm = unit ? normalizeVi(unit.name) : "";
 
-  const scored = AREA_HIGHLIGHTS_DB.map((item) => {
+  const allDb = [...AREA_HIGHLIGHTS_DB, ...MEKONG_HIGHLIGHTS];
+  const scored = allDb.map((item) => {
     const distM = haversineM(lat, lng, item.lat, item.lng);
     const sameUnit = Boolean(unitNorm && item.ward && normalizeVi(item.ward).includes(unitNorm.replace(/^(phuong|xa)\s+/, "")));
     return {
@@ -702,20 +704,22 @@ export async function fetchAreaHighlightsOnline(lat, lng, radiusM = 12000) {
         const cls = classifyOsmHighlight(el.tags);
         if (!cls) continue;
         const u = findMergedUnitAt(pLat, pLng);
+        const mkProv = u ? null : findMekongProvinceAt(pLat, pLng);
+        const areaLbl = u ? u.name : mkProv ? mkProv.name : "Miền Tây";
         out.push({
           id: `osm_hl_${el.type}_${el.id}`,
           kind: cls.kind,
           icon: cls.icon,
           shortName: name.length > 26 ? `${name.slice(0, 25)}…` : name,
           name,
-          tag: u ? `${cls.tag} · ${u.name.toUpperCase()}` : cls.tag,
-          ward: u ? u.name : "Tỉnh Cà Mau",
+          tag: `${cls.tag} · ${areaLbl.toUpperCase()}`,
+          ward: areaLbl,
           lat: pLat,
           lng: pLng,
           zoom: 16,
           distM: haversineM(lat, lng, pLat, pLng),
           source: "osm",
-          desc: el.tags?.description || el.tags?.["addr:full"] || `Địa điểm/công trình nổi bật tại ${u ? u.name : "Tỉnh Cà Mau"} (nguồn OpenStreetMap).`
+          desc: el.tags?.description || el.tags?.["addr:full"] || `Địa điểm/công trình nổi bật tại ${areaLbl} (nguồn OpenStreetMap).`
         });
       }
       osmAreaCache.set(cacheKey, out);

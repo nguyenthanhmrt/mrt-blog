@@ -689,7 +689,60 @@ export const TOUR_GUIDE_STORIES = {
   hl_dien_gio_hoa_binh:
     "Tổ hợp Điện gió Hòa Bình có cây cầu dẫn uốn lượn xuyên rừng phòng hộ ven biển tuyệt đẹp, rất lý tưởng để cả nhà dạo mát ngắm hoàng hôn và chụp những bức ảnh lưu niệm thật lung linh nha!",
   hl_kcn_tra_kha:
-    "Khu Công nghiệp Trà Kha nằm ngay trục Quốc lộ 1A thuộc phường Vĩnh Trạch, là trung tâm chế biến nông thủy sản và hậu cần trọng điểm phía Đông tỉnh nha!"
+    "Khu Công nghiệp Trà Kha nằm ngay trục Quốc lộ 1A thuộc phường Vĩnh Trạch, là trung tâm chế biến nông thủy sản và hậu cần trọng điểm phía Đông tỉnh nha!",
+  // --- MIỀN TÂY MỞ RỘNG (5 TỈNH/THÀNH) ---
+  mk_cho_noi_cai_rang:
+    "Về tới Tây Đô Cần Thơ là nhất định phải dậy sớm ghé Chợ nổi Cái Răng nghen cả nhà! Sáng tinh mơ ngồi ghe bồng bềnh trên sông, thưởng thức tô hủ tiếu lắc nóng hổi và ly cà phê sữa đá bên những chiếc ghe bầu treo cây bẹo đầy trái cây chín mọng — đúng hồn cốt Miền Tây luôn nè!",
+  mk_ben_ninh_kieu:
+    "Bến Ninh Kiều là niềm tự hào của người dân Cần Thơ nằm ngay ngã ba sông Hậu hiền hòa. Chiều tối dạo bước qua Cầu Đi Bộ rực rỡ ánh đèn và ngắm du thuyền xuôi dòng nghe Đờn ca tài tử thì lãng mạn hết chỗ chê luôn quý khách ơi!",
+  mk_cau_can_tho:
+    "Cầu Cần Thơ là cây cầu dây văng hùng vĩ bắc ngang dòng sông Hậu rộng lớn, nối liền mạch giao thông huyết mạch đi khắp Đồng bằng sông Cửu Long mình đó cả nhà!",
+  mk_truc_lam_phuong_nam:
+    "Thiền viện Trúc Lâm Phương Nam mang dáng dấp gỗ lim cổ kính uy nghi giữa đất vườn Phong Điền xanh mát. Bước vô khuôn viên thanh tịnh, nghe tiếng chuông ngân nhẹ là thấy lòng bình yên lắm luôn!",
+  mk_chua_doi:
+    "Chùa Dơi cổ kính hơn 400 năm tuổi với mái ngói chạm khắc rồng phượng tinh xảo theo nghệ thuật Khmer. Đặc biệt khu vườn cây cổ thụ phía sau chùa là ngôi nhà bình yên của hàng ngàn chú dơi quạ quý hiếm đó cả nhà!",
+  mk_chua_som_rong:
+    "Chùa Som Rong gây ấn tượng mạnh với Bảo tháp màu xám trắng thanh thoát như trời Âu và tượng Phật Thích Ca nhập Niết bàn dài 63 mét vô cùng uy nghiêm. Chiều hoàng hôn đứng chụp hình ở đây đẹp mê ly luôn nghen!",
+  mk_lung_ngoc_hoang:
+    "Khu bảo tồn thiên nhiên Lung Ngọc Hoàng rộng mênh mông với những con kênh phủ kín bèo tấm xanh rì và cánh rừng tràm nguyên sinh mát rượi, xứng danh lá phổi xanh của vùng Tây sông Hậu!",
+  mk_phu_quoc:
+    "Chào mừng cả nhà đến với Đảo Ngọc Phú Quốc — nay là Đặc khu Phú Quốc thuộc Tỉnh An Giang mới nè! Bãi Sao cát trắng mịn như kem, nước biển xanh ngọc bích và hoàng hôn trên vịnh Thái Lan ở đây đẹp nổi tiếng khắp thế giới luôn đó quý khách ơi!",
+  mk_mieu_ba_chua_xu:
+    "Miếu Bà Chúa Xứ Núi Sam là địa chỉ tâm linh thiêng liêng bậc nhất phương Nam, nơi Lễ hội Vía Bà vừa được UNESCO công nhận là Di sản văn hóa phi vật thể nhân loại. Cả nhà mình vô dâng hương cầu bình an, tài lộc cho gia đình nghen!",
+  mk_tra_su:
+    "Rừng Tràm Trà Sư đẹp như một bức tranh thủy mặc xanh ngắt luôn đó cả nhà ơi! Ngồi xuồng ba lá nhẹ nhàng rẽ thảm bèo cám giữa hàng tràm cao vút, nghe chim hót líu lo và bước trên cây cầu tre vạn bước thì mát rượi quên cả nắng hè!",
+  mk_nui_sam:
+    "Đỉnh Núi Sam cao gần ba trăm mét nổi bật giữa đồng bằng Thất Sơn hùng vĩ. Đứng từ trên cao nhìn xuống những cánh đồng lúa thẳng cánh cò bay và dòng kênh Vĩnh Tế lịch sử thấy quê hương mình đẹp nao lòng luôn!",
+  mk_rach_gia:
+    "Rạch Giá nay là trung tâm hành chính sôi động của Tỉnh An Giang mới với khu đô thị lấn biển hiện đại và cảng tàu cao tốc tấp nập đưa du khách ra Phú Quốc, Nam Du và Hòn Sơn!",
+  mk_ha_tien:
+    "Hà Tiên mộng mơ nức tiếng từ xưa với mười cảnh đẹp Hà Tiên Thập Cảnh, hang đá Thạch Động kỳ ảo và bãi biển Mũi Nai hiền hòa nơi cực Tây biên giới Tổ quốc!",
+  mk_sa_dec:
+    "Ghé Làng Hoa Sa Đéc xứ sen hồng là lạc vô biển hoa rực rỡ bốn mùa luôn nè cả nhà! Độc đáo nhất là bà con trồng hoa trên giàn tre bắc qua mặt nước, rồi mình nhớ ghé Nhà cổ Huỳnh Thủy Lê và thưởng thức tô hủ tiếu Sa Đéc chính gốc nha!",
+  mk_tram_chim:
+    "Vườn Quốc gia Tràm Chim lưu giữ trọn vẹn vẻ đẹp hoang sơ của Đồng Tháp Mười với những đồng sen hồng bát ngát và là mái nhà của loài Sếu đầu đỏ quý hiếm!",
+  mk_go_thap:
+    "Khu di tích Quốc gia Đặc biệt Gò Tháp mang đậm dấu ấn văn hóa Óc Eo ngàn năm cùng đền thờ hai vị anh hùng Võ Duy Dương và Đốc Binh Kiều giữa hương sen thoang thoảng!",
+  mk_chua_vinh_trang:
+    "Chùa Vĩnh Tràng ở Mỹ Tho đẹp lộng lẫy với kiến trúc giao thoa tinh tế giữa Á và Âu, nổi bật với những pho tượng Phật khổng lồ uy nghiêm giữa khu vườn bonsai xanh mát!",
+  mk_cau_rach_mieu:
+    "Từ chân Cầu Rạch Miễu, cả nhà lên thuyền máy băng qua dòng sông Tiền mênh mông tới Cù lao Thới Sơn, ngồi xuồng ba lá trong con rạch dừa nước, ăn trái cây miệt vườn và nghe Đờn ca tài tử ngọt lịm luôn nghen!",
+  mk_cau_my_thuan:
+    "Cặp cầu dây văng Mỹ Thuận 1 và Mỹ Thuận 2 sừng sững bên nhau bắc qua sông Tiền là biểu tượng phát triển mới nối thông tuyến cao tốc từ TP.HCM về thẳng Cần Thơ và Cà Mau quê mình đó cả nhà!",
+  mk_con_phung:
+    "Về Xứ Dừa Cồn Phụng là thấy rợp bóng dừa xanh mát rượi hai bên bờ sông! Cả nhà nhớ xem bà con nấu kẹo dừa nóng hổi thơm lừng, uống nước dừa xiêm ngọt thanh và dạo xe ngựa quanh đường làng nha!",
+  mk_ao_ba_om:
+    "Ao Bà Om cổ kính phẳng lặng như tấm gương khổng lồ soi bóng hàng trăm cây dầu, cây sao cổ thụ có bộ rễ uốn lượn kỳ ảo — một biểu tượng thơ mộng không thể bỏ lỡ của vùng đất Trà Vinh xưa, nay thuộc Tỉnh Vĩnh Long mới nè!",
+  mk_chua_ang:
+    "Nằm ngay cạnh Ao Bà Om, Chùa Âng là ngôi chùa Khmer cổ kính bậc nhất với mái ngói nhiều tầng rực rỡ và nghệ thuật điêu khắc tinh xảo mang đậm bản sắc văn hóa phương Nam!",
+  mk_bien_ba_dong:
+    "Biển Ba Động lộng gió với hàng phi lao rì rào và những cánh quạt điện gió vươn cao ngoài khơi xa, mang vẻ đẹp mộc mạc bình yên rất riêng của vùng duyên hải Miền Tây!",
+  mk_tan_lap:
+    "Làng nổi Tân Lập giữa vùng Đồng Tháp Mười nổi tiếng với con đường xuyên rừng tràm dài 5 cây số xanh mướt, đứng trên tháp quan sát nhìn ra biển rừng bát ngát cực kỳ thư thái luôn đó quý khách!",
+  mk_nui_ba_den:
+    "Núi Bà Đen cao 986 mét được mệnh danh là nóc nhà Nam Bộ! Lên cáp treo chạm biển mây bồng bềnh và chiêm bái tượng Phật Bà Tây Bổ Đà Sơn uy nghi giữa trời xanh thật sự là trải nghiệm đáng nhớ lắm luôn!",
+  mk_toa_thanh_tn:
+    "Tòa Thánh Tây Ninh nổi tiếng với kiến trúc tôn giáo đồ sộ, sắc màu tươi sáng và hàng cột rồng chạm trổ tinh tế, là điểm tham quan văn hóa đặc sắc bậc nhất khu vực cửa ngõ Miền Tây!"
 };
 
 function softenToMekongWording(text = "") {
