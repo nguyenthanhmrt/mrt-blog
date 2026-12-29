@@ -390,30 +390,29 @@
   </div>
 </div>
 
-<!-- ==================== 4. FULL-SCREEN: TIKTOK 44mm ==================== -->
+<!-- ==================== 4. FULL-SCREEN: TIKTOK 44mm (CHỌN TRÊN WATCH ➔ PHÁT ANDROID) ==================== -->
 <div id="screen-tiktok" class="screen">
   <div class="app-nav">
-    <button class="back-pill" onclick="stopAllVideos();goHome()">‹ Menu</button>
+    <button class="back-pill" onclick="goHome()">‹ Menu</button>
     <div class="app-title">🎵 TikTok 44mm</div>
     <button class="back-pill" onclick="loadTikTok('')">🔥 Hot</button>
   </div>
 
-  <!-- Khung phát TikTok full màn hình kiểu Native AVPlayer -->
+  <!-- Khung điều khiển TikTok sạch gọn 44mm (không có khung video lỗi) -->
   <div id="ttStage" class="vid-stage">
     <img id="ttPoster" class="vid-thumb" src="" alt="" referrerpolicy="no-referrer">
-    <video id="ttInlineVid" class="vid-el" controls playsinline webkit-playsinline preload="auto"></video>
     <div class="vid-meta">
       <div id="ttTitle" class="title" style="font-size:11.5px;margin-bottom:6px;">Đang chọn video...</div>
-      <!-- Nút MỞ NATIVE AVPLAYER FULL MÀN HÌNH WATCH (vượt lỗi cấm video inline trên watchOS!) -->
-      <a id="ttNativeLink" class="btn btn-green" href="#" style="margin-bottom:5px;">▶ XEM FULL MÀN HÌNH (CÓ TIẾNG)</a>
+      <button class="btn btn-green" style="margin-bottom:5px;" onclick="openCurTtOnPhone()">📱 PHÁT NGAY TRÊN ANDROID</button>
       <div class="grid3" style="margin-top:0;">
         <button class="btn btn-xs" onclick="stepTikTok(-1)">⏮ Trước</button>
-        <button class="btn btn-xs btn-orange" onclick="stepTikTok(1)">⏭ Tiếp</button>
-        <button class="btn btn-xs btn-blue" onclick="openCurTtOnPhone()">📱 ĐT</button>
+        <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'});toast('⏯ Phát / Tạm dừng')">⏯</button>
+        <button class="btn btn-xs" onclick="stepTikTok(1)">⏭ Tiếp</button>
       </div>
-      <div class="grid2">
-        <button class="btn btn-xs" onclick="tryInlineTikTok()">▶ Thử tại chỗ</button>
-        <a id="ttAudioLink" class="btn btn-xs" href="#">🎧 Nghe MP3</a>
+      <div class="grid3" style="margin-top:5px;">
+        <button class="btn btn-xs" onclick="changeVol(-10)">🔉 -10%</button>
+        <button class="btn btn-xs" onclick="changeVol(10)">🔊 +10%</button>
+        <a id="ttAudioLink" class="btn btn-xs btn-blue" href="#">🎧 MP3</a>
       </div>
     </div>
   </div>
@@ -434,28 +433,32 @@
   </div>
 </div>
 
-<!-- ==================== 5. FULL-SCREEN: YOUTUBE 44mm ==================== -->
+<!-- ==================== 5. FULL-SCREEN: YOUTUBE 44mm (CHỌN TRÊN WATCH ➔ PHÁT ANDROID) ==================== -->
 <div id="screen-youtube" class="screen">
   <div class="app-nav">
-    <button class="back-pill" onclick="stopAllVideos();goHome()">‹ Menu</button>
+    <button class="back-pill" onclick="goHome()">‹ Menu</button>
     <div class="app-title">▶ YouTube 44mm</div>
   </div>
 
   <div id="ytPushedCard" class="card" style="display:none;border-color:var(--green);padding:7px;">
-    <div class="sub" style="color:var(--green);font-weight:900;">📲 VIDEO ĐẨY TỪ ANDROID</div>
+    <div class="sub" style="color:var(--green);font-weight:900;">📲 VIDEO ĐANG CHIA SẺ</div>
     <div id="ytPushedTitle" class="title" style="margin:2px 0 5px 0;"></div>
-    <button class="btn btn-xs btn-green" onclick="playSharedYt()">▶ Giải luồng xem ngay</button>
+    <button class="btn btn-xs btn-green" onclick="openSharedYtOnPhone()">📱 Mở lại trên Android</button>
   </div>
 
   <div id="ytStage" class="vid-stage">
     <img id="ytPoster" class="vid-thumb" src="" alt="" referrerpolicy="no-referrer">
-    <video id="ytInlineVid" class="vid-el" controls playsinline webkit-playsinline preload="auto"></video>
     <div class="vid-meta">
-      <div id="ytTitle" class="title" style="font-size:11.5px;margin-bottom:6px;">Đang nạp YouTube...</div>
-      <a id="ytNativeLink" class="btn btn-green" href="#" style="margin-bottom:5px;display:none;">▶ XEM FULL MÀN HÌNH (CÓ TIẾNG)</a>
-      <div class="grid2" style="margin-top:0;">
-        <button id="ytTryInlineBtn" class="btn btn-xs" style="display:none;" onclick="tryInlineYt()">▶ Thử tại chỗ</button>
-        <button class="btn btn-xs btn-blue" onclick="openCurYtOnPhone()">📱 Mở trên ĐT</button>
+      <div id="ytTitle" class="title" style="font-size:11.5px;margin-bottom:6px;">Chọn bài hát / video bên dưới</div>
+      <button class="btn btn-green" style="margin-bottom:5px;" onclick="openCurYtOnPhone()">📱 PHÁT NGAY TRÊN ANDROID</button>
+      <div class="grid3" style="margin-top:0;">
+        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'PREV'})">⏮</button>
+        <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'});toast('⏯ Phát / Tạm dừng')">⏯</button>
+        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'NEXT'})">⏭</button>
+      </div>
+      <div class="grid2" style="margin-top:5px;">
+        <button class="btn btn-xs" onclick="changeVol(-10)">🔉 -10%</button>
+        <button class="btn btn-xs" onclick="changeVol(10)">🔊 +10%</button>
       </div>
     </div>
   </div>
@@ -837,7 +840,7 @@
     sendCmd({ type: 'QUICK_REPLY', key: decodeURIComponent(ek), text: i.value.trim() }); i.value = ''; toast('Đã gửi!');
   }
 
-  /* ===== TIKTOK 44mm FULL-SCREEN (VƯỢT LỖI CẤM VIDEO INLINE TRÊN WATCHOS BẰNG NATIVE AVPLAYER) ===== */
+  /* ===== TIKTOK 44mm: LƯỚT & CHỌN TRÊN WATCH ➔ PHÁT NGAY TRÊN ANDROID + ĐIỀU KHIỂN ===== */
   let ttItems = [], ttIdx = 0;
   async function loadTikTok(query) {
     const q = (query || '').trim();
@@ -852,21 +855,19 @@
       const res = await fetch(api);
       const data = await res.json();
       const raw = Array.isArray(data.data) ? data.data : ((data.data && data.data.videos) || []);
-      // Ưu tiên chọn các video dung lượng nhẹ (< 12MB) để Apple Watch 44mm giải mã mượt!
-      ttItems = raw.filter(x => x && (x.play || x.wmplay)).map(x => ({
+      ttItems = raw.filter(x => x && (x.video_id || x.id)).map(x => ({
         id: x.video_id || x.id || '',
         t: x.title || 'Video TikTok',
         au: (x.author && x.author.nickname) || 'TikTok',
         d: x.duration ? (x.duration + 's') : '',
         cover: x.cover || x.origin_cover || '',
-        mp4: x.play || x.wmplay || '',
         audio: x.music || '',
         u: 'https://www.tiktok.com/@user/video/' + (x.video_id || x.id || '')
       }));
       if (!ttItems.length) { st.textContent = 'Không thấy video TikTok nào.'; return; }
-      st.textContent = 'Chạm 1 video rồi bấm nút xanh để xem full màn hình có tiếng:';
+      st.textContent = 'Chạm 1 video để chọn & phát trên Android:';
       lb.innerHTML = ttItems.map((it, idx) =>
-        '<div class="vid-item" onclick="selectTikTok(' + idx + ')">' +
+        '<div class="vid-item" onclick="selectTikTok(' + idx + ', true)">' +
           (it.cover ? ('<img class="vid-mini-img" src="' + esc(it.cover) + '" referrerpolicy="no-referrer">') : '') +
           '<div style="flex:1;min-width:0;">' +
             '<div style="font-size:11px;font-weight:800;line-height:1.25;">' + esc(it.t.slice(0, 52)) + '</div>' +
@@ -874,50 +875,37 @@
           '</div>' +
         '</div>'
       ).join('');
-      selectTikTok(0);
+      selectTikTok(0, false);
     } catch (e) {
       st.textContent = 'Lỗi tải TikTok — thử bấm 🔥 Hot lại!';
     }
   }
 
-  function selectTikTok(idx) {
+  function selectTikTok(idx, autoCast) {
     if (!ttItems.length) return;
     ttIdx = (idx + ttItems.length) % ttItems.length;
     const it = ttItems[ttIdx];
-    stopAllVideos();
     document.getElementById('ttStage').style.display = 'block';
     const poster = document.getElementById('ttPoster');
     poster.src = it.cover || '';
     poster.style.display = it.cover ? 'block' : 'none';
     document.getElementById('ttTitle').textContent = '🎵 ' + it.t;
-    // Gắn trực tiếp link MP4 HTTPS vào thẻ <a> -> watchOS mở trình phát AVPlayer gốc FULL MÀN HÌNH có tiếng!
-    document.getElementById('ttNativeLink').href = it.mp4;
     const aud = document.getElementById('ttAudioLink');
     if (it.audio) { aud.href = it.audio; aud.style.display = 'inline-flex'; }
     else { aud.style.display = 'none'; }
     window.scrollTo(0, 0);
+    if (autoCast) openCurTtOnPhone();
   }
 
-  function tryInlineTikTok() {
-    const it = ttItems[ttIdx]; if (!it || !it.mp4) return;
-    const vid = document.getElementById('ttInlineVid');
-    document.getElementById('ttPoster').style.display = 'none';
-    vid.style.display = 'block';
-    vid.innerHTML = '<source src="' + esc(it.mp4) + '" type="video/mp4">';
-    vid.muted = false; vid.volume = 1.0; vid.load();
-    const p = vid.play();
-    if (p && p.catch) p.catch(() => toast('Nếu bị chặn phát tại chỗ, hãy bấm nút XANH ở trên!'));
-  }
-
-  function stepTikTok(d) { selectTikTok(ttIdx + d); }
+  function stepTikTok(d) { selectTikTok(ttIdx + d, true); }
   function openCurTtOnPhone() {
     const it = ttItems[ttIdx]; if (!it) return;
     sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: it.u });
-    toast('Đang mở TikTok trên Android!');
+    toast('📱 Đang phát TikTok trên Android!');
   }
 
-  /* ===== YOUTUBE 44mm FULL-SCREEN (GIẢI LUỒNG HLS .m3u8 HTTPS MỞ NATIVE AVPLAYER) ===== */
-  let ytItems = [], ytCurUrl = '', ytStreamUrl = '';
+  /* ===== YOUTUBE 44mm: TÌM TRÊN WATCH ➔ PHÁT NGAY TRÊN ANDROID + ĐIỀU KHIỂN ===== */
+  let ytItems = [], ytCurUrl = '';
   async function waitCloudVideoReply(reqId, maxMs) {
     const start = Date.now();
     while (Date.now() - start < maxMs) {
@@ -952,9 +940,9 @@
     const rep = await waitCloudVideoReply(reqId, 9500);
     if (rep && rep.items && rep.items.length) {
       ytItems = rep.items;
-      st.textContent = 'Chạm 1 video để giải luồng phát trên 44mm:';
+      st.textContent = 'Chạm 1 video để phát ngay trên Android:';
       lb.innerHTML = ytItems.map((it, idx) =>
-        '<div class="vid-item" onclick="selectYouTube(' + idx + ')">' +
+        '<div class="vid-item" onclick="selectYouTube(' + idx + ', true)">' +
           (it.id ? ('<img class="vid-mini-img" src="https://i.ytimg.com/vi/' + esc(it.id) + '/mqdefault.jpg" referrerpolicy="no-referrer">') : '') +
           '<div style="flex:1;min-width:0;">' +
             '<div style="font-size:11px;font-weight:800;line-height:1.25;">' + esc(it.t) + '</div>' +
@@ -962,68 +950,33 @@
           '</div>' +
         '</div>'
       ).join('');
+      selectYouTube(0, false);
     } else {
       st.textContent = '⚠ Chưa thấy kết quả — hãy mở WatchBridge v5.3.0 trên Android và bấm Khởi động cầu nối!';
     }
   }
 
-  async function selectYouTube(idx) {
+  function selectYouTube(idx, autoCast) {
     const it = ytItems[idx]; if (!it) return;
-    ytCurUrl = it.u || ''; ytStreamUrl = '';
-    stopAllVideos();
+    ytCurUrl = it.u || (it.id ? ('https://www.youtube.com/watch?v=' + it.id) : '');
     document.getElementById('ytStage').style.display = 'block';
     const poster = document.getElementById('ytPoster');
     poster.src = it.id ? ('https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg') : '';
     poster.style.display = it.id ? 'block' : 'none';
-    document.getElementById('ytTitle').textContent = '⏳ Đang giải luồng: ' + it.t;
-    document.getElementById('ytNativeLink').style.display = 'none';
-    document.getElementById('ytTryInlineBtn').style.display = 'none';
+    document.getElementById('ytTitle').textContent = '▶ ' + it.t;
     window.scrollTo(0, 0);
-
-    const reqId = 'yr_' + Date.now() + '_' + Math.floor(Math.random() * 999);
-    await sendCmd({ type: 'CLOUD_VIDEO_RESOLVE', reqId: reqId, platform: 'yt', id: it.id || '', url: ytCurUrl });
-    const rep = await waitCloudVideoReply(reqId, 10000);
-    if (rep && rep.ok && rep.streamUrl) {
-      ytStreamUrl = rep.streamUrl;
-      document.getElementById('ytTitle').textContent = '▶ ' + it.t;
-      const nLink = document.getElementById('ytNativeLink');
-      nLink.href = ytStreamUrl;
-      nLink.style.display = 'flex';
-      document.getElementById('ytTryInlineBtn').style.display = 'inline-flex';
-    } else {
-      document.getElementById('ytTitle').textContent = '⚠ Không giải được luồng — bấm 📱 Mở trên ĐT';
-    }
+    if (autoCast) openCurYtOnPhone();
   }
 
-  function tryInlineYt() {
-    if (!ytStreamUrl) return;
-    const vid = document.getElementById('ytInlineVid');
-    document.getElementById('ytPoster').style.display = 'none';
-    vid.style.display = 'block';
-    const mime = ytStreamUrl.includes('m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp4';
-    vid.innerHTML = '<source src="' + esc(ytStreamUrl) + '" type="' + mime + '">';
-    vid.muted = false; vid.volume = 1.0; vid.load();
-    const p = vid.play();
-    if (p && p.catch) p.catch(() => toast('Hãy bấm nút XANH để mở trình phát gốc Watch!'));
-  }
-
-  function playSharedYt() {
+  function openSharedYtOnPhone() {
     if (!lastState || !lastState.vid || !lastState.vid.u) return;
-    const sv = lastState.vid;
-    const m = sv.u.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/);
-    ytItems = [{ id: m ? m[1] : '', p: 'yt', t: sv.t || 'Video từ Android', au: 'Android', d: '', u: sv.u }];
-    selectYouTube(0);
+    sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: lastState.vid.u });
+    toast('📱 Đang mở video trên Android!');
   }
   function openCurYtOnPhone() {
     if (!ytCurUrl) return;
     sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: ytCurUrl });
-    toast('Đang mở YouTube trên Android!');
-  }
-  function stopAllVideos() {
-    ['ttInlineVid', 'ytInlineVid'].forEach(id => {
-      const v = document.getElementById(id);
-      if (v) { v.pause(); v.innerHTML = ''; v.removeAttribute('src'); v.load(); v.style.display = 'none'; }
-    });
+    toast('📱 Đang phát YouTube trên Android!');
   }
 
   /* ===== ĐIỀU KHIỂN CHUNG ===== */
