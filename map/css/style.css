@@ -2891,6 +2891,18 @@ button, input, select, textarea { font-family: inherit; }
   .streetview-panel.sv-split { height: min(42dvh, 270px); }
 }
 
+/* Màn hình dọc siêu thấp / Chia đôi màn hình Android / Khung thẻ nhúng (<= 520px height) */
+@media (max-height: 520px) and (max-width: 767px) and (orientation: portrait) {
+  .side-controls {
+    top: calc(var(--top-h, 86px) + (var(--app-h, 100dvh) - var(--top-h, 86px) - var(--dock-h, 96px)) / 2);
+    display: grid;
+    grid-template-columns: repeat(2, 32px);
+    gap: 4px;
+  }
+  .side-controls .ctrl-btn { width: 32px; height: 32px; font-size: 15px; border-radius: 9px; }
+  .side-controls .ctrl-divider { display: none; }
+}
+
 /* Bổ sung chế độ xoay ngang (Landscape) cho Xem Phố, Google Maps, Bay 3D & Tour Studio */
 @media (max-height: 520px) and (orientation: landscape) and (min-width: 500px) {
   .streetview-panel.sv-split {
