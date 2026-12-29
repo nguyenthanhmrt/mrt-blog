@@ -125,6 +125,14 @@
   .poi-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 2px; border-top: 1px solid var(--border); cursor: pointer; }
   .chk-row { display: flex; align-items: center; gap: 6px; padding: 6px 2px; border-top: 1px solid var(--border); font-size: 11.5px; font-weight: 700; cursor: pointer; }
   .chk-done { text-decoration: line-through; color: var(--sub); }
+  /* YouTube & TikTok tối ưu chuẩn màn hình Apple Watch 44mm */
+  .vid-box-44 { display: none; background: #000; border: 1.5px solid var(--orange); border-radius: 13px; overflow: hidden; margin-bottom: 6px; }
+  .vid-el-yt { width: 100%; max-height: 112px; background: #000; display: block; object-fit: contain; }
+  .vid-el-tt { width: 100%; height: 154px; background: #000; display: block; object-fit: contain; }
+  .vid-iframe-44 { width: 100%; height: 112px; border: none; display: none; background: #000; }
+  .vid-bar { padding: 5px 6px; background: #0E121B; }
+  .vid-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 2px; border-top: 1px solid var(--border); cursor: pointer; }
+  .vid-dur { font-size: 9.5px; font-weight: 800; color: var(--orange); white-space: nowrap; }
   .toast {
     position: fixed; top: 4px; left: 6px; right: 6px; z-index: 120;
     background: var(--orange); color: #000; font-weight: 900; font-size: 10.5px;
@@ -291,50 +299,96 @@
   </div>
 </div>
 
-<!-- TAB 4: NHẠC ANDROID • THỂ THAO • VIDEO -->
+<!-- TAB 4: TIKTOK • YOUTUBE (CHUẨN APPLE WATCH 44mm CÓ TIẾNG) • NHẠC ĐT -->
 <div id="view-media" class="view">
-  <div class="card" style="text-align:center;">
-    <div id="mediaTitle" class="title">Chưa có nhạc</div>
-    <div id="mediaArtist" class="sub" style="margin-bottom:6px;">Điều khiển nhạc trên Android</div>
-    <div class="grid3">
-      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'PREV'})">⏮</button>
-      <button id="playBtn" class="btn btn-xs btn-orange" onclick="sendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'})">⏯</button>
-      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'NEXT'})">⏭</button>
+  <div class="grid3" style="margin-top:0;margin-bottom:6px;">
+    <button id="subTtBtn" class="btn btn-xs btn-orange" onclick="setMediaSub('tt')">🎵 TikTok</button>
+    <button id="subYtBtn" class="btn btn-xs" onclick="setMediaSub('yt')">▶ YouTube</button>
+    <button id="subMusicBtn" class="btn btn-xs" onclick="setMediaSub('music')">🎧 Nhạc</button>
+  </div>
+
+  <!-- Khối Video YouTube & TikTok tối ưu chuẩn màn hình 44mm -->
+  <div id="videoPane">
+    <div id="vidPushedCard" class="card" style="display:none;border-color:var(--green);padding:6px;">
+      <div class="sub" style="color:var(--green);font-weight:900;">📲 VIDEO ĐẨY TỪ ANDROID</div>
+      <div id="vidPushedTitle" class="title" style="margin:2px 0 4px 0;"></div>
+      <div class="grid2" style="margin-top:3px;">
+        <button class="btn btn-xs btn-green" onclick="playSharedVideoOnWatch()">▶ Xem 44mm</button>
+        <button class="btn btn-xs btn-blue" onclick="openSharedVideoOnPhone()">📱 Mở ĐT</button>
+      </div>
     </div>
-    <div class="grid2">
-      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_BACK'})">⏪ -15s</button>
-      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_FWD'})">+15s ⏩</button>
+
+    <div id="watchVidBox" class="vid-box-44">
+      <video id="watchVidEl" class="vid-el-tt" controls playsinline webkit-playsinline preload="metadata"></video>
+      <iframe id="watchVidFrame" class="vid-iframe-44" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div class="vid-bar">
+        <div id="nowVidTitle" class="title" style="margin:0 0 4px 0;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Đang tải video...</div>
+        <div class="row" style="gap:4px;">
+          <button id="prevTtBtn" class="btn btn-xs" style="width:32px;display:none;" onclick="stepTikTok(-1)">⏮</button>
+          <button class="btn btn-xs btn-green" style="flex:1;" onclick="ensureWatchVidSound()">🔊 Tiếng</button>
+          <button id="nextTtBtn" class="btn btn-xs btn-orange" style="flex:1;display:none;" onclick="stepTikTok(1)">⏭ Tiếp</button>
+          <button id="ytEmbedBtn" class="btn btn-xs btn-blue" style="display:none;width:44px;" onclick="switchYtEmbed()">📺</button>
+          <button class="btn btn-xs" style="width:34px;" onclick="openCurVidOnPhone()">📱</button>
+          <button class="btn btn-xs btn-red" style="width:30px;" onclick="stopWatchVid()">✕</button>
+        </div>
+      </div>
     </div>
-    <div class="sub" style="margin:6px 0 3px 0;">Âm lượng: <strong id="volLbl">50%</strong></div>
-    <div class="grid2">
-      <button class="btn btn-xs" onclick="changeVol(-10)">🔉 -10%</button>
-      <button class="btn btn-xs" onclick="changeVol(10)">🔊 +10%</button>
+
+    <div class="card" style="padding:6px;">
+      <div class="row">
+        <input id="vidSearchInput" type="text" placeholder="Tìm TikTok / YouTube..." style="margin:0;">
+        <button class="btn btn-sm btn-orange" onclick="runVidSearch()">Tìm</button>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="quickVid('')">🔥 Hot VN</button>
+        <button class="chip" onclick="quickVid('nhạc trẻ remix')">🎵 Nhạc</button>
+        <button class="chip" onclick="quickVid('cà mau')">🗺 Cà Mau</button>
+        <button class="chip" onclick="quickVid('hài ngắn')">😂 Hài</button>
+      </div>
+      <div id="vidStatus" class="sub" style="margin-top:5px;">Chạm 🔥 Hot VN để xem TikTok/YouTube có tiếng trên 44mm!</div>
+      <div id="vidList" style="margin-top:3px;"></div>
     </div>
   </div>
 
-  <div id="vidPushedCard" class="card" style="display:none;border-color:var(--green);">
-    <div class="sub" style="color:var(--green);font-weight:800;">▶ VIDEO ĐÃ CHIA SẺ</div>
-    <div id="vidPushedTitle" class="title" style="margin:3px 0;"></div>
-    <button class="btn btn-xs btn-orange" onclick="openSharedVideoOnPhone()">📱 Mở phát trên Android</button>
-  </div>
-
-  <div class="card" style="text-align:center;">
-    <div class="sub" style="color:var(--orange);font-weight:800;">⏱ BẤM GIỜ THỂ THAO</div>
-    <div id="swVal" style="font-size:21px;font-weight:900;font-family:monospace;margin:3px 0;">00:00.0</div>
-    <div class="grid3">
-      <button id="swBtn" class="btn btn-xs btn-green" onclick="sendCmd({type:'STOPWATCH',action:'TOGGLE'})">▶ Chạy</button>
-      <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'STOPWATCH',action:'LAP'})">🏁 Vòng</button>
-      <button class="btn btn-xs" onclick="sendCmd({type:'STOPWATCH',action:'RESET'})">↺ Đặt lại</button>
+  <!-- Khối Nhạc Android + Thể thao -->
+  <div id="musicPane" style="display:none;">
+    <div class="card" style="text-align:center;">
+      <div id="mediaTitle" class="title">Chưa có nhạc</div>
+      <div id="mediaArtist" class="sub" style="margin-bottom:6px;">Điều khiển nhạc trên Android</div>
+      <div class="grid3">
+        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'PREV'})">⏮</button>
+        <button id="playBtn" class="btn btn-xs btn-orange" onclick="sendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'})">⏯</button>
+        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'NEXT'})">⏭</button>
+      </div>
+      <div class="grid2">
+        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_BACK'})">⏪ -15s</button>
+        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_FWD'})">+15s ⏩</button>
+      </div>
+      <div class="sub" style="margin:6px 0 3px 0;">Âm lượng: <strong id="volLbl">50%</strong></div>
+      <div class="grid2">
+        <button class="btn btn-xs" onclick="changeVol(-10)">🔉 -10%</button>
+        <button class="btn btn-xs" onclick="changeVol(10)">🔊 +10%</button>
+      </div>
     </div>
-  </div>
 
-  <div class="card" style="text-align:center;">
-    <div id="repLbl" class="sub" style="font-weight:800;">💪 Đếm lượt tập • Hiệp 1</div>
-    <div id="repVal" style="font-size:24px;font-weight:900;color:var(--green);margin:2px 0;">0</div>
-    <div class="grid3">
-      <button class="btn btn-xs" onclick="sendCmd({type:'REP_COUNTER',action:'DEC'})">-1</button>
-      <button class="btn btn-xs btn-green" onclick="sendCmd({type:'REP_COUNTER',action:'INC'})">+1</button>
-      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'REP_COUNTER',action:'NEXT_SET'})">Hiệp +</button>
+    <div class="card" style="text-align:center;">
+      <div class="sub" style="color:var(--orange);font-weight:800;">⏱ BẤM GIỜ THỂ THAO</div>
+      <div id="swVal" style="font-size:21px;font-weight:900;font-family:monospace;margin:3px 0;">00:00.0</div>
+      <div class="grid3">
+        <button id="swBtn" class="btn btn-xs btn-green" onclick="sendCmd({type:'STOPWATCH',action:'TOGGLE'})">▶ Chạy</button>
+        <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'STOPWATCH',action:'LAP'})">🏁 Vòng</button>
+        <button class="btn btn-xs" onclick="sendCmd({type:'STOPWATCH',action:'RESET'})">↺ Đặt lại</button>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <div id="repLbl" class="sub" style="font-weight:800;">💪 Đếm lượt tập • Hiệp 1</div>
+      <div id="repVal" style="font-size:24px;font-weight:900;color:var(--green);margin:2px 0;">0</div>
+      <div class="grid3">
+        <button class="btn btn-xs" onclick="sendCmd({type:'REP_COUNTER',action:'DEC'})">-1</button>
+        <button class="btn btn-xs btn-green" onclick="sendCmd({type:'REP_COUNTER',action:'INC'})">+1</button>
+        <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'REP_COUNTER',action:'NEXT_SET'})">Hiệp +</button>
+      </div>
     </div>
   </div>
 </div>
@@ -412,6 +466,7 @@
 <script>
   const STATE_URL = 'https://ntfy.sh/wb-nt-s7-state-v53/json?poll=1&since=all';
   const CMD_URL = 'https://ntfy.sh/wb-nt-s7-cmd-v53';
+  const VID_URL = 'https://ntfy.sh/wb-nt-s7-vid-v53/json?poll=1&since=2m';
   const LS_PIN = 'wb_https_pin';
   const LS_THEME = 'wb_https_theme';
   const LS_STATE = 'wb_https_state_cache';
@@ -468,6 +523,10 @@
     if (name === 'map') {
       renderQuickPois();
       renderMap();
+    }
+    if (name === 'media' && !vidListLoadedOnce) {
+      vidListLoadedOnce = true;
+      quickVid('');
     }
     window.scrollTo(0, 0);
   }
@@ -702,6 +761,224 @@
     if (!lastState || !lastState.vid || !lastState.vid.u) return;
     sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: lastState.vid.u });
     toast('Đang mở video trên Android!');
+  }
+
+  /* ===== TIKTOK & YOUTUBE TỐI ƯU CHUẨN APPLE WATCH 44mm (100% HTTPS CÓ TIẾNG) ===== */
+  let mediaSub = 'tt';
+  let vidListLoadedOnce = false;
+  let curVidItems = [];
+  let curTtIndex = -1;
+  let curPlayingUrl = '';
+  let curYtEmbedUrl = '';
+
+  function setMediaSub(mode) {
+    mediaSub = mode;
+    document.getElementById('subTtBtn').className = 'btn btn-xs' + (mode === 'tt' ? ' btn-orange' : '');
+    document.getElementById('subYtBtn').className = 'btn btn-xs' + (mode === 'yt' ? ' btn-red' : '');
+    document.getElementById('subMusicBtn').className = 'btn btn-xs' + (mode === 'music' ? ' btn-blue' : '');
+    document.getElementById('videoPane').style.display = (mode === 'music') ? 'none' : 'block';
+    document.getElementById('musicPane').style.display = (mode === 'music') ? 'block' : 'none';
+    if (mode !== 'music') {
+      document.getElementById('vidSearchInput').placeholder = mode === 'tt' ? 'Tìm video TikTok...' : 'Tìm video YouTube...';
+      quickVid('');
+    }
+  }
+
+  function quickVid(q) {
+    document.getElementById('vidSearchInput').value = q;
+    runVidSearch();
+  }
+
+  async function waitCloudVideoReply(reqId, maxMs) {
+    const start = Date.now();
+    while (Date.now() - start < maxMs) {
+      await new Promise(r => setTimeout(r, 650));
+      try {
+        const res = await fetch(VID_URL + '&_t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) continue;
+        const txt = await res.text();
+        const lines = txt.trim().split('\n').filter(Boolean);
+        for (let i = lines.length - 1; i >= 0; i--) {
+          try {
+            const env = JSON.parse(lines[i]);
+            if (env && env.event === 'message' && env.message) {
+              const payload = JSON.parse(env.message);
+              if (payload && payload.reqId === reqId) return payload;
+            }
+          } catch (e) {}
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function runVidSearch() {
+    const q = (document.getElementById('vidSearchInput').value || '').trim();
+    const status = document.getElementById('vidStatus');
+    const listBox = document.getElementById('vidList');
+    status.textContent = mediaSub === 'tt' ? '⏳ Đang tải TikTok VN...' : '⏳ Đang tìm YouTube qua Android...';
+    listBox.innerHTML = '';
+
+    // 1. TikTok: gọi trực tiếp TikWM HTTPS CORS (*) — siêu nhanh kể cả khi Android tắt màn hình!
+    if (mediaSub === 'tt') {
+      try {
+        const api = q
+          ? ('https://www.tikwm.com/api/feed/search?keywords=' + encodeURIComponent(q) + '&count=8')
+          : 'https://www.tikwm.com/api/feed/list?region=VN&count=8';
+        const res = await fetch(api);
+        const data = await res.json();
+        const rawArr = Array.isArray(data.data) ? data.data : ((data.data && data.data.videos) || []);
+        curVidItems = rawArr.filter(x => x && x.play).map(x => ({
+          id: x.video_id || x.id || '',
+          p: 'tt',
+          t: x.title || 'Video TikTok',
+          au: (x.author && x.author.nickname) || 'TikTok',
+          d: x.duration ? (x.duration + 's') : '',
+          u: 'https://www.tiktok.com/@user/video/' + (x.video_id || x.id || ''),
+          mp4: x.play
+        }));
+        renderVidList();
+        return;
+      } catch (e) {}
+    }
+
+    // 2. YouTube (hoặc dự phòng TikTok): tìm qua Android CloudBridgeEngine
+    const reqId = 'vs_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    await sendCmd({ type: 'CLOUD_VIDEO_SEARCH', reqId: reqId, platform: mediaSub, q: q });
+    const reply = await waitCloudVideoReply(reqId, 9500);
+    if (reply && reply.items && reply.items.length) {
+      curVidItems = reply.items;
+      renderVidList();
+    } else {
+      status.textContent = '⚠ Chưa nhận được kết quả (hãy bật WatchBridge v5.3.0 trên Android rồi thử lại)';
+    }
+  }
+
+  function renderVidList() {
+    const status = document.getElementById('vidStatus');
+    const listBox = document.getElementById('vidList');
+    if (!curVidItems.length) {
+      status.textContent = 'Không tìm thấy video phù hợp.';
+      listBox.innerHTML = '';
+      return;
+    }
+    status.textContent = 'Tìm thấy ' + curVidItems.length + ' video (chạm để phát có tiếng):';
+    listBox.innerHTML = curVidItems.map((it, idx) =>
+      '<div class="vid-row" onclick="playVidIndex(' + idx + ')">' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:11px;font-weight:800;line-height:1.25;">' + (it.p === 'tt' ? '🎵 ' : '▶ ') + esc(it.t) + '</div>' +
+          '<div class="sub">' + esc(it.au) + '</div>' +
+        '</div>' +
+        '<span class="vid-dur">' + esc(it.d || 'Xem') + '</span>' +
+      '</div>'
+    ).join('');
+  }
+
+  async function playVidIndex(idx) {
+    const it = curVidItems[idx];
+    if (!it) return;
+    curTtIndex = idx;
+    curPlayingUrl = it.u || '';
+    curYtEmbedUrl = (it.p === 'yt' && it.id) ? ('https://www.youtube-nocookie.com/embed/' + encodeURIComponent(it.id) + '?playsinline=1&autoplay=1') : '';
+
+    const box = document.getElementById('watchVidBox');
+    const vid = document.getElementById('watchVidEl');
+    const frm = document.getElementById('watchVidFrame');
+    box.style.display = 'block';
+    frm.style.display = 'none';
+    frm.src = 'about:blank';
+    vid.style.display = 'block';
+    vid.className = (it.p === 'tt') ? 'vid-el-tt' : 'vid-el-yt';
+    document.getElementById('prevTtBtn').style.display = (it.p === 'tt') ? 'inline-flex' : 'none';
+    document.getElementById('nextTtBtn').style.display = (it.p === 'tt') ? 'inline-flex' : 'none';
+    document.getElementById('ytEmbedBtn').style.display = (it.p === 'yt' && curYtEmbedUrl) ? 'inline-flex' : 'none';
+    document.getElementById('nowVidTitle').textContent = '⏳ Đang nạp: ' + it.t;
+    window.scrollTo(0, 0);
+
+    // TikTok phát thẳng MP4 HTTPS có tiếng tức thì
+    if (it.p === 'tt' && it.mp4) {
+      startHtml5Video(it.mp4, it.t, true);
+      return;
+    }
+
+    // YouTube: nhờ Android giải luồng Apple IOS HLS (.m3u8 HTTPS phát chuẩn có tiếng trên Apple Watch 44mm!)
+    const reqId = 'vr_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    await sendCmd({ type: 'CLOUD_VIDEO_RESOLVE', reqId: reqId, platform: it.p, id: it.id || '', url: it.u || '' });
+    const reply = await waitCloudVideoReply(reqId, 10000);
+    if (reply && reply.ok && reply.streamUrl) {
+      if (reply.embedUrl) curYtEmbedUrl = reply.embedUrl;
+      startHtml5Video(reply.streamUrl, it.t, false);
+    } else if (curYtEmbedUrl) {
+      document.getElementById('nowVidTitle').textContent = '📺 ' + it.t;
+      switchYtEmbed();
+    } else {
+      document.getElementById('nowVidTitle').textContent = '⚠ Không mở được — chạm 📱 để xem trên ĐT';
+    }
+  }
+
+  function startHtml5Video(srcUrl, title, autoNextTt) {
+    const vid = document.getElementById('watchVidEl');
+    vid.pause();
+    vid.muted = false;
+    vid.volume = 1.0;
+    vid.src = srcUrl;
+    vid.load();
+    vid.onended = autoNextTt ? () => stepTikTok(1) : null;
+    document.getElementById('nowVidTitle').textContent = '▶ ' + title;
+    const p = vid.play();
+    if (p && p.catch) p.catch(() => toast('Chạm ▶ trên video để phát có tiếng!'));
+  }
+
+  function switchYtEmbed() {
+    if (!curYtEmbedUrl) return;
+    const vid = document.getElementById('watchVidEl');
+    const frm = document.getElementById('watchVidFrame');
+    vid.pause(); vid.style.display = 'none';
+    frm.src = curYtEmbedUrl;
+    frm.style.display = 'block';
+  }
+
+  function stepTikTok(delta) {
+    if (!curVidItems.length) return;
+    const next = (curTtIndex + delta + curVidItems.length) % curVidItems.length;
+    playVidIndex(next);
+  }
+
+  function ensureWatchVidSound() {
+    const vid = document.getElementById('watchVidEl');
+    vid.muted = false; vid.volume = 1.0;
+    const p = vid.play();
+    if (p && p.catch) p.catch(() => {});
+    toast('🔊 Âm lượng 100%!');
+  }
+
+  function stopWatchVid() {
+    const vid = document.getElementById('watchVidEl');
+    const frm = document.getElementById('watchVidFrame');
+    vid.pause(); vid.removeAttribute('src'); vid.load();
+    frm.src = 'about:blank'; frm.style.display = 'none';
+    document.getElementById('watchVidBox').style.display = 'none';
+  }
+
+  function openCurVidOnPhone() {
+    if (!curPlayingUrl) return;
+    sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: curPlayingUrl });
+    toast('Đang mở video trên Android!');
+  }
+
+  function playSharedVideoOnWatch() {
+    if (!lastState || !lastState.vid || !lastState.vid.u) return;
+    const sv = lastState.vid;
+    curVidItems = [{
+      id: (sv.u.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/) || [])[1] || '',
+      p: sv.p || 'yt',
+      t: sv.t || 'Video từ Android',
+      au: 'Android',
+      d: '',
+      u: sv.u,
+      mp4: ''
+    }];
+    playVidIndex(0);
   }
   function speakTts() {
     const i = document.getElementById('ttsInput');
