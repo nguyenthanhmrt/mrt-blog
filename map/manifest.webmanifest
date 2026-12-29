@@ -1,7 +1,7 @@
 {
-  "name": "Cà Mau & Miền Tây Satellite Pro v18 — Trọng Tâm Cà Mau & 6 Tỉnh Miền Tây",
-  "short_name": "Cà Mau · MT",
-  "description": "Bản đồ vệ tinh 2D/3D Miền Tây (6 Tỉnh/Thành sau sáp nhập 2025) lấy Tỉnh Cà Mau làm trọng tâm (64 xã/phường, 9 Tours 3D & HDV Nữ Miền Tây, 26 Đặc sản, Biển & Giờ vàng, Xem Phố theo năm).",
+  "name": "Cà Mau Satellite Pro v16 — Tours Du Lịch, Xem Phố Theo Năm, Bay 3D & 64 Xã/Phường Cà Mau",
+  "short_name": "Cà Mau Map",
+  "description": "Bản đồ vệ tinh 2D/3D Tỉnh Cà Mau mới: 6 Tours Du lịch kèm 37 ảnh thực tế & thuyết minh giọng miền Nam, Kho Ảnh Check-in, Xem Phố 360° theo năm, Bay giả lập 3D (m/km), 64 Xã/Phường & Chỉ đường.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

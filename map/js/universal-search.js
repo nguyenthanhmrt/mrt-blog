@@ -511,7 +511,7 @@ export async function searchUniversalOnline(rawQuery, center) {
   if (!q && !isNearby) return { results: [], intentLayer: null, isNearby: false };
 
   const intentLayer = q ? detectPoiLayerIntent(q) : null;
-  const inMekongBounds = (lat, lng) => lat >= 8.20 && lat <= 11.82 && lng >= 103.00 && lng <= 107.05;
+  const inCaMauBounds = (lat, lng) => lat >= 8.45 && lat <= 9.70 && lng >= 104.55 && lng <= 105.98;
 
   // Nếu người dùng chỉ gõ "gần đây" / "quanh đây" (không nêu tên cụ thể) -> quét tất cả địa điểm quanh vị trí
   if (!q && isNearby) {
@@ -532,7 +532,7 @@ export async function searchUniversalOnline(rawQuery, center) {
       return (data.features || [])
         .map((f, idx) => {
           const [lng, lat] = f.geometry?.coordinates || [];
-          if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inMekongBounds(lat, lng)) return null;
+          if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inCaMauBounds(lat, lng)) return null;
           const p = f.properties || {};
           const name = p.name || p.street || q;
           const sub = [p.housenumber, p.street, p.district, p.city].filter(Boolean).join(", ");
@@ -548,7 +548,7 @@ export async function searchUniversalOnline(rawQuery, center) {
             zoom: 18,
             closeZoom: 19,
             dist,
-            desc: sub ? `${sub} · Cách tâm ${formatDistShort(dist)}` : `Miền Tây · Cách tâm ${formatDistShort(dist)}`
+            desc: sub ? `${sub} · Cách tâm ${formatDistShort(dist)}` : `Tỉnh Cà Mau · Cách tâm ${formatDistShort(dist)}`
           };
         })
         .filter(Boolean);
@@ -559,7 +559,7 @@ export async function searchUniversalOnline(rawQuery, center) {
 
   const nomPromise = (async () => {
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=8&countrycodes=vn&viewbox=103.00,11.82,107.05,8.20&bounded=1&q=${encodeURIComponent(q)}`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=8&countrycodes=vn&viewbox=104.60,9.68,105.95,8.48&bounded=1&q=${encodeURIComponent(q)}`;
       const ctrl = new AbortController();
       const tid = setTimeout(() => ctrl.abort(), 6000);
       const res = await fetch(url, { headers: { "Accept-Language": "vi" }, signal: ctrl.signal });

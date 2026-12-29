@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#070d17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Cà Mau & Miền Tây Satellite Pro v18 — Trọng tâm Tỉnh Cà Mau (64 xã/phường, 6 Tour 3D, Ẩm thực, Biển & Giờ vàng) kết nối trọn bộ 6 Tỉnh/Thành Miền Tây sau sáp nhập 07/2025." />
-  <meta property="og:title" content="Cà Mau & Miền Tây Satellite Pro v18 — Trọng Tâm Cà Mau & 6 Tỉnh Miền Tây 2D/3D" />
-  <meta property="og:description" content="Trọng tâm Tỉnh Cà Mau (64 xã/phường đậm màu, 57 cơ quan, 6 Tour 3D, 26 đặc sản, 66 giọng MP3 HDV Nữ Miền Tây) kết nối trọn bộ 6 Tỉnh/Thành Miền Tây sau sáp nhập 2025 (Cà Mau, Cần Thơ, An Giang, Đồng Tháp, Vĩnh Long, Tây Ninh)." />
+  <meta name="description" content="Cà Mau Satellite Pro v16 — Bản đồ vệ tinh 2D/3D Tỉnh Cà Mau mới: 6 Tours Du lịch & 37 ảnh thực tế, Kho Ảnh Check-in, Xem Phố 360° theo năm, Bay giả lập 3D m/km, 64 Xã/Phường & Chỉ đường." />
+  <meta property="og:title" content="Cà Mau Satellite Pro v16 — Bản Đồ Vệ Tinh 2D/3D, Tours Du Lịch & 64 Xã/Phường Tỉnh Cà Mau" />
+  <meta property="og:description" content="Khám phá Tỉnh Cà Mau sau sáp nhập: 6 Tours Du lịch kèm 37 ảnh thực tế & thuyết minh giọng miền Nam, Xem Phố 360° chọn năm 2017–2025, Bay giả lập 3D theo m/km, 64 Xã/Phường đậm màu & 21 hạng mục gần đây." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://nguyenthanhazt.tech/map/" />
   <link rel="canonical" href="https://nguyenthanhazt.tech/map/" />
@@ -18,10 +18,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-  <title>Cà Mau & Miền Tây Satellite Pro v18 — Trọng Tâm Cà Mau, 6 Tỉnh Miền Tây & Tours 3D</title>
+  <title>Cà Mau Satellite Pro v17 — Tours 3D HDV Miền Tây, Ẩm Thực, Biển, Tra Cứu Cũ→Mới & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=180" />
+  <link rel="stylesheet" href="css/style.css?v=174" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -146,7 +146,7 @@
         <button id="btnWeather" class="omni-weather-btn" type="button" title="Xem thời tiết 24h & thông tin Tỉnh Cà Mau">
           <span class="live-dot" aria-hidden="true"></span>
           <div class="omni-brand-col">
-            <span class="omni-title">Cà Mau · MT <span class="ver-tag">v18</span></span>
+            <span class="omni-title">Cà Mau <span class="ver-tag">v17</span></span>
             <span id="weatherLine" class="omni-sub">Vệ tinh HD…</span>
           </div>
         </button>
@@ -171,8 +171,7 @@
       </div>
 
       <div class="quick-tools-row" id="quickToolsRow">
-        <button id="btnMobileHub" class="tool-chip hub-chip" type="button" title="Mở nhanh toàn bộ tiện ích Cà Mau & Miền Tây Pro (gọn cho Mobile)">✨ Tiện ích</button>
-        <button id="btnMekongRegion" class="tool-chip mekong-chip" type="button" title="Bản đồ 6 Tỉnh/Thành Miền Tây sau sáp nhập 2025 (Trọng tâm Cà Mau)">🌾 Miền Tây</button>
+        <button id="btnMobileHub" class="tool-chip hub-chip" type="button" title="Mở nhanh toàn bộ tiện ích Cà Mau Pro (gọn cho Mobile)">✨ Tiện ích</button>
         <button id="btnQuickGps" class="tool-chip gps-chip" type="button" title="Lấy vị trí hiện tại của bạn (GPS trực tiếp)">📍 Vị trí tôi</button>
         <button id="btnTourStudio" class="tool-chip tour-chip" type="button" title="Thiết lập lịch trình & trình chiếu Tours Du lịch Cà Mau">🧳 Tours Du lịch</button>
         <button id="btnFoodPanel" class="tool-chip food-chip" type="button" title="Bản đồ 26 đặc sản & ẩm thực Cà Mau gần đây">🍽️ Ẩm thực</button>
@@ -228,25 +227,6 @@
       </div>
     </section>
 
-    <!-- Bảng Chuyển Vùng 6 Tỉnh/Thành Miền Tây Sau Sáp Nhập 01/07/2025 (Trọng Tâm Cà Mau · v18) -->
-    <section id="mekongPanel" class="floating-panel v17-panel mekong-panel hidden" data-v17-resizable="mekong" aria-label="Bản đồ 6 Tỉnh/Thành Miền Tây sau sáp nhập">
-      <div class="v17-sheet-grabber" data-sheet-drag="mekongPanel" aria-hidden="true"><span></span></div>
-      <div class="panel-header">
-        <h2>🌾 Miền Tây (6 Tỉnh/Thành Mới)</h2>
-        <button type="button" id="btnCloseMekong" class="ghost-icon sm" aria-label="Đóng">✕</button>
-      </div>
-      <p class="backup-hint">Trọng tâm chi tiết tại <strong>Tỉnh Cà Mau (64 xã/phường)</strong>, mở rộng liền mạch trọn bộ <strong>6 Tỉnh/Thành Miền Tây</strong> sau sáp nhập 01/07/2025 (NQ 202/2025/QH15).</p>
-      <div class="strip-actions" style="margin-bottom:8px">
-        <button id="btnMekongFocusCaMau" type="button" class="mini-btn accent">🧭 Trọng tâm Cà Mau</button>
-        <button id="btnMekongOverview" type="button" class="mini-btn ok-btn">🛰️ Toàn cảnh Miền Tây</button>
-        <label class="toggle-item" style="margin-left:auto">
-          <input id="chkMekongBounds" type="checkbox" checked />
-          <span>Viền 6 Tỉnh</span>
-        </label>
-      </div>
-      <div id="mekongProvincesList" class="mekong-prov-list"></div>
-    </section>
-
     <!-- Bảng Thiết Lập & Quản Lý Tours Du Lịch Cà Mau Pro (v15) -->
     <section id="tourPanel" class="floating-panel tour-panel hidden" aria-label="Thiết lập Tours Du lịch Cà Mau">
       <div class="panel-header">
@@ -258,7 +238,7 @@
       </div>
 
       <div class="seg-tabs modal-tabs four-tabs">
-        <button type="button" class="seg-btn active" data-tour-tab="presets">🗺️ Gợi ý (9)</button>
+        <button type="button" class="seg-btn active" data-tour-tab="presets">🗺️ Gợi ý (6)</button>
         <button type="button" class="seg-btn" data-tour-tab="builder">✏️ Thiết kế (<span id="tourBuilderCount">0</span>)</button>
         <button type="button" class="seg-btn" data-tour-tab="photos">🖼️ Ảnh (<span id="tourPhotoCount">0</span>)</button>
         <button type="button" class="seg-btn" data-tour-tab="saved">⭐ Lưu (<span id="tourSavedCount">0</span>)</button>
@@ -266,7 +246,7 @@
 
       <!-- Tab 1: 6 Tour Gợi Ý Chuẩn Toàn Tỉnh Cà Mau Mới -->
       <div id="tourPresetsPane" class="tour-pane">
-        <p class="backup-hint">Ưu tiên <strong>6 Tour chuyên sâu Tỉnh Cà Mau</strong> cùng <strong>3 Tour liên tỉnh Miền Tây</strong> (Cần Thơ, Phú Quốc – An Giang, Đồng Tháp – Vĩnh Long), kèm HDV Nữ Miền Tây &amp; ảnh thực tế 100%.</p>
+        <p class="backup-hint">Chọn nhanh lịch trình du lịch toàn Tỉnh Cà Mau mới (từ Cực Nam Đất Mũi, U Minh Hạ đến Điện gió &amp; Di sản phía Đông) hoặc bấm <strong>Tùy chỉnh</strong> để tự sửa điểm.</p>
         <div id="tourPresetsList" class="tour-card-list"></div>
       </div>
 
@@ -329,7 +309,7 @@
         </div>
 
         <div class="strip-actions tour-add-actions">
-          <button id="btnTourToggleCatalog" type="button" class="mini-btn accent">+ Chọn từ 70 điểm</button>
+          <button id="btnTourToggleCatalog" type="button" class="mini-btn accent">+ Chọn từ 44 điểm</button>
           <button id="btnTourPickMap" type="button" class="mini-btn">🎯 Chấm bản đồ</button>
           <button id="btnTourOptimize" type="button" class="mini-btn" title="Tự động sắp xếp thứ tự đi ngắn nhất">⚡ Tối ưu</button>
           <button id="btnTourDrawRoad" type="button" class="mini-btn" title="Vẽ tuyến đường bộ thực tế nối các điểm">🛣 Đường bộ</button>
@@ -1357,7 +1337,7 @@
         <p class="tour-complete-ask"><strong>Bạn có muốn tham quan tour khác không?</strong></p>
         <div id="tourCompleteSuggestions" class="tour-complete-list"></div>
         <div class="modal-actions tour-complete-actions">
-          <button id="btnTcBrowseAll" type="button" class="mini-btn accent">🗺️ Chọn trong 9 Tour</button>
+          <button id="btnTcBrowseAll" type="button" class="mini-btn accent">🗺️ Chọn trong 6 Tour</button>
           <button id="btnTcReplay" type="button" class="mini-btn ok-btn">🔁 Xem lại</button>
           <button id="btnTcPoster" type="button" class="mini-btn tour-add-btn">🃏 Xuất Poster</button>
           <button id="btnTcLater" type="button" class="mini-btn">Để sau</button>
@@ -1373,7 +1353,6 @@
         <button id="btnCloseMobileHub" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
       </div>
       <div class="mobile-hub-grid" role="list">
-        <button type="button" class="hub-tile" data-hub-act="mekong"><span>🌾</span><strong>6 Tỉnh MT</strong></button>
         <button type="button" class="hub-tile" data-hub-act="tour"><span>🧳</span><strong>Tours 3D</strong></button>
         <button type="button" class="hub-tile" data-hub-act="food"><span>🍽️</span><strong>Ẩm thực</strong></button>
         <button type="button" class="hub-tile" data-hub-act="legacy"><span>🔄</span><strong>Cũ → Mới</strong></button>
@@ -1589,6 +1568,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=180"></script>
+  <script type="module" src="js/app.js?v=175"></script>
 </body>
 </html>
