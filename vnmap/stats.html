@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d17" />
+  <title>📊 Thống Kê Truy Cập 34 Tỉnh/Thành — Việt Nam Satellite Pro 2026</title>
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
+  <style>
+    :root {
+      --bg: #070d17;
+      --card: rgba(15, 23, 42, 0.88);
+      --border: rgba(148, 197, 255, 0.22);
+      --text: #f3f7ff;
+      --sub: #9fb4d1;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+    body.theme-light {
+      --bg: #f1f5f9;
+      --card: rgba(255, 255, 255, 0.96);
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --sub: #475569;
+      --accent: #0284c7;
+      --ok: #059669;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px; min-height: 100dvh;
+      background: var(--bg); color: var(--text);
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--border);
+    }
+    .head h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .head p { margin: 4px 0 0; font-size: 12px; color: var(--sub); }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .btn {
+      min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.12); color: var(--text); font-size: 12px; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.ok { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.45); color: var(--ok); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card {
+      padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--accent); }
+    .kpi-sub { font-size: 11.5px; color: var(--sub); }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .sec-head h2 { margin: 0; font-size: 14px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+    .me-pill {
+      font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.45); color: var(--ok);
+    }
+    .bars { display: flex; align-items: flex-end; gap: 8px; height: 150px; padding-top: 14px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; height: 100%; justify-content: flex-end; }
+    .bar-fill { width: 100%; max-width: 44px; min-height: 6px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #38bdf8, #0284c7); transition: height 0.3s; }
+    .bar-fill.today { background: linear-gradient(180deg, #fbbf24, #f59e0b); }
+    .bar-num { font-size: 11px; font-weight: 800; }
+    .bar-lbl { font-size: 10.5px; color: var(--sub); }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; }
+    .row-list { display: flex; flex-direction: column; gap: 7px; }
+    .stat-row { display: flex; flex-direction: column; gap: 4px; padding: 7px 9px; border-radius: 10px; background: rgba(148, 163, 184, 0.08); }
+    .stat-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; }
+    .stat-track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+    .stat-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #34d399); }
+    .seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(148, 163, 184, 0.14); }
+    .seg button { border: 0; background: transparent; color: var(--sub); font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
+    .seg button.active { background: var(--accent); color: #fff; }
+    .foot { text-align: center; font-size: 11.5px; color: var(--sub); padding: 6px 0 18px; }
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <div>
+        <h1>📊 Thống Kê Việt Nam Satellite Pro 2026</h1>
+        <p id="subLine">Bộ đếm thời gian thực theo 34 Tỉnh/Thành mới (NQ 202/2025/QH15) · Chế độ chỉ đọc không tăng lượt xem</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="./">🇻🇳 Về Bản Đồ VN</a>
+        <a class="btn ok" href="../map/stats.html">🧭 Thống Kê Cà Mau</a>
+        <button id="btnTheme" class="btn" type="button">☀️ Sáng</button>
+        <button id="btnRefresh" class="btn" type="button">↻ Tải lại</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="card"><span class="kpi-label">Tổng lượt mở</span><strong id="kpiTotal" class="kpi-val">…</strong><span id="kpiPeriod" class="kpi-sub">Đang tải…</span></div>
+      <div class="card"><span class="kpi-label">Hôm nay</span><strong id="kpiToday" class="kpi-val">…</strong><span id="kpiYest" class="kpi-sub">Hôm qua: …</span></div>
+      <div class="card"><span class="kpi-label">Thiết bị mới</span><strong id="kpiUnique" class="kpi-val">…</strong><span class="kpi-sub">Ước tính không cookie</span></div>
+      <div class="card"><span class="kpi-label">Di động / PC</span><strong id="kpiMob" class="kpi-val">…</strong><span id="kpiDevSub" class="kpi-sub">Đang phân tích…</span></div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2>📈 Lượt Truy Cập Theo Ngày</h2>
+        <div class="seg" role="tablist">
+          <button type="button" class="active" data-days="7">7 ngày</button>
+          <button type="button" data-days="14">14 ngày</button>
+        </div>
+      </div>
+      <div id="barsChart" class="bars"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="sec-head">
+          <h2>🇻🇳 IP Khách Truy Cập Theo 34 Tỉnh/Thành Mới</h2>
+          <span id="myGeoPill" class="me-pill">📍 Đang nhận diện IP…</span>
+        </div>
+        <div id="provincesList" class="row-list">⏳ Đang tải số liệu 34 tỉnh/thành…</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2>⚡ Tính Năng Được Dùng Nhiều Nhất</h2>
+        </div>
+        <div id="featuresList" class="row-list">⏳ Đang tải…</div>
+      </div>
+    </section>
+
+    <footer class="foot" id="footMeta">Việt Nam Satellite Pro 2026 v2.0 · nguyenthanhazt.tech/vnmap/ · Không lưu địa chỉ IP cá nhân</footer>
+  </main>
+
+  <script type="module">
+    import { fetchVnTrafficReport } from "./js/vn-analytics.js?v=200";
+
+    let daysCount = 7;
+    const THEME_KEY = "vn_sat_theme_v1";
+    const applyTheme = (t) => {
+      document.body.classList.toggle("theme-light", t === "light");
+      document.getElementById("btnTheme").textContent = t === "light" ? "🌙 Tối" : "☀️ Sáng";
+    };
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const next = document.body.classList.contains("theme-light") ? "dark" : "light";
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    });
+
+    async function load() {
+      const r = await fetchVnTrafficReport(daysCount);
+      document.getElementById("kpiTotal").textContent = r.total.toLocaleString("vi-VN");
+      document.getElementById("kpiPeriod").textContent = `${daysCount} ngày gần nhất: ${r.periodTotal.toLocaleString("vi-VN")}`;
+      document.getElementById("kpiToday").textContent = r.today.toLocaleString("vi-VN");
+      document.getElementById("kpiYest").textContent = `Hôm qua: ${r.yesterday.toLocaleString("vi-VN")}`;
+      document.getElementById("kpiUnique").textContent = r.unique.toLocaleString("vi-VN");
+      document.getElementById("kpiMob").textContent = `${r.mobilePct}%`;
+      document.getElementById("kpiDevSub").textContent = `📱 ${r.mobile} · 💻 ${r.desktop}`;
+
+      const pill = document.getElementById("myGeoPill");
+      pill.textContent = r.myGeo ? `📍 IP bạn: ${r.myGeo.icon} ${r.myGeo.label}` : "📍 IP: Không xác định";
+
+      const maxD = Math.max(1, ...r.days.map((d) => d.value));
+      document.getElementById("barsChart").innerHTML = r.days.map((d) => {
+        const h = Math.max(6, Math.round((d.value / maxD) * 105));
+        return `<div class="bar-col"><span class="bar-num">${d.value}</span><div class="bar-fill${d.isToday ? " today" : ""}" style="height:${h}px"></div><span class="bar-lbl">${d.label}</span></div>`;
+      }).join("");
+
+      const activeProvs = r.provinces.filter((p) => p.value > 0);
+      const listToShow = activeProvs.length ? activeProvs : r.provinces.slice(0, 12);
+      const maxP = Math.max(1, ...listToShow.map((p) => p.value));
+      document.getElementById("provincesList").innerHTML = listToShow.map((p) => {
+        const w = Math.max(3, Math.round((p.value / maxP) * 100));
+        return `<div class="stat-row"><div class="stat-top"><span>${p.icon} ${p.label}</span><span>${p.value.toLocaleString("vi-VN")} (${p.pct}%)</span></div><div class="stat-track"><div class="stat-bar" style="width:${w}%"></div></div></div>`;
+      }).join("");
+
+      const maxF = Math.max(1, ...r.features.map((f) => f.value));
+      document.getElementById("featuresList").innerHTML = r.features.map((f) => {
+        const w = Math.max(3, Math.round((f.value / maxF) * 100));
+        return `<div class="stat-row"><div class="stat-top"><span>${f.icon} ${f.label}</span><span>${f.value.toLocaleString("vi-VN")}</span></div><div class="stat-track"><div class="stat-bar" style="width:${w}%"></div></div></div>`;
+      }).join("");
+
+      document.getElementById("footMeta").textContent = `Cập nhật lúc ${r.updatedAt.toLocaleTimeString("vi-VN")} · ${r.isPreview ? "Chế độ xem trước" : "Dữ liệu thực tế"} · nguyenthanhazt.tech/vnmap/`;
+    }
+
+    document.querySelectorAll("[data-days]").forEach((b) => {
+      b.addEventListener("click", () => {
+        daysCount = Number(b.dataset.days);
+        document.querySelectorAll("[data-days]").forEach((x) => x.classList.toggle("active", x === b));
+        load();
+      });
+    });
+    document.getElementById("btnRefresh").addEventListener("click", load);
+    load();
+  </script>
+</body>
+</html>

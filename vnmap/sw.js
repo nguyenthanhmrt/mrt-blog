@@ -1,44 +1,46 @@
-const CACHE_NAME = "vn-sat-v100";
-const SHELL_ASSETS = [
+const CACHE_NAME = "vn-sat-v200";
+const APP_SHELL = [
   "./",
   "./index.html",
-  "./css/style.css",
-  "./js/vn-provinces.js",
-  "./js/vn-tours.js",
-  "./js/vn-services.js",
-  "./js/app.js",
-  "./manifest.webmanifest",
-  "./icons/icon.svg"
+  "./stats.html",
+  "./css/style.css?v=200",
+  "./js/vn-provinces.js?v=200",
+  "./js/vn-province-meta.js?v=200",
+  "./js/vn-tours.js?v=200",
+  "./js/vn-services.js?v=200",
+  "./js/vn-food-passport.js?v=200",
+  "./js/vn-pro-tools.js?v=200",
+  "./js/vn-analytics.js?v=200",
+  "./js/app.js?v=200",
+  "./icons/icon.svg",
+  "./manifest.webmanifest"
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting())
-  );
+self.addEventListener("install", (ev) => {
+  ev.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(APP_SHELL)).catch(() => {}));
+  self.skipWaiting();
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+self.addEventListener("activate", (ev) => {
+  ev.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
   );
+  self.clients.claim();
 });
 
-self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
+self.addEventListener("fetch", (ev) => {
+  if (ev.request.method !== "GET") return;
+  const url = new URL(ev.request.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(req, { cache: "no-cache" })
+  ev.respondWith(
+    fetch(ev.request)
       .then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(ev.request, clone)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
+      .catch(() => caches.match(ev.request))
   );
 });

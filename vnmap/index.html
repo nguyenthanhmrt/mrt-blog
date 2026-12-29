@@ -6,40 +6,47 @@
   <meta name="theme-color" content="#070d17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Việt Nam Satellite Pro 2026 — Bản đồ vệ tinh 2D/3D toàn quốc 34 Tỉnh/Thành sau sáp nhập (NQ 202/2025/QH15): ranh giới OSM thật, tra cứu 63→34 tỉnh cũ/mới, 6 Tour 3 miền + ảnh thật, Xem Phố 360° theo năm, Bay 3D & Chỉ đường." />
-  <meta property="og:title" content="Việt Nam Satellite Pro 2026 — Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D" />
-  <meta property="og:description" content="Khám phá trọn vẹn 34 Tỉnh/Thành Việt Nam sau sáp nhập 2025–2026: tra cứu 63→34 tỉnh cũ/mới, 6 Tour 3 miền kèm ảnh thực tế & thuyết minh, Xem Phố theo năm, Bay giả lập 3D & Chỉ đường toàn quốc." />
+  <meta name="description" content="Việt Nam Satellite Pro 2026 v2.0 — Bản đồ vệ tinh 2D/3D toàn quốc 34 Tỉnh/Thành mới (NQ 202/2025/QH15): Esri Wayback 2014-2026 kéo rèm A/B, Lazy-Load Xã/Phường, Hộ Chiếu 34 Tỉnh, 68 Đặc sản, Bay 3D Điện Ảnh & Giọng 3 Miền, GIS Pro, Hải Văn & CRM." />
+  <meta property="og:title" content="Việt Nam Satellite Pro 2026 v2.0 — Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D" />
+  <meta property="og:description" content="Trọn bộ 6 gói chuyên sâu toàn quốc: So sánh vệ tinh 2014-2026, tra cứu 63→34 & biển số xe, Lazy-Load Xã/Phường, Hộ chiếu 34 tỉnh, 68 Đặc sản, Bay 3D Điện ảnh giọng 3 miền, GIS đo đạc & CRM." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://nguyenthanhazt.tech/vnmap/" />
-  <link rel="canonical" href="https://nguyenthanhazt.tech/vnmap/" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-  <title>Việt Nam Satellite Pro 2026 — Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D</title>
+  <title>Việt Nam Satellite Pro 2026 v2.0 — Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=100" />
+  <link rel="stylesheet" href="css/style.css?v=200" />
 </head>
 <body>
   <div id="app" class="app-shell">
     <div id="map" class="map-canvas" role="application" aria-label="Bản đồ vệ tinh 2D Việt Nam 34 tỉnh thành"></div>
     <div id="map3d" class="map-canvas map-3d hidden" role="application" aria-label="Bản đồ vệ tinh 3D Việt Nam"></div>
 
+    <!-- Wayback Split-Screen Curtain Divider -->
+    <div id="wbCurtain" class="wb-curtain hidden" aria-hidden="true">
+      <div id="wbLine" class="wb-line">
+        <button id="wbHandle" class="wb-handle" type="button" aria-label="Kéo so sánh ảnh vệ tinh trước sau">◀ 🕰️ ▶</button>
+      </div>
+      <span id="wbTagLeft" class="wb-tag left">🕰️ 2014</span>
+      <span class="wb-tag right">🛰️ 2026</span>
+    </div>
+
     <!-- Top Omni-Bar & Quick Tools -->
     <header class="top-hud" id="topHud">
       <div class="omni-bar">
         <button id="btnOverview" class="brand-btn" type="button" title="Toàn cảnh Việt Nam 34 Tỉnh/Thành">
           <div class="brand-col">
-            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">2026</span></span>
+            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v2.0</span></span>
             <span id="weatherLine" class="brand-sub">34 Tỉnh/Thành…</span>
           </div>
         </button>
 
         <button id="btnSearchOpen" class="search-trigger" type="button" aria-label="Tìm kiếm toàn quốc">
           <span>🔍</span>
-          <span class="search-ph">Tìm 34 tỉnh, 63 tỉnh cũ, địa điểm…</span>
+          <span class="search-ph">Tìm 34 tỉnh, biển số, đặc sản, địa điểm…</span>
         </button>
 
         <div class="omni-btns">
@@ -52,14 +59,19 @@
 
       <div class="quick-tools" id="quickTools">
         <button id="btnProvinces" class="tool-chip vn-chip" type="button">🇻🇳 34 Tỉnh/Thành</button>
-        <button id="btnLegacy" class="tool-chip" type="button">🔄 63 → 34 Cũ/Mới</button>
-        <button id="btnTours" class="tool-chip tour-chip" type="button">🧳 6 Tour 3 Miền</button>
+        <button id="btnLegacy" class="tool-chip" type="button">🔄 63→34 &amp; Biển số</button>
+        <button id="btnWayback" class="tool-chip wb-chip" type="button">🕰️ Vệ tinh 2014–2026</button>
+        <button id="btnTours" class="tool-chip tour-chip" type="button">🧳 Tour &amp; Tự tạo</button>
+        <button id="btnFood" class="tool-chip food-chip" type="button">🍜 68 Đặc sản</button>
+        <button id="btnPassport" class="tool-chip pass-chip" type="button">🛂 Hộ chiếu 34 Tỉnh</button>
+        <button id="btnProStudio" class="tool-chip pro-chip" type="button">📐 GIS · Biển · CRM</button>
         <button id="btnPoiOpen" class="tool-chip" type="button">🏪 12 Hạng mục</button>
         <button id="btnNavOpen" class="tool-chip nav-chip" type="button">🧭 Chỉ đường</button>
         <button id="btnFlight" class="tool-chip flight-chip" type="button">🚁 Bay 3D</button>
         <button id="btnGps" class="tool-chip" type="button">📍 Vị trí tôi</button>
         <button id="btnTheme" class="tool-chip" type="button">☀️ Sáng</button>
-        <button id="btnShare" class="tool-chip" type="button">🔗 Chia sẻ</button>
+        <a id="btnStatsLink" class="tool-chip" href="stats.html" title="Thống kê lượt truy cập theo 34 tỉnh">📊 Thống kê</a>
+        <button id="btnShare" class="tool-chip" type="button">🔗 Chia sẻ &amp; QR</button>
         <a id="btnOpenCaMauApp" class="tool-chip camau-chip" href="../map/" title="Mở ứng dụng chuyên sâu Tỉnh Cà Mau (64 xã/phường)">🧭 Bản Cà Mau Pro ↗</a>
       </div>
     </header>
@@ -72,14 +84,36 @@
       <button id="btnResetVn" class="ctrl-btn" type="button" title="Toàn cảnh Việt Nam">🇻🇳</button>
     </div>
 
+    <!-- Wayback Control Strip (Pack 1) -->
+    <section id="waybackBar" class="floating-strip wb-strip hidden" aria-label="So sánh vệ tinh lịch sử 2014 đến 2026">
+      <div class="strip-top">
+        <span class="badge-live">WAYBACK A/B</span>
+        <strong id="wbStatusTitle" style="font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Kéo thanh ◀ 🕰️ ▶ để đối chiếu</strong>
+        <button id="btnWbClose" type="button" class="ghost-icon">✕</button>
+      </div>
+      <div id="wbEpochRow" class="btn-row"></div>
+      <div id="wbSpotRow" class="dock-strip"></div>
+    </section>
+
+    <!-- Loaded Sub-Units (Xã/Phường) Bar (Pack 2) -->
+    <section id="subUnitBar" class="floating-strip sub-strip hidden" aria-label="Danh sách xã phường đã tải">
+      <div class="strip-top">
+        <span id="subUnitBadge" class="badge-live">XÃ/PHƯỜNG</span>
+        <strong id="subUnitTitle" style="font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Đang hiển thị</strong>
+        <button id="btnSubClear" type="button" class="ghost-icon" title="Gỡ lớp xã/phường giải phóng RAM">✕</button>
+      </div>
+      <input id="subUnitSearch" class="inp compact-inp" type="search" placeholder="Lọc nhanh tên Phường / Xã / Đặc khu…" autocomplete="off" />
+      <div id="subUnitChips" class="dock-strip"></div>
+    </section>
+
     <!-- Panel 1: 34 Tỉnh/Thành Mới 2026 -->
     <section id="provincesPanel" class="floating-panel hidden" aria-label="Danh sách 34 Tỉnh Thành Việt Nam 2026">
       <div class="panel-head">
         <h2>🇻🇳 34 Tỉnh / Thành Phố Mới (2026)</h2>
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
-      <p class="hint-txt">Theo <strong>NQ 202/2025/QH15</strong> (áp dụng từ 01/07/2025 – vận hành 2026): <strong>06 TP trực thuộc TW</strong> &amp; <strong>28 tỉnh</strong>, bỏ cấp huyện. Gõ tên tỉnh mới hoặc tỉnh cũ đều ra ngay.</p>
-      <input id="provSearchInput" class="inp" type="search" placeholder="Gõ tên tỉnh mới hoặc cũ (VD: Bình Định, Bạc Liêu, Hà Giang…)" autocomplete="off" />
+      <p class="hint-txt">Theo <strong>NQ 202/2025/QH15</strong>: <strong>06 TP trực thuộc TW</strong> &amp; <strong>28 tỉnh</strong>, bỏ cấp huyện. Bấm tỉnh bất kỳ để xem biển số, hạ tầng &amp; <strong>Lazy-Load Xã/Phường</strong>.</p>
+      <input id="provSearchInput" class="inp" type="search" placeholder="Tên tỉnh mới/cũ hoặc biển số (VD: 92, 61, 94, Phú Quốc…)" autocomplete="off" />
       <div id="provRegionTabs" class="seg-tabs">
         <button type="button" class="seg-btn active" data-region="all">Tất cả (34)</button>
         <button type="button" class="seg-btn" data-region="bac">Bắc (15)</button>
@@ -89,41 +123,159 @@
       <div id="provincesList" class="list-col"></div>
     </section>
 
-    <!-- Panel 2: Tra cứu chuyển đổi 63 → 34 Tỉnh Cũ/Mới -->
-    <section id="legacyPanel" class="floating-panel hidden" aria-label="Tra cứu chuyển đổi 63 tỉnh cũ sang 34 tỉnh mới">
+    <!-- Panel 2: Tra cứu 63→34 & Biển số xe -->
+    <section id="legacyPanel" class="floating-panel hidden" aria-label="Tra cứu chuyển đổi 63 tỉnh cũ sang 34 tỉnh mới và biển số xe">
       <div class="panel-head">
-        <h2>🔄 Tra Cứu 63 Tỉnh Cũ → 34 Tỉnh Mới</h2>
+        <h2>🔄 Tra Cứu 63 → 34 Tỉnh &amp; Biển Số Xe</h2>
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
-      <p class="hint-txt">Nhập tên bất kỳ tỉnh/thành cũ nào (VD: <em>Quảng Nam, Bình Dương, Kiên Giang, Nam Định, Đắk Nông, Bến Tre…</em>) để xem thuộc tỉnh mới nào &amp; bay tới ngay.</p>
-      <input id="legacyInput" class="inp" type="search" placeholder="Nhập tên tỉnh cũ trước sáp nhập…" autocomplete="off" />
+      <p class="hint-txt">Nhập tên tỉnh cũ (VD: <em>Quảng Nam, Bình Dương, Kiên Giang</em>) hoặc <strong>số biển xe</strong> (VD: <em>92, 61, 72, 94, 68</em>) để tra cứu ngay.</p>
+      <input id="legacyInput" class="inp" type="search" placeholder="Nhập tỉnh cũ hoặc đầu biển số xe…" autocomplete="off" />
       <div id="legacyList" class="list-col"></div>
     </section>
 
-    <!-- Panel 3: 6 Tour Du Lịch 3 Miền & Xuyên Việt -->
-    <section id="toursPanel" class="floating-panel hidden" aria-label="6 Tour du lịch 3 miền Việt Nam">
+    <!-- Panel 3: Tour 3 Miền & Trình Tự Tạo Tour + Giọng 3 Miền (Pack 3 & 4) -->
+    <section id="toursPanel" class="floating-panel hidden" aria-label="Tour du lịch 3 miền và tự tạo tour xuyên Việt">
       <div class="panel-head">
-        <h2>🧳 6 Tour Du Lịch 3 Miền &amp; Xuyên Việt</h2>
+        <h2>🧳 Tour 3 Miền &amp; Tự Tạo Lịch Trình</h2>
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
-      <p class="hint-txt">Phủ trọn 23 danh thắng nổi tiếng Bắc – Trung – Nam kèm <strong>100% ảnh thật Wikimedia Commons</strong> &amp; <strong>HDV Nữ thuyết minh</strong>.</p>
+      <div class="seg-tabs cols-2" id="tourPanelTabs">
+        <button type="button" class="seg-btn active" data-tour-tab="preset">🧳 6 Tour 3 Miền</button>
+        <button type="button" class="seg-btn" data-tour-tab="builder">✨ Tự Tạo Tour + QR</button>
+      </div>
+      <div class="voice-pref-box">
+        <span class="voice-lbl">🎙️ Giọng HDV:</span>
+        <div id="voicePrefRow" class="btn-row"></div>
+      </div>
       <div id="toursList" class="list-col"></div>
+      <div id="customTourBox" class="list-col hidden">
+        <p class="hint-txt">Chọn các danh thắng bên dưới để ghép <strong>Tour Xuyên Việt của riêng bạn</strong>, bay 3D điện ảnh có đường bay cong &amp; chia sẻ bằng <strong>Mã QR</strong>.</p>
+        <div id="customTourStops" class="list-col"></div>
+        <div class="btn-row">
+          <button id="btnPlayCustom2D" type="button" class="mini-btn ok">▶ Chạy 2D</button>
+          <button id="btnPlayCustom3D" type="button" class="mini-btn accent">🎬 Bay 3D Điện Ảnh</button>
+          <button id="btnQrCustomTour" type="button" class="mini-btn warn">📱 Xuất QR / Link</button>
+          <button id="btnClearCustomTour" type="button" class="mini-btn danger">Xóa</button>
+        </div>
+        <div class="panel-sub-head">➕ Chọn thêm điểm vào hành trình:</div>
+        <div id="customTourPicker" class="btn-row"></div>
+      </div>
     </section>
 
-    <!-- Panel 4: Tìm kiếm Toàn Quốc -->
+    <!-- Panel 4: Bản Đồ 68 Đặc Sản 34 Tỉnh (Pack 3) -->
+    <section id="foodPanel" class="floating-panel hidden" aria-label="Bản đồ 68 đặc sản 34 tỉnh thành Việt Nam">
+      <div class="panel-head">
+        <h2>🍜 Bản Đồ 68 Đặc Sản 34 Tỉnh/Thành</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <input id="foodSearchInput" class="inp" type="search" placeholder="Tìm món ăn, tỉnh thành (VD: Phở, Bún bò, Cua, Phú Quốc…)" autocomplete="off" />
+      <div class="seg-tabs" id="foodRegTabs">
+        <button type="button" class="seg-btn active" data-food-reg="all">3 Miền</button>
+        <button type="button" class="seg-btn" data-food-reg="bac">Bắc (30)</button>
+        <button type="button" class="seg-btn" data-food-reg="trung">Trung (22)</button>
+        <button type="button" class="seg-btn" data-food-reg="nam">Nam (16)</button>
+      </div>
+      <div id="foodCatRow" class="btn-row"></div>
+      <div class="btn-row">
+        <button id="btnFoodShowPins" type="button" class="mini-btn accent">📍 Hiện ghim đặc sản trên bản đồ</button>
+        <button id="btnFoodClearPins" type="button" class="mini-btn">Ẩn ghim</button>
+      </div>
+      <div id="foodList" class="list-col"></div>
+    </section>
+
+    <!-- Panel 5: Hộ Chiếu Xuyên Việt 34 Tỉnh (Pack 3) -->
+    <section id="passportPanel" class="floating-panel hidden" aria-label="Hộ chiếu check-in 34 tỉnh thành Việt Nam">
+      <div class="panel-head">
+        <h2>🛂 Hộ Chiếu Xuyên Việt 34 Tỉnh</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div id="passportSummary" class="merge-box"></div>
+      <div class="input-row">
+        <input id="passportNameInput" class="inp" type="text" maxlength="36" placeholder="Tên chủ hộ chiếu (in trên thẻ HD)…" />
+        <button id="btnSavePassName" type="button" class="mini-btn accent">Lưu tên</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnPassGpsCheckin" type="button" class="mini-btn ok">📍 Check-in GPS ngay</button>
+        <button id="btnPassMapPaint" type="button" class="mini-btn warn">🎨 Tô màu tỉnh đã đi: TẮT</button>
+        <button id="btnPassExportPng" type="button" class="mini-btn accent">🖼️ Xuất Thẻ HD</button>
+      </div>
+      <p class="hint-txt">Chạm bất kỳ tỉnh nào bên dưới để đóng dấu / bỏ dấu đã đi qua:</p>
+      <div id="passportGrid" class="pass-grid"></div>
+    </section>
+
+    <!-- Panel 6: Studio Chuyên Nghiệp (GIS Đo Đạc · Hải Văn & Giờ Vàng · Sổ Điểm CRM) (Pack 5) -->
+    <section id="proStudioPanel" class="floating-panel hidden" aria-label="Công cụ GIS đo đạc, Hải văn và Sổ điểm CRM">
+      <div class="panel-head">
+        <h2>📐 Studio Pro: GIS · Biển · CRM</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div class="seg-tabs cols-3" id="proStudioTabs">
+        <button type="button" class="seg-btn active" data-pro-tab="gis">📐 Đo GIS</button>
+        <button type="button" class="seg-btn" data-pro-tab="marine">🌊 Biển &amp; Nắng</button>
+        <button type="button" class="seg-btn" data-pro-tab="crm">📌 Sổ CRM</button>
+      </div>
+
+      <!-- Tab GIS -->
+      <div id="proTabGis" class="list-col">
+        <p class="hint-txt">Bật chế độ đo rồi <strong>chạm lần lượt trên bản đồ 2D</strong> để tính khoảng cách (m/km) hoặc diện tích khu đất (m²/ha/km²).</p>
+        <div class="btn-row">
+          <button id="btnGisDist" type="button" class="mini-btn accent">📏 Đo Khoảng Cách</button>
+          <button id="btnGisArea" type="button" class="mini-btn ok">⬟ Đo Diện Tích</button>
+          <button id="btnGisUndo" type="button" class="mini-btn">↩ Hoàn tác</button>
+          <button id="btnGisClear" type="button" class="mini-btn danger">Xóa đo</button>
+        </div>
+        <div id="gisReadout" class="merge-box">Chưa có điểm đo — hãy chọn 📏 Đo Khoảng Cách hoặc ⬟ Đo Diện Tích rồi chạm trên bản đồ.</div>
+      </div>
+
+      <!-- Tab Hải văn & Giờ Vàng -->
+      <div id="proTabMarine" class="list-col hidden">
+        <div class="btn-row">
+          <button id="btnMarineHere" type="button" class="mini-btn accent">📍 Xem vị trí đang mở</button>
+          <button id="btnMarineRadar" type="button" class="mini-btn">🌦 Bật/Tắt Radar Mưa</button>
+        </div>
+        <div id="marineSpotsRow" class="btn-row"></div>
+        <div id="marineResult" class="merge-box">Chọn một vùng biển hoặc vị trí đang xem để kiểm tra sóng biển, gió, UV &amp; Giờ Vàng Bình minh/Hoàng hôn.</div>
+      </div>
+
+      <!-- Tab Sổ điểm CRM -->
+      <div id="proTabCrm" class="list-col hidden">
+        <input id="crmNameInput" class="inp" type="text" placeholder="Tên khách hàng / đại lý / điểm ghi nhớ *" />
+        <div class="input-row">
+          <input id="crmPhoneInput" class="inp" type="tel" placeholder="Số ĐT (tuỳ chọn)" />
+          <select id="crmTagSelect" class="inp" style="max-width:130px">
+            <option value="vip">⭐ VIP</option>
+            <option value="dealer">📦 Đại lý</option>
+            <option value="care">🤝 Chăm sóc</option>
+            <option value="visited">📍 Đã ghé</option>
+          </select>
+        </div>
+        <input id="crmGmapInput" class="inp" type="text" placeholder="Dán link Google Maps / tọa độ (bỏ trống = tâm bản đồ)" />
+        <input id="crmNoteInput" class="inp" type="text" placeholder="Ghi chú ngắn…" />
+        <div class="btn-row">
+          <button id="btnCrmAdd" type="button" class="mini-btn ok">➕ Lưu vào Sổ CRM</button>
+          <button id="btnCrmCsv" type="button" class="mini-btn accent">⬇ Xuất CSV</button>
+          <button id="btnCrmGeoJson" type="button" class="mini-btn">⬇ GeoJSON</button>
+        </div>
+        <input id="crmFilterInput" class="inp" type="search" placeholder="Lọc theo tên, SĐT, ghi chú hoặc 34 tỉnh mới…" />
+        <div id="crmList" class="list-col"></div>
+      </div>
+    </section>
+
+    <!-- Panel 7: Tìm kiếm Toàn Quốc -->
     <section id="searchPanel" class="floating-panel hidden" aria-label="Tìm kiếm địa điểm toàn quốc">
       <div class="panel-head">
         <h2>🔍 Tìm Kiếm Toàn Quốc Việt Nam</h2>
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
       <form id="searchForm" class="input-row">
-        <input id="searchInput" class="inp" type="search" placeholder="Tỉnh cũ/mới, danh thắng, đường, quán ăn…" autocomplete="off" />
+        <input id="searchInput" class="inp" type="search" placeholder="Tỉnh cũ/mới, biển số (92, 61…), đặc sản, địa danh…" autocomplete="off" />
         <button type="submit" class="mini-btn accent">Tìm</button>
       </form>
       <div id="searchResults" class="list-col"></div>
     </section>
 
-    <!-- Panel 5: 12 Hạng mục quanh vị trí đang xem -->
+    <!-- Panel 8: 12 Hạng mục quanh vị trí đang xem -->
     <section id="poiPanel" class="floating-panel hidden" aria-label="12 hạng mục tiện ích toàn quốc">
       <div class="panel-head">
         <h2>🏪 12 Hạng Mục Quanh Vị Trí Đang Xem</h2>
@@ -135,7 +287,7 @@
       <div id="poiList" class="list-col"></div>
     </section>
 
-    <!-- Panel 6: Chỉ đường Toàn Quốc (OSRM) -->
+    <!-- Panel 9: Chỉ đường Toàn Quốc (OSRM) -->
     <section id="navPanel" class="floating-panel hidden" aria-label="Chỉ đường toàn quốc Việt Nam">
       <div class="panel-head">
         <h2>🧭 Chỉ Đường Toàn Quốc (OSRM)</h2>
@@ -146,7 +298,7 @@
         <button type="button" class="seg-btn" data-nav-mode="moto">🛵 Xe máy</button>
         <button type="button" class="seg-btn" data-nav-mode="foot">🚶 Đi bộ</button>
       </div>
-      <input id="navFromInput" class="inp" type="text" placeholder="Điểm đi (VD: Hà Nội, TP.HCM, hoặc để trống = Vị trí tôi)" />
+      <input id="navFromInput" class="inp" type="text" placeholder="Điểm đi (VD: Hà Nội, TP.HCM, hoặc bỏ trống = Vị trí tôi)" />
       <input id="navToInput" class="inp" type="text" placeholder="Điểm đến (VD: Đà Nẵng, Vịnh Hạ Long, Cà Mau…)" />
       <div class="btn-row">
         <button id="btnNavGo" type="button" class="mini-btn ok">🧭 Tìm đường ngay</button>
@@ -156,7 +308,7 @@
       <div id="navSummary" class="merge-box hidden"></div>
     </section>
 
-    <!-- Panel 7: Lớp Bản Đồ Vệ Tinh -->
+    <!-- Panel 10: Lớp Bản Đồ Vệ Tinh -->
     <section id="layersPanel" class="floating-panel hidden" aria-label="Chọn nền bản đồ vệ tinh">
       <div class="panel-head">
         <h2>🗺️ Nguồn Ảnh Vệ Tinh &amp; Lớp Bản Đồ</h2>
@@ -182,7 +334,8 @@
         <button id="btnTourPause" type="button" class="mini-btn ok">⏸ Dừng</button>
         <button id="btnTourNext" type="button" class="mini-btn">⏭</button>
         <button id="btnTourVoice" type="button" class="mini-btn accent">🎙️ Thuyết minh</button>
-        <button id="btnTourSv" type="button" class="mini-btn warn">🚶 Xem Phố</button>
+        <button id="btnTourRegCycle" type="button" class="mini-btn warn">✨ Tự đổi</button>
+        <button id="btnTourSv" type="button" class="mini-btn">🚶 Phố</button>
       </div>
     </section>
 
@@ -207,7 +360,7 @@
         <button id="btnFlightClose" type="button" class="ghost-icon">✕</button>
       </div>
       <div class="fl-metrics">
-        <div class="fl-box"><span>ĐỘ CAO</span><strong id="flAltVal">2.5 km</strong></div>
+        <div class="fl-box"><span>ĐỘ CAO</span><strong id="flAltVal">3.0 km</strong></div>
         <div class="fl-box"><span>GÓC NHÌN</span><strong id="flPitchVal">35°</strong></div>
         <div class="fl-box"><span>ĐANG BAY QUA</span><strong id="flProvVal">TP. Hà Nội</strong></div>
       </div>
@@ -239,14 +392,27 @@
       <p id="detailDesc" class="detail-desc"></p>
       <div id="detailMerge" class="merge-box hidden"></div>
       <div class="btn-row">
+        <button id="btnDetailSubUnits" type="button" class="mini-btn warn hidden">🗺️ Tải Xã/Phường</button>
+        <button id="btnDetailStamp" type="button" class="mini-btn ok hidden">🛂 Đóng dấu</button>
         <button id="btnDetailNarrate" type="button" class="mini-btn accent">🎙️ Thuyết minh</button>
         <button id="btnDetailNav" type="button" class="mini-btn ok">🧭 Chỉ đường</button>
-        <button id="btnDetailSv" type="button" class="mini-btn warn">🚶 Xem Phố</button>
+        <button id="btnDetailSv" type="button" class="mini-btn warn">🚶 Phố</button>
         <button id="btnDetail3D" type="button" class="mini-btn">🛸 3D</button>
-        <a id="btnDetailCaMauDeep" class="mini-btn ok hidden" href="../map/">🧭 Mở Bản Cà Mau 64 Xã/Phường ↗</a>
+        <a id="btnDetailCaMauDeep" class="mini-btn ok hidden" href="../map/">🧭 Cà Mau 64 Xã/Phường ↗</a>
         <a id="btnDetailGmap" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer">↗ GMap</a>
       </div>
     </article>
+
+    <!-- In-Page Modal (QR Code / HD Passport Preview) -->
+    <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="panel-head">
+          <h2 id="modalTitle">📱 Chia Sẻ &amp; Mã QR</h2>
+          <button id="btnModalClose" type="button" class="ghost-icon">✕</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
 
     <!-- Bottom Landmarks & Region Dock -->
     <footer class="bottom-dock" id="bottomDock">
@@ -268,6 +434,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=100"></script>
+  <script type="module" src="js/app.js?v=200"></script>
 </body>
 </html>
