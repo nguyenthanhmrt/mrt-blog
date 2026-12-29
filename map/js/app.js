@@ -111,6 +111,20 @@ import {
   pickEntryForYear
 } from "./streetview-history.js?v=154";
 import {
+  buildPhotosBackupPayload,
+  buildSatellitePreviewUrl,
+  deleteTourPhotoRecord,
+  estimatePhotosBytes,
+  fetchWikiLandmarkMedia,
+  generateTourPosterDataUrl,
+  getAllTourPhotos,
+  getPlaceCoverPhoto,
+  importPhotosBackupJson,
+  makePlacePhotoKey,
+  processTourPhotoFile,
+  saveTourPhotoRecord
+} from "./tour-gallery.js?v=160";
+import {
   fetchTrafficReport,
   formatCompactCount,
   trackFeatureUse,
@@ -192,6 +206,14 @@ const state = {
   tourPlayingStops: null,
   tourVoiceEnabled: true,
   tourDwellSec: 6,
+  tourPhotos: [],
+  tourPhotoFilter: "all",
+  tourPhotoMapOn: false,
+  tourPhotoUploadTarget: null,
+  cinemaItems: [],
+  cinemaIdx: 0,
+  cinemaZoomed: false,
+  cinemaTimer: null,
   swipeActive: false,
   swipeRatio: 0.5,
   measureActive: false,
@@ -421,9 +443,11 @@ const el = {
   btnCloseTour: document.getElementById("btnCloseTour"),
   btnTourClearMap: document.getElementById("btnTourClearMap"),
   tourBuilderCount: document.getElementById("tourBuilderCount"),
+  tourPhotoCount: document.getElementById("tourPhotoCount"),
   tourSavedCount: document.getElementById("tourSavedCount"),
   tourPresetsPane: document.getElementById("tourPresetsPane"),
   tourBuilderPane: document.getElementById("tourBuilderPane"),
+  tourPhotosPane: document.getElementById("tourPhotosPane"),
   tourSavedPane: document.getElementById("tourSavedPane"),
   tourPresetsList: document.getElementById("tourPresetsList"),
   tourNameInput: document.getElementById("tourNameInput"),
@@ -448,8 +472,40 @@ const el = {
   btnTourPlayStart: document.getElementById("btnTourPlayStart"),
   btnTourFly3D: document.getElementById("btnTourFly3D"),
   btnTourSave: document.getElementById("btnTourSave"),
+  btnTourPoster: document.getElementById("btnTourPoster"),
   btnTourShare: document.getElementById("btnTourShare"),
   btnTourGmaps: document.getElementById("btnTourGmaps"),
+  tourPhotoStatsLine: document.getElementById("tourPhotoStatsLine"),
+  chkTourPhotoWm: document.getElementById("chkTourPhotoWm"),
+  btnTourAddPhoto: document.getElementById("btnTourAddPhoto"),
+  btnTourSlideshow: document.getElementById("btnTourSlideshow"),
+  btnTourPhotoMap: document.getElementById("btnTourPhotoMap"),
+  btnTourPosterFromVault: document.getElementById("btnTourPosterFromVault"),
+  btnTourPhotoExport: document.getElementById("btnTourPhotoExport"),
+  btnTourPhotoImport: document.getElementById("btnTourPhotoImport"),
+  tourPhotoFileInput: document.getElementById("tourPhotoFileInput"),
+  tourPhotoImportInput: document.getElementById("tourPhotoImportInput"),
+  tourPhotoGrid: document.getElementById("tourPhotoGrid"),
+  detailCoverWrap: document.getElementById("detailCoverWrap"),
+  detailCoverImg: document.getElementById("detailCoverImg"),
+  detailCoverBadge: document.getElementById("detailCoverBadge"),
+  btnDetailAddPhoto: document.getElementById("btnDetailAddPhoto"),
+  tourCinemaModal: document.getElementById("tourCinemaModal"),
+  cinemaCounter: document.getElementById("cinemaCounter"),
+  cinemaSourceBadge: document.getElementById("cinemaSourceBadge"),
+  btnCinemaSlide: document.getElementById("btnCinemaSlide"),
+  btnCinemaZoom: document.getElementById("btnCinemaZoom"),
+  btnCloseCinema: document.getElementById("btnCloseCinema"),
+  cinemaStage: document.getElementById("cinemaStage"),
+  cinemaImg: document.getElementById("cinemaImg"),
+  btnCinemaPrev: document.getElementById("btnCinemaPrev"),
+  btnCinemaNext: document.getElementById("btnCinemaNext"),
+  cinemaTitle: document.getElementById("cinemaTitle"),
+  cinemaSub: document.getElementById("cinemaSub"),
+  btnCinemaNav: document.getElementById("btnCinemaNav"),
+  btnCinemaSv: document.getElementById("btnCinemaSv"),
+  btnCinemaDownload: document.getElementById("btnCinemaDownload"),
+  btnCinemaDelete: document.getElementById("btnCinemaDelete"),
   tourSavedList: document.getElementById("tourSavedList"),
   tourPlayBar: document.getElementById("tourPlayBar"),
   tourPlayProgress: document.getElementById("tourPlayProgress"),
@@ -770,6 +826,7 @@ let gpsLayer;
 let areaHighlightLayer;
 let svMarkerLayer;
 let tourLayer;
+let photoMapLayer;
 let toastTimer = null;
 let telemetryRaf = null;
 let navOnlineTimer = null;
@@ -990,6 +1047,7 @@ function initMap() {
   areaHighlightLayer = L.layerGroup().addTo(map);
   svMarkerLayer = L.layerGroup().addTo(map);
   tourLayer = L.layerGroup().addTo(map);
+  photoMapLayer = L.layerGroup().addTo(map);
   heatmapLayer = createCustomerHeatmapLayer();
 
   buildWardBounds();
@@ -3151,6 +3209,7 @@ function openDetailCard(place) {
   el.detailTag.textContent = place.tag || "GHIM CÁ NHÂN";
   el.detailTitle.textContent = place.name;
   el.detailDesc.textContent = place.desc || "Tọa độ đã lưu trên bản đồ vệ tinh Tỉnh Cà Mau.";
+  renderDetailCoverPhoto(place);
   renderDetailMergeBox(place);
   el.detailCoords.textContent = `${place.lat.toFixed(4)}° N, ${place.lng.toFixed(4)}° E`;
   el.btnDetailDirections.href = `https://www.google.com/maps/dir/?api=1&destination=${place.lat.toFixed(6)},${place.lng.toFixed(6)}`;
@@ -3980,6 +4039,7 @@ function initTourStudio() {
 
 function updateTourTabBadges() {
   if (el.tourBuilderCount) el.tourBuilderCount.textContent = String(state.tourDraft?.stops?.length || 0);
+  if (el.tourPhotoCount) el.tourPhotoCount.textContent = String(state.tourPhotos.length);
   if (el.tourSavedCount) el.tourSavedCount.textContent = String(state.tourSavedList.length);
 }
 
@@ -3997,9 +4057,11 @@ function switchTourTab(tab) {
   document.querySelectorAll("[data-tour-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tourTab === tab));
   el.tourPresetsPane?.classList.toggle("hidden", tab !== "presets");
   el.tourBuilderPane?.classList.toggle("hidden", tab !== "builder");
+  el.tourPhotosPane?.classList.toggle("hidden", tab !== "photos");
   el.tourSavedPane?.classList.toggle("hidden", tab !== "saved");
   if (tab === "presets") renderTourPresets();
   else if (tab === "builder") renderTourBuilder();
+  else if (tab === "photos") renderTourPhotosPane();
   else if (tab === "saved") {
     state.tourSavedList = loadSavedTours();
     updateTourTabBadges();
@@ -4038,6 +4100,11 @@ function renderTourPresets() {
   TOUR_PRESETS.forEach((preset) => {
     const resolved = resolvePresetTour(preset.id);
     const sched = computeTourSchedule(resolved);
+    const stripStops = resolved.stops.slice(0, 3);
+    const stripHtml = stripStops.map((s) => {
+      const cov = getPlaceCoverPhoto(s, state.tourPhotos);
+      return `<div class="tour-preset-thumb"><img src="${cov.url}" alt="${escHtml(s.shortName)}" loading="lazy" /><span>${escHtml(s.shortName)}</span></div>`;
+    }).join("");
     const card = document.createElement("div");
     card.className = "tour-preset-card";
     card.innerHTML = `
@@ -4048,6 +4115,7 @@ function renderTourPresets() {
           <strong>${escHtml(preset.name)}</strong>
         </div>
       </div>
+      <div class="tour-preset-strip">${stripHtml}</div>
       <p class="tour-preset-desc">${escHtml(preset.desc)}</p>
       <div class="tour-preset-meta">
         <span>📍 ${resolved.stops.length} điểm</span>
@@ -4059,18 +4127,21 @@ function renderTourPresets() {
       <div class="strip-actions tour-card-actions">
         <button type="button" class="mini-btn ok-btn" data-tp-act="play">▶️ Trình chiếu</button>
         <button type="button" class="mini-btn accent" data-tp-act="fly3d">🚁 Bay 3D</button>
-        <button type="button" class="mini-btn" data-tp-act="view">👁️ Xem tuyến</button>
-        <button type="button" class="mini-btn" data-tp-act="edit">✏️ Tùy chỉnh</button>
+        <button type="button" class="mini-btn" data-tp-act="album">🖼️ Album</button>
+        <button type="button" class="mini-btn" data-tp-act="view">👁️ Tuyến</button>
+        <button type="button" class="mini-btn" data-tp-act="edit">✏️ Sửa</button>
       </div>
     `;
     card.querySelector('[data-tp-act="play"]').addEventListener("click", () => loadPresetIntoTour(preset.id, { autoPlay: true }));
     card.querySelector('[data-tp-act="fly3d"]').addEventListener("click", () => loadPresetIntoTour(preset.id, { fly3D: true }));
+    card.querySelector('[data-tp-act="album"]').addEventListener("click", () => openTourAlbumCinema(resolved, false));
     card.querySelector('[data-tp-act="view"]').addEventListener("click", () => loadPresetIntoTour(preset.id, { showOnMap: true }));
     card.querySelector('[data-tp-act="edit"]').addEventListener("click", () => {
       loadPresetIntoTour(preset.id, { openBuilder: true, showOnMap: true });
       state.tourDraft.id = `custom_${Date.now().toString(36)}`;
       state.tourDraft.isPreset = false;
     });
+    card.querySelector(".tour-preset-strip").addEventListener("click", () => openTourAlbumCinema(resolved, false));
     frag.appendChild(card);
   });
   el.tourPresetsList.appendChild(frag);
@@ -4111,11 +4182,18 @@ function renderTourBuilder() {
   sched.timeline.forEach((slot) => {
     const st = slot.stop;
     const idx = slot.index;
+    const cov = getPlaceCoverPhoto(st, state.tourPhotos);
+    const pKey = makePlacePhotoKey(st);
+    const picCount = state.tourPhotos.filter((p) => p.placeKey === pKey).length;
     const row = document.createElement("div");
     row.className = "tour-stop-card";
     row.innerHTML = `
       <div class="tour-stop-top">
         <span class="tour-stop-num">${idx + 1}</span>
+        <button type="button" class="tour-stop-thumb" data-st-act="photo-view" title="Xem ảnh điểm dừng này">
+          <img src="${cov.url}" alt="${escHtml(st.shortName || st.name)}" loading="lazy" />
+          ${picCount > 0 ? `<span class="tour-thumb-cnt">📷${picCount}</span>` : ""}
+        </button>
         <div class="tour-stop-main">
           <strong>${st.icon || "📍"} ${escHtml(st.shortName || st.name)}</strong>
           <span class="tour-stop-meta">${escHtml(st.ward || "Tỉnh Cà Mau")}${idx > 0 ? ` · +${slot.legDistKm} km (${slot.legDriveMin}p chạy)` : " · Điểm xuất phát"}</span>
@@ -4128,6 +4206,7 @@ function renderTourBuilder() {
         </select>
         <input class="tour-note-inp" type="text" maxlength="120" value="${escHtml(st.note || "")}" placeholder="Ghi chú (ăn uống, chụp ảnh…)" />
         <div class="tour-stop-ctrl">
+          <button type="button" class="ghost-icon xs" data-st-act="add-photo" title="Chụp/Tải ảnh check-in cho điểm này">📷</button>
           <button type="button" class="ghost-icon xs" data-st-act="up" ${idx === 0 ? "disabled" : ""} title="Đưa lên">↑</button>
           <button type="button" class="ghost-icon xs" data-st-act="down" ${idx === tour.stops.length - 1 ? "disabled" : ""} title="Đưa xuống">↓</button>
           <button type="button" class="ghost-icon xs" data-st-act="focus" title="Xem trên bản đồ">👁</button>
@@ -4135,6 +4214,8 @@ function renderTourBuilder() {
         </div>
       </div>
     `;
+    row.querySelector('[data-st-act="photo-view"]').addEventListener("click", () => openPlaceCinema(st));
+    row.querySelector('[data-st-act="add-photo"]').addEventListener("click", () => triggerTourPhotoUpload(st));
     row.querySelector(".tour-stay-sel").addEventListener("change", (ev) => {
       st.stayMin = Number(ev.target.value) || 45;
       renderTourBuilder();
@@ -5925,6 +6006,65 @@ function bindEvents() {
     if (!currentDetailPlace) return;
     addPlaceToTourDraft(currentDetailPlace, false);
   });
+  el.btnDetailAddPhoto?.addEventListener("click", () => {
+    if (!currentDetailPlace) return;
+    triggerTourPhotoUpload(currentDetailPlace);
+  });
+  el.detailCoverWrap?.addEventListener("click", () => {
+    if (currentDetailPlace) openPlaceCinema(currentDetailPlace);
+  });
+  el.btnTourPoster?.addEventListener("click", exportCurrentTourPoster);
+  el.btnTourPosterFromVault?.addEventListener("click", exportCurrentTourPoster);
+  el.btnTourAddPhoto?.addEventListener("click", () => {
+    const tour = ensureTourDraft();
+    const target = currentDetailPlace || tour.stops[0] || { name: "Tỉnh Cà Mau", lat: getCurrentCenter().lat, lng: getCurrentCenter().lng };
+    triggerTourPhotoUpload(target);
+  });
+  el.btnTourSlideshow?.addEventListener("click", () => openTourAlbumCinema(ensureTourDraft(), true));
+  el.btnTourPhotoMap?.addEventListener("click", () => togglePhotoMapLayer());
+  el.btnTourPhotoExport?.addEventListener("click", exportTourPhotosBackup);
+  el.btnTourPhotoImport?.addEventListener("click", () => el.tourPhotoImportInput?.click());
+  el.tourPhotoFileInput?.addEventListener("change", handleTourPhotoFileSelect);
+  el.tourPhotoImportInput?.addEventListener("change", handleTourPhotoImportFile);
+  document.querySelectorAll("[data-tp-filter]").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.tourPhotoFilter = b.dataset.tpFilter || "all";
+      document.querySelectorAll("[data-tp-filter]").forEach((x) => x.classList.toggle("active", x === b));
+      renderTourPhotosPane();
+    });
+  });
+  el.btnCloseCinema?.addEventListener("click", closeTourCinema);
+  el.btnCinemaPrev?.addEventListener("click", () => stepCinema(-1));
+  el.btnCinemaNext?.addEventListener("click", () => stepCinema(1));
+  el.btnCinemaSlide?.addEventListener("click", toggleCinemaSlideshow);
+  el.btnCinemaZoom?.addEventListener("click", () => {
+    state.cinemaZoomed = !state.cinemaZoomed;
+    el.cinemaImg?.classList.toggle("is-zoomed", state.cinemaZoomed);
+    if (el.btnCinemaZoom) el.btnCinemaZoom.textContent = state.cinemaZoomed ? "🔍 1x" : "🔍 2x";
+  });
+  el.btnCinemaNav?.addEventListener("click", () => {
+    const item = state.cinemaItems[state.cinemaIdx];
+    if (!item || !Number.isFinite(item.lat)) return;
+    closeTourCinema();
+    navigateDirectlyTo({ name: item.title, lat: item.lat, lng: item.lng });
+  });
+  el.btnCinemaSv?.addEventListener("click", () => {
+    const item = state.cinemaItems[state.cinemaIdx];
+    if (!item || !Number.isFinite(item.lat)) return;
+    closeTourCinema();
+    openStreetViewAt(item.lat, item.lng, item.title);
+  });
+  el.btnCinemaDelete?.addEventListener("click", deleteCurrentCinemaPhoto);
+  el.tourCinemaModal?.addEventListener("click", (ev) => {
+    if (ev.target === el.tourCinemaModal) closeTourCinema();
+  });
+  // Hỗ trợ vuốt trái/phải đổi ảnh trên điện thoại trong Cinema
+  let cinTouchX = 0;
+  el.cinemaStage?.addEventListener("touchstart", (ev) => { cinTouchX = ev.touches?.[0]?.clientX || 0; }, { passive: true });
+  el.cinemaStage?.addEventListener("touchend", (ev) => {
+    const dx = (ev.changedTouches?.[0]?.clientX || 0) - cinTouchX;
+    if (Math.abs(dx) > 48 && state.cinemaItems.length > 1) stepCinema(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   el.btnMeasure.addEventListener("click", () => toggleMeasure());
   el.btnExitMeasure.addEventListener("click", () => toggleMeasure(false));
@@ -6124,7 +6264,7 @@ function bindEvents() {
   window.addEventListener("keydown", (ev) => {
     if (["INPUT", "TEXTAREA", "SELECT"].includes(ev.target.tagName)) return;
     if (ev.key === "Escape") {
-      closePanels(); closePinModal(); closeMapActionSheet(); stopPickOnMapForCrm(); stopZoneDrawing(); closeAreaHighlights(); closeStreetView(); closeGoogleMapsPlaces(); closeTrafficStatsModal();
+      closePanels(); closePinModal(); closeMapActionSheet(); stopPickOnMapForCrm(); stopZoneDrawing(); closeAreaHighlights(); closeStreetView(); closeGoogleMapsPlaces(); closeTrafficStatsModal(); closeTourCinema();
       if (state.flightHudOpen) closeFlightSimHud(false);
       el.shapeModal.classList.add("hidden"); el.checkinModal.classList.add("hidden");
       el.zoneModal.classList.add("hidden"); el.pinLockModal.classList.add("hidden"); el.photoViewerModal.classList.add("hidden");
@@ -6258,9 +6398,459 @@ function initAdaptivePhoneLayout() {
   window.visualViewport?.addEventListener("resize", syncMetrics, { passive: true });
 }
 
+/* ---------- KHO ẢNH TOUR DU LỊCH PRO (v16.0) ---------- */
+async function initTourPhotoVault() {
+  state.tourPhotos = await getAllTourPhotos();
+  updateTourTabBadges();
+  renderTourPresets();
+  if (state.tourTab === "photos") renderTourPhotosPane();
+  if (state.tourPhotoMapOn) renderPhotoMapLayer();
+}
+
+function renderDetailCoverPhoto(place) {
+  if (!el.detailCoverWrap || !el.detailCoverImg) return;
+  if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lng)) {
+    el.detailCoverWrap.classList.add("hidden");
+    return;
+  }
+  const cov = getPlaceCoverPhoto(place, state.tourPhotos);
+  if (!cov.url) {
+    el.detailCoverWrap.classList.add("hidden");
+    return;
+  }
+  el.detailCoverImg.src = cov.url;
+  el.detailCoverImg.alt = place.name || "Ảnh địa điểm";
+  if (el.detailCoverBadge) el.detailCoverBadge.textContent = cov.credit || "🖼️ Xem ảnh";
+  el.detailCoverWrap.classList.remove("hidden");
+
+  // Tải lười ảnh Wikipedia nếu đang là ảnh vệ tinh và địa danh có bài Wiki
+  if (cov.source === "satellite") {
+    const targetId = place.id;
+    fetchWikiLandmarkMedia(place).then((wiki) => {
+      if (!wiki?.thumb || currentDetailPlace?.id !== targetId) return;
+      el.detailCoverImg.src = wiki.thumb;
+      if (el.detailCoverBadge) el.detailCoverBadge.textContent = `Wikipedia · ${wiki.title}`;
+    }).catch(() => {});
+  }
+}
+
+function triggerTourPhotoUpload(place = null) {
+  state.tourPhotoUploadTarget = place;
+  if (el.tourPhotoFileInput) {
+    el.tourPhotoFileInput.value = "";
+    el.tourPhotoFileInput.click();
+  }
+}
+
+async function handleTourPhotoFileSelect(ev) {
+  const files = [...(ev.target?.files || [])];
+  if (!files.length) return;
+  const target = state.tourPhotoUploadTarget || currentDetailPlace || ensureTourDraft().stops[0] || {
+    name: "Tỉnh Cà Mau",
+    lat: getCurrentCenter().lat,
+    lng: getCurrentCenter().lng
+  };
+  const lat = Number(target.lat) || getCurrentCenter().lat;
+  const lng = Number(target.lng) || getCurrentCenter().lng;
+  const unit = findMergedUnitAt(lat, lng);
+  const ward = target.ward || unit?.name || "Tỉnh Cà Mau";
+  const placeName = target.shortName || target.name || "Điểm du lịch Cà Mau";
+  const placeKey = makePlacePhotoKey(target);
+  const watermark = el.chkTourPhotoWm ? Boolean(el.chkTourPhotoWm.checked) : true;
+  const tourId = state.tourDraft?.id || "";
+
+  showToast(`⏳ Đang nén & đóng dấu ${files.length} ảnh…`);
+  let savedCnt = 0;
+  for (const f of files.slice(0, 12)) {
+    try {
+      const processed = await processTourPhotoFile(f, { placeName, ward, lat, lng, watermark });
+      await saveTourPhotoRecord({
+        id: `tph_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        placeKey,
+        placeName,
+        ward,
+        tourId,
+        lat,
+        lng,
+        note: target.note || "",
+        createdAt: Date.now(),
+        dataUrl: processed.dataUrl
+      });
+      savedCnt++;
+    } catch {}
+  }
+  state.tourPhotos = await getAllTourPhotos();
+  updateTourTabBadges();
+  renderTourPresets();
+  renderTourBuilder();
+  renderTourPhotosPane();
+  if (currentDetailPlace) renderDetailCoverPhoto(currentDetailPlace);
+  if (state.tourPhotoMapOn) renderPhotoMapLayer();
+  showToast(savedCnt > 0 ? `📷 Đã lưu ${savedCnt} ảnh vào Kho Ảnh Tour (${placeName})!` : "Không thể xử lý ảnh vừa chọn");
+}
+
+function buildCombinedPhotoItems(filter = state.tourPhotoFilter) {
+  const tour = ensureTourDraft();
+  const userItems = state.tourPhotos.map((p) => ({
+    id: p.id,
+    isUser: true,
+    url: p.dataUrl,
+    title: p.placeName,
+    sub: `${p.ward || "Tỉnh Cà Mau"} · ${new Date(p.createdAt).toLocaleString("vi-VN")}`,
+    sourceLabel: "📷 Ảnh check-in",
+    lat: p.lat,
+    lng: p.lng
+  }));
+  const tourStopItems = (tour.stops || []).map((st, idx) => {
+    const cov = getPlaceCoverPhoto(st, []);
+    return {
+      id: `stop_${idx}_${st.id}`,
+      isUser: false,
+      url: cov.url,
+      title: `${idx + 1}. ${st.shortName || st.name}`,
+      sub: `${st.ward || "Tỉnh Cà Mau"}${st.note ? ` · ${st.note}` : ""}`,
+      sourceLabel: cov.source === "satellite" ? "🛰️ Vệ tinh HD" : "🌍 Ảnh địa danh",
+      lat: st.lat,
+      lng: st.lng
+    };
+  });
+  if (filter === "user") return userItems;
+  if (filter === "tour") return tourStopItems;
+  return [...userItems, ...tourStopItems];
+}
+
+function renderTourPhotosPane() {
+  if (!el.tourPhotoGrid) return;
+  const bytes = estimatePhotosBytes(state.tourPhotos);
+  const mb = (bytes / 1048576).toFixed(1);
+  if (el.tourPhotoStatsLine) {
+    el.tourPhotoStatsLine.textContent = `${state.tourPhotos.length} ảnh của bạn · ${mb} MB`;
+  }
+  const items = buildCombinedPhotoItems(state.tourPhotoFilter);
+  el.tourPhotoGrid.innerHTML = "";
+  if (!items.length) {
+    el.tourPhotoGrid.innerHTML = `<div class="tour-empty-hint" style="grid-column:1/-1">Chưa có ảnh nào trong mục này.<br/>Bấm <strong>📷 + Chụp/Tải ảnh</strong> để lưu khoảnh khắc hành trình kèm dấu GPS!</div>`;
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  items.forEach((it, idx) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = `tour-photo-tile${it.isUser ? " is-user" : ""}`;
+    tile.innerHTML = `
+      <img src="${it.url}" alt="${escHtml(it.title)}" loading="lazy" />
+      <span class="tp-tag">${it.isUser ? "📷" : "🌍"}</span>
+      <span class="tp-lbl">${escHtml(it.title)}</span>
+    `;
+    tile.addEventListener("click", () => openTourCinema(items, idx, false));
+    frag.appendChild(tile);
+  });
+  el.tourPhotoGrid.appendChild(frag);
+}
+
+function openPlaceCinema(place) {
+  if (!place) return;
+  const pKey = makePlacePhotoKey(place);
+  const userPics = state.tourPhotos
+    .filter((p) => p.placeKey === pKey)
+    .map((p) => ({
+      id: p.id,
+      isUser: true,
+      url: p.dataUrl,
+      title: p.placeName,
+      sub: `${p.ward || "Tỉnh Cà Mau"} · ${new Date(p.createdAt).toLocaleString("vi-VN")}`,
+      sourceLabel: "📷 Ảnh check-in",
+      lat: p.lat,
+      lng: p.lng
+    }));
+  const cov = getPlaceCoverPhoto(place, []);
+  const items = [
+    ...userPics,
+    {
+      id: `cov_${pKey}`,
+      isUser: false,
+      url: cov.url,
+      title: place.shortName || place.name,
+      sub: `${place.ward || findMergedUnitAt(place.lat, place.lng)?.name || "Tỉnh Cà Mau"}${place.desc ? ` · ${place.desc.slice(0, 90)}` : ""}`,
+      sourceLabel: cov.credit || "🌍 Ảnh địa danh",
+      lat: place.lat,
+      lng: place.lng
+    }
+  ];
+  // Thêm ảnh vệ tinh HD góc nhìn trên cao làm slide bổ sung nếu ảnh chính là Wikimedia
+  if (cov.source !== "satellite") {
+    items.push({
+      id: `sat_${pKey}`,
+      isUser: false,
+      url: buildSatellitePreviewUrl(place.lat, place.lng, 16, false),
+      title: `${place.shortName || place.name} (Góc Vệ tinh)`,
+      sub: `${place.lat.toFixed(5)}°N, ${place.lng.toFixed(5)}°E`,
+      sourceLabel: "🛰️ Vệ tinh HD",
+      lat: place.lat,
+      lng: place.lng
+    });
+  }
+  openTourCinema(items, 0, false);
+}
+
+function openTourAlbumCinema(tour, autoSlide = false) {
+  const stops = tour?.stops || [];
+  const stopKeys = new Set(stops.map((s) => makePlacePhotoKey(s)));
+  const items = [];
+  state.tourPhotos
+    .filter((p) => p.tourId === tour?.id || stopKeys.has(p.placeKey))
+    .forEach((p) => {
+      items.push({
+        id: p.id,
+        isUser: true,
+        url: p.dataUrl,
+        title: p.placeName,
+        sub: `${p.ward || "Tỉnh Cà Mau"} · ${new Date(p.createdAt).toLocaleString("vi-VN")}`,
+        sourceLabel: "📷 Ảnh check-in",
+        lat: p.lat,
+        lng: p.lng
+      });
+    });
+  stops.forEach((st, i) => {
+    const cov = getPlaceCoverPhoto(st, []);
+    items.push({
+      id: `alb_${i}_${st.id}`,
+      isUser: false,
+      url: cov.url,
+      title: `${i + 1}. ${st.shortName || st.name}`,
+      sub: `${st.ward || "Tỉnh Cà Mau"}${st.note ? ` · ${st.note}` : ""}`,
+      sourceLabel: cov.credit || "🌍 Ảnh địa danh",
+      lat: st.lat,
+      lng: st.lng
+    });
+  });
+  if (!items.length) {
+    showToast("Chưa có ảnh nào trong Tour này");
+    return;
+  }
+  openTourCinema(items, 0, autoSlide);
+}
+
+function openTourCinema(items, startIdx = 0, autoSlide = false) {
+  if (!items?.length || !el.tourCinemaModal) return;
+  state.cinemaItems = items;
+  state.cinemaIdx = Math.max(0, Math.min(items.length - 1, startIdx));
+  state.cinemaZoomed = false;
+  clearInterval(state.cinemaTimer);
+  state.cinemaTimer = null;
+  el.cinemaImg?.classList.remove("is-zoomed");
+  if (el.btnCinemaZoom) el.btnCinemaZoom.textContent = "🔍 2x";
+  el.tourCinemaModal.classList.remove("hidden");
+  renderCinemaSlide();
+  if (autoSlide && items.length > 1) toggleCinemaSlideshow();
+}
+
+function renderCinemaSlide() {
+  const items = state.cinemaItems || [];
+  const cur = items[state.cinemaIdx];
+  if (!cur) return;
+  if (el.cinemaCounter) el.cinemaCounter.textContent = `${state.cinemaIdx + 1} / ${items.length}`;
+  if (el.cinemaSourceBadge) el.cinemaSourceBadge.textContent = cur.sourceLabel || "🖼️ Ảnh";
+  if (el.cinemaImg) {
+    el.cinemaImg.src = cur.url;
+    el.cinemaImg.alt = cur.title || "Ảnh du lịch Cà Mau";
+  }
+  if (el.cinemaTitle) el.cinemaTitle.textContent = cur.title || "Cà Mau";
+  if (el.cinemaSub) el.cinemaSub.textContent = cur.sub || "";
+  if (el.btnCinemaDownload) {
+    el.btnCinemaDownload.href = cur.url;
+    el.btnCinemaDownload.download = `${normalizeVi(cur.title || "camau-photo").replace(/\s+/g, "-")}.jpg`;
+  }
+  el.btnCinemaDelete?.classList.toggle("hidden", !cur.isUser);
+  const hasCoord = Number.isFinite(cur.lat) && Number.isFinite(cur.lng);
+  el.btnCinemaNav?.classList.toggle("hidden", !hasCoord);
+  el.btnCinemaSv?.classList.toggle("hidden", !hasCoord);
+  el.btnCinemaPrev?.classList.toggle("hidden", items.length <= 1);
+  el.btnCinemaNext?.classList.toggle("hidden", items.length <= 1);
+  if (el.btnCinemaSlide) {
+    el.btnCinemaSlide.textContent = state.cinemaTimer ? "⏸ Dừng" : "▶ Slideshow";
+    el.btnCinemaSlide.classList.toggle("hidden", items.length <= 1);
+  }
+}
+
+function stepCinema(delta) {
+  const n = state.cinemaItems.length;
+  if (n <= 1) return;
+  state.cinemaIdx = (state.cinemaIdx + delta + n) % n;
+  state.cinemaZoomed = false;
+  el.cinemaImg?.classList.remove("is-zoomed");
+  if (el.btnCinemaZoom) el.btnCinemaZoom.textContent = "🔍 2x";
+  renderCinemaSlide();
+}
+
+function toggleCinemaSlideshow() {
+  if (state.cinemaTimer) {
+    clearInterval(state.cinemaTimer);
+    state.cinemaTimer = null;
+    renderCinemaSlide();
+  } else if (state.cinemaItems.length > 1) {
+    state.cinemaTimer = setInterval(() => stepCinema(1), 3600);
+    renderCinemaSlide();
+    showToast("🎞️ Đang phát Slideshow Album Tour (3.6s/ảnh)");
+  }
+}
+
+function closeTourCinema() {
+  clearInterval(state.cinemaTimer);
+  state.cinemaTimer = null;
+  el.tourCinemaModal?.classList.add("hidden");
+}
+
+async function deleteCurrentCinemaPhoto() {
+  const cur = state.cinemaItems[state.cinemaIdx];
+  if (!cur?.isUser) return;
+  await deleteTourPhotoRecord(cur.id);
+  state.tourPhotos = await getAllTourPhotos();
+  updateTourTabBadges();
+  renderTourPresets();
+  renderTourBuilder();
+  renderTourPhotosPane();
+  if (currentDetailPlace) renderDetailCoverPhoto(currentDetailPlace);
+  if (state.tourPhotoMapOn) renderPhotoMapLayer();
+
+  state.cinemaItems.splice(state.cinemaIdx, 1);
+  if (!state.cinemaItems.length) {
+    closeTourCinema();
+  } else {
+    state.cinemaIdx = state.cinemaIdx % state.cinemaItems.length;
+    renderCinemaSlide();
+  }
+  showToast("🗑 Đã xóa ảnh khỏi Kho Ảnh Tour");
+}
+
+function togglePhotoMapLayer(force) {
+  state.tourPhotoMapOn = typeof force === "boolean" ? force : !state.tourPhotoMapOn;
+  el.btnTourPhotoMap?.classList.toggle("active", state.tourPhotoMapOn);
+  renderPhotoMapLayer();
+  if (state.tourPhotoMapOn) {
+    closePanels();
+    showToast("🗺️ Đã bật Bản đồ Ảnh Du lịch — chạm vào khung ảnh trên bản đồ để xem Album!", 3200);
+  } else {
+    showToast("Đã tắt lớp Bản đồ Ảnh Du lịch");
+  }
+}
+
+function renderPhotoMapLayer() {
+  if (!photoMapLayer) return;
+  photoMapLayer.clearLayers();
+  if (!state.tourPhotoMapOn) return;
+
+  const grouped = new Map();
+  // Ưu tiên nhóm ảnh người dùng đã chụp
+  for (const p of state.tourPhotos) {
+    if (!grouped.has(p.placeKey)) {
+      grouped.set(p.placeKey, { place: { id: p.placeKey, name: p.placeName, shortName: p.placeName, ward: p.ward, lat: p.lat, lng: p.lng }, url: p.dataUrl, count: 0, isUser: true });
+    }
+    grouped.get(p.placeKey).count++;
+  }
+  // Thêm các điểm trong Tour hiện tại
+  for (const st of ensureTourDraft().stops || []) {
+    const k = makePlacePhotoKey(st);
+    if (!grouped.has(k)) {
+      const cov = getPlaceCoverPhoto(st, []);
+      grouped.set(k, { place: st, url: cov.url, count: 1, isUser: false });
+    }
+  }
+
+  for (const entry of grouped.values()) {
+    const icon = L.divIcon({
+      className: "photo-map-pin-wrap",
+      html: `<div class="photo-map-pin${entry.isUser ? " is-user" : ""}"><img src="${entry.url}" alt="" />${entry.count > 1 ? `<span>${entry.count}</span>` : ""}</div>`,
+      iconSize: [44, 44],
+      iconAnchor: [22, 22]
+    });
+    L.marker([entry.place.lat, entry.place.lng], { icon, zIndexOffset: 760 })
+      .addTo(photoMapLayer)
+      .bindTooltip(`🖼️ ${entry.place.shortName || entry.place.name}`, { direction: "top", offset: [0, -22] })
+      .on("click", () => openPlaceCinema(entry.place));
+  }
+}
+
+async function exportCurrentTourPoster() {
+  const tour = ensureTourDraft();
+  if (!tour.stops?.length) {
+    showToast("Hãy chọn hoặc thêm điểm dừng trước khi tạo Poster!");
+    return;
+  }
+  showToast("🎨 Đang tạo Poster kỷ niệm Tour PNG HD (1080×1350)…");
+  try {
+    const schedule = computeTourSchedule(tour, state.tourRoadDistM, state.tourRoadDurSec);
+    const pngUrl = await generateTourPosterDataUrl({ tour, schedule, userPhotos: state.tourPhotos });
+    const slug = normalizeVi(tour.name || "tour-ca-mau").replace(/\s+/g, "-").slice(0, 36);
+    const a = document.createElement("a");
+    a.href = pngUrl;
+    a.download = `poster-${slug}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    openTourCinema(
+      [{
+        id: `poster_${Date.now()}`,
+        isUser: false,
+        url: pngUrl,
+        title: `Poster: ${tour.name}`,
+        sub: `${schedule.stopCount} điểm · ${schedule.totalDistKm} km · ${schedule.totalDurationText} (PNG HD 1080×1350)`,
+        sourceLabel: "🃏 Poster Tour PNG HD",
+        lat: null,
+        lng: null
+      }],
+      0,
+      false
+    );
+    showToast("✅ Đã tạo & tải Poster kỷ niệm Tour PNG HD!", 3000);
+  } catch {
+    showToast("Không tạo được Poster lúc này, vui lòng thử lại");
+  }
+}
+
+function exportTourPhotosBackup() {
+  if (!state.tourPhotos.length) {
+    showToast("Chưa có ảnh cá nhân nào để sao lưu");
+    return;
+  }
+  const json = buildPhotosBackupPayload(state.tourPhotos);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `camau-tour-photos-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast(`⬇ Đã xuất tệp sao lưu ${state.tourPhotos.length} ảnh Tour!`);
+}
+
+async function handleTourPhotoImportFile(ev) {
+  const f = ev.target?.files?.[0];
+  if (!f) return;
+  try {
+    const text = await f.text();
+    const count = await importPhotosBackupJson(text);
+    state.tourPhotos = await getAllTourPhotos();
+    updateTourTabBadges();
+    renderTourPresets();
+    renderTourBuilder();
+    renderTourPhotosPane();
+    if (state.tourPhotoMapOn) renderPhotoMapLayer();
+    showToast(`✅ Đã khôi phục ${count} ảnh vào Kho Ảnh Tour!`);
+  } catch {
+    showToast("Tệp sao lưu ảnh không đúng định dạng JSON");
+  } finally {
+    ev.target.value = "";
+  }
+}
+
 initMap();
 initAdaptivePhoneLayout();
 initTourStudio();
+initTourPhotoVault();
 bindEvents();
 autoBootstrapGrantedGps();
 initTrafficAnalytics();

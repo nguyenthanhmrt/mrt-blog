@@ -15,10 +15,10 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <title>Cà Mau Satellite Pro v15 — Tours Du Lịch, Bay 3D, Xem Phố & 64 Xã/Phường</title>
+  <title>Cà Mau Satellite Pro v16 — Kho Ảnh Tour, Xem Phố Theo Năm, Bay 3D & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=154" />
+  <link rel="stylesheet" href="css/style.css?v=160" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -132,7 +132,7 @@
         <button id="btnWeather" class="omni-weather-btn" type="button" title="Xem thời tiết 24h & thông tin Tỉnh Cà Mau">
           <span class="live-dot" aria-hidden="true"></span>
           <div class="omni-brand-col">
-            <span class="omni-title">Cà Mau <span class="ver-tag">v15</span></span>
+            <span class="omni-title">Cà Mau <span class="ver-tag">v16</span></span>
             <span id="weatherLine" class="omni-sub">Vệ tinh HD…</span>
           </div>
         </button>
@@ -208,10 +208,11 @@
         </div>
       </div>
 
-      <div class="seg-tabs modal-tabs">
+      <div class="seg-tabs modal-tabs four-tabs">
         <button type="button" class="seg-btn active" data-tour-tab="presets">🗺️ Gợi ý (6)</button>
         <button type="button" class="seg-btn" data-tour-tab="builder">✏️ Thiết kế (<span id="tourBuilderCount">0</span>)</button>
-        <button type="button" class="seg-btn" data-tour-tab="saved">⭐ Đã lưu (<span id="tourSavedCount">0</span>)</button>
+        <button type="button" class="seg-btn" data-tour-tab="photos">🖼️ Ảnh (<span id="tourPhotoCount">0</span>)</button>
+        <button type="button" class="seg-btn" data-tour-tab="saved">⭐ Lưu (<span id="tourSavedCount">0</span>)</button>
       </div>
 
       <!-- Tab 1: 6 Tour Gợi Ý Chuẩn Toàn Tỉnh Cà Mau Mới -->
@@ -281,14 +282,46 @@
 
         <div class="strip-actions tour-bottom-actions">
           <button id="btnTourPlayStart" type="button" class="mini-btn ok-btn">▶️ Trình chiếu</button>
-          <button id="btnTourFly3D" type="button" class="mini-btn accent">🚁 Bay 3D tuyến</button>
+          <button id="btnTourFly3D" type="button" class="mini-btn accent">🚁 Bay 3D</button>
+          <button id="btnTourPoster" type="button" class="mini-btn tour-add-btn" title="Tạo Poster kỷ niệm PNG HD đăng Facebook/Zalo">🃏 Poster</button>
           <button id="btnTourSave" type="button" class="mini-btn">💾 Lưu</button>
           <button id="btnTourShare" type="button" class="mini-btn">🔗 Chia sẻ</button>
           <a id="btnTourGmaps" class="mini-btn dir-link" href="#" target="_blank" rel="noopener noreferrer">↗ GMap</a>
         </div>
       </div>
 
-      <!-- Tab 3: Danh sách Tour đã lưu -->
+      <!-- Tab 3: Kho Ảnh Tour Du Lịch Pro (v16) -->
+      <div id="tourPhotosPane" class="tour-pane hidden">
+        <div class="tour-photo-top-bar">
+          <div class="seg-tabs">
+            <button type="button" class="seg-btn active" data-tp-filter="all">Tất cả</button>
+            <button type="button" class="seg-btn" data-tp-filter="user">📷 Tôi chụp</button>
+            <button type="button" class="seg-btn" data-tp-filter="tour">🌍 Điểm Tour</button>
+          </div>
+          <span id="tourPhotoStatsLine" class="tour-photo-stat">0 ảnh · 0 MB</span>
+        </div>
+
+        <label class="tour-wm-toggle">
+          <input id="chkTourPhotoWm" type="checkbox" checked />
+          <span>Tự đóng dấu Watermark GPS, Xã/Phường mới &amp; Ngày giờ khi thêm ảnh</span>
+        </label>
+
+        <div class="strip-actions">
+          <button id="btnTourAddPhoto" type="button" class="mini-btn ok-btn">📷 + Chụp/Tải ảnh</button>
+          <button id="btnTourSlideshow" type="button" class="mini-btn accent">🎞️ Slideshow</button>
+          <button id="btnTourPhotoMap" type="button" class="mini-btn">🗺️ Bản đồ Ảnh</button>
+          <button id="btnTourPosterFromVault" type="button" class="mini-btn tour-add-btn">🃏 Poster PNG</button>
+          <button id="btnTourPhotoExport" type="button" class="mini-btn" title="Sao lưu kho ảnh thành file JSON">⬇ Sao lưu</button>
+          <button id="btnTourPhotoImport" type="button" class="mini-btn" title="Khôi phục ảnh từ file JSON">⬆ Khôi phục</button>
+        </div>
+
+        <input id="tourPhotoFileInput" type="file" accept="image/*" multiple class="hidden" />
+        <input id="tourPhotoImportInput" type="file" accept="application/json,.json" class="hidden" />
+
+        <div id="tourPhotoGrid" class="tour-photo-grid"></div>
+      </div>
+
+      <!-- Tab 4: Danh sách Tour đã lưu -->
       <div id="tourSavedPane" class="tour-pane hidden">
         <div id="tourSavedList" class="tour-card-list"></div>
       </div>
@@ -798,6 +831,10 @@
         </div>
         <button id="btnCloseDetail" class="ghost-icon sm" type="button" aria-label="Đóng thông tin">✕</button>
       </div>
+      <div id="detailCoverWrap" class="detail-cover-wrap hidden" role="button" tabindex="0" title="Chạm để xem ảnh phóng lớn Cinema">
+        <img id="detailCoverImg" class="detail-cover-img" alt="Ảnh địa điểm du lịch Cà Mau" loading="lazy" />
+        <span id="detailCoverBadge" class="detail-cover-badge">🖼️ Ảnh địa danh</span>
+      </div>
       <p id="detailDesc" class="detail-desc"></p>
       <div id="detailMergeBox" class="detail-merge-box hidden"></div>
 
@@ -820,6 +857,7 @@
           <a id="btnDetailQuickPhone" class="mini-btn ok-btn hidden" href="#">📞 Gọi</a>
           <button id="btnDetailNavigate" type="button" class="mini-btn ok-btn">🧭 Chỉ đường</button>
           <button id="btnDetailAddToTour" type="button" class="mini-btn tour-add-btn" title="Thêm địa điểm này vào Tour Du lịch đang thiết kế">🧳 + Tour</button>
+          <button id="btnDetailAddPhoto" type="button" class="mini-btn" title="Chụp hoặc tải ảnh check-in cho địa điểm này">📷 + Ảnh</button>
           <button id="btnDetailSaveAsCrm" type="button" class="mini-btn hidden" title="Lưu địa điểm này thành Khách hàng CRM">+ Khách</button>
           <button id="btnDetailFly3D" type="button" class="mini-btn accent" title="Bay 3D & Xoay 360°">🛸 Bay 3D</button>
           <button id="btnDetailStreetView" type="button" class="mini-btn sv-btn" title="Xem Phố 360° trực tiếp ngay trong bản đồ">🚶 Xem Phố</button>
@@ -1203,11 +1241,43 @@
       </div>
     </div>
 
+    <!-- Trình Xem Ảnh Cinema & Slideshow Kho Ảnh Tour Toàn Màn Hình (v16) -->
+    <div id="tourCinemaModal" class="cinema-backdrop hidden" role="dialog" aria-modal="true" aria-label="Trình xem ảnh Tour du lịch toàn màn hình">
+      <div class="cinema-top">
+        <div class="cinema-meta-pill">
+          <strong id="cinemaCounter">1 / 1</strong>
+          <span id="cinemaSourceBadge" class="cinema-src-tag">📷 Ảnh check-in</span>
+        </div>
+        <div class="inline-links">
+          <button id="btnCinemaSlide" type="button" class="mini-btn accent">▶ Slideshow</button>
+          <button id="btnCinemaZoom" type="button" class="mini-btn" title="Phóng to / Thu nhỏ ảnh">🔍 2x</button>
+          <button id="btnCloseCinema" type="button" class="ghost-icon sm" aria-label="Đóng trình xem ảnh">✕</button>
+        </div>
+      </div>
+      <div id="cinemaStage" class="cinema-stage">
+        <button id="btnCinemaPrev" type="button" class="cinema-nav prev" aria-label="Ảnh trước">‹</button>
+        <img id="cinemaImg" class="cinema-img" alt="Ảnh du lịch Cà Mau" />
+        <button id="btnCinemaNext" type="button" class="cinema-nav next" aria-label="Ảnh kế tiếp">›</button>
+      </div>
+      <div class="cinema-foot">
+        <div class="cinema-caption">
+          <strong id="cinemaTitle">Mũi Cà Mau</strong>
+          <span id="cinemaSub">Xã Đất Mũi · Tỉnh Cà Mau</span>
+        </div>
+        <div class="strip-actions">
+          <button id="btnCinemaNav" type="button" class="mini-btn ok-btn">🧭 Chỉ đường</button>
+          <button id="btnCinemaSv" type="button" class="mini-btn sv-btn">🚶 Xem Phố</button>
+          <a id="btnCinemaDownload" class="mini-btn accent" href="#" download="camau-tour-photo.jpg">⬇ Tải ảnh</a>
+          <button id="btnCinemaDelete" type="button" class="mini-btn danger hidden">🗑 Xóa</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=154b"></script>
+  <script type="module" src="js/app.js?v=160"></script>
 </body>
 </html>

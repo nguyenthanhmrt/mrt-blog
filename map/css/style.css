@@ -2916,6 +2916,292 @@ html, body {
   }
 }
 
+/* ============================================================================
+   KHO ẢNH TOUR DU LỊCH PRO & CINEMA LIGHTBOX (v16.0)
+   ============================================================================ */
+.four-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.four-tabs .seg-btn { padding: 0 4px; font-size: 10.5px; }
+.tour-preset-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  cursor: pointer;
+}
+.tour-preset-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 197, 255, 0.22);
+  background: #0b1324;
+}
+.tour-preset-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tour-preset-thumb span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: linear-gradient(180deg, transparent, rgba(2, 6, 23, 0.88));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tour-stop-thumb {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  padding: 0;
+  background: #0b1324;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.tour-stop-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tour-thumb-cnt {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  font-size: 8.5px;
+  font-weight: 800;
+  background: rgba(2, 6, 23, 0.82);
+  color: #fde68a;
+  padding: 0 3px;
+  border-radius: 4px;
+}
+.detail-cover-wrap {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 7px 0 6px;
+  border: 1px solid rgba(148, 197, 255, 0.24);
+  cursor: pointer;
+  background: #0b1324;
+}
+.detail-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.detail-cover-badge {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  max-width: calc(100% - 14px);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(5, 10, 22, 0.78);
+  border: 1px solid rgba(148, 197, 255, 0.26);
+  color: #f1f5f9;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tour-photo-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tour-photo-stat {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+.tour-wm-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--text-sub);
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(148, 197, 255, 0.16);
+  border-radius: 10px;
+  padding: 6px 9px;
+  cursor: pointer;
+}
+.tour-wm-toggle input { accent-color: #f59e0b; width: 15px; height: 15px; flex-shrink: 0; }
+.tour-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.tour-photo-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(148, 197, 255, 0.22);
+  padding: 0;
+  background: #0b1324;
+  cursor: pointer;
+}
+.tour-photo-tile.is-user { border-color: rgba(245, 158, 11, 0.65); }
+.tour-photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tour-photo-tile .tp-tag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  font-size: 10px;
+  background: rgba(2, 6, 23, 0.72);
+  border-radius: 6px;
+  padding: 1px 4px;
+}
+.tour-photo-tile .tp-lbl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3px 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: linear-gradient(180deg, transparent, rgba(2, 6, 23, 0.9));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.photo-map-pin-wrap { background: transparent; border: 0; }
+.photo-map-pin {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 2.5px solid #38bdf8;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  background: #0b1324;
+}
+.photo-map-pin.is-user { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 4px 14px rgba(0, 0, 0, 0.55); }
+.photo-map-pin img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-map-pin span {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  background: #f59e0b;
+  color: #1c1003;
+  padding: 0 4px;
+  border-radius: 999px;
+}
+
+/* Fullscreen Cinema Lightbox */
+.cinema-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: rgba(3, 7, 15, 0.95);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  gap: 8px;
+}
+.cinema-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.cinema-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+.cinema-src-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+}
+.cinema-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.cinema-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  transition: transform 0.24s ease;
+  user-select: none;
+}
+.cinema-img.is-zoomed {
+  transform: scale(1.85);
+  cursor: zoom-out;
+}
+.cinema-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 54px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  background: rgba(7, 13, 23, 0.72);
+  color: #ffffff;
+  font-size: 26px;
+  cursor: pointer;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+}
+.cinema-nav.prev { left: 8px; }
+.cinema-nav.next { right: 8px; }
+.cinema-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 197, 255, 0.2);
+  border-radius: 14px;
+  padding: 9px 11px;
+  flex-shrink: 0;
+}
+.cinema-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cinema-caption strong { font-size: 13.5px; color: #f8fafc; }
+.cinema-caption span { font-size: 11.5px; color: #cbd5e1; line-height: 1.35; }
+.app-shell.theme-light .tour-wm-toggle {
+  background: rgba(241, 245, 249, 0.92);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+.app-shell.theme-light .tour-photo-stat { color: #0369a1; }
+
 /* Thiết bị dùng chuột (Desktop / Tablet bàn phím): Hover mượt & Scrollbar mảnh */
 @media (hover: hover) {
   .tool-chip:hover,
