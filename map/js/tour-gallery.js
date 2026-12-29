@@ -48,10 +48,11 @@ const PHOTO_ENTRIES = {
     credit: "Wikimedia · Tuyến đường Hồ Chí Minh – Năm Căn"
   },
   hl_quang_truong_cm: {
-    url: W_THUMB("7/7a/C%C3%A0_Mau_city_center.jpg/960px-C%C3%A0_Mau_city_center.jpg"),
-    credit: "Wikimedia · Trung tâm Đô thị Cà Mau",
+    url: "./images/quang-truong-cm-1.jpg?v=175",
+    credit: "Cổng TTĐT Cà Mau · Quảng trường Phan Ngọc Hiển & Biểu tượng Con Tôm",
     extra: [
-      { url: W_THUMB("c/c5/Camaucitycentral.jpg/960px-Camaucitycentral.jpg"), credit: "Wikimedia · Phố trung tâm Cà Mau" }
+      { url: "./images/quang-truong-cm-2.jpg?v=175", credit: "Cổng TTĐT Cà Mau · Biểu tượng Con Tôm & Nhạc nước về đêm" },
+      { url: "./images/quang-truong-cm-3.jpg?v=175", credit: "Cổng TTĐT Cà Mau · Toàn cảnh Quảng trường Phan Ngọc Hiển từ trên cao" }
     ]
   },
   hl_san_bay_cm: {

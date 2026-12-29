@@ -161,7 +161,7 @@ import {
   makePlacePhotoKey,
   processTourPhotoFile,
   saveTourPhotoRecord
-} from "./tour-gallery.js?v=161";
+} from "./tour-gallery.js?v=175";
 import {
   fetchTrafficReport,
   formatCompactCount,
