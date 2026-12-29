@@ -21,7 +21,7 @@
   <title>Cà Mau Satellite Pro v16 — Tours Du Lịch, Xem Phố Theo Năm, Bay 3D & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=163b" />
+  <link rel="stylesheet" href="css/style.css?v=164" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -191,11 +191,13 @@
         <button id="btnTourPlayStop" type="button" class="ghost-icon sm" aria-label="Dừng tour" title="Dừng trình chiếu Tour">✕</button>
       </div>
       <div id="tourPlaySub" class="tour-play-sub">07:00 – 08:30 · Xã Đất Mũi</div>
+      <div id="tourPlayScript" class="tour-play-script hidden">🎙️ HDV Nữ Miền Tây đang thuyết minh…</div>
       <div class="strip-actions">
         <button id="btnTourPlayPrev" type="button" class="mini-btn" title="Điểm trước">⏮</button>
         <button id="btnTourPlayPause" type="button" class="mini-btn ok-btn" title="Tạm dừng / Tiếp tục">⏸ Dừng</button>
         <button id="btnTourPlayNext" type="button" class="mini-btn" title="Điểm kế tiếp">⏭</button>
-        <button id="btnTourPlayVoice" type="button" class="mini-btn accent" title="Bật/tắt thuyết minh giọng nói">🔊 Thuyết minh</button>
+        <button id="btnTourPlayVoice" type="button" class="mini-btn accent" title="Bật/tắt Hướng dẫn viên nữ Miền Tây">🎙️ HDV Miền Tây</button>
+        <button id="btnTourPlayReplayVoice" type="button" class="mini-btn" title="Nghe lại lời thuyết minh điểm này">🔁</button>
         <button id="btnTourPlaySv" type="button" class="mini-btn sv-btn" title="Xem Phố 360° điểm này">🚶</button>
         <button id="btnTourPlay3D" type="button" class="mini-btn" title="Chuyển sang Bay 3D tuyến Tour này">🚁 3D</button>
       </div>
@@ -253,9 +255,16 @@
             </select>
           </label>
           <label class="tour-field tour-chk-field">
-            <span>🔊 Giọng Miền Nam</span>
+            <span>🎙️ HDV Nữ Miền Tây</span>
             <input id="chkTourVoice" type="checkbox" checked />
           </label>
+        </div>
+
+        <div class="tour-voice-bar">
+          <select id="tourVoiceSelect" class="crm-input sm-inp" aria-label="Chọn giọng đọc Hướng dẫn viên Nữ Miền Tây">
+            <option value="">🌸 Tự động — HDV Nữ Miền Tây (khuyên dùng)</option>
+          </select>
+          <button id="btnTourVoiceTest" type="button" class="mini-btn accent" title="Nghe thử giọng Hướng dẫn viên Nữ Miền Tây">🔊 Nghe thử</button>
         </div>
 
         <div id="tourKpiStrip" class="tour-kpi-strip">
@@ -860,6 +869,7 @@
           <a id="btnDetailQuickPhone" class="mini-btn ok-btn hidden" href="#">📞 Gọi</a>
           <button id="btnDetailNavigate" type="button" class="mini-btn ok-btn">🧭 Chỉ đường</button>
           <button id="btnDetailAddToTour" type="button" class="mini-btn tour-add-btn" title="Thêm địa điểm này vào Tour Du lịch đang thiết kế">🧳 + Tour</button>
+          <button id="btnDetailNarrate" type="button" class="mini-btn accent" title="Nghe Hướng dẫn viên Nữ Miền Tây thuyết minh về điểm này">🎙️ Thuyết minh</button>
           <button id="btnDetailAddPhoto" type="button" class="mini-btn" title="Chụp hoặc tải ảnh check-in cho địa điểm này">📷 + Ảnh</button>
           <button id="btnDetailSaveAsCrm" type="button" class="mini-btn hidden" title="Lưu địa điểm này thành Khách hàng CRM">+ Khách</button>
           <button id="btnDetailFly3D" type="button" class="mini-btn accent" title="Bay 3D & Xoay 360°">🛸 Bay 3D</button>
@@ -1300,6 +1310,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=163"></script>
+  <script type="module" src="js/app.js?v=164"></script>
 </body>
 </html>

@@ -3285,6 +3285,41 @@ button, input, select, textarea { font-family: inherit; }
   border-color: rgba(15, 23, 42, 0.14);
 }
 
+/* Hướng dẫn viên Du lịch Nữ Miền Tây — Phụ đề & Bộ chọn giọng (v16.4) */
+.tour-play-script {
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #fef3c7;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  border-radius: 10px;
+  padding: 6px 9px;
+  max-height: 54px;
+  overflow-y: auto;
+}
+.tour-voice-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tour-voice-bar select {
+  flex: 1;
+  min-width: 0;
+}
+.mini-btn.is-speaking {
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), 0 0 12px rgba(56, 189, 248, 0.45);
+  animation: guideSpeakPulse 1.4s ease-in-out infinite;
+}
+@keyframes guideSpeakPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+.app-shell.theme-light .tour-play-script {
+  background: rgba(245, 158, 11, 0.11);
+  border-color: rgba(217, 119, 6, 0.34);
+  color: #78350f;
+}
+
 /* Thiết bị dùng chuột (Desktop / Tablet bàn phím): Hover mượt & Scrollbar mảnh */
 @media (hover: hover) {
   .tool-chip:hover,
