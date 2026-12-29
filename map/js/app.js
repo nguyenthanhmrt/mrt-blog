@@ -13,7 +13,7 @@ import {
   uvLevelText,
   weatherEmoji,
   windDirectionText
-} from "./data.js?v=170";
+} from "./data.js?v=174";
 import {
   CAMAU_FOOD_SPOTS,
   CAMAU_MARINE_POINTS,
@@ -38,7 +38,7 @@ import {
   stampPassportForPlace,
   stampPassportZoneDirect
 } from "./pro-v17-suite.js?v=170";
-import { Satellite3DController } from "./globe3d.js";
+import { Satellite3DController } from "./globe3d.js?v=174";
 import { createCustomerHeatmapLayer } from "./heatmap.js";
 import {
   CRM_LABELS,
@@ -183,12 +183,12 @@ import {
   resolvePresetTour,
   saveTourToStorage,
   stopFromPlace
-} from "./tours.js?v=150";
+} from "./tours.js?v=174";
 import {
   fetchAreaHighlightsOnline,
   getAreaHighlightsOffline,
   mergeAreaHighlights
-} from "./area-highlights.js";
+} from "./area-highlights.js?v=174";
 import {
   buildUnitTooltipHtml,
   fetchUnitHamletsOnline,
@@ -4840,7 +4840,10 @@ function runTourStep(explicitIdx = null) {
   const slot = sched.timeline[idx] || null;
 
   if (state.tourCinematic3D && state.is3D && !state.cssTiltFallback) {
-    globe3D.flyToAndOrbit(stop.lat, stop.lng, Math.max(16.2, (stop.zoom || 16) + 0.2));
+    // Đồng bộ nền 2D ẩn phía sau + gắn ghim vàng nổi bật trên 3D + bay chuẩn xác tới đúng tọa độ điểm Tour
+    try { map.setView([stop.lat, stop.lng], stop.zoom || 15, { animate: false }); } catch {}
+    globe3D.setTourActiveMarker(stop, idx + 1, stops.length);
+    globe3D.flyToAndOrbit(stop.lat, stop.lng, stop.zoom || 16);
     openDetailCard({
       ...stop,
       tag: `🎬 3D TOUR #${idx + 1}/${stops.length}${slot ? ` · ${slot.arriveClock}–${slot.departClock}` : ""}`,
@@ -4936,7 +4939,7 @@ function stopTour(notify = true) {
   clearTimeout(state.tourTimer);
   stopTourSpeech();
   setTourSpeakingUi(false, "");
-  try { globe3D.stopOrbit?.(); } catch {}
+  try { globe3D.stopOrbit?.(); globe3D.clearTourActiveMarker?.(); } catch {}
   el.btnTour.classList.remove("active");
   el.tourIconPlay.classList.remove("hidden");
   el.tourIconPause.classList.add("hidden");
@@ -4952,7 +4955,13 @@ function startTourFly3D(customTour = null) {
     return;
   }
   const resumeIdx = state.tourActive && state.tourDraft?.id === tourObj.id ? state.tourIndex : 0;
+  const firstStop = tourObj.stops[resumeIdx] || tourObj.stops[0];
   closePanels();
+  closeFlightSimHud(false);
+  // Định vị nền 2D tới đúng điểm xuất phát TRƯỚC khi bật 3D để camera 3D khởi đầu ngay đúng địa danh
+  if (firstStop && Number.isFinite(firstStop.lat) && Number.isFinite(firstStop.lng)) {
+    try { map.setView([firstStop.lat, firstStop.lng], firstStop.zoom || 15, { animate: false }); } catch {}
+  }
   if (!state.is3D) toggle3D(true, true);
   state.tourCinematic3D = true;
   state.tourDraft = tourObj;
@@ -7455,9 +7464,10 @@ function bindEvents() {
       const mode = btn.dataset.flMode;
       state.flightMode = mode;
       document.querySelectorAll("[data-fl-mode]").forEach((b) => b.classList.toggle("active", b === btn));
-      globe3D.setFlightMode(mode, LANDMARKS.slice(1));
+      const flightPts = state.tourDraft?.stops?.length >= 2 ? state.tourDraft.stops : LANDMARKS.slice(1);
+      globe3D.setFlightMode(mode, flightPts);
       if (!state.flightRunning) {
-        globe3D.startFlightSim({ mode, speedMult: state.flightSpeedMult, tourPoints: LANDMARKS.slice(1) });
+        globe3D.startFlightSim({ mode, speedMult: state.flightSpeedMult, tourPoints: flightPts });
       }
       showToast(mode === "glide" ? "✈️ Bay lướt thẳng tự do" : mode === "scan" ? "🛸 Bay quét tròn khảo sát khu vực từ trên cao" : "🗺️ Bay xuyên Cà Mau đa độ cao tự động");
     });
@@ -7466,7 +7476,8 @@ function bindEvents() {
     if (state.flightRunning) {
       globe3D.stopFlightSim(true);
     } else {
-      globe3D.startFlightSim({ mode: state.flightMode, speedMult: state.flightSpeedMult, tourPoints: LANDMARKS.slice(1) });
+      const flightPts = state.tourDraft?.stops?.length >= 2 ? state.tourDraft.stops : LANDMARKS.slice(1);
+      globe3D.startFlightSim({ mode: state.flightMode, speedMult: state.flightSpeedMult, tourPoints: flightPts });
     }
   });
   el.btnFlSteerLeft?.addEventListener("click", () => globe3D.steerFlight(-30));

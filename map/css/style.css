@@ -4164,6 +4164,40 @@ button, input, select, textarea { font-family: inherit; }
   width: min(520px, calc(100vw - 24px));
 }
 
+/* Ghim điểm Tour đang thuyết minh nổi bật trên bản đồ 3D (v17.4) */
+.tour-3d-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.tour-3d-pin-tag {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(9, 17, 32, 0.88);
+  border: 1.5px solid #facc15;
+  color: #fef08a;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 14px rgba(250, 204, 21, 0.45);
+  backdrop-filter: blur(8px);
+}
+.tour-3d-pin-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #facc15;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.34), 0 4px 12px rgba(0, 0, 0, 0.5);
+  animation: tour3dPinPulse 1.5s ease-in-out infinite;
+}
+@keyframes tour3dPinPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
 /* Thiết bị dùng chuột (Desktop / Tablet bàn phím): Hover mượt & Scrollbar mảnh */
 @media (hover: hover) {
   .tool-chip:hover,

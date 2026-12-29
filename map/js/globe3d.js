@@ -4,52 +4,30 @@ const SATELLITE_3D_STYLE = {
     esriSat: {
       type: "raster",
       tiles: [
-        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi"
       ],
       tileSize: 256,
-      maxzoom: 18,
-      attribution: "3D Satellite · Esri"
-    },
-    esriLabels: {
-      type: "raster",
-      tiles: [
-        "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-      ],
-      tileSize: 256,
-      maxzoom: 18
+      maxzoom: 19,
+      attribution: "3D Satellite HD · Google"
     }
   },
   layers: [
-    { id: "esri-sat-layer", type: "raster", source: "esriSat" },
-    {
-      id: "esri-labels-layer",
-      type: "raster",
-      source: "esriLabels",
-      paint: { "raster-opacity": 0.9 }
-    }
+    { id: "esri-sat-layer", type: "raster", source: "esriSat" }
   ]
 };
 
-/* Chế độ 3D Lai: Ảnh vệ tinh HD + Khối nhà 3D bán trong suốt từ OpenFreeMap vector tiles */
+/* Chế độ 3D Lai: Ảnh vệ tinh Google HD mới nhất + Khối nhà 3D bán trong suốt từ OpenFreeMap */
 const HYBRID_3D_STYLE = {
   version: 8,
   sources: {
     esriSat: {
       type: "raster",
       tiles: [
-        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi"
       ],
       tileSize: 256,
-      maxzoom: 18,
-      attribution: "Hybrid 3D · Esri + OpenFreeMap"
-    },
-    esriLabels: {
-      type: "raster",
-      tiles: [
-        "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-      ],
-      tileSize: 256,
-      maxzoom: 18
+      maxzoom: 19,
+      attribution: "Hybrid 3D HD · Google + OpenFreeMap"
     },
     openmaptiles: {
       type: "vector",
@@ -59,17 +37,11 @@ const HYBRID_3D_STYLE = {
   layers: [
     { id: "esri-sat-layer", type: "raster", source: "esriSat" },
     {
-      id: "esri-labels-layer",
-      type: "raster",
-      source: "esriLabels",
-      paint: { "raster-opacity": 0.85 }
-    },
-    {
       id: "hybrid-3d-buildings",
       type: "fill-extrusion",
       source: "openmaptiles",
       "source-layer": "building",
-      minzoom: 13.5,
+      minzoom: 14,
       paint: {
         "fill-extrusion-color": [
           "interpolate",
@@ -81,7 +53,7 @@ const HYBRID_3D_STYLE = {
         ],
         "fill-extrusion-height": ["coalesce", ["get", "render_height"], 10],
         "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
-        "fill-extrusion-opacity": 0.62
+        "fill-extrusion-opacity": 0.45
       }
     }
   ]
@@ -101,6 +73,9 @@ export class Satellite3DController {
     this.webglSupported = true;
     this.orbiting = false;
     this.orbitRaf = null;
+    this.flySessionId = 0;
+    this._orbitDelayTimer = null;
+    this.tourActiveMarker = null;
     this.lastFrameTime = 0;
     this.flightActive = false;
     this.flightRaf = null;
@@ -206,8 +181,11 @@ export class Satellite3DController {
   }
 
   exit() {
+    this.flySessionId += 1;
+    clearTimeout(this._orbitDelayTimer);
     this.stopOrbit();
     this.stopFlightSim(false);
+    this.clearTourActiveMarker();
     let state = null;
     if (this.map) {
       const c = this.map.getCenter();
@@ -485,18 +463,70 @@ export class Satellite3DController {
     this.markers.forEach((m) => { const el = m.getElement(); if (el) el.style.display = visible ? "flex" : "none"; });
   }
 
+  setTourActiveMarker(stop, stepNo = 1, total = 1) {
+    this.clearTourActiveMarker();
+    if (!this.map || !stop || !Number.isFinite(stop.lat) || !Number.isFinite(stop.lng)) return;
+    const wrap = document.createElement("div");
+    wrap.className = "tour-3d-pin";
+    const label = `${stepNo}/${total} · ${stop.shortName || stop.name || "Điểm Tour"}`;
+    wrap.innerHTML = `<div class="tour-3d-pin-tag">${stop.icon || "📍"} ${label.replace(/</g, "&lt;")}</div><div class="tour-3d-pin-dot"></div>`;
+    this.tourActiveMarker = new window.maplibregl.Marker({ element: wrap, anchor: "bottom" })
+      .setLngLat([stop.lng, stop.lat])
+      .addTo(this.map);
+  }
+
+  clearTourActiveMarker() {
+    if (this.tourActiveMarker) {
+      try { this.tourActiveMarker.remove(); } catch {}
+      this.tourActiveMarker = null;
+    }
+  }
+
   flyTo(lat, lng, leafletZoom, pitch = 58, bearing = null) {
     if (!this.map || !this.active) return;
+    this.flySessionId += 1;
+    clearTimeout(this._orbitDelayTimer);
+    this.stopOrbit();
     const opts = { center: [lng, lat], zoom: Math.max(9, (leafletZoom || 16) - 1), pitch, duration: 1350, essential: true };
     if (typeof bearing === "number") opts.bearing = bearing;
     this.map.flyTo(opts);
   }
 
-  flyToAndOrbit(lat, lng, leafletZoom = 18) {
-    if (!this.map || !this.active) return;
+  flyToAndOrbit(lat, lng, leafletZoom = 16) {
+    if (!this.map || !this.active || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    const sid = ++this.flySessionId;
+    clearTimeout(this._orbitDelayTimer);
     this.stopOrbit();
-    this.map.flyTo({ center: [lng, lat], zoom: Math.max(15.2, leafletZoom - 1), pitch: 62, duration: 1350, essential: true });
-    this.map.once("moveend", () => { if (this.active) this.startOrbit(); });
+    this.stopFlightSim(false);
+    try { this.map.stop(); } catch {}
+
+    // Tôn trọng quy mô cảnh quan từng điểm: vùng sinh thái rộng (z<=14) lấy góc rộng, di tích/chùa/quảng trường lấy góc cận
+    const rawZ = Number(leafletZoom) || 16;
+    const targetZ = rawZ <= 13 ? 13.3 : rawZ === 14 ? 14.2 : Math.min(16.6, Math.max(14.8, rawZ - 0.5));
+    const targetPitch = rawZ <= 14 ? 52 : 60;
+    const duration = 1550;
+
+    this.map.flyTo({
+      center: [lng, lat],
+      zoom: targetZ,
+      pitch: targetPitch,
+      bearing: -18,
+      curve: 1.35,
+      duration,
+      essential: true
+    });
+
+    // Đợi bay hoàn tất + khóa chắc tâm đúng tọa độ rồi mới xoay 360° (tránh lỗi once('moveend') cắt ngang bay giữa chừng)
+    this._orbitDelayTimer = setTimeout(() => {
+      if (sid !== this.flySessionId || !this.active || !this.map) return;
+      const cur = this.map.getCenter();
+      const dLatM = (cur.lat - lat) * 111320;
+      const dLngM = (cur.lng - lng) * 111320 * Math.cos((lat * Math.PI) / 180);
+      if (Math.hypot(dLatM, dLngM) > 120) {
+        this.map.jumpTo({ center: [lng, lat], zoom: targetZ, pitch: targetPitch });
+      }
+      this.startOrbit();
+    }, duration + 180);
   }
 
   zoomIn() { if (this.map) this.map.zoomIn({ duration: 280 }); }

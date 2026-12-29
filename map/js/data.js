@@ -78,7 +78,7 @@ export const WAYBACK_HOTSPOTS = [
   { id: "wb_dat_mui", label: "🧭 Đất Mũi lấn biển", lat: 8.6079, lng: 104.7193, zoom: 15, compareId: "wayback_2014" },
   { id: "wb_cao_toc", label: "🛣️ Cao tốc Cà Mau", lat: 9.2185, lng: 105.1415, zoom: 14, compareId: "wayback_2018" },
   { id: "wb_ganh_hao", label: "🌉 Cầu Gành Hào", lat: 9.0352, lng: 105.4242, zoom: 15, compareId: "wayback_2018" },
-  { id: "wb_dien_gio", label: "🌬️ Điện gió Bạc Liêu", lat: 9.2367, lng: 105.8223, zoom: 14, compareId: "wayback_2014" }
+  { id: "wb_dien_gio", label: "🌬️ Điện gió Bạc Liêu", lat: 9.22314, lng: 105.80328, zoom: 14, compareId: "wayback_2014" }
 ];
 
 export const SPECTRUM_FILTERS = [
@@ -282,9 +282,9 @@ export const LANDMARKS = [
     shortName: "Rừng U Minh Hạ",
     name: "Vườn Quốc gia U Minh Hạ",
     tag: "SINH QUYỂN RỪNG TRÀM",
-    lat: 9.2725,
-    lng: 104.9502,
-    zoom: 12,
+    lat: 9.24843,
+    lng: 104.94706,
+    zoom: 13,
     closeZoom: 14,
     desc: "Bạt ngàn rừng tràm trên đất than bùn cùng hệ thống kênh dẫn thẳng tắp — bật quang phổ 'Phủ xanh (NDVI)' để quan sát độ che phủ thảm thực vật."
   },
@@ -334,8 +334,8 @@ export const LANDMARKS = [
     shortName: "Điện gió Hiệp Thành",
     name: "Cánh đồng Điện gió Bạc Liêu (P. Hiệp Thành)",
     tag: "NĂNG LƯỢNG SẠCH VEN BIỂN",
-    lat: 9.2367,
-    lng: 105.8223,
+    lat: 9.22314,
+    lng: 105.80328,
     zoom: 14,
     closeZoom: 17,
     desc: "Nhà máy điện gió ven biển đầu tiên của Việt Nam tại vùng biển Phường Hiệp Thành, Tỉnh Cà Mau với hàng chục trụ tuabin khổng lồ vươn ra thềm lục địa nhìn rõ từ vệ tinh."

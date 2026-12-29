@@ -6,8 +6,8 @@
    - Chia sẻ link Tour (?tour=...) & Lưu trữ cục bộ không giới hạn
    ============================================================================ */
 
-import { AREA_HIGHLIGHTS_DB } from "./area-highlights.js";
-import { LANDMARKS } from "./data.js";
+import { AREA_HIGHLIGHTS_DB } from "./area-highlights.js?v=174";
+import { LANDMARKS } from "./data.js?v=174";
 import { findMergedUnitAt, normalizeVi } from "./merged-admin.js";
 
 export const SAVED_TOURS_KEY = "camau_sat_custom_tours_v15";
