@@ -92,7 +92,7 @@ import {
   getPoiLayer,
   parseNearbyQuery,
   searchUniversalOnline
-} from "./universal-search.js";
+} from "./universal-search.js?v=142";
 import {
   DEFAULT_LAYOUT_PREFS,
   LAYOUT_PRESETS,
