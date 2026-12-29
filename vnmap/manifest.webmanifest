@@ -1,7 +1,7 @@
 {
-  "name": "Việt Nam Satellite Pro 2026 — 34 Tỉnh/Thành v2.0",
+  "name": "Việt Nam Satellite Pro 2026 — 34 Tỉnh/Thành v2.6",
   "short_name": "Việt Nam Map",
-  "description": "Bản đồ vệ tinh 2D/3D toàn quốc Việt Nam 34 Tỉnh/Thành mới (NQ 202/2025/QH15): Esri Wayback 2014-2026, Lazy-Load Xã/Phường, Hộ Chiếu 34 Tỉnh, 68 Đặc sản, Tour 3D Điện Ảnh & Giọng 3 Miền, GIS Pro, Hải Văn & CRM.",
+  "description": "Bản đồ vệ tinh 2D/3D toàn quốc 34 Tỉnh/Thành mới: khóa cứng giọng nữ thuyết minh 3 miền (Bắc · Trung · Nam MP3 VieNeu-TTS), 12 Tour Du lịch & Ẩm thực, 68 Đặc sản, Esri Wayback 2014-2026, 1.161 Xã/Phường Lazy-Load, Hộ Chiếu 34 Tỉnh, GIS & CRM.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#070d17",

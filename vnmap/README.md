@@ -1,4 +1,4 @@
-# 🇻🇳 Việt Nam Satellite Pro 2026 — v2.0 Flagship
+# 🇻🇳 Việt Nam Satellite Pro 2026 — v2.6 Flagship
 
 Ứng dụng web & PWA bản đồ vệ tinh 2D/3D toàn quốc Việt Nam theo **Nghị quyết 202/2025/QH15 (34 Tỉnh/Thành phố trực thuộc Trung ương sau sáp nhập)** — tách biệt hoàn toàn thư mục với bản chuyên sâu Tỉnh Cà Mau (`/map/`).
 
@@ -6,11 +6,11 @@
 - 📊 **Thống kê truy cập 34 tỉnh:** `https://nguyenthanhazt.tech/vnmap/stats.html`
 - 🧭 **Bản chuyên sâu Tỉnh Cà Mau (64 xã/phường):** `https://nguyenthanhazt.tech/map/`
 
-## 6 Gói Chuyên Sâu Đã Tích Hợp (v2.0)
+## Điểm Nổi Bật v2.6
 
-1. **🛰️ Cỗ Máy Thời Gian Vệ Tinh (Esri Wayback 2014–2024 vs 2026) & Kéo Rèm A/B** — So sánh trực tiếp 8 đại công trình & khu đô thị biến đổi toàn quốc (Sân bay Long Thành, Thủ Thiêm, Phú Quốc, Đà Nẵng, Lạch Huyện, Hạ Long, Cầu Mỹ Thuận 2, Đất Mũi).
-2. **🏛️ Hồ Sơ 34 Tỉnh Chi Tiết & Lazy-Load Xã/Phường** — Tra cứu 63→34 tỉnh cũ/mới, tra ngược **biển số xe cũ ↔ mới**, hạ tầng trọng điểm, nhãn chủ quyền **Đặc khu Hoàng Sa (TP. Đà Nẵng) & Đặc khu Trường Sa (Khánh Hòa)**, cùng **643 Xã/Phường/Đặc khu** nạp sẵn cho 6 Thành phố TW + tự động gọi Overpass trực tuyến cho 28 tỉnh còn lại (tự giải phóng RAM khi đổi tỉnh).
-3. **🛂 Hộ Chiếu 34 Tỉnh, 68 Đặc Sản Toàn Quốc & Tự Tạo Tour + Mã QR** — Check-in GPS tô màu tỉnh trên bản đồ, xuất ảnh **Thẻ Hộ Chiếu Xuyên Việt 1080×1350 HD**, khám phá 68 đặc sản 34 tỉnh, tự ghép lịch trình Tour và chia sẻ qua link `?ctour=...` hoặc **Mã QR thuần JS**.
-4. **🎬 Bay 3D Điện Ảnh & Giọng Thuyết Minh 3 Miền** — Đường bay cong 3D (Flight Arc) nối liền các danh thắng kèm quỹ đạo xoay 360° trong MapLibre + chọn giọng nữ **Tự động theo miền / Miền Nam / Miền Bắc / Miền Trung**.
-5. **📐 GIS Đo Đạc, Hải Văn & Sổ Điểm CRM 34 Tỉnh** — Đo khoảng cách (m/km) & diện tích (m²/ha/km²) trực tiếp trên ảnh vệ tinh, xem sóng biển & Giờ Vàng 8 vùng biển lớn, Radar mưa realtime, và lưu Sổ điểm khách hàng/đại lý (dán link Google Maps, xuất CSV/GeoJSON).
-6. **📊 Thống Kê Truy Cập 34 Tỉnh (`stats.html`)** — Đếm lượt truy cập thực tế theo từng tỉnh trong 34 tỉnh mới, chế độ chỉ đọc an toàn, Sáng/Tối đồng bộ.
+1. **🔒 Khóa Cứng Giọng Nữ Thuyết Minh 3 Miền (`audio/guide/*.mp3`, VieNeu-TTS)** — 44 clip MP3 thật chuẩn từng vùng miền, phát đồng nhất qua HTML5 `<audio>` đã unlock trên mọi điện thoại/iOS/Zalo WebView (không bao giờ rơi về giọng robot):
+   - 🏛️ **Miền Bắc**: *Ngọc Huyền* (Nữ Miền Bắc)
+   - 🌊 **Miền Trung & Tây Nguyên**: *Ngọc Trân* (Nữ Miền Trung)
+   - 🌾 **Miền Nam**: *Thùy Dung* (Nữ Miền Nam)
+2. **🏛️ Phủ kín 34/34 Tỉnh với 38 Địa danh & 12 Tour Du lịch + Ẩm thực + 4 Cực** — 100% ảnh thật Wikimedia Commons, tự gợi ý *Đi Đâu & Ăn Gì* + *Lịch trình 1 ngày* cho từng tỉnh, Quick Hub 3 cột gọn nhẹ trên mobile, và 1.161 Xã/Phường/Đặc khu nạp sẵn Lazy-Load cho 11 tỉnh/TP trọng điểm (+ Overpass live cho 23 tỉnh còn lại).
+3. **🛰️ Trọn bộ Công cụ Pro**: Esri Wayback 2014–2026 kéo rèm A/B, Hộ chiếu 34 Tỉnh xuất PNG HD 1080×1350 kèm QR, 68 Đặc sản, Tự tạo Tour ghép lẫn Địa danh + Đặc sản & QR thuần JS, Bay 3D Flight Arc + Orbit 360°, GIS đo khoảng cách/diện tích, Hải văn & Giờ Vàng, Sổ điểm CRM 34 tỉnh, và Thống kê truy cập 34 tỉnh (`stats.html`).

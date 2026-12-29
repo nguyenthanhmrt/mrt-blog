@@ -6,15 +6,15 @@ import {
   getVnProvinceByQuery,
   normalizeVi,
   searchVnProvinces
-} from "./vn-provinces.js?v=250";
+} from "./vn-provinces.js?v=260";
 import {
   VN_SOVEREIGNTY_ISLANDS,
   getProvinceMeta,
   loadProvinceCommunes,
   searchByLicensePlate,
   searchSubUnitsInLoaded
-} from "./vn-province-meta.js?v=250";
-import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=250";
+} from "./vn-province-meta.js?v=260";
+import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=260";
 import {
   BASEMAPS,
   POI_CATS,
@@ -27,7 +27,7 @@ import {
   formatDurationVi,
   parseVoiceVi,
   searchVietnamOnline
-} from "./vn-services.js?v=250";
+} from "./vn-services.js?v=260";
 import {
   VN_FOOD_34,
   VN_FOOD_CATS,
@@ -44,13 +44,13 @@ import {
   saveCustomTourStops,
   saveVnPassport,
   toggleProvinceStamp
-} from "./vn-food-passport.js?v=250";
+} from "./vn-food-passport.js?v=260";
 import {
   CRM_TAGS,
+  LOCKED_REGION_VOICES,
   VN_MARINE_SPOTS,
   VN_WAYBACK_EPOCHS,
   VN_WAYBACK_HOTSPOTS,
-  VOICE_REGION_PROFILES,
   addCrmPin,
   buildFlightArcGeoJson,
   computePolygonAreaM2,
@@ -61,14 +61,18 @@ import {
   fetchMarineAndGoldenHour,
   filterCrmPins,
   formatAreaVi,
-  getSavedVoiceRegion,
+  getLockedVoiceForRegion,
+  getSavedVoiceRate,
   loadCrmPins,
+  loadGuideAudioManifest,
   parseGoogleMapsCoords,
-  setSavedVoiceRegion,
+  preloadGuideClip,
+  setSavedVoiceRate,
   speakRegionalGuide,
-  stopRegionalSpeech
-} from "./vn-pro-tools.js?v=250";
-import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=250";
+  stopRegionalSpeech,
+  unlockRegionalAudio
+} from "./vn-pro-tools.js?v=260";
+import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=260";
 
 const THEME_KEY = "vn_sat_theme_v1";
 const $ = (id) => document.getElementById(id);
@@ -200,7 +204,7 @@ const state = {
   customPickTab: "landmarks",
   navMode: "car",
   theme: localStorage.getItem(THEME_KEY) || "dark",
-  voicePref: getSavedVoiceRegion(),
+  voiceRate: getSavedVoiceRate(),
   currentPlace: null,
   userGps: null,
   // Wayback A/B
@@ -986,31 +990,52 @@ function renderLegacyList() {
 /* ============================================================================
    GÓI 3 & 4 — 6 TOUR 3 MIỀN, TỰ TẠO TOUR + QR, BAY 3D ĐIỆN ẢNH & GIỌNG 3 MIỀN
    ============================================================================ */
+function resolveClipForPlace(place) {
+  if (!place) return { clipId: "sample_nam", region: "nam" };
+  const directLm = VN_LANDMARKS.find((l) => l.id === place.id);
+  if (directLm) return { clipId: directLm.id, region: directLm.region || "nam" };
+  const provId = place.provinceId || (place.id?.startsWith("prov_") ? place.id.slice(5) : "");
+  const prov = provId ? VN_PROVINCES_34.find((p) => p.id === provId) : null;
+  const provLm = provId ? VN_LANDMARKS.find((l) => l.provinceId === provId) : null;
+  const region = place.region || prov?.region || provLm?.region || "nam";
+  return { clipId: provLm?.id || getLockedVoiceForRegion(region).sampleClip, region };
+}
+
 function renderVoicePrefButtons() {
   el.voicePrefRow.innerHTML = "";
-  Object.values(VOICE_REGION_PROFILES).forEach((prof) => {
+  Object.values(LOCKED_REGION_VOICES).forEach((v) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = `mini-btn${state.voicePref === prof.id ? " accent" : ""}`;
-    b.textContent = prof.label;
+    b.className = "mini-btn accent";
+    b.textContent = `${v.icon} Thử ${v.speaker}`;
+    b.title = `Nghe thử ${v.label}`;
     b.addEventListener("click", () => {
-      state.voicePref = prof.id;
-      setSavedVoiceRegion(prof.id);
+      unlockRegionalAudio();
+      showToast(`🔒 ${v.label} (VieNeu-TTS v3)`);
+      speakRegionalGuide("", { clipId: v.sampleClip, regionHint: v.id });
+    });
+    el.voicePrefRow.appendChild(b);
+  });
+  [0.9, 1.0, 1.1].forEach((r) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `mini-btn${Math.abs(state.voiceRate - r) < 0.02 ? " ok" : ""}`;
+    b.textContent = `${r.toFixed(1)}x`;
+    b.addEventListener("click", () => {
+      state.voiceRate = setSavedVoiceRate(r);
       renderVoicePrefButtons();
       syncTourVoiceBadge();
-      speakRegionalGuide("Việt Nam quê hương tươi đẹp, mời anh chị cùng khám phá 34 tỉnh thành mới!", {
-        regionHint: prof.id === "auto" ? "nam" : prof.id,
-        voicePref: prof.id,
-        addGreeting: true
-      });
+      showToast(`🎚️ Tốc độ đọc: ${r.toFixed(1)}x`);
     });
     el.voicePrefRow.appendChild(b);
   });
 }
 
-function syncTourVoiceBadge() {
-  const prof = VOICE_REGION_PROFILES[state.voicePref] || VOICE_REGION_PROFILES.auto;
-  el.btnTourRegCycle.textContent = prof.label.split(" ").slice(0, 2).join(" ");
+function syncTourVoiceBadge(region = null) {
+  const st = state.tourObj?.stops?.[state.tourIdx];
+  const reg = region || st?.region || "nam";
+  const v = getLockedVoiceForRegion(reg);
+  el.btnTourRegCycle.textContent = `${v.shortLabel} · ${state.voiceRate.toFixed(1)}x`;
 }
 
 function renderToursList() {
@@ -1135,11 +1160,17 @@ function runVnTourStep(idx) {
   el.btnTourPause.textContent = state.tourPaused ? "▶ Tiếp" : "⏸ Dừng";
   el.btnTourVoice.textContent = state.tourVoiceOn ? "🎙️ Thuyết minh" : "🔇 Tắt tiếng";
 
-  const foodExtra = st.foodTip ? ` Đặc sản nên thử ngay tại đây: ${st.foodTip}!` : "";
-  const script = i === 0
-    ? `Điểm đầu tiên trong ${state.tourObj.name} là ${st.shortName}. ${st.story}${foodExtra}`
-    : `${st.shortName}. ${st.story}${foodExtra}`;
-  el.tourPlayScript.textContent = `🎙️ HDV: “${script}”`;
+  const { clipId, region } = resolveClipForPlace(st);
+  const lockedVoice = getLockedVoiceForRegion(region);
+  syncTourVoiceBadge(region);
+  if (stops[i + 1]) {
+    const nextClip = resolveClipForPlace(stops[i + 1]).clipId;
+    preloadGuideClip(nextClip);
+  }
+
+  const foodExtra = st.foodTip ? ` · 🍜 Gợi ý đặc sản: ${st.foodTip}` : "";
+  const script = `${st.shortName}. ${st.story}${foodExtra}`;
+  el.tourPlayScript.textContent = `${lockedVoice.shortLabel}: “${script}”`;
 
   const scheduleNext = () => {
     if (!state.tourActive || state.tourPaused || state.tourIdx !== i) return;
@@ -1149,6 +1180,8 @@ function runVnTourStep(idx) {
         const doneTour = state.tourObj;
         const was3D = state.is3D;
         stopVnTour();
+        const doneVoice = getLockedVoiceForRegion(region);
+        if (state.tourVoiceOn) speakRegionalGuide("", { clipId: doneVoice.completeClip, regionHint: region });
         openTourCompletedModal(doneTour, was3D);
       } else {
         runVnTourStep(i + 1);
@@ -1157,11 +1190,10 @@ function runVnTourStep(idx) {
   };
 
   if (state.tourVoiceOn) {
-    const cap = setTimeout(scheduleNext, 22000);
+    const cap = setTimeout(scheduleNext, 26000);
     speakRegionalGuide(script, {
-      regionHint: st.region || "nam",
-      voicePref: state.voicePref,
-      addGreeting: i === 0,
+      clipId,
+      regionHint: region,
       onEnd: () => { clearTimeout(cap); scheduleNext(); }
     });
   } else {
@@ -1931,9 +1963,11 @@ function bindEvents() {
   });
   $("btnDetailNarrate").addEventListener("click", () => {
     if (!state.currentPlace) return;
-    const text = state.currentPlace.story || `${state.currentPlace.name}. ${state.currentPlace.desc}`;
-    showToast(`🎙️ Đang thuyết minh: ${state.currentPlace.name}`);
-    speakRegionalGuide(text, { regionHint: state.currentPlace.region || "nam", voicePref: state.voicePref, addGreeting: true });
+    unlockRegionalAudio();
+    const { clipId, region } = resolveClipForPlace(state.currentPlace);
+    const v = getLockedVoiceForRegion(region);
+    showToast(`${v.shortLabel} · Đang thuyết minh: ${state.currentPlace.name}`);
+    speakRegionalGuide(state.currentPlace.story || state.currentPlace.desc, { clipId, regionHint: region });
   });
   $("btnDetailNav").addEventListener("click", () => {
     if (!state.currentPlace) return;
@@ -1966,12 +2000,11 @@ function bindEvents() {
     el.btnTourVoice.textContent = state.tourVoiceOn ? "🎙️ Thuyết minh" : "🔇 Tắt tiếng";
   });
   el.btnTourRegCycle.addEventListener("click", () => {
-    const order = ["auto", "nam", "bac", "trung"];
-    const next = order[(order.indexOf(state.voicePref) + 1) % order.length];
-    state.voicePref = next;
-    setSavedVoiceRegion(next);
+    const rates = [1.0, 1.1, 0.9];
+    const next = rates[(rates.findIndex((r) => Math.abs(r - state.voiceRate) < 0.02) + 1) % rates.length];
+    state.voiceRate = setSavedVoiceRate(next);
     syncTourVoiceBadge();
-    showToast(`🎙️ Đã đổi giọng: ${VOICE_REGION_PROFILES[next].label}`);
+    showToast(`🎚️ Tốc độ giọng vùng miền: ${next.toFixed(1)}x`);
   });
   $("btnTourSv").addEventListener("click", () => {
     const st = state.tourObj?.stops?.[state.tourIdx] || state.currentPlace;
@@ -1999,8 +2032,11 @@ renderLandmarkDock();
 renderPoiButtons();
 applyTheme(state.theme);
 bindEvents();
+document.addEventListener("pointerdown", unlockRegionalAudio, { once: true, passive: true });
+document.addEventListener("touchstart", unlockRegionalAudio, { once: true, passive: true });
 initAdaptiveHeights();
 applyDeepLink();
+loadGuideAudioManifest().catch(() => {});
 trackVnVisit().catch(() => {});
 fetchWeatherAt(21.0285, 105.8542).then((w) => { if (w) el.weatherLine.textContent = `${w.emoji} ${w.temp}°C · 34 Tỉnh`; });
 if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {

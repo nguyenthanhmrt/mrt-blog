@@ -1,0 +1,57 @@
+{
+  "version": "2.6",
+  "engine": "VieNeu-TTS v3 48kHz -> 24kHz 32kbps MP3",
+  "locked": true,
+  "voices": {
+    "bac": {
+      "name": "Ngọc Huyền",
+      "label": "Nữ Miền Bắc (Khóa cứng)"
+    },
+    "trung": {
+      "name": "Ngọc Trân",
+      "label": "Nữ Miền Trung (Khóa cứng)"
+    },
+    "nam": {
+      "name": "Thùy Dung / Mỹ Duyên",
+      "label": "Nữ Miền Nam (Khóa cứng)"
+    }
+  },
+  "count": 7,
+  "clips": {
+    "sample_bac": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 31149
+    },
+    "sample_trung": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 37869
+    },
+    "sample_nam": {
+      "region": "nam",
+      "voice": "Mỹ Duyên",
+      "bytes": 50061
+    },
+    "tour_complete_bac": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 24813
+    },
+    "tour_complete_trung": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 27981
+    },
+    "tour_complete_nam": {
+      "region": "nam",
+      "voice": "Thùy Dung",
+      "bytes": 26349
+    },
+    "vn_datmui": {
+      "region": "nam",
+      "voice": "Mỹ Duyên",
+      "bytes": 58989
+    }
+  }
+}

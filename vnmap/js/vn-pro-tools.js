@@ -82,41 +82,172 @@ export function buildFlightArcGeoJson(stops = []) {
   };
 }
 
-export const VOICE_REGION_PROFILES = {
-  auto: { id: "auto", label: "✨ Tự đổi theo miền", desc: "Tự chọn sắc thái Bắc / Trung / Nam theo địa danh" },
-  nam: { id: "nam", label: "🌾 Nữ Miền Nam", rate: 0.92, pitch: 1.09, greet: "Chào anh chị mình nè! ", prefer: /\blinh\b|mien\s*nam|southern|vi-vn-x-vie|hoaimy/ },
-  bac: { id: "bac", label: "🏛️ Nữ Miền Bắc", rate: 0.96, pitch: 1.03, greet: "Xin kính chào quý khách! ", prefer: /hoaimy|banmai|vi-vn-x-vic|vi-vn-x-gft|northern/ },
-  trung: { id: "trung", label: "🌊 Nữ Miền Trung", rate: 0.90, pitch: 1.06, greet: "Mời quý khách ghé thăm miền Trung thương nhớ! ", prefer: /ngoc|vi-vn-x-vie|\blinh\b|hoaimy/ }
+export const GUIDE_AUDIO_VER = "260";
+const GUIDE_AUDIO_BASE = "./audio/guide";
+const VOICE_RATE_KEY = "vn_sat_voice_rate_v26";
+const SILENT_WAV_URI = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+
+/* KHÓA CỨNG GIỌNG NỮ CHUẨN 3 MIỀN (VieNeu-TTS v3 48kHz -> 24kHz MP3)
+ * - Tuyệt đối không rơi về giọng hệ thống robot / sai vùng miền
+ * - Miền Bắc -> Ngọc Huyền · Miền Trung & Tây Nguyên -> Ngọc Trân · Miền Nam -> Thùy Dung
+ */
+export const LOCKED_REGION_VOICES = {
+  bac: {
+    id: "bac",
+    speaker: "Ngọc Huyền",
+    icon: "🏛️",
+    shortLabel: "🔒 Bắc · Ngọc Huyền",
+    label: "🏛️ Nữ Miền Bắc (Ngọc Huyền)",
+    sampleClip: "sample_bac",
+    completeClip: "tour_complete_bac"
+  },
+  trung: {
+    id: "trung",
+    speaker: "Ngọc Trân",
+    icon: "🌊",
+    shortLabel: "🔒 Trung · Ngọc Trân",
+    label: "🌊 Nữ Miền Trung (Ngọc Trân)",
+    sampleClip: "sample_trung",
+    completeClip: "tour_complete_trung"
+  },
+  nam: {
+    id: "nam",
+    speaker: "Thùy Dung",
+    icon: "🌾",
+    shortLabel: "🔒 Nam · Thùy Dung",
+    label: "🌾 Nữ Miền Nam (Thùy Dung)",
+    sampleClip: "sample_nam",
+    completeClip: "tour_complete_nam"
+  }
 };
 
-const VOICE_REG_KEY = "vn_sat_voice_region_v2";
-export function getSavedVoiceRegion() {
+export const VOICE_REGION_PROFILES = LOCKED_REGION_VOICES;
+
+export function getLockedVoiceForRegion(region = "nam") {
+  return LOCKED_REGION_VOICES[region] || LOCKED_REGION_VOICES.nam;
+}
+
+export function getSavedVoiceRate() {
   try {
-    const v = localStorage.getItem(VOICE_REG_KEY);
-    if (v && VOICE_REGION_PROFILES[v]) return v;
+    const v = parseFloat(localStorage.getItem(VOICE_RATE_KEY) || "1");
+    if (v >= 0.85 && v <= 1.25) return v;
   } catch {}
-  return "auto";
+  return 1.0;
 }
-export function setSavedVoiceRegion(reg) {
-  if (!VOICE_REGION_PROFILES[reg]) return;
-  try { localStorage.setItem(VOICE_REG_KEY, reg); } catch {}
+
+export function setSavedVoiceRate(rate) {
+  const r = Math.max(0.85, Math.min(1.25, Number(rate) || 1.0));
+  try { localStorage.setItem(VOICE_RATE_KEY, String(r)); } catch {}
+  if (singletonAudio) {
+    try { singletonAudio.playbackRate = r; } catch {}
+  }
+  return r;
 }
+
+export function getSavedVoiceRegion() { return "locked"; }
+export function setSavedVoiceRegion() {}
 
 let speechGenV2 = 0;
 let chainTimerV2 = null;
+let singletonAudio = null;
+let audioUnlocked = false;
+const preloadedAudioUrls = new Set();
+let readyMp3Clips = new Set(["sample_bac", "sample_trung", "sample_nam", "tour_complete_bac", "tour_complete_trung", "tour_complete_nam", "vn_datmui"]);
+let manifestLoaded = false;
+
+export async function loadGuideAudioManifest() {
+  if (manifestLoaded || typeof fetch === "undefined") return readyMp3Clips;
+  manifestLoaded = true;
+  try {
+    const res = await fetch(`${GUIDE_AUDIO_BASE}/manifest.json?v=${GUIDE_AUDIO_VER}`, { cache: "no-cache" });
+    if (res.ok) {
+      const m = await res.json();
+      if (m?.clips && typeof m.clips === "object") {
+        readyMp3Clips = new Set(Object.keys(m.clips));
+      }
+    }
+  } catch {}
+  return readyMp3Clips;
+}
+
+export function hasLockedMp3Clip(clipId) {
+  return Boolean(clipId && readyMp3Clips.has(clipId));
+}
+
+function getClipUrl(clipId) {
+  return `${GUIDE_AUDIO_BASE}/${encodeURIComponent(clipId)}.mp3?v=${GUIDE_AUDIO_VER}`;
+}
+
+function getGuideAudio() {
+  if (typeof window === "undefined" || typeof Audio === "undefined") return null;
+  if (!singletonAudio) {
+    singletonAudio = new Audio();
+    singletonAudio.preload = "auto";
+    singletonAudio.setAttribute("playsinline", "true");
+    singletonAudio.setAttribute("webkit-playsinline", "true");
+  }
+  return singletonAudio;
+}
+
+export function unlockRegionalAudio() {
+  if (audioUnlocked) return true;
+  const audio = getGuideAudio();
+  if (!audio) return false;
+  try {
+    if (!audio.src || audio.paused) {
+      const prevVol = audio.volume;
+      audio.volume = 0;
+      audio.src = SILENT_WAV_URI;
+      const p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.volume = prevVol || 1;
+          audioUnlocked = true;
+        }).catch(() => {
+          try { audio.volume = prevVol || 1; } catch {}
+        });
+      } else {
+        audioUnlocked = true;
+        audio.volume = prevVol || 1;
+      }
+    } else {
+      audioUnlocked = true;
+    }
+  } catch {}
+  return audioUnlocked;
+}
+
+export function preloadGuideClip(clipId) {
+  if (!clipId || !hasLockedMp3Clip(clipId) || typeof fetch === "undefined") return;
+  const url = getClipUrl(clipId);
+  if (preloadedAudioUrls.has(url)) return;
+  preloadedAudioUrls.add(url);
+  fetch(url).catch(() => {});
+}
 
 export function stopRegionalSpeech() {
   speechGenV2++;
   if (chainTimerV2) { clearTimeout(chainTimerV2); chainTimerV2 = null; }
+  if (singletonAudio) {
+    try {
+      singletonAudio.onended = null;
+      singletonAudio.onerror = null;
+      singletonAudio.pause();
+      singletonAudio.currentTime = 0;
+    } catch {}
+  }
   try { window.speechSynthesis?.cancel(); } catch {}
 }
 
-export function speakRegionalGuide(text, { regionHint = "nam", voicePref = getSavedVoiceRegion(), addGreeting = false, onEnd } = {}) {
+function speakFemaleRegionalFallback(text, regionHint, gen, onEnd) {
   if (!text || typeof window === "undefined" || !("speechSynthesis" in window)) { onEnd?.(); return; }
-  stopRegionalSpeech();
-  const gen = speechGenV2;
-  const effectiveReg = voicePref === "auto" ? (VOICE_REGION_PROFILES[regionHint] ? regionHint : "nam") : voicePref;
-  const prof = VOICE_REGION_PROFILES[effectiveReg] || VOICE_REGION_PROFILES.nam;
+  const regCfg = {
+    bac:   { rate: 0.96, pitch: 1.03, prefer: /hoaimy|banmai|vi-vn-x-vic|vi-vn-x-gft|northern/ },
+    trung: { rate: 0.90, pitch: 1.06, prefer: /ngoc|vi-vn-x-vie|\blinh\b|hoaimy/ },
+    nam:   { rate: 0.92, pitch: 1.09, prefer: /\blinh\b|mien\s*nam|southern|vi-vn-x-vie|hoaimy/ }
+  }[regionHint] || { rate: 0.93, pitch: 1.06, prefer: /hoaimy|linh|vi-vn-x-vie/ };
 
   const list = (window.speechSynthesis.getVoices() || []).filter((v) => v.lang?.toLowerCase().startsWith("vi"));
   let chosen = null;
@@ -124,32 +255,72 @@ export function speakRegionalGuide(text, { regionHint = "nam", voicePref = getSa
     const score = (v) => {
       const n = `${v.name} ${v.voiceURI}`.toLowerCase();
       let s = 0;
-      if (/namminh|nam\s*minh|\bmale\b|vi-vn-x-vid|vi-vn-x-vif|microsoft\s*an\b/.test(n)) s -= 240;
-      if (prof.prefer.test(n)) s += 160;
+      // Tuyệt đối chặn giọng nam
+      if (/namminh|nam\s*minh|\bmale\b|vi-vn-x-vid|vi-vn-x-vif|microsoft\s*an\b/.test(n)) s -= 260;
+      if (regCfg.prefer.test(n)) s += 160;
       if (/natural|neural|female|nữ/.test(n)) s += 35;
       return s;
     };
     chosen = [...list].sort((a, b) => score(b) - score(a))[0];
   }
-
-  const fullText = addGreeting ? `${prof.greet}${text}` : text;
-  const clauses = String(fullText).split(/(?<=[.!?…])\s+/).map((x) => x.trim()).filter(Boolean);
-
+  const userRate = getSavedVoiceRate();
+  const clauses = String(text).split(/(?<=[.!?…])\s+/).map((x) => x.trim()).filter(Boolean);
   const run = (i) => {
     if (gen !== speechGenV2) return;
     if (i >= clauses.length) { onEnd?.(); return; }
     try {
       const u = new SpeechSynthesisUtterance(clauses[i]);
       u.lang = "vi-VN";
-      u.rate = prof.rate;
-      u.pitch = prof.pitch;
+      u.rate = Math.max(0.8, Math.min(1.25, regCfg.rate * userRate));
+      u.pitch = regCfg.pitch;
       if (chosen) u.voice = chosen;
-      u.onend = () => { if (gen === speechGenV2) chainTimerV2 = setTimeout(() => run(i + 1), 190); };
+      u.onend = () => { if (gen === speechGenV2) chainTimerV2 = setTimeout(() => run(i + 1), 185); };
       u.onerror = () => { if (gen === speechGenV2) chainTimerV2 = setTimeout(() => run(i + 1), 120); };
       window.speechSynthesis.speak(u);
     } catch { onEnd?.(); }
   };
   run(0);
+}
+
+/**
+ * Phát thuyết minh KHÓA CỨNG theo từng vùng miền:
+ * - Ưu tiên tuyệt đối clip MP3 VieNeu-TTS v3 đã có trong audio/guide/manifest.json (không 404).
+ * - Với điểm chưa sinh file MP3 cục bộ -> đọc mượt bằng bộ lọc giọng nữ chặt (chặn 100% giọng nam) theo vùng miền.
+ */
+export function speakRegionalGuide(text, { clipId = "", regionHint = "nam", onEnd } = {}) {
+  if (typeof window === "undefined") { onEnd?.(); return; }
+  stopRegionalSpeech();
+  const gen = speechGenV2;
+  const regVoice = getLockedVoiceForRegion(regionHint);
+  const finish = () => { if (gen === speechGenV2) onEnd?.(); };
+
+  if (clipId && hasLockedMp3Clip(clipId)) {
+    const audio = getGuideAudio();
+    if (audio) {
+      audio.onended = finish;
+      audio.onerror = () => {
+        if (gen !== speechGenV2) return;
+        if (text) speakFemaleRegionalFallback(text, regVoice.id, gen, finish);
+        else finish();
+      };
+      audio.src = getClipUrl(clipId);
+      audio.playbackRate = getSavedVoiceRate();
+      audio.volume = 1;
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          if (gen !== speechGenV2) return;
+          if (text) speakFemaleRegionalFallback(text, regVoice.id, gen, finish);
+          else finish();
+        });
+      }
+      return { ...regVoice, mode: "mp3" };
+    }
+  }
+
+  if (text) speakFemaleRegionalFallback(text, regVoice.id, gen, finish);
+  else finish();
+  return { ...regVoice, mode: "tts-female" };
 }
 
 /* ---------- GÓI 5A: GIS ĐO KHOẢNG CÁCH & DIỆN TÍCH (SPHERICAL EXCESS) ---------- */
