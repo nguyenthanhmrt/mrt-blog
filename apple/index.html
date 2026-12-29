@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="WatchBridge">
 <meta name="robots" content="noindex,nofollow">
-<title>WatchBridge • /apple</title>
+<title>WatchBridge Ultra • Apple Watch</title>
 <style>
   :root {
     --bg: #000000;
@@ -17,274 +17,991 @@
     --border: rgba(255,255,255,0.14);
     --orange: #FF6B00;
     --green: #30D158;
+    --red: #FF453A;
     --blue: #0A84FF;
+    --yellow: #FFD60A;
     --text: #F5F7FA;
     --sub: #9AA6BC;
+    --inputBg: #070A0F;
+  }
+  body.light {
+    --bg: #F2F5FA;
+    --card: #FFFFFF;
+    --card2: #E4EAF3;
+    --border: rgba(15,23,42,0.14);
+    --orange: #E65C00;
+    --green: #169B3A;
+    --red: #D92D20;
+    --blue: #006EE6;
+    --yellow: #C98A00;
+    --text: #0F172A;
+    --sub: #475467;
+    --inputBg: #FFFFFF;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-    min-height: 100vh;
+    font-size: 12.5px; line-height: 1.32;
   }
-  body { padding: 6px 5px 24px 5px; display: flex; flex-direction: column; align-items: center; }
-  .wrap { width: 100%; max-width: 380px; }
-  .top {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 2px 4px 6px 4px;
-  }
-  .brand { font-size: 11px; font-weight: 900; color: var(--orange); }
-  .pill {
-    font-size: 9.5px; font-weight: 800; padding: 3px 7px; border-radius: 99px;
-    background: var(--card2); color: var(--sub);
-  }
+  body { padding: 4px 5px 24px 5px; max-width: 420px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 5px 2px; }
+  .brand { font-size: 10px; font-weight: 900; color: var(--orange); letter-spacing: 0.4px; }
+  .pill { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--card2); color: var(--sub); cursor: pointer; }
   .pill.ok { background: rgba(48,209,88,0.22); color: var(--green); }
   .pill.wait { background: rgba(255,107,0,0.22); color: var(--orange); }
-  .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 10px 8px; margin-bottom: 7px;
+  .tab-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-bottom: 6px; }
+  .tab-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--sub);
+    border-radius: 10px; min-height: 31px; font-size: 13px; padding: 2px 0; cursor: pointer;
   }
-  .card.live { border-color: rgba(48,209,88,0.65); }
-  .title { font-size: 13.5px; font-weight: 900; margin: 0 0 4px 0; text-align: center; }
-  .sub { font-size: 10.5px; color: var(--sub); text-align: center; line-height: 1.35; }
-  .ip-link {
-    margin: 7px 0 8px 0; padding: 7px 6px; border-radius: 11px;
-    background: #070A0F; border: 1px solid rgba(48,209,88,0.35);
-    text-align: center; font-family: ui-monospace, Menlo, monospace;
-    font-size: 11.5px; font-weight: 900; color: var(--green); word-break: break-all;
-  }
+  .tab-btn.active { background: var(--orange); color: #000; border-color: var(--orange); font-weight: 900; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 8px; margin-bottom: 6px; }
+  .title { font-weight: 800; font-size: 12px; margin-bottom: 3px; word-break: break-word; }
+  .sub { font-size: 10px; color: var(--sub); word-break: break-word; }
+  .row { display: flex; gap: 5px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 5px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 5px; }
   .btn {
-    display: flex; align-items: center; justify-content: center; gap: 5px;
-    width: 100%; min-height: 40px; border: none; border-radius: 13px;
-    padding: 8px 8px; font-size: 13px; font-weight: 900; text-decoration: none;
-    cursor: pointer; margin-bottom: 6px; text-align: center;
+    width: 100%; min-height: 33px; border: none; border-radius: 11px; padding: 5px 6px;
+    font-size: 11px; font-weight: 800; color: var(--text); background: var(--card2);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; text-decoration: none;
   }
   .btn:active { opacity: 0.85; }
-  .btn-green { background: var(--green); color: #000; }
   .btn-orange { background: var(--orange); color: #000; }
-  .btn-dark { background: var(--card2); color: var(--text); border: 1px solid var(--border); font-size: 11.5px; min-height: 34px; }
-  .row { display: flex; gap: 5px; align-items: center; }
-  .oct-row { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 2px; align-items: center; margin-top: 6px; }
-  .dot { font-weight: 900; color: var(--orange); font-size: 13px; text-align: center; }
-  .oct {
-    width: 100%; min-height: 34px; border-radius: 9px; border: 1px solid var(--border);
-    background: #080B10; color: var(--text); padding: 4px 2px; font-size: 12px;
-    font-weight: 800; text-align: center; outline: none;
+  .btn-green { background: var(--green); color: #000; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-yellow { background: var(--yellow); color: #000; }
+  .btn-sm { min-height: 26px; padding: 3px 7px; font-size: 10px; border-radius: 9px; width: auto; }
+  .btn-xs { min-height: 29px; padding: 4px 4px; font-size: 10.5px; border-radius: 10px; }
+  input {
+    width: 100%; min-height: 32px; background: var(--inputBg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 5px 8px;
+    font-size: 12px; outline: none; margin-top: 4px;
   }
-  .pin-in {
-    width: 100%; min-height: 34px; border-radius: 9px; border: 1px solid var(--border);
-    background: #080B10; color: var(--text); padding: 4px 8px; font-size: 12px;
-    font-weight: 800; text-align: center; outline: none; margin-top: 6px;
+  .view { display: none; }
+  .view.active { display: block; }
+  .clock-box {
+    text-align: center; padding: 9px 4px; border-radius: 16px; margin-bottom: 6px;
+    background: radial-gradient(circle at top, rgba(255,107,0,0.22), var(--card));
+    border: 1px solid var(--border);
   }
-  .msg {
-    font-size: 10.5px; font-weight: 800; text-align: center;
-    color: var(--orange); margin-top: 5px; min-height: 14px;
+  .clock-box.night { background: #000; border-color: rgba(48,209,88,0.45); }
+  .clock-box.night .clock-t { color: #30D158; }
+  .clock-box.bold { border: 1.5px solid var(--orange); }
+  .clock-box.bold .clock-t { font-size: 42px; }
+  .clock-t { font-size: 32px; font-weight: 900; letter-spacing: 1px; line-height: 1.05; }
+  .clock-d { font-size: 10px; color: var(--sub); margin-top: 2px; }
+  .face-row { display: flex; gap: 3px; justify-content: center; margin-top: 5px; }
+  .f-chip { background: var(--card2); border: 1px solid var(--border); color: var(--sub); border-radius: 99px; font-size: 9px; font-weight: 800; padding: 2px 6px; cursor: pointer; }
+  .f-chip.active { background: var(--orange); color: #000; border-color: var(--orange); }
+  .batt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 6px; }
+  .batt-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 7px 5px; text-align: center; cursor: pointer; }
+  .batt-v { font-size: 16px; font-weight: 900; }
+  .otp-card { background: rgba(48,209,88,0.14); border: 1.5px solid var(--green); border-radius: 13px; padding: 7px; margin-bottom: 6px; display: none; text-align: center; }
+  .otp-val { font-size: 21px; font-weight: 900; letter-spacing: 3px; color: var(--green); font-family: ui-monospace, Menlo, monospace; }
+  .call-card { background: linear-gradient(135deg, rgba(255,69,58,0.28), var(--card)); border: 1.5px solid var(--red); border-radius: 13px; padding: 8px; margin-bottom: 6px; display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .chip { background: var(--card2); border: 1px solid var(--border); color: var(--text); border-radius: 99px; padding: 4px 8px; font-size: 10px; font-weight: 700; min-height: 26px; cursor: pointer; }
+  .badge-hl { display: inline-block; margin: 2px 0; padding: 2px 7px; border-radius: 99px; background: rgba(48,209,88,0.2); color: var(--green); font-size: 10px; font-weight: 900; }
+  .inline-panel { display: none; background: var(--card); border: 1.5px solid var(--green); border-radius: 14px; padding: 7px; margin-bottom: 6px; }
+  .inline-panel.show { display: block; }
+  /* Bản đồ Chỉ đường tối giản chuẩn Apple Watch */
+  .nav-banner { background: linear-gradient(135deg, rgba(48,209,88,0.24), rgba(10,132,255,0.16)); border: 1.5px solid var(--green); border-radius: 13px; padding: 7px; margin-bottom: 6px; }
+  .nav-top { display: flex; align-items: center; gap: 7px; }
+  .nav-arrow { font-size: 27px; line-height: 1; min-width: 30px; text-align: center; }
+  .nav-dist { font-size: 19px; font-weight: 900; color: var(--green); line-height: 1.05; }
+  .nav-instr { font-size: 11px; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .nav-meta { display: flex; justify-content: space-between; margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--border); font-size: 10px; font-weight: 800; }
+  .map-box { position: relative; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #0B121B; }
+  .map-canvas { display: block; width: 100%; height: auto; }
+  .map-fab-col { position: absolute; right: 5px; top: 5px; display: flex; flex-direction: column; gap: 4px; }
+  .map-fab {
+    width: 26px; height: 26px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(7,9,14,0.85); color: #fff; font-size: 12px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
   }
-  .phone-only { display: block; }
-  @media (max-width: 260px) { .phone-only { display: none; } }
-  details summary {
-    font-size: 10.5px; color: var(--sub); font-weight: 700; text-align: center;
-    cursor: pointer; list-style: none; padding: 3px;
+  .poi-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 2px; border-top: 1px solid var(--border); cursor: pointer; }
+  .chk-row { display: flex; align-items: center; gap: 6px; padding: 6px 2px; border-top: 1px solid var(--border); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .chk-done { text-decoration: line-through; color: var(--sub); }
+  .toast {
+    position: fixed; top: 4px; left: 6px; right: 6px; z-index: 120;
+    background: var(--orange); color: #000; font-weight: 900; font-size: 10.5px;
+    padding: 5px 8px; border-radius: 10px; text-align: center; display: none;
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div class="brand">WATCHBRIDGE</div>
-    <div id="statusPill" class="pill wait">Đang quét...</div>
+<div id="toast" class="toast"></div>
+
+<div class="top">
+  <div class="brand">WATCHBRIDGE HTTPS</div>
+  <div class="row" style="gap:4px;">
+    <button id="themeBtn" class="btn btn-sm" style="padding:2px 6px;min-height:22px;" onclick="toggleTheme()">☀️</button>
+    <div id="connPill" class="pill wait" onclick="manualSync()">Đang nối</div>
   </div>
+</div>
 
-  <!-- Khối chính: Chỉ cần có link là bấm 1 chạm kết nối ngay -->
-  <div id="mainCard" class="card">
-    <div id="mainTitle" class="title">Đang nhận link từ Android...</div>
-    <div id="mainSub" class="sub">Bấm nút xanh "Bắn link ➔ /apple" trên Android rồi chạm Quét lại.</div>
-    <div id="ipBox" class="ip-link" style="display:none;"></div>
+<!-- Chọn PIN nhanh (ẩn mặc định vì dùng sẵn 248690) -->
+<div id="pinPanel" class="inline-panel" style="border-color:var(--orange);">
+  <div class="row" style="justify-content:space-between;">
+    <div class="title" style="margin:0;color:var(--orange);">Mã PIN 6 số (khớp Android)</div>
+    <button class="btn btn-sm" onclick="togglePinPanel(false)">✕</button>
+  </div>
+  <input id="pinInput" type="tel" maxlength="6" value="248690" placeholder="248690">
+  <button class="btn btn-orange" style="margin-top:6px;" onclick="savePin()">Lưu & Đồng bộ</button>
+</div>
 
-    <a id="openWatchBtn" class="btn btn-green" href="#" style="display:none;">⌚ KẾT NỐI NGAY</a>
-    <a id="openIphoneBtn" class="btn btn-orange phone-only" href="#" style="display:none;">📱 Mở iPhone Hub</a>
+<!-- Chọn % pin Watch gửi sang Android -->
+<div id="battPanel" class="inline-panel">
+  <div class="row" style="justify-content:space-between;">
+    <div class="title" style="margin:0;color:var(--green);">Báo % pin Apple Watch</div>
+    <button class="btn btn-sm" onclick="toggleBattPanel(false)">✕</button>
+  </div>
+  <div class="grid3">
+    <button class="btn btn-xs btn-green" onclick="sendWatchBatt(100,false)">100%</button>
+    <button class="btn btn-xs" onclick="sendWatchBatt(85,false)">85%</button>
+    <button class="btn btn-xs" onclick="sendWatchBatt(70,false)">70%</button>
+    <button class="btn btn-xs" onclick="sendWatchBatt(50,false)">50%</button>
+    <button class="btn btn-xs" onclick="sendWatchBatt(30,false)">30%</button>
+    <button class="btn btn-xs btn-red" onclick="sendWatchBatt(15,false)">15%</button>
+  </div>
+  <button class="btn btn-xs btn-blue" style="margin-top:5px;" onclick="sendWatchBatt(80,true)">⚡ Đang sạc</button>
+</div>
 
-    <div class="row">
-      <button class="btn btn-dark" style="flex:1;margin:0;" onclick="fetchLiveBeacon(false)">🔄 Quét lại</button>
-      <button id="stopAutoBtn" class="btn btn-dark" style="flex:1;margin:0;display:none;" onclick="cancelAutoJump()">⏹ Dừng</button>
+<!-- 6 Tab toàn bộ chức năng chạy 100% HTTPS -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('face',this)">⌚</button>
+  <button class="tab-btn" onclick="switchTab('notif',this)">💬</button>
+  <button class="tab-btn" onclick="switchTab('map',this)">🗺</button>
+  <button class="tab-btn" onclick="switchTab('media',this)">▶</button>
+  <button class="tab-btn" onclick="switchTab('tools',this)">📸</button>
+  <button class="tab-btn" onclick="switchTab('notes',this)">📝</button>
+</div>
+
+<!-- TAB 1: MẶT ĐỒNG HỒ & TRẠNG THÁI -->
+<div id="view-face" class="view active">
+  <div id="clockBox" class="clock-box">
+    <div id="clockTime" class="clock-t">--:--</div>
+    <div id="clockDate" class="clock-d">Apple Watch Series 7 • HTTPS 24/7</div>
+    <div class="face-row">
+      <button class="f-chip active" onclick="setFace('ultra',this)">Ultra</button>
+      <button class="f-chip" onclick="setFace('night',this)">Đêm</button>
+      <button class="f-chip" onclick="setFace('bold',this)">Cỡ lớn</button>
+      <button class="f-chip" onclick="togglePinPanel(true)">PIN</button>
     </div>
-    <div id="scanMsg" class="msg"></div>
   </div>
 
-  <!-- Dự phòng: 4 ô IP tách riêng (không bao giờ lỗi 1.921.680.170 trên watchOS!) -->
-  <div class="card" style="padding:7px;">
-    <details>
-      <summary>⚙️ Sửa IP nhanh (nếu đổi mạng)</summary>
-      <div class="oct-row">
-        <input id="o1" class="oct" type="tel" maxlength="3" value="192">
-        <span class="dot">.</span>
-        <input id="o2" class="oct" type="tel" maxlength="3" value="168">
-        <span class="dot">.</span>
-        <input id="o3" class="oct" type="tel" maxlength="3" value="0">
-        <span class="dot">.</span>
-        <input id="o4" class="oct" type="tel" maxlength="3" value="170">
+  <div id="callCard" class="call-card">
+    <div class="title" style="color:var(--red);">📞 CUỘC GỌI ĐẾN ANDROID</div>
+    <div id="callerName" class="sub" style="color:var(--text);font-weight:800;margin-bottom:6px;">Đang đổ chuông...</div>
+    <div class="grid2">
+      <button class="btn btn-xs btn-red" onclick="sendCmd({type:'CALL_ACTION',action:'SILENCE'})">🔇 Tắt chuông</button>
+      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'CALL_ACTION',action:'BUSY_SMS'})">💬 SMS bận</button>
+    </div>
+  </div>
+
+  <div id="otpCard" class="otp-card">
+    <div class="sub" style="color:var(--green);font-weight:900;">🔑 OTP / CLIPBOARD ANDROID</div>
+    <div id="otpVal" class="otp-val"></div>
+    <div id="otpSub" class="sub"></div>
+  </div>
+
+  <div id="timerCard" class="card" style="display:none;text-align:center;border-color:var(--orange);">
+    <div id="timerLbl" class="sub" style="color:var(--orange);font-weight:800;">⏱ Hẹn giờ</div>
+    <div id="timerVal" style="font-size:22px;font-weight:900;font-family:monospace;">00:00</div>
+    <button class="btn btn-xs btn-red" style="margin-top:4px;" onclick="sendCmd({type:'TIMER_CMD',action:'STOP'})">Dừng hẹn giờ</button>
+  </div>
+
+  <div class="batt-grid">
+    <div class="batt-card" onclick="manualSync()">
+      <div class="sub">Android</div>
+      <div id="battA" class="batt-v" style="color:var(--orange);">--%</div>
+      <div id="tempA" class="sub">--°C</div>
+    </div>
+    <div class="batt-card" onclick="toggleBattPanel(true)">
+      <div class="sub">Apple Watch</div>
+      <div id="battW" class="batt-v" style="color:var(--green);">Chạm</div>
+      <div class="sub">Cập nhật %</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <button id="findBtn" class="btn btn-orange" onclick="toggleFind()">🔔 Tìm Android</button>
+    <button id="torchBtn" class="btn" onclick="sendCmd({type:'TOGGLE_TORCH'})">🔦 Đèn pin</button>
+  </div>
+  <div id="syncInfo" class="sub" style="text-align:center;margin-top:6px;">Đang đồng bộ HTTPS với Android...</div>
+</div>
+
+<!-- TAB 2: TIN NHẮN ZALO & THÔNG BÁO ANDROID -->
+<div id="view-notif" class="view">
+  <div id="notifList">
+    <div class="card"><div class="title">Chờ thông báo Zalo / SMS</div><div class="sub">Mở WatchBridge v5.3.0 trên Android và bấm Khởi động cầu nối.</div></div>
+  </div>
+</div>
+
+<!-- TAB 3: BẢN ĐỒ CHỈ ĐƯỜNG TỐI GIẢN CHO APPLE WATCH (100% HTTPS) -->
+<div id="view-map" class="view">
+  <div id="navBanner" class="nav-banner" style="display:none;">
+    <div class="nav-top">
+      <div id="navArrow" class="nav-arrow">⬆️</div>
+      <div style="flex:1;min-width:0;">
+        <div id="navStepDist" class="nav-dist">-- m</div>
+        <div id="navStepText" class="nav-instr">Đang tính tuyến đường...</div>
       </div>
-      <input id="manPin" class="pin-in" type="tel" maxlength="6" placeholder="PIN 6 số" value="248690">
-      <button class="btn btn-orange" style="margin-top:6px;margin-bottom:0;min-height:36px;font-size:12px;" onclick="openManual()">Mở ngay</button>
-    </details>
+    </div>
+    <div class="nav-meta">
+      <span id="navDestName" style="color:var(--orange);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%;">Đích đến</span>
+      <span id="navEta" style="color:var(--green);">-- km • --p</span>
+    </div>
+  </div>
+
+  <div id="navSearchCard" class="card" style="padding:6px;">
+    <div class="row">
+      <input id="navSearchInput" type="text" placeholder="Nhập nơi cần đi..." style="margin:0;">
+      <button class="btn btn-sm btn-green" onclick="searchNavPlace()">Đi</button>
+    </div>
+    <div id="navSearchResults" style="margin-top:4px;"></div>
+  </div>
+
+  <div class="card" style="padding:5px;">
+    <div class="map-box">
+      <canvas id="watchMapCanvas" class="map-canvas" width="220" height="172" onclick="onWatchMapTap(event)"></canvas>
+      <div class="map-fab-col">
+        <button class="map-fab" onclick="zoomMap(1)">+</button>
+        <button class="map-fab" onclick="zoomMap(-1)">−</button>
+        <button class="map-fab" style="color:var(--green);" onclick="centerGps()">📍</button>
+      </div>
+    </div>
+    <div id="navActionRow" class="row" style="margin-top:6px;display:none;">
+      <button class="btn btn-xs btn-green" style="flex:1.2;" onclick="openMapsOnAndroid()">🔊 Maps ĐT</button>
+      <button class="btn btn-xs btn-red" style="flex:0.8;" onclick="stopNav()">✕ Dừng</button>
+    </div>
+  </div>
+
+  <div id="navStepsCard" class="card" style="padding:7px;display:none;">
+    <div class="sub" style="color:var(--green);font-weight:800;margin-bottom:3px;">Lộ trình từng bước</div>
+    <div id="navStepsList"></div>
+  </div>
+
+  <div id="navQuickCard" class="card" style="padding:7px;">
+    <div class="sub" style="color:var(--orange);font-weight:800;margin-bottom:3px;">Chạm để chỉ đường ngay</div>
+    <div id="cmPoiList"></div>
+  </div>
+</div>
+
+<!-- TAB 4: NHẠC ANDROID • THỂ THAO • VIDEO -->
+<div id="view-media" class="view">
+  <div class="card" style="text-align:center;">
+    <div id="mediaTitle" class="title">Chưa có nhạc</div>
+    <div id="mediaArtist" class="sub" style="margin-bottom:6px;">Điều khiển nhạc trên Android</div>
+    <div class="grid3">
+      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'PREV'})">⏮</button>
+      <button id="playBtn" class="btn btn-xs btn-orange" onclick="sendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'})">⏯</button>
+      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'NEXT'})">⏭</button>
+    </div>
+    <div class="grid2">
+      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_BACK'})">⏪ -15s</button>
+      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_FWD'})">+15s ⏩</button>
+    </div>
+    <div class="sub" style="margin:6px 0 3px 0;">Âm lượng: <strong id="volLbl">50%</strong></div>
+    <div class="grid2">
+      <button class="btn btn-xs" onclick="changeVol(-10)">🔉 -10%</button>
+      <button class="btn btn-xs" onclick="changeVol(10)">🔊 +10%</button>
+    </div>
+  </div>
+
+  <div id="vidPushedCard" class="card" style="display:none;border-color:var(--green);">
+    <div class="sub" style="color:var(--green);font-weight:800;">▶ VIDEO ĐÃ CHIA SẺ</div>
+    <div id="vidPushedTitle" class="title" style="margin:3px 0;"></div>
+    <button class="btn btn-xs btn-orange" onclick="openSharedVideoOnPhone()">📱 Mở phát trên Android</button>
+  </div>
+
+  <div class="card" style="text-align:center;">
+    <div class="sub" style="color:var(--orange);font-weight:800;">⏱ BẤM GIỜ THỂ THAO</div>
+    <div id="swVal" style="font-size:21px;font-weight:900;font-family:monospace;margin:3px 0;">00:00.0</div>
+    <div class="grid3">
+      <button id="swBtn" class="btn btn-xs btn-green" onclick="sendCmd({type:'STOPWATCH',action:'TOGGLE'})">▶ Chạy</button>
+      <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'STOPWATCH',action:'LAP'})">🏁 Vòng</button>
+      <button class="btn btn-xs" onclick="sendCmd({type:'STOPWATCH',action:'RESET'})">↺ Đặt lại</button>
+    </div>
+  </div>
+
+  <div class="card" style="text-align:center;">
+    <div id="repLbl" class="sub" style="font-weight:800;">💪 Đếm lượt tập • Hiệp 1</div>
+    <div id="repVal" style="font-size:24px;font-weight:900;color:var(--green);margin:2px 0;">0</div>
+    <div class="grid3">
+      <button class="btn btn-xs" onclick="sendCmd({type:'REP_COUNTER',action:'DEC'})">-1</button>
+      <button class="btn btn-xs btn-green" onclick="sendCmd({type:'REP_COUNTER',action:'INC'})">+1</button>
+      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'REP_COUNTER',action:'NEXT_SET'})">Hiệp +</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: ĐIỀU KHIỂN ANDROID TỪ XA -->
+<div id="view-tools" class="view">
+  <div class="card">
+    <div class="title">⚡ Ngữ cảnh 1 chạm Android</div>
+    <div class="grid3">
+      <button class="btn btn-xs btn-green" onclick="sendCmd({type:'ROUTINE',name:'DRIVE'});toast('Bật Lái xe!')">🚗 Lái xe</button>
+      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'ROUTINE',name:'MEETING'});toast('Bật Phòng họp!')">💼 Họp</button>
+      <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'ROUTINE',name:'SLEEP'});toast('Bật Đi ngủ!')">🌙 Ngủ</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="title">🔔 Chuông / Rung / Im lặng</div>
+    <div class="grid3">
+      <button id="rmN" class="btn btn-xs" onclick="sendCmd({type:'RINGER_MODE',mode:'NORMAL'})">🔔 Chuông</button>
+      <button id="rmV" class="btn btn-xs" onclick="sendCmd({type:'RINGER_MODE',mode:'VIBRATE'})">📳 Rung</button>
+      <button id="rmS" class="btn btn-xs" onclick="sendCmd({type:'RINGER_MODE',mode:'SILENT'})">🔕 Im lặng</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="title">📸 Chụp ảnh & Ghi âm từ xa</div>
+    <div class="grid2">
+      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'CAMERA_SHUTTER',useFront:false,delaySec:0});toast('Đang chụp sau!')">📸 Sau</button>
+      <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'CAMERA_SHUTTER',useFront:true,delaySec:0});toast('Đang chụp trước!')">🤳 Trước</button>
+      <button class="btn btn-xs" onclick="sendCmd({type:'CAMERA_SHUTTER',useFront:false,delaySec:3});toast('Chụp sau 3s!')">⏱ 3 giây</button>
+      <button class="btn btn-xs btn-yellow" onclick="sendCmd({type:'CAMERA_BURST',useFront:false,count:3});toast('Chụp ×3!')">⚡ Chụp ×3</button>
+    </div>
+    <button id="recBtn" class="btn btn-xs btn-red" style="margin-top:6px;" onclick="toggleRec()">🎙 Ghi âm từ xa (.m4a)</button>
+  </div>
+
+  <div class="card">
+    <div class="title">🔊 Đọc loa tiếng Việt trên Android</div>
+    <div class="row">
+      <input id="ttsInput" type="text" placeholder="Nhập câu cần đọc to..." style="margin:0;">
+      <button class="btn btn-sm btn-orange" onclick="speakTts()">Đọc</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="title">⏱ Hẹn giờ nhanh</div>
+    <div class="grid3">
+      <button class="btn btn-xs" onclick="sendCmd({type:'TIMER_CMD',action:'START',seconds:300,label:'5 phút'})">5p</button>
+      <button class="btn btn-xs" onclick="sendCmd({type:'TIMER_CMD',action:'START',seconds:900,label:'15 phút'})">15p</button>
+      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'TIMER_CMD',action:'START',seconds:1500,label:'Pomodoro'})">25p</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 6: GHI CHÚ & CHECKLIST -->
+<div id="view-notes" class="view">
+  <div class="card">
+    <div class="title">☑️ Việc cần làm (Checklist)</div>
+    <div class="row">
+      <input id="chkInput" type="text" placeholder="Thêm việc..." style="margin:0;">
+      <button class="btn btn-sm btn-green" onclick="addChk()">+</button>
+    </div>
+    <div id="chkList" style="margin-top:5px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="title">📝 Ghi chú nhanh</div>
+    <div class="row">
+      <input id="noteInput" type="text" placeholder="Viết ghi chú..." style="margin:0;">
+      <button class="btn btn-sm btn-orange" onclick="addNote()">Lưu</button>
+    </div>
+    <div id="noteList" style="margin-top:5px;"></div>
   </div>
 </div>
 
 <script>
-  const BEACON_URL = 'https://ntfy.sh/wb-nguyenthanhazt-apple-s7-live/json?poll=1&since=all';
-  const LS_KEY = 'wb_apple_portal_last_v2';
-  let autoTimer = null;
+  const STATE_URL = 'https://ntfy.sh/wb-nt-s7-state-v53/json?poll=1&since=all';
+  const CMD_URL = 'https://ntfy.sh/wb-nt-s7-cmd-v53';
+  const LS_PIN = 'wb_https_pin';
+  const LS_THEME = 'wb_https_theme';
+  const LS_STATE = 'wb_https_state_cache';
 
-  function setStatus(text, cls) {
-    const p = document.getElementById('statusPill');
+  let pin = localStorage.getItem(LS_PIN) || '248690';
+  let lastState = null;
+  let lastRev = -1;
+  let isLight = localStorage.getItem(LS_THEME) === 'light';
+  let toastTimer = null;
+
+  document.getElementById('pinInput').value = pin;
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+  }
+
+  function applyTheme() {
+    document.body.classList.toggle('light', isLight);
+    document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+  }
+  function toggleTheme() {
+    isLight = !isLight;
+    try { localStorage.setItem(LS_THEME, isLight ? 'light' : 'dark'); } catch (e) {}
+    applyTheme();
+  }
+
+  function setFace(mode, btn) {
+    const box = document.getElementById('clockBox');
+    box.className = 'clock-box' + (mode === 'ultra' ? '' : ' ' + mode);
+    document.querySelectorAll('.f-chip').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function togglePinPanel(show) { document.getElementById('pinPanel').classList.toggle('show', show); }
+  function toggleBattPanel(show) { document.getElementById('battPanel').classList.toggle('show', show); }
+
+  function savePin() {
+    const v = String(document.getElementById('pinInput').value || '').replace(/[^0-9]/g, '');
+    if (v.length < 4) { toast('PIN cần ít nhất 4 số'); return; }
+    pin = v;
+    try { localStorage.setItem(LS_PIN, pin); } catch (e) {}
+    togglePinPanel(false);
+    manualSync();
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (name === 'map') {
+      renderQuickPois();
+      renderMap();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function setConn(text, ok) {
+    const p = document.getElementById('connPill');
     p.textContent = text;
-    p.className = 'pill ' + cls;
+    p.className = 'pill ' + (ok ? 'ok' : 'wait');
   }
 
-  function setMsg(text, isOk) {
-    const el = document.getElementById('scanMsg');
-    el.textContent = text || '';
-    el.style.color = isOk ? '#30D158' : '#FF6B00';
-  }
-
-  function cancelAutoJump() {
-    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-    document.getElementById('stopAutoBtn').style.display = 'none';
-  }
-
-  function fillOctets(ip, pin) {
-    const parts = String(ip || '').split('.');
-    if (parts.length === 4) {
-      document.getElementById('o1').value = parts[0];
-      document.getElementById('o2').value = parts[1];
-      document.getElementById('o3').value = parts[2];
-      document.getElementById('o4').value = parts[3];
-    }
-    if (pin) document.getElementById('manPin').value = pin;
-  }
-
-  function renderFound(data, allowAutoJump) {
-    const port = data.port || 8765;
-    const pin = data.pin || '248690';
-    const watchUrl = data.watchUrl || ('http://' + data.ip + ':' + port + '/?pin=' + pin);
-    const iphoneUrl = data.iphoneUrl || ('http://' + data.ip + ':' + port + '/iphone?pin=' + pin);
-
-    fillOctets(data.ip, pin);
-    document.getElementById('mainCard').className = 'card live';
-    setStatus('Có link', 'ok');
-    document.getElementById('mainTitle').textContent = 'Sẵn sàng kết nối!';
-    document.getElementById('mainSub').textContent = 'Chạm nút xanh bên dưới để vào WatchBridge';
-
-    const ipBox = document.getElementById('ipBox');
-    ipBox.textContent = data.ip + ':' + port;
-    ipBox.style.display = 'block';
-
-    const wBtn = document.getElementById('openWatchBtn');
-    wBtn.href = watchUrl;
-    wBtn.style.display = 'flex';
-
-    const iBtn = document.getElementById('openIphoneBtn');
-    iBtn.href = iphoneUrl;
-    iBtn.style.display = 'flex';
-
-    window.scrollTo(0, 0);
-
-    const isFresh = !data.ts || (Date.now() - data.ts) < 20 * 60 * 1000;
-    if (allowAutoJump && window.innerWidth <= 280 && isFresh) {
-      cancelAutoJump();
-      let sec = 2;
-      document.getElementById('stopAutoBtn').style.display = 'flex';
-      setMsg('⚡ Tự kết nối sau ' + sec + 's...', true);
-      autoTimer = setInterval(() => {
-        sec -= 1;
-        if (sec <= 0) {
-          cancelAutoJump();
-          window.location.href = watchUrl;
-        } else {
-          setMsg('⚡ Tự kết nối sau ' + sec + 's...', true);
-        }
-      }, 1000);
+  async function sendCmd(cmdObj) {
+    const envelope = {
+      id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+      pin: pin,
+      cmd: cmdObj
+    };
+    try {
+      const res = await fetch(CMD_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        body: JSON.stringify(envelope)
+      });
+      if (res.ok) {
+        setTimeout(() => fetchState(true), 700);
+        setTimeout(() => fetchState(true), 1700);
+      }
+    } catch (e) {
+      toast('Lỗi mạng gửi lệnh');
     }
   }
 
-  function cleanOct(id) {
-    return String(document.getElementById(id).value || '').replace(/[^0-9]/g, '').slice(0, 3);
+  function manualSync() {
+    setConn('Đang tải', false);
+    sendCmd({ type: 'SYNC_NOW' });
+    fetchState(true);
   }
 
-  function openManual() {
-    const o1 = cleanOct('o1'), o2 = cleanOct('o2'), o3 = cleanOct('o3'), o4 = cleanOct('o4');
-    const pin = String(document.getElementById('manPin').value || '').replace(/[^0-9]/g, '');
-    if (!o1 || !o2 || !o3 || !o4) {
-      setMsg('Hãy điền đủ 4 số IP (vd 192.168.0.170)', false);
-      return;
-    }
-    const ip = o1 + '.' + o2 + '.' + o3 + '.' + o4;
-    const url = 'http://' + ip + ':8765/?pin=' + encodeURIComponent(pin || '248690');
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ ip, port: 8765, pin: pin || '248690', watchUrl: url })); } catch (e) {}
-    window.location.href = url;
-  }
-
-  async function fetchLiveBeacon(allowAuto) {
-    cancelAutoJump();
-    setStatus('Đang quét...', 'wait');
-    setMsg('⏳ Đang kiểm tra link từ Android...', false);
-    window.scrollTo(0, 0);
+  async function fetchState(forceRender) {
     try {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tid = ctrl ? setTimeout(() => ctrl.abort(), 5500) : null;
-      const res = await fetch(BEACON_URL + '&_t=' + Date.now(), {
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+      const res = await fetch(STATE_URL + '&_t=' + Date.now(), {
         cache: 'no-store',
         signal: ctrl ? ctrl.signal : undefined
       });
       if (tid) clearTimeout(tid);
-      if (res.ok) {
-        const text = await res.text();
-        const lines = text.trim().split('\n').filter(Boolean);
-        let latest = null;
-        for (let i = lines.length - 1; i >= 0; i--) {
-          try {
-            const env = JSON.parse(lines[i]);
-            if (env && env.event === 'message' && env.message) {
-              const payload = JSON.parse(env.message);
-              if (payload && payload.ip && payload.watchUrl) {
-                if (!payload.ts && env.time) payload.ts = env.time * 1000;
-                latest = payload;
-                break;
-              }
+      if (!res.ok) return;
+      const txt = await res.text();
+      const lines = txt.trim().split('\n').filter(Boolean);
+      let latest = null;
+      for (let i = lines.length - 1; i >= 0; i--) {
+        try {
+          const env = JSON.parse(lines[i]);
+          if (env && env.event === 'message' && env.message) {
+            const st = JSON.parse(env.message);
+            if (st && st.v && st.batt) {
+              if (!st.ts && env.time) st.ts = env.time * 1000;
+              latest = st;
+              break;
             }
-          } catch (e) {}
+          }
+        } catch (e) {}
+      }
+      if (latest) {
+        try { localStorage.setItem(LS_STATE, JSON.stringify(latest)); } catch (e) {}
+        if (forceRender || latest.rev !== lastRev) {
+          lastRev = latest.rev;
+          lastState = latest;
+          applyState(latest);
+        } else {
+          lastState = latest;
+          updateSyncTimestamp(latest.ts);
         }
-        if (latest) {
-          try { localStorage.setItem(LS_KEY, JSON.stringify(latest)); } catch (e) {}
-          setMsg('✓ Đã nhận link mới nhất (' + latest.ip + ')', true);
-          renderFound(latest, allowAuto);
-          return;
-        }
+      } else {
+        setConn('Chờ ĐT', false);
+        document.getElementById('syncInfo').textContent = 'Mở WatchBridge v5.3.0 trên Android & bấm Khởi động cầu nối';
       }
     } catch (e) {
-      setMsg('⚠ Mạng Watch chưa tải được — thử bấm Quét lại', false);
+      setConn('Chờ mạng', false);
+    }
+  }
+
+  function updateSyncTimestamp(ts) {
+    const sec = ts ? Math.max(0, Math.floor((Date.now() - ts) / 1000)) : 9999;
+    const online = sec < 120;
+    setConn(online ? 'HTTPS OK' : 'Đã đồng bộ', online);
+    const ago = sec < 60 ? (sec + 's trước') : (Math.floor(sec / 60) + 'p trước');
+    document.getElementById('syncInfo').textContent = 'Đồng bộ HTTPS • ' + ago + (lastState && lastState.ip ? (' • ' + lastState.ip) : '');
+  }
+
+  function applyState(st) {
+    updateSyncTimestamp(st.ts);
+    if (st.pin && !localStorage.getItem(LS_PIN)) {
+      pin = st.pin;
+      document.getElementById('pinInput').value = pin;
     }
 
+    // Pin
+    document.getElementById('battA').textContent = st.batt.a + '%' + (st.batt.ac ? '⚡' : '');
+    document.getElementById('tempA').textContent = (st.batt.t || '--') + '°C';
+    document.getElementById('battW').textContent = (st.batt.w >= 0) ? (st.batt.w + '%' + (st.batt.wc ? '⚡' : '')) : 'Chạm';
+
+    // Cuộc gọi
+    const cCard = document.getElementById('callCard');
+    if (st.call && st.call.r) {
+      cCard.style.display = 'block';
+      document.getElementById('callerName').textContent = (st.call.n || 'Số lạ') + (st.call.num ? (' • ' + st.call.num) : '');
+    } else {
+      cCard.style.display = 'none';
+    }
+
+    // OTP / Clipboard
+    const oCard = document.getElementById('otpCard');
+    if (st.clip && (st.clip.o || st.clip.t)) {
+      oCard.style.display = 'block';
+      document.getElementById('otpVal').textContent = st.clip.o || st.clip.t.slice(0, 18);
+      document.getElementById('otpSub').textContent = st.clip.o ? st.clip.t : '';
+    } else {
+      oCard.style.display = 'none';
+    }
+
+    // Control buttons
+    const ctrl = st.ctrl || {};
+    const fBtn = document.getElementById('findBtn');
+    fBtn.textContent = ctrl.f ? '🔇 Tắt chuông' : '🔔 Tìm Android';
+    fBtn.className = 'btn ' + (ctrl.f ? 'btn-red' : 'btn-orange');
+
+    const tBtn = document.getElementById('torchBtn');
+    tBtn.textContent = ctrl.th ? '🔦 Tắt đèn' : '🔦 Đèn pin';
+    tBtn.className = 'btn ' + (ctrl.th ? 'btn-yellow' : '');
+
+    const rBtn = document.getElementById('recBtn');
+    rBtn.textContent = ctrl.rec ? '⏹ Dừng ghi âm (.m4a)' : '🎙 Ghi âm từ xa (.m4a)';
+    rBtn.className = 'btn btn-xs ' + (ctrl.rec ? 'btn-orange' : 'btn-red');
+
+    document.getElementById('rmN').className = 'btn btn-xs' + (ctrl.rm === 'NORMAL' ? ' btn-green' : '');
+    document.getElementById('rmV').className = 'btn btn-xs' + (ctrl.rm === 'VIBRATE' ? ' btn-orange' : '');
+    document.getElementById('rmS').className = 'btn btn-xs' + (ctrl.rm === 'SILENT' ? ' btn-red' : '');
+
+    // Media
+    if (st.media) {
+      document.getElementById('mediaTitle').textContent = st.media.t || 'Chưa có nhạc';
+      document.getElementById('mediaArtist').textContent = st.media.a || '';
+      document.getElementById('playBtn').textContent = st.media.p ? '⏸' : '▶';
+      document.getElementById('volLbl').textContent = (st.media.v || 0) + '%';
+    }
+
+    // Shared video
+    const vCard = document.getElementById('vidPushedCard');
+    if (st.vid && st.vid.u) {
+      vCard.style.display = 'block';
+      document.getElementById('vidPushedTitle').textContent = st.vid.t || st.vid.u;
+    } else {
+      vCard.style.display = 'none';
+    }
+
+    // Rep counter
+    if (st.rep) {
+      document.getElementById('repLbl').textContent = '💪 Đếm lượt tập • Hiệp ' + (st.rep.s || 1);
+      document.getElementById('repVal').textContent = st.rep.c || 0;
+    }
+    if (st.sw) {
+      const sb = document.getElementById('swBtn');
+      sb.textContent = st.sw.r ? '⏸ Dừng' : '▶ Chạy';
+      sb.className = 'btn btn-xs ' + (st.sw.r ? 'btn-orange' : 'btn-green');
+    }
+
+    renderNotifs(st.notifs || []);
+    renderChecklist(st.chk || []);
+    renderNotes(st.notes || []);
+    if (document.getElementById('view-map').classList.contains('active')) {
+      renderQuickPois();
+      renderMap();
+    }
+  }
+
+  function renderNotifs(list) {
+    const box = document.getElementById('notifList');
+    if (!list.length) {
+      box.innerHTML = '<div class="card"><div class="title">Chưa có thông báo mới</div><div class="sub">Tin nhắn Zalo, Messenger, Ngân hàng từ Android sẽ tự hiện tại đây.</div></div>';
+      return;
+    }
+    box.innerHTML = list.map((n, idx) => {
+      const ek = encodeURIComponent(n.k || '');
+      const chips = (n.rp || []).map(r =>
+        '<button class="chip" onclick="replyQuick(\'' + ek + '\',\'' + encodeURIComponent(r) + '\')">' + esc(r) + '</button>'
+      ).join('');
+      return '<div class="card">' +
+        '<div class="row" style="justify-content:space-between;">' +
+          '<span class="sub" style="color:var(--orange);font-weight:900;">' + esc(n.a) + (n.c > 1 ? (' (' + n.c + ')') : '') + '</span>' +
+          '<button class="btn btn-sm" onclick="sendCmd({type:\'DISMISS_NOTIF\',key:decodeURIComponent(\'' + ek + '\')})">✕</button>' +
+        '</div>' +
+        '<div class="title">' + esc(n.t) + '</div>' +
+        (n.hl ? ('<div class="badge-hl">' + esc(n.hl) + '</div>') : '') +
+        '<div class="sub" style="color:var(--text);">' + esc(n.m) + '</div>' +
+        (n.r ? ('<div class="chips">' + chips + '</div><div class="row" style="margin-top:5px;"><input id="rp_' + idx + '" placeholder="Trả lời..." style="margin:0;"><button class="btn btn-sm btn-green" onclick="replyCustom(\'' + ek + '\',' + idx + ')">Gửi</button></div>') : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function replyQuick(ek, et) {
+    sendCmd({ type: 'QUICK_REPLY', key: decodeURIComponent(ek), text: decodeURIComponent(et) });
+    toast('Đã gửi trả lời!');
+  }
+  function replyCustom(ek, idx) {
+    const inp = document.getElementById('rp_' + idx);
+    if (!inp || !inp.value.trim()) return;
+    sendCmd({ type: 'QUICK_REPLY', key: decodeURIComponent(ek), text: inp.value.trim() });
+    inp.value = ''; toast('Đã gửi!');
+  }
+
+  function sendWatchBatt(pct, charging) {
+    sendCmd({ type: 'WATCH_BATTERY', percent: pct, charging: charging });
+    document.getElementById('battW').textContent = pct + '%' + (charging ? '⚡' : '');
+    toggleBattPanel(false); toast('Đã gửi % pin sang Android!');
+  }
+  function toggleFind() {
+    const r = lastState && lastState.ctrl && lastState.ctrl.f;
+    sendCmd({ type: r ? 'STOP_FIND_PHONE' : 'FIND_PHONE' });
+    toast(r ? 'Tắt chuông' : 'Đang đổ chuông Android!');
+  }
+  function toggleRec() {
+    const rec = lastState && lastState.ctrl && lastState.ctrl.rec;
+    sendCmd({ type: 'AUDIO_RECORD', start: !rec });
+    toast(rec ? 'Đang lưu ghi âm...' : 'Đang ghi âm trên Android...');
+  }
+  function changeVol(d) {
+    const cur = (lastState && lastState.media) ? (lastState.media.v || 50) : 50;
+    sendCmd({ type: 'MEDIA_CMD', action: 'VOLUME', volume: Math.max(0, Math.min(100, cur + d)) });
+  }
+  function openSharedVideoOnPhone() {
+    if (!lastState || !lastState.vid || !lastState.vid.u) return;
+    sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: lastState.vid.u });
+    toast('Đang mở video trên Android!');
+  }
+  function speakTts() {
+    const i = document.getElementById('ttsInput');
+    if (!i.value.trim()) return;
+    sendCmd({ type: 'TTS_SPEAK', text: i.value.trim() });
+    i.value = ''; toast('Android đang đọc loa!');
+  }
+  function addChk() {
+    const i = document.getElementById('chkInput');
+    if (!i.value.trim()) return;
+    sendCmd({ type: 'CHECKLIST_ADD', text: i.value.trim() });
+    i.value = ''; toast('Đã thêm việc!');
+  }
+  function addNote() {
+    const i = document.getElementById('noteInput');
+    if (!i.value.trim()) return;
+    sendCmd({ type: 'ADD_NOTE', title: i.value.trim(), content: 'Từ Apple Watch' });
+    i.value = ''; toast('Đã lưu ghi chú!');
+  }
+  function renderChecklist(items) {
+    const b = document.getElementById('chkList');
+    if (!items.length) { b.innerHTML = '<div class="sub">Chưa có việc cần làm.</div>'; return; }
+    b.innerHTML = items.map(it =>
+      '<div class="chk-row" onclick="sendCmd({type:\'CHECKLIST_TOGGLE\',id:\'' + esc(it.i) + '\'})">' +
+      '<span>' + (it.d ? '☑' : '☐') + '</span><span class="' + (it.d ? 'chk-done' : '') + '">' + esc(it.t) + '</span></div>'
+    ).join('');
+  }
+  function renderNotes(items) {
+    const b = document.getElementById('noteList');
+    if (!items.length) { b.innerHTML = '<div class="sub">Chưa có ghi chú.</div>'; return; }
+    b.innerHTML = items.map(n =>
+      '<div class="poi-item"><div><div style="font-size:11px;font-weight:800;">' + (n.p ? '📌 ' : '') + esc(n.t) + '</div>' +
+      (n.c ? ('<div class="sub">' + esc(n.c) + '</div>') : '') + '</div>' +
+      '<button class="btn btn-sm" onclick="sendCmd({type:\'DELETE_NOTE\',id:\'' + esc(n.i) + '\'})">🗑</button></div>'
+    ).join('');
+  }
+
+  /* ===== BẢN ĐỒ CHỈ ĐƯỜNG TỐI GIẢN CHO APPLE WATCH (100% HTTPS TRỰC TIẾP) ===== */
+  const QUICK_POIS = [
+    { icon: '🏛', name: 'Quảng trường Phan Ngọc Hiển', lat: 9.1788, lng: 105.1578 },
+    { icon: '🛒', name: 'Chợ Cà Mau', lat: 9.1781, lng: 105.1496 },
+    { icon: '✈️', name: 'Sân bay Cà Mau', lat: 9.1757, lng: 105.1794 },
+    { icon: '🏥', name: 'BV Đa khoa Cà Mau', lat: 9.1711, lng: 105.1608 },
+    { icon: '🧭', name: 'Mũi Cà Mau', lat: 8.60793, lng: 104.71934 },
+    { icon: '🌲', name: 'VQG U Minh Hạ', lat: 9.2550, lng: 104.9600 }
+  ];
+  let mapLat = 9.1788, mapLng = 105.1578, mapZoom = 15;
+  let navActive = false, navDestLat = 9.1788, navDestLng = 105.1578, navDestName = '';
+  let navCoords = [], navSteps = [], navTotalM = 0, navTotalSec = 0;
+  const tileCache = {};
+
+  function latLngToTile(lat, lng, z) {
+    const n = Math.pow(2, z), r = lat * Math.PI / 180;
+    return { x: (lng + 180) / 360 * n, y: (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n };
+  }
+  function tileToLatLng(x, y, z) {
+    const n = Math.pow(2, z);
+    return { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, lng: x / n * 360 - 180 };
+  }
+  function havKm(a1, o1, a2, o2) {
+    const R = 6371, dA = (a2 - a1) * Math.PI / 180, dO = (o2 - o1) * Math.PI / 180;
+    const x = Math.sin(dA / 2) ** 2 + Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) * Math.sin(dO / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+  function fmtM(m) { return m < 1000 ? (Math.max(10, Math.round(m / 10) * 10) + ' m') : ((m / 1000).toFixed(1) + ' km'); }
+  function fmtMin(s) { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? (m + ' phút') : (Math.floor(m / 60) + 'g' + (m % 60 ? (m % 60 + 'p') : '')); }
+
+  function viManeuver(type, mod, road) {
+    const r = road ? (' vào ' + road) : '';
+    if (type === 'arrive') return ['🏁', 'Đã tới đích'];
+    if (type === 'depart') return ['⬆️', road ? ('Xuất phát theo ' + road) : 'Xuất phát đi thẳng'];
+    if (type === 'roundabout' || type === 'rotary') return ['🔄', 'Vào vòng xuyến' + r];
+    if (mod === 'left' || mod === 'sharp left') return ['↰', 'Rẽ trái' + r];
+    if (mod === 'slight left') return ['↖️', 'Chếch trái' + r];
+    if (mod === 'right' || mod === 'sharp right') return ['↱', 'Rẽ phải' + r];
+    if (mod === 'slight right') return ['↗️', 'Chếch phải' + r];
+    if (mod === 'uturn') return ['↺', 'Quay đầu' + r];
+    return ['⬆️', road ? ('Đi thẳng theo ' + road) : 'Đi thẳng'];
+  }
+
+  function zoomMap(d) { mapZoom = Math.max(10, Math.min(17, mapZoom + d)); renderMap(); }
+  function centerGps() {
+    sendCmd({ type: 'REFRESH_LOCATION' });
+    if (lastState && lastState.loc) {
+      mapLat = lastState.loc.lat; mapLng = lastState.loc.lng; mapZoom = 16;
+      renderMap(); toast('Đã về vị trí GPS!');
+    } else {
+      toast('Đang lấy GPS từ Android...');
+    }
+  }
+  function openMapsOnAndroid() {
+    sendCmd({ type: 'MAP_NAVIGATE', lat: navDestLat, lng: navDestLng, name: navDestName });
+    toast('Đang mở Google Maps trên Android!');
+  }
+  function stopNav() {
+    navActive = false; navCoords = []; navSteps = [];
+    document.getElementById('navBanner').style.display = 'none';
+    document.getElementById('navActionRow').style.display = 'none';
+    document.getElementById('navStepsCard').style.display = 'none';
+    document.getElementById('navSearchCard').style.display = 'block';
+    document.getElementById('navQuickCard').style.display = 'block';
+    renderMap();
+  }
+
+  async function startRoute(lat, lng, name) {
+    navActive = true; navDestLat = lat; navDestLng = lng; navDestName = name;
+    document.getElementById('navSearchCard').style.display = 'none';
+    document.getElementById('navQuickCard').style.display = 'none';
+    document.getElementById('navBanner').style.display = 'block';
+    document.getElementById('navActionRow').style.display = 'flex';
+    document.getElementById('navDestName').textContent = '📍 ' + name;
+    document.getElementById('navArrow').textContent = '⏳';
+    document.getElementById('navStepDist').textContent = '...';
+    document.getElementById('navStepText').textContent = 'Đang tính đường đi...';
+    window.scrollTo(0, 0);
+
+    const hasGps = lastState && lastState.loc;
+    const fLat = hasGps ? lastState.loc.lat : 9.1788;
+    const fLng = hasGps ? lastState.loc.lng : 105.1578;
+    if (!hasGps) sendCmd({ type: 'REFRESH_LOCATION' });
+
     try {
-      const saved = localStorage.getItem(LS_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.watchUrl) {
-          renderFound(parsed, false);
-          setStatus('Đã lưu', 'ok');
-          setMsg('Đang dùng link gần nhất (' + parsed.ip + ')', true);
-          return;
-        }
+      const u = 'https://router.project-osrm.org/route/v1/driving/' + fLng + ',' + fLat + ';' + lng + ',' + lat + '?overview=simplified&geometries=geojson&steps=true';
+      const res = await fetch(u);
+      const data = await res.json();
+      if (data && data.routes && data.routes.length) {
+        const rt = data.routes[0];
+        navTotalM = Math.round(rt.distance || 0);
+        navTotalSec = Math.round(rt.duration || 60);
+        navCoords = ((rt.geometry && rt.geometry.coordinates) || []).map(c => [c[1], c[0]]);
+        const rawSteps = (rt.legs && rt.legs[0] && rt.legs[0].steps) || [];
+        navSteps = rawSteps.slice(0, 14).map(s => {
+          const m = s.maneuver || {};
+          const [ar, tx] = viManeuver(m.type || '', m.modifier || '', s.name || '');
+          return { arrow: ar, text: tx, distM: Math.round(s.distance || 0), lat: (m.location ? m.location[1] : lat), lng: (m.location ? m.location[0] : lng) };
+        });
+        mapLat = (fLat + lat) / 2; mapLng = (fLng + lng) / 2;
+        const km = navTotalM / 1000;
+        mapZoom = km > 25 ? 10 : km > 10 ? 12 : km > 3 ? 13 : km > 1 ? 14 : 15;
+        renderNavUi(); renderMap(); return;
       }
     } catch (e) {}
 
-    setStatus('Chờ bắn', 'wait');
-    document.getElementById('mainTitle').textContent = 'Chưa thấy link mới';
-    document.getElementById('mainSub').textContent = 'Mở WatchBridge v5.2.1 trên Android ➔ bấm nút xanh "Bắn link ➔ /apple" rồi chạm Quét lại.';
-    setMsg('Android chưa bắn link lên (0 bản tin)', false);
+    navTotalM = Math.round(havKm(fLat, fLng, lat, lng) * 1000);
+    navTotalSec = Math.max(60, Math.round(navTotalM / 8.5));
+    navCoords = [[fLat, fLng], [lat, lng]];
+    navSteps = [{ arrow: '🧭', text: 'Đi thẳng tới ' + name, distM: navTotalM, lat: lat, lng: lng }];
+    mapLat = lat; mapLng = lng; mapZoom = 15;
+    renderNavUi(); renderMap();
   }
 
-  fetchLiveBeacon(true);
+  function renderNavUi() {
+    if (!navActive) return;
+    let cur = navSteps[0] || { arrow: '⬆️', text: 'Đi theo tuyến xanh', distM: navTotalM };
+    if (lastState && lastState.loc && navSteps.length > 1) {
+      const remKm = havKm(lastState.loc.lat, lastState.loc.lng, navDestLat, navDestLng);
+      document.getElementById('navEta').textContent = fmtM(remKm * 1000) + ' • ' + fmtMin(Math.max(60, remKm * 120));
+      if (remKm < 0.04) cur = { arrow: '🏁', text: 'Đã đến ' + navDestName, distM: 0 };
+      else {
+        for (let i = 0; i < navSteps.length; i++) {
+          const d = havKm(lastState.loc.lat, lastState.loc.lng, navSteps[i].lat, navSteps[i].lng) * 1000;
+          if (d > 35 || i === navSteps.length - 1) { cur = { arrow: navSteps[i].arrow, text: navSteps[i].text, distM: Math.round(d) }; break; }
+        }
+      }
+    } else {
+      document.getElementById('navEta').textContent = fmtM(navTotalM) + ' • ' + fmtMin(navTotalSec);
+    }
+    document.getElementById('navArrow').textContent = cur.arrow;
+    document.getElementById('navStepDist').textContent = cur.distM > 0 ? fmtM(cur.distM) : 'Tới nơi';
+    document.getElementById('navStepText').textContent = cur.text;
+
+    const sc = document.getElementById('navStepsCard');
+    if (navSteps.length > 1) {
+      sc.style.display = 'block';
+      document.getElementById('navStepsList').innerHTML = navSteps.slice(0, 8).map(st =>
+        '<div class="poi-item"><span style="font-size:10.5px;font-weight:700;">' + esc(st.arrow) + ' ' + esc(st.text) + '</span>' +
+        '<span class="sub" style="color:var(--green);font-weight:800;white-space:nowrap;">' + (st.distM > 0 ? fmtM(st.distM) : '') + '</span></div>'
+      ).join('');
+    } else sc.style.display = 'none';
+  }
+
+  async function searchNavPlace() {
+    const q = (document.getElementById('navSearchInput').value || '').trim();
+    const box = document.getElementById('navSearchResults');
+    if (!q) return;
+    box.innerHTML = '<div class="sub">⏳ Đang tìm...</div>';
+    try {
+      const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=vn&accept-language=vi&q=' + encodeURIComponent(q));
+      const arr = await res.json();
+      if (!arr || !arr.length) { box.innerHTML = '<div class="sub">Không thấy địa điểm này.</div>'; return; }
+      box.innerHTML = arr.map(it => {
+        const parts = String(it.display_name || '').split(',').map(s => s.trim());
+        const nm = parts[0] || q, sb = parts.slice(1, 3).join(', ');
+        return '<div class="poi-item" onclick="startRoute(' + it.lat + ',' + it.lon + ',\'' + esc(nm) + '\')">' +
+          '<div><div style="font-size:11px;font-weight:800;">🧭 ' + esc(nm) + '</div><div class="sub">' + esc(sb) + '</div></div></div>';
+      }).join('');
+    } catch (e) {
+      box.innerHTML = '<div class="sub">Lỗi mạng tìm địa điểm.</div>';
+    }
+  }
+
+  function onWatchMapTap(ev) {
+    const c = document.getElementById('watchMapCanvas');
+    const r = c.getBoundingClientRect();
+    const px = (ev.clientX - r.left) * (c.width / r.width), py = (ev.clientY - r.top) * (c.height / r.height);
+    const cur = latLngToTile(mapLat, mapLng, mapZoom);
+    const nxt = tileToLatLng(cur.x + (px - c.width / 2) / 256 * 0.75, cur.y + (py - c.height / 2) / 256 * 0.75, mapZoom);
+    if (!navActive) startRoute(nxt.lat, nxt.lng, 'Điểm chọn bản đồ');
+    else { mapLat = nxt.lat; mapLng = nxt.lng; renderMap(); }
+  }
+
+  function renderMap() {
+    const canvas = document.getElementById('watchMapCanvas');
+    if (!canvas) return;
+    if (navActive) renderNavUi();
+    const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+    const cf = latLngToTile(mapLat, mapLng, mapZoom);
+    const cx = Math.floor(cf.x), cy = Math.floor(cf.y), maxT = Math.pow(2, mapZoom) - 1;
+    ctx.fillStyle = '#0B121B'; ctx.fillRect(0, 0, W, H);
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const tx = cx + dx, ty = cy + dy;
+        if (tx < 0 || ty < 0 || tx > maxT || ty > maxT) continue;
+        const dxP = Math.round(W / 2 + (tx - cf.x) * 256), dyP = Math.round(H / 2 + (ty - cf.y) * 256);
+        const k = mapZoom + '/' + tx + '/' + ty;
+        let img = tileCache[k];
+        if (!img) {
+          img = new Image();
+          img.onload = () => { if (document.getElementById('view-map').classList.contains('active')) renderMap(); };
+          img.src = 'https://tile.openstreetmap.org/' + k + '.png';
+          tileCache[k] = img;
+        }
+        if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, dxP, dyP, 256, 256);
+      }
+    }
+    if (navActive && navCoords.length >= 2) {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+      navCoords.forEach((pt, idx) => {
+        const tf = latLngToTile(pt[0], pt[1], mapZoom);
+        const x = W / 2 + (tf.x - cf.x) * 256, y = H / 2 + (tf.y - cf.y) * 256;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 7.5; ctx.stroke();
+      ctx.strokeStyle = '#30D158'; ctx.lineWidth = 4.5; ctx.stroke();
+      const df = latLngToTile(navDestLat, navDestLng, mapZoom);
+      ctx.beginPath(); ctx.arc(W / 2 + (df.x - cf.x) * 256, H / 2 + (df.y - cf.y) * 256, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#FF6B00'; ctx.fill(); ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    if (lastState && lastState.loc) {
+      const gf = latLngToTile(lastState.loc.lat, lastState.loc.lng, mapZoom);
+      const gx = W / 2 + (gf.x - cf.x) * 256, gy = H / 2 + (gf.y - cf.y) * 256;
+      ctx.beginPath(); ctx.arc(gx, gy, 10, 0, Math.PI * 2); ctx.fillStyle = 'rgba(10,132,255,0.35)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(gx, gy, 5, 0, Math.PI * 2); ctx.fillStyle = '#0A84FF'; ctx.fill();
+      ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.8; ctx.stroke();
+    }
+  }
+
+  function renderQuickPois() {
+    const box = document.getElementById('cmPoiList');
+    const items = [];
+    if (lastState && lastState.park) items.push({ icon: '🚗', name: 'Về chỗ đỗ xe', lat: lastState.park.lat, lng: lastState.park.lng });
+    QUICK_POIS.forEach(p => items.push(p));
+    box.innerHTML = items.map(p => {
+      const d = (lastState && lastState.loc) ? fmtM(havKm(lastState.loc.lat, lastState.loc.lng, p.lat, p.lng) * 1000) : 'Chỉ đường';
+      return '<div class="poi-item" onclick="startRoute(' + p.lat + ',' + p.lng + ',\'' + esc(p.name) + '\')">' +
+        '<span style="font-size:11px;font-weight:700;">' + p.icon + ' ' + esc(p.name) + '</span>' +
+        '<span class="sub" style="color:var(--green);font-weight:800;">' + d + '</span></div>';
+    }).join('');
+  }
+
+  function tick() {
+    const d = new Date();
+    document.getElementById('clockTime').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const tc = document.getElementById('timerCard');
+    if (lastState && lastState.tm && lastState.tm.e > Date.now()) {
+      const rem = Math.max(0, Math.ceil((lastState.tm.e - Date.now()) / 1000));
+      document.getElementById('timerLbl').textContent = '⏱ ' + (lastState.tm.l || 'Hẹn giờ');
+      document.getElementById('timerVal').textContent = String(Math.floor(rem / 60)).padStart(2, '0') + ':' + String(rem % 60).padStart(2, '0');
+      tc.style.display = 'block';
+    } else tc.style.display = 'none';
+    if (lastState && lastState.sw) {
+      const sw = lastState.sw;
+      const ms = sw.r ? (sw.a + Math.max(0, Date.now() - sw.s)) : sw.a;
+      const t = Math.floor(ms / 100), s = Math.floor(t / 10) % 60, m = Math.floor(t / 600);
+      document.getElementById('swVal').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + (t % 10);
+    }
+  }
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  try {
+    const cached = localStorage.getItem(LS_STATE);
+    if (cached) { lastState = JSON.parse(cached); applyState(lastState); }
+  } catch (e) {}
+
+  applyTheme();
+  tick();
+  setInterval(tick, 500);
+  fetchState(true);
+  setInterval(() => { if (!document.hidden) fetchState(false); }, 2500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchState(true); });
 </script>
 </body>
 </html>
