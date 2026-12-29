@@ -6,19 +6,19 @@
   <meta name="theme-color" content="#070d17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Việt Nam Satellite Pro 2026 v4.0 Flagship — Bản đồ vệ tinh 2D/3D địa hình DEM toàn quốc 34 Tỉnh/Thành mới (3.320 xã/phường), AQI & Gió động, Lập lịch trình Xuyên Việt, Nhật ký ảnh, Kính lúp X-Ray, VN-2000 & Cinema TV." />
-  <meta property="og:title" content="Việt Nam Satellite Pro 2026 v4.0 Flagship — Bản Đồ Vệ Tinh 34 Tỉnh/Thành 2D/3D DEM" />
-  <meta property="og:description" content="Trọn bộ v4.0 Flagship: Địa hình núi 3D DEM & Biểu đồ độ cao, AQI/PM2.5 & Lớp Gió động, Trợ lý Lập Lịch Trình, Nhật ký Ảnh & Travel Replay, Kính lúp X-Ray & VN-2000, Cinema TV Mode." />
+  <meta name="description" content="Việt Nam Satellite Pro 2026 v5.0 National Atlas — Bản đồ vệ tinh & Atlat địa lý số toàn quốc 34/34 Tỉnh/Thành mới (3.320 xã/phường tự động theo zoom), Bản đồ chuyên đề, Đối chiếu 63↔34 tỉnh, Sông/Núi/Đèo/Di sản UNESCO & Xuất ảnh Bản đồ HD." />
+  <meta property="og:title" content="Việt Nam Satellite Pro 2026 v5.0 National Atlas — Bản Đồ Vệ Tinh 34 Tỉnh/Thành 2D/3D" />
+  <meta property="og:description" content="Atlat Việt Nam 2026 v5.0: Ranh giới 34/34 tỉnh chuẩn xác, Bản đồ màu chuyên đề, Tự tải xã/phường Z12+, Đối chiếu 63↔34 tỉnh, Sông/Núi/Đèo/Di sản, 7 nền bản đồ chuyên dụng & Xuất ảnh Bản đồ HD." />
   <meta property="og:type" content="website" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-  <title>Việt Nam Satellite Pro 2026 v4.0 Flagship — Bản Đồ Vệ Tinh 3D DEM, Khí Tượng, Du Lịch &amp; VN-2000</title>
+  <title>Việt Nam Satellite Pro 2026 v5.0 National Atlas — Bản Đồ Vệ Tinh &amp; Atlat 34 Tỉnh/Thành</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=400" />
+  <link rel="stylesheet" href="css/style.css?v=500" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -68,7 +68,7 @@
       <div class="omni-bar">
         <button id="btnOverview" class="brand-btn" type="button" title="Toàn cảnh Việt Nam 34 Tỉnh/Thành">
           <div class="brand-col">
-            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v4.0</span></span>
+            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v5.0</span></span>
             <span id="weatherLine" class="brand-sub">34 Tỉnh/Thành…</span>
           </div>
         </button>
@@ -105,6 +105,7 @@
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
       <div class="hub-grid">
+        <button id="btnAtlasOpen" class="hub-tile" type="button"><span>🗺️</span><strong>Atlat Việt Nam</strong></button>
         <button id="btnPlannerOpen" class="hub-tile" type="button"><span>🧠</span><strong>Lập Lịch Trình</strong></button>
         <button id="btnJournalOpen" class="hub-tile" type="button"><span>📔</span><strong>Nhật Ký &amp; Replay</strong></button>
         <button id="btnClimateOpen" class="hub-tile" type="button"><span>🌤️</span><strong>AQI &amp; Gió Live</strong></button>
@@ -278,6 +279,51 @@
       </div>
       <p class="hint-txt">Chạm bất kỳ tỉnh nào bên dưới để đóng dấu / bỏ dấu đã đi qua:</p>
       <div id="passportGrid" class="pass-grid"></div>
+    </section>
+
+    <!-- Floating Atlas Color Legend (v5.0 Pack 1) -->
+    <aside id="atlasLegend" class="atlas-legend hidden" aria-label="Chú giải màu Atlat Việt Nam"></aside>
+
+    <!-- Panel 14: Atlat Quốc Gia Việt Nam 2026 (v5.0 — 6 Gói Lõi Bản Đồ) -->
+    <section id="atlasPanel" class="floating-panel hidden" aria-label="Atlat bản đồ Việt Nam 2026">
+      <div class="panel-head">
+        <h2>🗺️ Atlat Bản Đồ Việt Nam 2026 (v5.0)</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div class="panel-sub-head">🎨 Bản Đồ Màu Chuyên Đề 34/34 Tỉnh</div>
+      <div id="atlasThemeRow" class="btn-row"></div>
+
+      <div class="panel-sub-head">🔄 Đối Chiếu 63 ↔ 34 &amp; Nhãn Thông Minh Theo Zoom</div>
+      <div class="btn-row">
+        <button id="btnAtlasCompare63" type="button" class="mini-btn warn">🔄 63 Tỉnh cũ ↔ 34 mới: TẮT</button>
+        <button id="btnAutoCommuneZ12" type="button" class="mini-btn ok">🏛️ Tự tải Xã Z12+: BẬT</button>
+        <button id="btnAtlasIslands" type="button" class="mini-btn accent">🏝️ 14 Đảo &amp; 4 Cực: BẬT</button>
+      </div>
+
+      <div class="panel-sub-head">🌊 Lớp Địa Lý Tự Nhiên, Giao Thông &amp; Di Sản VN</div>
+      <div class="btn-row">
+        <button id="btnLayerRivers" type="button" class="mini-btn">🌊 7 Sông lớn</button>
+        <button id="btnLayerPeaks" type="button" class="mini-btn">⛰️ 15 Núi &amp; Đèo</button>
+        <button id="btnLayerRoads" type="button" class="mini-btn">🛤️ QL1A · HCM · Đường sắt</button>
+        <button id="btnLayerHeritage" type="button" class="mini-btn">⛩️ 18 Di sản &amp; VQG</button>
+      </div>
+
+      <div class="panel-sub-head">🎚️ Tinh Chỉnh Viền Ranh Giới &amp; Độ Mờ Nền</div>
+      <div class="atlas-slider-row">
+        <label for="rngBorderWeight">Độ đậm ranh giới: <strong id="valBorderWeight">2.0 px</strong></label>
+        <input id="rngBorderWeight" type="range" min="1" max="5" step="0.5" value="2" />
+      </div>
+      <div class="atlas-slider-row">
+        <label for="rngTileOpacity">Độ rõ ảnh vệ tinh: <strong id="valTileOpacity">100%</strong></label>
+        <input id="rngTileOpacity" type="range" min="25" max="100" step="5" value="100" />
+      </div>
+
+      <div class="panel-sub-head">🖼️ Xuất Ảnh Bản Đồ Việt Nam HD (Chú Giải + La Bàn + QR)</div>
+      <input id="snapTitleInput" class="inp" type="text" value="BẢN ĐỒ VIỆT NAM 34 TỈNH/THÀNH MỚI 2026" placeholder="Nhập tiêu đề in trên bản đồ…" />
+      <div class="btn-row">
+        <button id="btnExportAtlasDark" type="button" class="mini-btn accent">🌃 Xuất Bản Đồ HD (Đêm)</button>
+        <button id="btnExportAtlasLight" type="button" class="mini-btn ok">📄 Xuất Bản Đồ HD (Sáng)</button>
+      </div>
     </section>
 
     <!-- Panel 11: Trợ Lý Lập Kế Hoạch Xuyên Việt Thông Minh (v4.0 Pack 3) -->
@@ -532,6 +578,7 @@
       <div class="btn-row">
         <button id="btnToggle34Layer" type="button" class="mini-btn accent">🗺 Ranh giới 34 Tỉnh: BẬT</button>
         <button id="btnToggleRadar" type="button" class="mini-btn">🌦 Radar mưa: TẮT</button>
+        <button id="btnLayerOpenAtlas" type="button" class="mini-btn warn">🎨 Atlat &amp; Chuyên đề ↗</button>
       </div>
       <div class="panel-sub-head">⛰️ Địa Hình 3D DEM &amp; Lớp Nâng Cao v4.0</div>
       <div class="btn-row">
@@ -652,9 +699,9 @@
     <!-- Liquid Glass Welcome Onboarding Modal (Pack 3) -->
     <div id="welcomeOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="modal-box glass-welcome">
-        <div class="welcome-badge">🇻🇳 VIỆT NAM SATELLITE PRO 2026 · v4.0 FLAGSHIP</div>
-        <h2 class="welcome-title">Bản Đồ Vệ Tinh 3D DEM · 34 Tỉnh/Thành Mới</h2>
-        <p class="hint-txt">Khám phá trọn vẹn Việt Nam sau sáp nhập: <strong>Địa hình Núi 3D DEM</strong>, <strong>3.320 Xã/Phường</strong>, <strong>AQI &amp; Gió Động Live</strong>, <strong>Lập Lịch Trình Thông Minh</strong>, <strong>Nhật Ký Ảnh</strong>, <strong>Kính Lúp X-Ray &amp; VN-2000</strong> và <strong>44/44 MP3 Thuyết Minh 3 Miền</strong>.</p>
+        <div class="welcome-badge">🇻🇳 VIỆT NAM SATELLITE PRO 2026 · v5.0 NATIONAL ATLAS</div>
+        <h2 class="welcome-title">Bản Đồ Vệ Tinh &amp; Atlat Quốc Gia 34/34 Tỉnh</h2>
+        <p class="hint-txt">Trọn bộ Atlat Việt Nam sau sáp nhập: <strong>Ranh giới 34/34 tỉnh chuẩn xác</strong>, <strong>Tự tải 3.320 Xã/Phường khi zoom gần</strong>, <strong>Bản đồ màu chuyên đề &amp; Đối chiếu 63↔34</strong>, <strong>Sông/Núi/Đèo/Di sản UNESCO</strong>, <strong>Địa hình 3D DEM</strong> &amp; <strong>Xuất ảnh Bản đồ HD</strong>.</p>
         <div class="btn-row" style="justify-content:center;width:100%">
           <button id="btnWelGps" type="button" class="mini-btn ok">📍 Định vị Tỉnh tôi</button>
           <button id="btnWelVoice" type="button" class="mini-btn warn">🎧 Nghe 3 Miền</button>
@@ -694,6 +741,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=400"></script>
+  <script type="module" src="js/app.js?v=500"></script>
 </body>
 </html>

@@ -551,6 +551,46 @@ button, input, select, textarea { font-family: inherit; }
   color: #bae6fd; font-family: ui-monospace, monospace; font-weight: 800; font-size: 11px;
 }
 
+/* v5.0 National Atlas: Legend, Sliders, Smart Zoom Labels, 63<->34 Pins, Geo Layers */
+.atlas-legend {
+  position: absolute; left: var(--safe-left); bottom: calc(var(--dock-h, 104px) + 10px);
+  z-index: 22; max-width: min(76vw, 290px); padding: 8px 10px; border-radius: 13px;
+  background: var(--bg-glass-strong); border: 1px solid var(--border-glass);
+  backdrop-filter: blur(12px); box-shadow: var(--shadow); font-size: 11px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.atlas-legend-title { font-weight: 800; color: #fde047; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.atlas-legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-main); line-height: 1.3; }
+.atlas-swatch { width: 13px; height: 11px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.4); }
+.atlas-slider-row {
+  display: flex; flex-direction: column; gap: 4px; padding: 7px 9px; border-radius: 11px;
+  background: rgba(15, 23, 42, 0.58); border: 1px solid var(--border-glass); font-size: 11.5px;
+}
+.atlas-slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.vn-smart-lbl {
+  font-size: 10.5px; font-weight: 800; color: #f8fafc; white-space: nowrap;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 2px #000; pointer-events: none;
+}
+.vn-smart-lbl.city { color: #fde047; font-size: 11.5px; }
+.vn-smart-lbl.sea { color: rgba(186, 230, 253, 0.72); font-style: italic; font-size: 13px; letter-spacing: 0.18em; }
+.vn-smart-lbl.extreme { color: #fca5a5; font-size: 10px; background: rgba(127, 29, 29, 0.78); padding: 1px 5px; border-radius: 999px; border: 1px solid #fde047; }
+.vn-island-pin {
+  padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #e0f2fe;
+  background: rgba(3, 105, 161, 0.9); border: 1px solid #7dd3fc; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+}
+.vn-old63-pin {
+  padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #fef08a;
+  background: rgba(146, 64, 14, 0.92); border: 1px dashed #fde047; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.vn-peak-pin {
+  padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #f8fafc;
+  background: rgba(109, 40, 217, 0.9); border: 1px solid #ddd6fe; white-space: nowrap;
+}
+.vn-heritage-pin {
+  padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #ecfdf5;
+  background: rgba(4, 120, 87, 0.92); border: 1px solid #6ee7b7; white-space: nowrap;
+}
+
 /* Light Mode Contrast Overrides */
 .app-shell.theme-light .brand-btn { background: linear-gradient(135deg, rgba(220, 38, 38, 0.14), rgba(245, 158, 11, 0.16)); border-color: rgba(217, 119, 6, 0.4); }
 .app-shell.theme-light .ver-tag { background: rgba(217, 119, 6, 0.16); color: #b45309; }
@@ -583,7 +623,9 @@ button, input, select, textarea { font-family: inherit; }
 .app-shell.theme-light .elev-box,
 .app-shell.theme-light .day-row,
 .app-shell.theme-light .jn-card,
-.app-shell.theme-light .shortcut-row { background: rgba(241, 245, 249, 0.96); color: #0f172a; border-color: rgba(15, 23, 42, 0.16); }
+.app-shell.theme-light .shortcut-row,
+.app-shell.theme-light .atlas-slider-row { background: rgba(241, 245, 249, 0.96); color: #0f172a; border-color: rgba(15, 23, 42, 0.16); }
+.app-shell.theme-light .atlas-legend-title { color: #b45309; }
 .app-shell.theme-light .kbd-key { background: rgba(2, 132, 199, 0.14); color: #0369a1; border-color: #0284c7; }
 .app-shell.theme-light .loupe-chip:not(.active):not(.danger) { background: rgba(241, 245, 249, 0.96); color: #0f172a; border-color: rgba(15, 23, 42, 0.16); }
 .app-shell.theme-light .loupe-chip.danger { background: rgba(220, 38, 38, 0.15); color: #b91c1c; }

@@ -6,15 +6,15 @@ import {
   getVnProvinceByQuery,
   normalizeVi,
   searchVnProvinces
-} from "./vn-provinces.js?v=400";
+} from "./vn-provinces.js?v=500";
 import {
   VN_SOVEREIGNTY_ISLANDS,
   getProvinceMeta,
   loadProvinceCommunes,
   searchByLicensePlate,
   searchSubUnitsInLoaded
-} from "./vn-province-meta.js?v=400";
-import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=400";
+} from "./vn-province-meta.js?v=500";
+import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=500";
 import {
   BASEMAPS,
   POI_CATS,
@@ -26,7 +26,7 @@ import {
   formatDurationVi,
   parseVoiceVi,
   searchVietnamOnline
-} from "./vn-services.js?v=400";
+} from "./vn-services.js?v=500";
 import {
   VN_FOOD_34,
   VN_FOOD_CATS,
@@ -43,7 +43,7 @@ import {
   saveCustomTourStops,
   saveVnPassport,
   toggleProvinceStamp
-} from "./vn-food-passport.js?v=400";
+} from "./vn-food-passport.js?v=500";
 import {
   CRM_TAGS,
   LOCKED_REGION_VOICES,
@@ -70,7 +70,7 @@ import {
   speakRegionalGuide,
   stopRegionalSpeech,
   unlockRegionalAudio
-} from "./vn-pro-tools.js?v=400";
+} from "./vn-pro-tools.js?v=500";
 import {
   VN_AIRPORTS,
   VN_EXPRESSWAYS,
@@ -83,7 +83,7 @@ import {
   getOfflinePackStatus,
   renderTravelPostcardPng,
   searchCommunesNationwide
-} from "./vn-ultra-v3.js?v=400";
+} from "./vn-ultra-v3.js?v=500";
 import {
   PC_SHORTCUTS,
   TERRARIUM_DEM_TILES,
@@ -104,8 +104,21 @@ import {
   saveJournalEntry,
   vn2000ToWgs84,
   wgs84ToVn2000
-} from "./vn-flagship-v4.js?v=400";
-import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=400";
+} from "./vn-flagship-v4.js?v=500";
+import {
+  ATLAS_THEMES,
+  VN_FOUR_EXTREMES,
+  VN_HERITAGE_PARKS,
+  VN_ISLANDS_SPECIAL,
+  VN_MAJOR_RIVERS,
+  VN_MERGED_OLD_PROVINCES,
+  VN_NATIONAL_ROADS,
+  VN_PEAKS_PASSES,
+  getAtlasLegendItems,
+  getAtlasStyleForProvince,
+  renderVietnamAtlasSnapshotPng
+} from "./vn-atlas-v5.js?v=500";
+import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=500";
 
 const THEME_KEY = "vn_sat_theme_v1";
 const $ = (id) => document.getElementById(id);
@@ -208,6 +221,18 @@ const el = {
   btnLayerWind: $("btnLayerWind"),
   btnLayerLoupe: $("btnLayerLoupe"),
   btnFlDemScale: $("btnFlDemScale"),
+  // v5.0 National Atlas
+  atlasPanel: $("atlasPanel"),
+  atlasLegend: $("atlasLegend"),
+  atlasThemeRow: $("atlasThemeRow"),
+  btnAtlasCompare63: $("btnAtlasCompare63"),
+  btnAutoCommuneZ12: $("btnAutoCommuneZ12"),
+  btnAtlasIslands: $("btnAtlasIslands"),
+  rngBorderWeight: $("rngBorderWeight"),
+  valBorderWeight: $("valBorderWeight"),
+  rngTileOpacity: $("rngTileOpacity"),
+  valTileOpacity: $("valTileOpacity"),
+  snapTitleInput: $("snapTitleInput"),
   marineSpotsRow: $("marineSpotsRow"),
   marineResult: $("marineResult"),
   crmNameInput: $("crmNameInput"),
@@ -342,10 +367,20 @@ const state = {
   cinemaTimer: null,
   lastTripPlan: null,
   pendingJnPhoto: "",
-  replayTimer: null
+  replayTimer: null,
+  // v5.0 National Atlas state
+  atlasTheme: "default",
+  borderWeight: 2,
+  tileOpacity: 1,
+  compare63On: false,
+  autoCommuneZ12: true,
+  showIslands: true,
+  autoCommuneBusy: false,
+  geoLayers: { rivers: false, peaks: false, roads: false, heritage: false }
 };
 
 let map, tileLayer, waybackLayer, radarLayer, boundsLayer, subUnitLayer, sovLayer, landmarkLayer, foodLayer, crmLayer, poiLayer, navLayer, gisLayer, gpsLayer, infraExpressLayer, infraAirportsLayer, infraSeaportsLayer, infraHsrLayer, planLayer;
+let smartLabelLayer, islandsLayer, riversLayer, peaksLayer, roadsLayer, heritageLayer, compare63Layer;
 let map3d = null;
 let loupeMap = null;
 let loupeTileLayer = null;
@@ -377,7 +412,7 @@ function flyTo(lat, lng, zoom = 11, pitchOverride = null) {
   }
 }
 
-const ALL_PANELS = ["hubPanel", "comparePanel", "plannerPanel", "journalPanel", "climatePanel", "provincesPanel", "legacyPanel", "toursPanel", "foodPanel", "passportPanel", "proStudioPanel", "searchPanel", "poiPanel", "navPanel", "layersPanel"];
+const ALL_PANELS = ["hubPanel", "atlasPanel", "comparePanel", "plannerPanel", "journalPanel", "climatePanel", "provincesPanel", "legacyPanel", "toursPanel", "foodPanel", "passportPanel", "proStudioPanel", "searchPanel", "poiPanel", "navPanel", "layersPanel"];
 function closePanels() {
   ALL_PANELS.forEach((k) => el[k]?.classList.add("hidden"));
   document.querySelectorAll(".tool-chip.active").forEach((b) => {
@@ -440,16 +475,26 @@ function initMap2D() {
   infraAirportsLayer = L.layerGroup();
   infraSeaportsLayer = L.layerGroup();
   infraHsrLayer = L.layerGroup();
+  smartLabelLayer = L.layerGroup().addTo(map);
+  islandsLayer = L.layerGroup();
+  riversLayer = L.layerGroup();
+  peaksLayer = L.layerGroup();
+  roadsLayer = L.layerGroup();
+  heritageLayer = L.layerGroup();
+  compare63Layer = L.layerGroup();
   buildInfraLayers();
+  buildAtlasGeoLayers();
 
   applyBasemap("hybrid");
   drawProvinces34();
   drawSovereigntyIslands();
   drawLandmarks();
   drawCrmPinsOnMap();
+  updateSmartZoomLayers();
 
   map.on("moveend zoomend", () => {
     updateTelemetry();
+    updateSmartZoomLayers();
     if (state.loupeOn) syncLoupeMap();
   });
   map.on("move", () => { if (state.loupeOn) syncLoupeMap(); });
@@ -468,30 +513,33 @@ function applyBasemap(id) {
   const bm = BASEMAPS.find((b) => b.id === id) || BASEMAPS[0];
   state.basemapId = bm.id;
   if (tileLayer) map.removeLayer(tileLayer);
-  tileLayer = L.tileLayer(bm.url, { maxZoom: bm.maxZoom, attribution: bm.attr }).addTo(map);
+  tileLayer = L.tileLayer(bm.url, { maxZoom: bm.maxZoom, attribution: bm.attr, opacity: state.tileOpacity }).addTo(map);
+  tileLayer.bringToBack?.();
   renderBasemapButtons();
 }
 
 function drawProvinces34() {
   boundsLayer.clearLayers();
-  const passport = state.passportPaintOn ? loadVnPassport() : null;
+  const activeTheme = state.passportPaintOn ? "passport" : state.atlasTheme;
+  const passport = activeTheme === "passport" ? loadVnPassport() : null;
   VN_PROVINCES_34.forEach((p) => {
-    const stamped = passport && Boolean(passport.stamps[p.id]);
-    const color = state.passportPaintOn ? (stamped ? "#34d399" : "#64748b") : p.color;
-    const fillOpacity = state.passportPaintOn ? (stamped ? 0.42 : 0.06) : (p.isCity ? 0.2 : 0.11);
+    const st = getAtlasStyleForProvince(p, activeTheme, passport?.stamps);
+    const stamped = Boolean(passport && passport.stamps[p.id]);
+    const w = Math.max(1, state.borderWeight + (p.isCity ? 0.6 : 0));
     (p.rings || []).forEach((ring) => {
       const poly = L.polygon(ring, {
-        color,
-        weight: stamped ? 2.8 : (p.isCity ? 2.5 : 1.7),
-        opacity: 0.92,
-        fillColor: color,
-        fillOpacity
+        color: st.stroke,
+        weight: w,
+        opacity: 0.94,
+        fillColor: st.fill,
+        fillOpacity: st.fillOpacity
       }).addTo(boundsLayer);
 
       const meta = getProvinceMeta(p.id);
       const plateTxt = meta ? ` · Biển số: ${meta.plates.join(", ")}` : "";
       const mergeTxt = p.unchanged ? "Giữ nguyên" : `Ghép: ${p.oldProvinces.join(" + ")}`;
-      poly.bindTooltip(`<strong>${p.icon} ${esc(p.name)}</strong>${stamped ? " ✅" : ""}<br/><span>${esc(mergeTxt + plateTxt)}</span>`, { sticky: true, className: "vn-prov-tip" });
+      const extraTag = activeTheme !== "default" ? ` · ${st.tag}` : "";
+      poly.bindTooltip(`<strong>${p.icon} ${esc(p.name)}</strong>${stamped ? " ✅" : ""}<br/><span>${esc(mergeTxt + plateTxt + extraTag)}</span>`, { sticky: true, className: "vn-prov-tip" });
       poly.on("click", (ev) => {
         if (state.gisMode) return;
         L.DomEvent.stopPropagation(ev);
@@ -661,14 +709,14 @@ function clearSubUnitsLayer() {
   el.subUnitBar.classList.add("hidden");
 }
 
-async function activateProvinceSubUnits(prov) {
+async function activateProvinceSubUnits(prov, { silent = false } = {}) {
   if (!prov) return;
-  if (state.is3D) toggle3D(false);
-  showToast(`⏳ Đang tải ranh giới Xã/Phường của ${prov.name}…`, 2500);
+  if (state.is3D) { if (silent) return; toggle3D(false); }
+  if (!silent) showToast(`⏳ Đang tải ranh giới Xã/Phường của ${prov.name}…`, 2500);
   subUnitLayer.clearLayers(); // Giải phóng RAM tỉnh trước đó ngay lập tức
   const data = await loadProvinceCommunes(prov);
   if (!data?.units?.length) {
-    showToast(`Chưa tải được ranh giới Xã/Phường ${prov.shortName} (thử lại sau giây lát)`);
+    if (!silent) showToast(`Chưa tải được ranh giới Xã/Phường ${prov.shortName} (thử lại sau giây lát)`);
     return;
   }
   state.loadedSubData = { ...data, prov };
@@ -705,8 +753,10 @@ async function activateProvinceSubUnits(prov) {
   el.subUnitSearch.value = "";
   renderSubUnitChips();
   el.subUnitBar.classList.remove("hidden");
-  flyTo(prov.lat, prov.lng, prov.isCity ? 11 : 10);
-  showToast(`✅ Đã tải ${data.count} Xã/Phường của ${prov.name}!`);
+  if (!silent) {
+    flyTo(prov.lat, prov.lng, prov.isCity ? 11 : 10);
+    showToast(`✅ Đã tải ${data.count} Xã/Phường của ${prov.name}!`);
+  }
 }
 
 function renderSubUnitChips() {
@@ -2309,6 +2359,206 @@ function openShortcutsModal() {
   `);
 }
 
+/* ============================================================================
+   GÓI v5.0 NATIONAL ATLAS — CHUYÊN ĐỀ 34 TỈNH · NHÃN THÔNG MINH THEO ZOOM ·
+   14 ĐẢO & 4 CỰC · SÔNG / NÚI ĐÈO / QUỐC LỘ / DI SẢN · ĐỐI CHIẾU 63↔34 · SNAPSHOT HD
+   ============================================================================ */
+function renderAtlasThemeButtons() {
+  el.atlasThemeRow.innerHTML = "";
+  ATLAS_THEMES.forEach((th) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `mini-btn${state.atlasTheme === th.id ? " accent" : ""}`;
+    b.textContent = `${th.icon} ${th.label}`;
+    b.addEventListener("click", () => {
+      state.atlasTheme = th.id;
+      state.passportPaintOn = th.id === "passport";
+      drawProvinces34();
+      renderAtlasThemeButtons();
+      renderAtlasLegend();
+      showToast(`🗺️ Đã chuyển Atlat: ${th.label}`);
+    });
+    el.atlasThemeRow.appendChild(b);
+  });
+}
+
+function renderAtlasLegend() {
+  const activeTheme = state.passportPaintOn ? "passport" : state.atlasTheme;
+  if (activeTheme === "default" && !state.compare63On) {
+    el.atlasLegend.classList.add("hidden");
+    return;
+  }
+  const leg = getAtlasLegendItems(activeTheme);
+  el.atlasLegend.innerHTML = `
+    <div class="atlas-legend-title">
+      <span>${esc(leg.title)}</span>
+      <button type="button" class="ghost-icon" id="btnCloseLegend" style="width:22px;height:22px;font-size:11px">✕</button>
+    </div>
+    ${leg.items.map((it) => `<div class="atlas-legend-item"><span class="atlas-swatch" style="background:${it.color}"></span><span>${esc(it.label)}</span></div>`).join("")}
+    ${state.compare63On ? `<div class="atlas-legend-item"><span class="atlas-swatch" style="background:#fde047;border-style:dashed"></span><span>Mũi tên vàng: 29 tỉnh cũ hợp nhất về tỉnh mới</span></div>` : ""}
+  `;
+  el.atlasLegend.classList.remove("hidden");
+  $("btnCloseLegend")?.addEventListener("click", () => el.atlasLegend.classList.add("hidden"));
+}
+
+function buildAtlasGeoLayers() {
+  // 14 Đảo & Đặc khu biển đảo
+  islandsLayer.clearLayers();
+  VN_ISLANDS_SPECIAL.forEach((is) => {
+    const icon = L.divIcon({ className: "", html: `<div class="vn-island-pin">${is.icon} ${esc(is.name.replace("Đặc khu ", ""))}</div>`, iconSize: [110, 22], iconAnchor: [55, 11] });
+    L.marker([is.lat, is.lng], { icon })
+      .on("click", () => openDetailCard({ id: is.id, icon: is.icon, name: is.name, tag: `BIỂN ĐẢO · ${is.prov.toUpperCase()}`, lat: is.lat, lng: is.lng, zoom: 12, desc: is.desc }))
+      .addTo(islandsLayer);
+  });
+
+  // 7 Sông lớn
+  riversLayer.clearLayers();
+  VN_MAJOR_RIVERS.forEach((rv) => {
+    L.polyline(rv.coords, { color: rv.color, weight: 3.6, opacity: 0.92 })
+      .bindTooltip(`🌊 ${esc(rv.name)}`, { sticky: true, className: "vn-prov-tip" })
+      .addTo(riversLayer);
+  });
+
+  // 15 Đỉnh núi & Tứ đại đỉnh đèo
+  peaksLayer.clearLayers();
+  VN_PEAKS_PASSES.forEach((pk) => {
+    const shortLbl = pk.name.split("(")[0].replace("Đỉnh ", "").replace("Đèo ", "").trim();
+    const icon = L.divIcon({ className: "", html: `<div class="vn-peak-pin">${pk.icon} ${esc(shortLbl)}</div>`, iconSize: [108, 22], iconAnchor: [54, 11] });
+    L.marker([pk.lat, pk.lng], { icon })
+      .bindTooltip(`${pk.icon} ${esc(pk.name)} (${esc(pk.prov)})`, { direction: "top", className: "vn-prov-tip" })
+      .on("click", () => openDetailCard({ id: pk.id, icon: pk.icon, name: pk.name, tag: pk.type === "peak" ? "ĐỈNH NÚI VIỆT NAM" : "ĐÈO HUYỀN THOẠI", lat: pk.lat, lng: pk.lng, zoom: 12, desc: `Thuộc địa bàn ${pk.prov}. Bật 3D DEM để chiêm ngưỡng địa hình núi nổi thật!` }))
+      .addTo(peaksLayer);
+  });
+
+  // Quốc lộ 1A · Đường Hồ Chí Minh · Đường sắt Thống Nhất
+  roadsLayer.clearLayers();
+  VN_NATIONAL_ROADS.forEach((rd) => {
+    L.polyline(rd.coords, { color: rd.color, weight: 3.6, opacity: 0.9, dashArray: rd.dash })
+      .bindTooltip(`🛤️ ${esc(rd.name)}`, { sticky: true, className: "vn-prov-tip" })
+      .addTo(roadsLayer);
+  });
+
+  // 18 Di sản UNESCO & Vườn Quốc Gia
+  heritageLayer.clearLayers();
+  VN_HERITAGE_PARKS.forEach((hr) => {
+    const shortLbl = hr.name.split("(")[0].replace("Vườn Quốc Gia ", "VQG ").trim().slice(0, 22);
+    const icon = L.divIcon({ className: "", html: `<div class="vn-heritage-pin">${hr.icon} ${esc(shortLbl)}</div>`, iconSize: [120, 22], iconAnchor: [60, 11] });
+    L.marker([hr.lat, hr.lng], { icon })
+      .on("click", () => openDetailCard({ id: hr.id, icon: hr.icon, name: hr.name, tag: hr.kind === "unesco" ? "DI SẢN UNESCO" : "VƯỜN QUỐC GIA VN", lat: hr.lat, lng: hr.lng, zoom: 12, desc: `Nằm tại ${hr.prov} — một trong những di sản thiên nhiên & văn hóa tiêu biểu của Việt Nam.` }))
+      .addTo(heritageLayer);
+  });
+
+  // Lớp Đối chiếu 63 Tỉnh cũ ↔ 34 Tỉnh mới (29 mũi tên hợp nhất)
+  compare63Layer.clearLayers();
+  VN_MERGED_OLD_PROVINCES.forEach((oldP) => {
+    const target = VN_PROVINCES_34.find((p) => p.id === oldP.newId);
+    if (!target) return;
+    L.polyline([[oldP.lat, oldP.lng], [target.lat, target.lng]], { color: "#fde047", weight: 2.5, dashArray: "5 5", opacity: 0.92 })
+      .bindTooltip(`🔄 ${esc(oldP.oldName)} (cũ) → ${esc(target.name)} (mới 2026)`, { sticky: true, className: "vn-prov-tip" })
+      .addTo(compare63Layer);
+    const icon = L.divIcon({ className: "", html: `<div class="vn-old63-pin">🔄 ${esc(oldP.oldName)} → ${esc(target.shortName)}</div>`, iconSize: [134, 22], iconAnchor: [67, 11] });
+    L.marker([oldP.lat, oldP.lng], { icon })
+      .on("click", () => openDetailCard({
+        id: `old63_${oldP.oldName}`,
+        provinceId: target.id,
+        icon: "🔄",
+        name: `${oldP.oldName} (cũ) → ${target.name}`,
+        tag: "ĐỐI CHIẾU 63 TỈNH CŨ ↔ 34 TỈNH MỚI",
+        lat: oldP.lat,
+        lng: oldP.lng,
+        zoom: 10,
+        desc: `Theo NQ 202/2025/QH15, tỉnh ${oldP.oldName} cũ đã hợp nhất vào ${target.name}. Trung tâm hành chính mới đặt tại ${target.adminCenter}.`,
+        mergeHtml: `<strong>Hợp nhất từ:</strong> ${esc(target.oldProvinces.join(" + "))}`
+      }))
+      .addTo(compare63Layer);
+  });
+}
+
+function updateSmartZoomLayers() {
+  if (!map || state.is3D) return;
+  const z = map.getZoom();
+  smartLabelLayer.clearLayers();
+
+  // Nhãn Biển Đông & 4 Cực Tổ Quốc ở zoom toàn quốc Z5-Z8
+  if (z <= 8) {
+    L.marker([14.4, 111.4], { interactive: false, icon: L.divIcon({ className: "", html: `<div class="vn-smart-lbl sea">BIỂN ĐÔNG</div>`, iconSize: [130, 20], iconAnchor: [65, 10] }) }).addTo(smartLabelLayer);
+    if (state.showIslands) {
+      VN_FOUR_EXTREMES.forEach((ex) => {
+        L.marker([ex.lat, ex.lng], { interactive: false, icon: L.divIcon({ className: "", html: `<div class="vn-smart-lbl extreme">${esc(ex.label)}</div>`, iconSize: [130, 18], iconAnchor: [65, 9] }) }).addTo(smartLabelLayer);
+      });
+    }
+  }
+
+  // Nhãn 6 TP trực thuộc TW ở Z5-Z7; nhãn đủ 34 tỉnh ở Z7-Z9 (chống rối chữ)
+  if (z >= 5 && z <= 9) {
+    VN_PROVINCES_34.forEach((p) => {
+      if (z < 7 && !p.isCity) return;
+      const lbl = p.id === "ha-noi" ? "★ HÀ NỘI" : p.shortName;
+      L.marker([p.lat, p.lng], {
+        interactive: false,
+        icon: L.divIcon({ className: "", html: `<div class="vn-smart-lbl${p.isCity ? " city" : ""}">${esc(lbl)}</div>`, iconSize: [96, 16], iconAnchor: [48, 8] })
+      }).addTo(smartLabelLayer);
+    });
+  }
+
+  // 14 Đảo & Đặc khu biển đảo tự hiện khi Z >= 8 (nếu bật)
+  if (state.showIslands && z >= 8) {
+    if (!map.hasLayer(islandsLayer)) islandsLayer.addTo(map);
+  } else if (map.hasLayer(islandsLayer)) {
+    map.removeLayer(islandsLayer);
+  }
+
+  // Auto Lazy-Load Xã/Phường mới khi zoom gần Z >= 12
+  if (state.autoCommuneZ12 && z >= 12 && !state.autoCommuneBusy) {
+    const c = map.getCenter();
+    const prov = findVnProvinceAt(c.lat, c.lng);
+    if (prov && state.loadedSubData?.prov?.id !== prov.id) {
+      state.autoCommuneBusy = true;
+      activateProvinceSubUnits(prov, { silent: true })
+        .catch(() => {})
+        .finally(() => { state.autoCommuneBusy = false; });
+    }
+  }
+}
+
+function toggleAtlasGeoLayer(key, layer, btnId, label) {
+  state.geoLayers[key] = !state.geoLayers[key];
+  if (state.geoLayers[key]) layer.addTo(map); else map.removeLayer(layer);
+  $(btnId)?.classList.toggle("accent", state.geoLayers[key]);
+  showToast(`${state.geoLayers[key] ? "✅ Đã bật" : "Đã tắt"} lớp ${label}`);
+}
+
+function toggleCompare63() {
+  state.compare63On = !state.compare63On;
+  if (state.compare63On) compare63Layer.addTo(map); else map.removeLayer(compare63Layer);
+  el.btnAtlasCompare63.textContent = `🔄 63 Tỉnh cũ ↔ 34 mới: ${state.compare63On ? "BẬT" : "TẮT"}`;
+  el.btnAtlasCompare63.classList.toggle("accent", state.compare63On);
+  renderAtlasLegend();
+  showToast(state.compare63On ? "🔄 Đang hiển thị 29 mũi tên hợp nhất 63 Tỉnh cũ → 34 Tỉnh mới!" : "Đã tắt lớp đối chiếu 63 ↔ 34");
+}
+
+async function openAtlasSnapshot(darkStyle = true) {
+  const title = el.snapTitleInput.value.trim() || "BẢN ĐỒ VIỆT NAM 34 TỈNH/THÀNH MỚI 2026";
+  const activeTheme = state.passportPaintOn ? "passport" : state.atlasTheme;
+  const passport = loadVnPassport();
+  const pngUrl = await renderVietnamAtlasSnapshotPng({
+    title,
+    themeId: activeTheme,
+    passportStamps: passport.stamps,
+    showRivers: state.geoLayers.rivers,
+    showRoads: state.geoLayers.roads,
+    showCompare63: state.compare63On,
+    darkStyle,
+    shareUrl: window.location.href.split("?")[0]
+  });
+  openModal("🖼️ Ảnh Bản Đồ Việt Nam HD (1200×1600)", `
+    <img class="pass-preview-img" src="${pngUrl}" alt="Bản đồ Việt Nam 34 Tỉnh HD" />
+    <div class="btn-row">
+      <a class="mini-btn ok" href="${pngUrl}" download="Ban-Do-Viet-Nam-34-Tinh-2026-HD.png">⬇ Tải Ảnh HD (1200×1600)</a>
+    </div>
+  `);
+}
+
 function initKeyboardShortcuts() {
   window.addEventListener("keydown", (ev) => {
     const tag = (ev.target?.tagName || "").toLowerCase();
@@ -2766,6 +3016,40 @@ function bindEvents() {
   $("btnGisUndo").addEventListener("click", () => { state.gisPts.pop(); renderGisOverlay(); });
   $("btnGisClear").addEventListener("click", () => { state.gisMode = null; state.gisPts = []; el.gisElevChart.innerHTML = ""; renderGisOverlay(); showToast("Đã tắt & xóa đường đo GIS"); });
 
+  // v5.0 National Atlas controls
+  $("btnAtlasOpen").addEventListener("click", () => { togglePanel("atlasPanel"); renderAtlasThemeButtons(); });
+  $("btnLayerOpenAtlas").addEventListener("click", () => { togglePanel("atlasPanel"); renderAtlasThemeButtons(); });
+  el.btnAtlasCompare63.addEventListener("click", toggleCompare63);
+  el.btnAutoCommuneZ12.addEventListener("click", () => {
+    state.autoCommuneZ12 = !state.autoCommuneZ12;
+    el.btnAutoCommuneZ12.textContent = `🏛️ Tự tải Xã Z12+: ${state.autoCommuneZ12 ? "BẬT" : "TẮT"}`;
+    el.btnAutoCommuneZ12.classList.toggle("ok", state.autoCommuneZ12);
+    showToast(state.autoCommuneZ12 ? "✅ Zoom gần Z12+ sẽ tự nạp Xã/Phường mới!" : "Đã tắt tự động nạp Xã/Phường theo zoom");
+  });
+  el.btnAtlasIslands.addEventListener("click", () => {
+    state.showIslands = !state.showIslands;
+    el.btnAtlasIslands.textContent = `🏝️ 14 Đảo & 4 Cực: ${state.showIslands ? "BẬT" : "TẮT"}`;
+    el.btnAtlasIslands.classList.toggle("accent", state.showIslands);
+    updateSmartZoomLayers();
+  });
+  $("btnLayerRivers").addEventListener("click", () => toggleAtlasGeoLayer("rivers", riversLayer, "btnLayerRivers", "7 Hệ thống Sông lớn VN"));
+  $("btnLayerPeaks").addEventListener("click", () => toggleAtlasGeoLayer("peaks", peaksLayer, "btnLayerPeaks", "15 Đỉnh Núi & Đèo Huyền Thoại"));
+  $("btnLayerRoads").addEventListener("click", () => toggleAtlasGeoLayer("roads", roadsLayer, "btnLayerRoads", "QL1A · Đường HCM · Đường sắt Thống Nhất"));
+  $("btnLayerHeritage").addEventListener("click", () => toggleAtlasGeoLayer("heritage", heritageLayer, "btnLayerHeritage", "18 Di sản UNESCO & VQG"));
+  el.rngBorderWeight.addEventListener("input", () => {
+    state.borderWeight = parseFloat(el.rngBorderWeight.value) || 2;
+    el.valBorderWeight.textContent = `${state.borderWeight.toFixed(1)} px`;
+    drawProvinces34();
+  });
+  el.rngTileOpacity.addEventListener("input", () => {
+    const pct = parseInt(el.rngTileOpacity.value, 10) || 100;
+    state.tileOpacity = pct / 100;
+    el.valTileOpacity.textContent = `${pct}%`;
+    tileLayer?.setOpacity?.(state.tileOpacity);
+  });
+  $("btnExportAtlasDark").addEventListener("click", () => openAtlasSnapshot(true));
+  $("btnExportAtlasLight").addEventListener("click", () => openAtlasSnapshot(false));
+
   // v4.0 Flagship Hub, Layers, Planner, Journal, Climate, Loupe, VN-2000, Cinema
   $("btnPlannerOpen").addEventListener("click", () => togglePanel("plannerPanel"));
   $("btnJournalOpen").addEventListener("click", () => { togglePanel("journalPanel"); renderJournalList(); });
@@ -3035,6 +3319,7 @@ initMap2D();
 initWaybackDrag();
 initComparePanel();
 initPlannerAndSelectors();
+renderAtlasThemeButtons();
 initLoupeDrag();
 initKeyboardShortcuts();
 renderLandmarkDock();
