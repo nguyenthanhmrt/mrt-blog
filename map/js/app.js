@@ -103,13 +103,29 @@ import {
   loadLayoutPrefs,
   parseVoiceCommandVi,
   saveLayoutPrefs
-} from "./voice-layout.js?v=143";
+} from "./voice-layout.js?v=150";
 import {
   fetchTrafficReport,
   formatCompactCount,
   trackFeatureUse,
   trackVisit
-} from "./analytics.js?v=143";
+} from "./analytics.js?v=150";
+import {
+  TOUR_PRESETS,
+  TOUR_VEHICLES,
+  computeTourSchedule,
+  createEmptyCustomTour,
+  decodeTourSharePayload,
+  deleteSavedTour,
+  encodeTourSharePayload,
+  getTourCatalog,
+  loadSavedTours,
+  matchPresetByVoice,
+  optimizeTourStopsOrder,
+  resolvePresetTour,
+  saveTourToStorage,
+  stopFromPlace
+} from "./tours.js?v=150";
 import {
   fetchAreaHighlightsOnline,
   getAreaHighlightsOffline,
@@ -157,8 +173,19 @@ const state = {
   style3D: "hybrid3d",
   cssTiltFallback: false,
   tourActive: false,
+  tourPaused: false,
   tourIndex: 0,
   tourTimer: null,
+  tourTab: "presets",
+  tourDraft: null,
+  tourSavedList: [],
+  tourCatalogOpen: false,
+  tourRoadCoords: null,
+  tourRoadDistM: null,
+  tourRoadDurSec: null,
+  tourPlayingStops: null,
+  tourVoiceEnabled: true,
+  tourDwellSec: 6,
   swipeActive: false,
   swipeRatio: 0.5,
   measureActive: false,
@@ -374,6 +401,53 @@ const el = {
   btnVoiceSearch: document.getElementById("btnVoiceSearch"),
   btnLayers: document.getElementById("btnLayers"),
   btnCustomize: document.getElementById("btnCustomize"),
+  btnTourStudio: document.getElementById("btnTourStudio"),
+  tourPanel: document.getElementById("tourPanel"),
+  btnCloseTour: document.getElementById("btnCloseTour"),
+  btnTourClearMap: document.getElementById("btnTourClearMap"),
+  tourBuilderCount: document.getElementById("tourBuilderCount"),
+  tourSavedCount: document.getElementById("tourSavedCount"),
+  tourPresetsPane: document.getElementById("tourPresetsPane"),
+  tourBuilderPane: document.getElementById("tourBuilderPane"),
+  tourSavedPane: document.getElementById("tourSavedPane"),
+  tourPresetsList: document.getElementById("tourPresetsList"),
+  tourNameInput: document.getElementById("tourNameInput"),
+  btnTourNewEmpty: document.getElementById("btnTourNewEmpty"),
+  tourStartTimeInput: document.getElementById("tourStartTimeInput"),
+  tourVehicleSelect: document.getElementById("tourVehicleSelect"),
+  tourDwellSelect: document.getElementById("tourDwellSelect"),
+  chkTourVoice: document.getElementById("chkTourVoice"),
+  tkStops: document.getElementById("tkStops"),
+  tkDist: document.getElementById("tkDist"),
+  tkTime: document.getElementById("tkTime"),
+  tkCost: document.getElementById("tkCost"),
+  btnTourToggleCatalog: document.getElementById("btnTourToggleCatalog"),
+  btnTourPickMap: document.getElementById("btnTourPickMap"),
+  btnTourOptimize: document.getElementById("btnTourOptimize"),
+  btnTourDrawRoad: document.getElementById("btnTourDrawRoad"),
+  tourCatalogBox: document.getElementById("tourCatalogBox"),
+  tourCatalogSearch: document.getElementById("tourCatalogSearch"),
+  btnCloseTourCatalog: document.getElementById("btnCloseTourCatalog"),
+  tourCatalogList: document.getElementById("tourCatalogList"),
+  tourStopsList: document.getElementById("tourStopsList"),
+  btnTourPlayStart: document.getElementById("btnTourPlayStart"),
+  btnTourFly3D: document.getElementById("btnTourFly3D"),
+  btnTourSave: document.getElementById("btnTourSave"),
+  btnTourShare: document.getElementById("btnTourShare"),
+  btnTourGmaps: document.getElementById("btnTourGmaps"),
+  tourSavedList: document.getElementById("tourSavedList"),
+  tourPlayBar: document.getElementById("tourPlayBar"),
+  tourPlayProgress: document.getElementById("tourPlayProgress"),
+  tourPlayStopName: document.getElementById("tourPlayStopName"),
+  tourPlaySub: document.getElementById("tourPlaySub"),
+  btnTourPlayPrev: document.getElementById("btnTourPlayPrev"),
+  btnTourPlayPause: document.getElementById("btnTourPlayPause"),
+  btnTourPlayNext: document.getElementById("btnTourPlayNext"),
+  btnTourPlayVoice: document.getElementById("btnTourPlayVoice"),
+  btnTourPlaySv: document.getElementById("btnTourPlaySv"),
+  btnTourPlay3D: document.getElementById("btnTourPlay3D"),
+  btnTourPlayStop: document.getElementById("btnTourPlayStop"),
+  btnDetailAddToTour: document.getElementById("btnDetailAddToTour"),
   btnTrafficStats: document.getElementById("btnTrafficStats"),
   trafficBadge: document.getElementById("trafficBadge"),
   trafficModal: document.getElementById("trafficModal"),
@@ -678,6 +752,7 @@ let radiusLayer;
 let gpsLayer;
 let areaHighlightLayer;
 let svMarkerLayer;
+let tourLayer;
 let toastTimer = null;
 let telemetryRaf = null;
 let navOnlineTimer = null;
@@ -897,6 +972,7 @@ function initMap() {
   gpsLayer = L.layerGroup().addTo(map);
   areaHighlightLayer = L.layerGroup().addTo(map);
   svMarkerLayer = L.layerGroup().addTo(map);
+  tourLayer = L.layerGroup().addTo(map);
   heatmapLayer = createCustomerHeatmapLayer();
 
   buildWardBounds();
@@ -1267,6 +1343,7 @@ function startPickOnMap(target = "crm") {
   el.pickBannerText.textContent =
     target === "navA" ? "🎯 Chạm lên bản đồ để chọn Điểm đi (A)"
       : target === "navB" ? "🎯 Chạm lên bản đồ để chọn Điểm đến (B)"
+      : target === "tourStop" ? "🎯 Chạm vào bất kỳ vị trí nào trên bản đồ để thêm vào Tour"
       : "🎯 Chạm vào đúng vị trí khách hàng trên bản đồ";
   el.pickBanner.classList.remove("hidden");
   showToast(el.pickBannerText.textContent);
@@ -1777,6 +1854,20 @@ function fly3DToPlace(place) {
 /* ---------- DEEP LINK, PWA, THỜI TIẾT, POI ---------- */
 function applyDeepLinkFromUrl() {
   const params = new URLSearchParams(window.location.search);
+  const sharedTourCode = params.get("tour");
+  if (sharedTourCode) {
+    const decoded = decodeTourSharePayload(sharedTourCode);
+    if (decoded && decoded.stops.length) {
+      setTimeout(() => {
+        state.tourDraft = decoded;
+        state.tourRoadCoords = null; state.tourRoadDistM = null; state.tourRoadDurSec = null;
+        openTourPanel("builder");
+        renderTourMapOverlay(true);
+        showToast(`🧳 Đã mở Tour chia sẻ: ${decoded.name} (${decoded.stops.length} điểm)`, 3400);
+      }, 320);
+      return;
+    }
+  }
   const lat = parseFloat(params.get("lat")), lng = parseFloat(params.get("lng"));
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
   const z = parseInt(params.get("z"), 10);
@@ -2309,6 +2400,20 @@ async function handleMapClick(ev) {
       else { state.navDestination = pt; el.navToInput.value = addr; }
       openNavPanel();
       if (state.navOrigin && state.navDestination) calculateNavigationRoutes();
+    } else if (mode === "tourStop") {
+      const unit = findMergedUnitAt(ev.latlng.lat, ev.latlng.lng);
+      const addr = (await reverseGeocodeCaMau(ev.latlng.lat, ev.latlng.lng)) || (unit ? `Điểm dừng tại ${unit.name}` : `${ev.latlng.lat.toFixed(4)}, ${ev.latlng.lng.toFixed(4)}`);
+      addPlaceToTourDraft({
+        id: `map_${Date.now().toString(36)}`,
+        icon: "📍",
+        name: addr,
+        shortName: addr.length > 34 ? `${addr.slice(0, 32)}…` : addr,
+        ward: unit?.name || "Tỉnh Cà Mau",
+        lat: ev.latlng.lat,
+        lng: ev.latlng.lng,
+        zoom: 16,
+        desc: unit ? `Điểm dừng tự chọn tại ${unit.name}.` : "Điểm dừng tự chọn trên bản đồ."
+      }, true);
     }
     return;
   }
@@ -3199,13 +3304,18 @@ function renderAreaHighlightsBar() {
           </span>
         </span>
       </button>
+      <button type="button" class="area-hl-sv-btn area-hl-tour-btn" title="Thêm địa điểm này vào Tour Du lịch" aria-label="Thêm vào Tour">🧳</button>
       <button type="button" class="area-hl-sv-btn" title="Xem Phố 360° trực tiếp tại đây" aria-label="Xem Phố">🚶</button>
       <button type="button" class="area-hl-nav-btn" title="Chỉ đường ngay tới đây" aria-label="Chỉ đường">🧭</button>
     `;
     card.querySelector(".area-hl-card-main").addEventListener("click", () => {
       focusPlace(item, true);
     });
-    card.querySelector(".area-hl-sv-btn").addEventListener("click", (ev) => {
+    card.querySelector(".area-hl-tour-btn").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      addPlaceToTourDraft(item, false);
+    });
+    card.querySelector(".area-hl-sv-btn:not(.area-hl-tour-btn)").addEventListener("click", (ev) => {
       ev.stopPropagation();
       openStreetViewAt(item.lat, item.lng, item.shortName || item.name);
     });
@@ -3738,14 +3848,592 @@ function deleteUserPin(id) {
   renderCategories(); renderLandmarks(); showToast("Đã xóa điểm ghim");
 }
 
-function startTour() {
-  if (state.measureActive) toggleMeasure(false); closePanels();
-  state.tourActive = true; el.btnTour.classList.add("active"); el.tourIconPlay.classList.add("hidden"); el.tourIconPause.classList.remove("hidden");
-  const idx = LANDMARKS.findIndex((l) => l.id === state.activeLandmarkId);
-  state.tourIndex = idx >= 0 ? (idx + 1) % LANDMARKS.length : 1; showToast("Bắt đầu bay tham quan Tỉnh Cà Mau"); runTourStep();
+/* ---------- TOUR DU LỊCH PRO STUDIO (v15.0) ---------- */
+function ensureTourDraft() {
+  if (!state.tourDraft) {
+    state.tourDraft = resolvePresetTour(TOUR_PRESETS[0].id);
+  }
+  return state.tourDraft;
 }
-function runTourStep() { if (!state.tourActive) return; focusPlace(LANDMARKS[state.tourIndex], true); state.tourIndex = (state.tourIndex + 1) % LANDMARKS.length; state.tourTimer = setTimeout(runTourStep, 5200); }
-function stopTour(notify = true) { state.tourActive = false; clearTimeout(state.tourTimer); el.btnTour.classList.remove("active"); el.tourIconPlay.classList.remove("hidden"); el.tourIconPause.classList.add("hidden"); if (notify) showToast("Đã dừng bay tự động"); }
+
+function initTourStudio() {
+  state.tourSavedList = loadSavedTours();
+  state.tourDraft = resolvePresetTour(TOUR_PRESETS[0].id);
+  updateTourTabBadges();
+  renderTourPresets();
+  renderTourBuilder();
+  renderTourSavedList();
+}
+
+function updateTourTabBadges() {
+  if (el.tourBuilderCount) el.tourBuilderCount.textContent = String(state.tourDraft?.stops?.length || 0);
+  if (el.tourSavedCount) el.tourSavedCount.textContent = String(state.tourSavedList.length);
+}
+
+function openTourPanel(tab = null) {
+  closePanels();
+  el.tourPanel?.classList.remove("hidden");
+  el.btnTourStudio?.classList.add("active");
+  trackFeatureUse("tour");
+  if (tab) switchTourTab(tab);
+  else switchTourTab(state.tourTab || "presets");
+}
+
+function switchTourTab(tab) {
+  state.tourTab = tab;
+  document.querySelectorAll("[data-tour-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tourTab === tab));
+  el.tourPresetsPane?.classList.toggle("hidden", tab !== "presets");
+  el.tourBuilderPane?.classList.toggle("hidden", tab !== "builder");
+  el.tourSavedPane?.classList.toggle("hidden", tab !== "saved");
+  if (tab === "presets") renderTourPresets();
+  else if (tab === "builder") renderTourBuilder();
+  else if (tab === "saved") {
+    state.tourSavedList = loadSavedTours();
+    updateTourTabBadges();
+    renderTourSavedList();
+  }
+}
+
+function loadPresetIntoTour(presetId, { openBuilder = false, autoPlay = false, fly3D = false, showOnMap = true } = {}) {
+  const tour = resolvePresetTour(presetId);
+  state.tourDraft = tour;
+  state.tourRoadCoords = null;
+  state.tourRoadDistM = null;
+  state.tourRoadDurSec = null;
+  state.tourVoiceEnabled = tour.voiceEnabled !== false;
+  state.tourDwellSec = tour.dwellSec || 6;
+  updateTourTabBadges();
+  renderTourBuilder();
+  if (showOnMap) renderTourMapOverlay(true);
+  if (fly3D) {
+    startTourFly3D(tour);
+  } else if (autoPlay) {
+    startTour(tour);
+  } else if (openBuilder) {
+    openTourPanel("builder");
+    showToast(`✏️ Đang tùy chỉnh: ${tour.name}`);
+  } else {
+    closePanels();
+    showToast(`🗺️ Đã vẽ tuyến Tour: ${tour.name} (${tour.stops.length} điểm)`, 2800);
+  }
+}
+
+function renderTourPresets() {
+  if (!el.tourPresetsList) return;
+  el.tourPresetsList.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  TOUR_PRESETS.forEach((preset) => {
+    const resolved = resolvePresetTour(preset.id);
+    const sched = computeTourSchedule(resolved);
+    const card = document.createElement("div");
+    card.className = "tour-preset-card";
+    card.innerHTML = `
+      <div class="tour-preset-top">
+        <span class="tour-preset-icon">${preset.icon}</span>
+        <div class="tour-preset-head">
+          <div class="tour-preset-badge">${escHtml(preset.badge)}</div>
+          <strong>${escHtml(preset.name)}</strong>
+        </div>
+      </div>
+      <p class="tour-preset-desc">${escHtml(preset.desc)}</p>
+      <div class="tour-preset-meta">
+        <span>📍 ${resolved.stops.length} điểm</span>
+        <span>🛣 ~${sched.totalDistKm} km</span>
+        <span>🕒 ${escHtml(preset.durationLabel)}</span>
+        <span>💰 ${escHtml(preset.budgetRange)}</span>
+      </div>
+      <div class="tour-stop-pills">${resolved.stops.map((s, i) => `<span class="tour-mini-pill">${i + 1}. ${escHtml(s.shortName)}</span>`).join("")}</div>
+      <div class="strip-actions tour-card-actions">
+        <button type="button" class="mini-btn ok-btn" data-tp-act="play">▶️ Trình chiếu</button>
+        <button type="button" class="mini-btn accent" data-tp-act="fly3d">🚁 Bay 3D</button>
+        <button type="button" class="mini-btn" data-tp-act="view">👁️ Xem tuyến</button>
+        <button type="button" class="mini-btn" data-tp-act="edit">✏️ Tùy chỉnh</button>
+      </div>
+    `;
+    card.querySelector('[data-tp-act="play"]').addEventListener("click", () => loadPresetIntoTour(preset.id, { autoPlay: true }));
+    card.querySelector('[data-tp-act="fly3d"]').addEventListener("click", () => loadPresetIntoTour(preset.id, { fly3D: true }));
+    card.querySelector('[data-tp-act="view"]').addEventListener("click", () => loadPresetIntoTour(preset.id, { showOnMap: true }));
+    card.querySelector('[data-tp-act="edit"]').addEventListener("click", () => {
+      loadPresetIntoTour(preset.id, { openBuilder: true, showOnMap: true });
+      state.tourDraft.id = `custom_${Date.now().toString(36)}`;
+      state.tourDraft.isPreset = false;
+    });
+    frag.appendChild(card);
+  });
+  el.tourPresetsList.appendChild(frag);
+}
+
+function renderTourBuilder() {
+  const tour = ensureTourDraft();
+  updateTourTabBadges();
+  if (el.tourNameInput && document.activeElement !== el.tourNameInput) el.tourNameInput.value = tour.name || "";
+  if (el.tourStartTimeInput && document.activeElement !== el.tourStartTimeInput) el.tourStartTimeInput.value = tour.startTime || "07:30";
+  if (el.tourVehicleSelect) el.tourVehicleSelect.value = tour.vehicle || "car";
+  if (el.tourDwellSelect) el.tourDwellSelect.value = String(tour.dwellSec || 6);
+  if (el.chkTourVoice) el.chkTourVoice.checked = tour.voiceEnabled !== false;
+
+  const sched = computeTourSchedule(tour, state.tourRoadDistM, state.tourRoadDurSec);
+  if (el.tkStops) el.tkStops.textContent = String(sched.stopCount);
+  if (el.tkDist) el.tkDist.textContent = `${sched.totalDistKm} km${sched.isRoadAccurate ? " ✓" : ""}`;
+  if (el.tkTime) el.tkTime.textContent = `${sched.totalDurationText}`;
+  if (el.tkCost) el.tkCost.textContent = sched.estTransportCostVnd > 0 ? formatMoneyVnd(sched.estTransportCostVnd) : "0đ";
+
+  if (el.btnTourGmaps) {
+    if (tour.stops.length >= 2) {
+      el.btnTourGmaps.href = buildMultiStopGoogleMapsUrl(tour.stops);
+      el.btnTourGmaps.classList.remove("hidden");
+    } else {
+      el.btnTourGmaps.classList.add("hidden");
+    }
+  }
+
+  if (!el.tourStopsList) return;
+  el.tourStopsList.innerHTML = "";
+  if (!tour.stops.length) {
+    el.tourStopsList.innerHTML = `<div class="tour-empty-hint">Chưa có điểm dừng nào.<br/>Bấm <strong>+ Chọn từ 44 điểm</strong> hoặc <strong>🎯 Chấm bản đồ</strong> để bắt đầu thiết kế Tour!</div>`;
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  sched.timeline.forEach((slot) => {
+    const st = slot.stop;
+    const idx = slot.index;
+    const row = document.createElement("div");
+    row.className = "tour-stop-card";
+    row.innerHTML = `
+      <div class="tour-stop-top">
+        <span class="tour-stop-num">${idx + 1}</span>
+        <div class="tour-stop-main">
+          <strong>${st.icon || "📍"} ${escHtml(st.shortName || st.name)}</strong>
+          <span class="tour-stop-meta">${escHtml(st.ward || "Tỉnh Cà Mau")}${idx > 0 ? ` · +${slot.legDistKm} km (${slot.legDriveMin}p chạy)` : " · Điểm xuất phát"}</span>
+        </div>
+        <span class="tour-time-pill">${slot.arriveClock}–${slot.departClock}</span>
+      </div>
+      <div class="tour-stop-edit-row">
+        <select class="tour-stay-sel" aria-label="Thời gian dừng">
+          ${[15, 30, 45, 60, 75, 90, 120, 180].map((m) => `<option value="${m}"${st.stayMin === m ? " selected" : ""}>⏱ ${m}p</option>`).join("")}
+        </select>
+        <input class="tour-note-inp" type="text" maxlength="120" value="${escHtml(st.note || "")}" placeholder="Ghi chú (ăn uống, chụp ảnh…)" />
+        <div class="tour-stop-ctrl">
+          <button type="button" class="ghost-icon xs" data-st-act="up" ${idx === 0 ? "disabled" : ""} title="Đưa lên">↑</button>
+          <button type="button" class="ghost-icon xs" data-st-act="down" ${idx === tour.stops.length - 1 ? "disabled" : ""} title="Đưa xuống">↓</button>
+          <button type="button" class="ghost-icon xs" data-st-act="focus" title="Xem trên bản đồ">👁</button>
+          <button type="button" class="ghost-icon xs danger-txt" data-st-act="del" title="Xóa điểm này">✕</button>
+        </div>
+      </div>
+    `;
+    row.querySelector(".tour-stay-sel").addEventListener("change", (ev) => {
+      st.stayMin = Number(ev.target.value) || 45;
+      renderTourBuilder();
+    });
+    row.querySelector(".tour-note-inp").addEventListener("change", (ev) => {
+      st.note = ev.target.value.trim();
+    });
+    row.querySelector('[data-st-act="up"]').addEventListener("click", () => {
+      if (idx <= 0) return;
+      [tour.stops[idx - 1], tour.stops[idx]] = [tour.stops[idx], tour.stops[idx - 1]];
+      state.tourRoadCoords = null; state.tourRoadDistM = null; state.tourRoadDurSec = null;
+      renderTourBuilder(); renderTourMapOverlay(false);
+    });
+    row.querySelector('[data-st-act="down"]').addEventListener("click", () => {
+      if (idx >= tour.stops.length - 1) return;
+      [tour.stops[idx + 1], tour.stops[idx]] = [tour.stops[idx], tour.stops[idx + 1]];
+      state.tourRoadCoords = null; state.tourRoadDistM = null; state.tourRoadDurSec = null;
+      renderTourBuilder(); renderTourMapOverlay(false);
+    });
+    row.querySelector('[data-st-act="focus"]').addEventListener("click", () => {
+      closePanels();
+      focusPlace({ ...st, tag: `ĐIỂM ${idx + 1} TRONG TOUR · ${slot.arriveClock}–${slot.departClock}` }, true);
+    });
+    row.querySelector('[data-st-act="del"]').addEventListener("click", () => {
+      tour.stops.splice(idx, 1);
+      state.tourRoadCoords = null; state.tourRoadDistM = null; state.tourRoadDurSec = null;
+      renderTourBuilder(); renderTourMapOverlay(false);
+    });
+    frag.appendChild(row);
+  });
+  el.tourStopsList.appendChild(frag);
+}
+
+function renderTourCatalogPicker() {
+  if (!el.tourCatalogList) return;
+  const q = normalizeVi(el.tourCatalogSearch?.value || "");
+  const tour = ensureTourDraft();
+  const addedRefIds = new Set(tour.stops.map((s) => s.refId).filter(Boolean));
+  const catalog = getTourCatalog().filter((item) => {
+    if (!q) return true;
+    return normalizeVi(`${item.name} ${item.shortName} ${item.ward} ${item.desc}`).includes(q);
+  });
+  el.tourCatalogList.innerHTML = "";
+  if (!catalog.length) {
+    el.tourCatalogList.innerHTML = `<div class="tour-empty-hint">Không tìm thấy điểm phù hợp.</div>`;
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  catalog.slice(0, 48).forEach((item) => {
+    const exists = addedRefIds.has(item.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `tour-cat-item${exists ? " is-added" : ""}`;
+    btn.innerHTML = `
+      <span class="tour-cat-ico">${item.icon}</span>
+      <span class="tour-cat-info">
+        <strong>${escHtml(item.shortName)}</strong>
+        <small>${escHtml(item.ward)} · ${item.kind === "tourism" ? "Du lịch" : "Công trình"}</small>
+      </span>
+      <span class="tour-cat-add">${exists ? "✓ Đã thêm" : "+ Thêm"}</span>
+    `;
+    btn.addEventListener("click", () => {
+      addPlaceToTourDraft(item, false);
+      renderTourCatalogPicker();
+    });
+    frag.appendChild(btn);
+  });
+  el.tourCatalogList.appendChild(frag);
+}
+
+function addPlaceToTourDraft(place, openPanelAfter = false) {
+  if (!place || !Number.isFinite(Number(place.lat)) || !Number.isFinite(Number(place.lng))) return;
+  const tour = ensureTourDraft();
+  const st = stopFromPlace(place, 45, "");
+  tour.stops.push(st);
+  state.tourRoadCoords = null;
+  state.tourRoadDistM = null;
+  state.tourRoadDurSec = null;
+  renderTourBuilder();
+  renderTourMapOverlay(false);
+  if (openPanelAfter) openTourPanel("builder");
+  showToast(`🧳 Đã thêm "${st.shortName}" vào Tour (Điểm #${tour.stops.length})`);
+}
+
+function renderTourSavedList() {
+  if (!el.tourSavedList) return;
+  el.tourSavedList.innerHTML = "";
+  if (!state.tourSavedList.length) {
+    el.tourSavedList.innerHTML = `<div class="tour-empty-hint">Bạn chưa lưu Tour tùy chỉnh nào.<br/>Hãy sang tab <strong>✏️ Thiết kế</strong> hoặc chọn <strong>Tùy chỉnh</strong> từ Tour gợi ý rồi bấm <strong>💾 Lưu</strong>.</div>`;
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  state.tourSavedList.forEach((t) => {
+    const sched = computeTourSchedule(t);
+    const card = document.createElement("div");
+    card.className = "tour-preset-card";
+    card.innerHTML = `
+      <div class="tour-preset-top">
+        <span class="tour-preset-icon">${t.icon || "🧳"}</span>
+        <div class="tour-preset-head">
+          <div class="tour-preset-badge">TOUR ĐÃ LƯU · ${TOUR_VEHICLES[t.vehicle]?.short || "Ô tô"}</div>
+          <strong>${escHtml(t.name)}</strong>
+        </div>
+      </div>
+      <div class="tour-preset-meta">
+        <span>📍 ${t.stops.length} điểm</span>
+        <span>🛣 ~${sched.totalDistKm} km</span>
+        <span>🕒 ${t.startTime || "07:30"} → ${sched.finishClock}</span>
+      </div>
+      <div class="strip-actions tour-card-actions">
+        <button type="button" class="mini-btn ok-btn" data-sv-act="play">▶️ Trình chiếu</button>
+        <button type="button" class="mini-btn accent" data-sv-act="fly3d">🚁 Bay 3D</button>
+        <button type="button" class="mini-btn" data-sv-act="edit">✏️ Sửa</button>
+        <button type="button" class="mini-btn" data-sv-act="share">🔗</button>
+        <button type="button" class="mini-btn danger" data-sv-act="del">🗑</button>
+      </div>
+    `;
+    const cloneTour = () => JSON.parse(JSON.stringify(t));
+    card.querySelector('[data-sv-act="play"]').addEventListener("click", () => {
+      state.tourDraft = cloneTour();
+      state.tourRoadCoords = null; state.tourRoadDistM = null; state.tourRoadDurSec = null;
+      renderTourMapOverlay(true);
+      startTour(state.tourDraft);
+    });
+    card.querySelector('[data-sv-act="fly3d"]').addEventListener("click", () => {
+      state.tourDraft = cloneTour();
+      renderTourMapOverlay(false);
+      startTourFly3D(state.tourDraft);
+    });
+    card.querySelector('[data-sv-act="edit"]').addEventListener("click", () => {
+      state.tourDraft = cloneTour();
+      state.tourRoadCoords = null; state.tourRoadDistM = null; state.tourRoadDurSec = null;
+      switchTourTab("builder");
+      renderTourMapOverlay(true);
+    });
+    card.querySelector('[data-sv-act="share"]').addEventListener("click", () => shareTourObject(t));
+    card.querySelector('[data-sv-act="del"]').addEventListener("click", () => {
+      state.tourSavedList = deleteSavedTour(t.id);
+      updateTourTabBadges();
+      renderTourSavedList();
+      showToast(`Đã xóa Tour: ${t.name}`);
+    });
+    frag.appendChild(card);
+  });
+  el.tourSavedList.appendChild(frag);
+}
+
+function renderTourMapOverlay(fit = false) {
+  if (!tourLayer) return;
+  tourLayer.clearLayers();
+  const tour = state.tourDraft;
+  if (!tour || !tour.stops?.length) return;
+  const sched = computeTourSchedule(tour, state.tourRoadDistM, state.tourRoadDurSec);
+  const lineCoords = state.tourRoadCoords && state.tourRoadCoords.length >= 2
+    ? state.tourRoadCoords
+    : tour.stops.map((s) => [s.lat, s.lng]);
+
+  if (lineCoords.length >= 2) {
+    L.polyline(lineCoords, { color: "#0b1324", weight: 7, opacity: 0.72, lineCap: "round", lineJoin: "round" }).addTo(tourLayer);
+    L.polyline(lineCoords, {
+      color: state.tourRoadCoords ? "#f59e0b" : "#38bdf8",
+      weight: 4,
+      opacity: 0.95,
+      dashArray: state.tourRoadCoords ? null : "8 7",
+      lineCap: "round",
+      lineJoin: "round"
+    }).addTo(tourLayer);
+  }
+
+  sched.timeline.forEach((slot) => {
+    const st = slot.stop;
+    const isStart = slot.index === 0;
+    const isEnd = slot.index === sched.timeline.length - 1 && sched.timeline.length > 1;
+    const cls = isStart ? "is-start" : isEnd ? "is-end" : "";
+    const icon = L.divIcon({
+      className: "tour-map-pin-wrap",
+      html: `<div class="tour-map-pin ${cls}"><span>${slot.index + 1}</span></div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+    L.marker([st.lat, st.lng], { icon, zIndexOffset: 720 })
+      .addTo(tourLayer)
+      .bindTooltip(`${slot.index + 1}. ${st.shortName} (${slot.arriveClock})`, { direction: "top", offset: [0, -14] })
+      .on("click", () => {
+        focusPlace({ ...st, tag: `TOUR #${slot.index + 1} · ${slot.arriveClock}–${slot.departClock}` }, true);
+      });
+  });
+
+  if (fit && !state.is3D) {
+    const bounds = L.latLngBounds(lineCoords);
+    if (bounds.isValid()) map.fitBounds(bounds.pad(0.18), { maxZoom: 15, animate: true });
+  }
+}
+
+function clearTourMapOverlay() {
+  tourLayer?.clearLayers();
+  state.tourRoadCoords = null;
+  state.tourRoadDistM = null;
+  state.tourRoadDurSec = null;
+  showToast("Đã ẩn tuyến Tour trên bản đồ");
+}
+
+function optimizeCurrentTour() {
+  const tour = ensureTourDraft();
+  if (tour.stops.length < 3) {
+    showToast("Cần ít nhất 3 điểm dừng để tối ưu lộ trình");
+    return;
+  }
+  const beforeKm = computeTourSchedule(tour).totalDistKm;
+  tour.stops = optimizeTourStopsOrder(tour.stops, state.userGpsPos || null);
+  state.tourRoadCoords = null; state.tourRoadDistM = null; state.tourRoadDurSec = null;
+  const afterKm = computeTourSchedule(tour).totalDistKm;
+  renderTourBuilder();
+  renderTourMapOverlay(true);
+  const saved = Math.max(0, Number((beforeKm - afterKm).toFixed(1)));
+  showToast(saved > 0.3 ? `⚡ Đã tối ưu lộ trình — tiết kiệm ~${saved} km!` : "⚡ Thứ tự Tour đã tối ưu nhất!", 2800);
+}
+
+async function drawCurrentTourRoadRoute() {
+  const tour = ensureTourDraft();
+  if (tour.stops.length < 2) {
+    showToast("Cần ít nhất 2 điểm dừng để vẽ tuyến đường bộ");
+    return;
+  }
+  if (el.btnTourDrawRoad) el.btnTourDrawRoad.textContent = "⏳…";
+  try {
+    const res = await fetchOsrmRoadRoute(tour.stops);
+    if (res && res.coords?.length >= 2) {
+      state.tourRoadCoords = res.coords;
+      state.tourRoadDistM = res.distanceMeters;
+      state.tourRoadDurSec = res.durationSec;
+      renderTourBuilder();
+      renderTourMapOverlay(true);
+      if (state.is3D && !state.cssTiltFallback) globe3D.setRouteLine(res.coords);
+      showToast(`🛣 Đã vẽ đường bộ thực tế: ${(res.distanceMeters / 1000).toFixed(1)} km`, 2600);
+    } else {
+      renderTourMapOverlay(true);
+      showToast("Đang dùng tuyến nối trực tiếp (OSRM bận)");
+    }
+  } finally {
+    if (el.btnTourDrawRoad) el.btnTourDrawRoad.textContent = "🛣 Đường bộ";
+  }
+}
+
+function saveCurrentTour() {
+  const tour = ensureTourDraft();
+  if (!tour.stops.length) {
+    showToast("Hãy thêm ít nhất 1 điểm dừng trước khi lưu Tour");
+    return;
+  }
+  tour.name = el.tourNameInput?.value?.trim() || tour.name || "Tour Cà Mau của tôi";
+  tour.startTime = el.tourStartTimeInput?.value || tour.startTime || "07:30";
+  tour.vehicle = el.tourVehicleSelect?.value || tour.vehicle || "car";
+  tour.dwellSec = Number(el.tourDwellSelect?.value) || 6;
+  tour.voiceEnabled = Boolean(el.chkTourVoice?.checked);
+  const saved = saveTourToStorage(tour);
+  state.tourDraft = saved;
+  state.tourSavedList = loadSavedTours();
+  updateTourTabBadges();
+  renderTourSavedList();
+  showToast(`💾 Đã lưu Tour "${saved.name}" (${saved.stops.length} điểm)!`);
+}
+
+async function shareTourObject(tour) {
+  if (!tour?.stops?.length) {
+    showToast("Tour chưa có điểm dừng để chia sẻ");
+    return;
+  }
+  const code = encodeTourSharePayload(tour);
+  const base = window.location.href.split("?")[0].split("#")[0];
+  const url = `${base}?tour=${code}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: tour.name, text: `Lịch trình Tour Du lịch Cà Mau (${tour.stops.length} điểm) — ${tour.name}`, url });
+      return;
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+    }
+  }
+  await copyText(url, "🔗 Đã sao chép link chia sẻ trọn bộ Tour Du lịch!");
+}
+
+function updateTourPlayHud(stop, idx, total, slot) {
+  if (!el.tourPlayBar) return;
+  el.tourPlayBar.classList.remove("hidden");
+  if (el.tourPlayProgress) el.tourPlayProgress.textContent = `TOUR ${idx + 1}/${total}`;
+  if (el.tourPlayStopName) el.tourPlayStopName.textContent = `${stop.icon || "📍"} ${stop.shortName || stop.name}`;
+  if (el.tourPlaySub) {
+    const timePart = slot ? `${slot.arriveClock}–${slot.departClock}` : "";
+    el.tourPlaySub.textContent = [timePart, stop.ward, stop.note].filter(Boolean).join(" · ");
+  }
+  if (el.btnTourPlayPause) {
+    el.btnTourPlayPause.textContent = state.tourPaused ? "▶ Tiếp" : "⏸ Dừng";
+  }
+  if (el.btnTourPlayVoice) {
+    el.btnTourPlayVoice.textContent = state.tourVoiceEnabled ? "🔊 Thuyết minh" : "🔇 Tắt tiếng";
+    el.btnTourPlayVoice.classList.toggle("accent", state.tourVoiceEnabled);
+  }
+}
+
+function startTour(customTour = null) {
+  if (state.measureActive) toggleMeasure(false);
+  closePanels();
+  closeStreetView();
+  closeGoogleMapsPlaces();
+
+  const tourObj = customTour || (state.tourDraft?.stops?.length ? state.tourDraft : resolvePresetTour(TOUR_PRESETS[0].id));
+  const stops = tourObj.stops && tourObj.stops.length ? tourObj.stops : LANDMARKS.slice(1);
+  state.tourDraft = tourObj;
+  state.tourPlayingStops = stops;
+  state.tourActive = true;
+  state.tourPaused = false;
+  state.tourIndex = 0;
+  state.tourVoiceEnabled = tourObj.voiceEnabled !== false;
+  state.tourDwellSec = Number(tourObj.dwellSec) || 6;
+
+  trackFeatureUse("tour");
+  renderTourMapOverlay(false);
+  el.btnTour.classList.add("active");
+  el.tourIconPlay.classList.add("hidden");
+  el.tourIconPause.classList.remove("hidden");
+  showToast(`▶️ Bắt đầu Tour: ${tourObj.name} (${stops.length} điểm)`);
+  runTourStep(0);
+}
+
+function runTourStep(explicitIdx = null) {
+  if (!state.tourActive) return;
+  const stops = state.tourPlayingStops && state.tourPlayingStops.length ? state.tourPlayingStops : LANDMARKS.slice(1);
+  if (!stops.length) { stopTour(false); return; }
+  clearTimeout(state.tourTimer);
+
+  const idx = explicitIdx !== null ? ((explicitIdx % stops.length) + stops.length) % stops.length : state.tourIndex % stops.length;
+  state.tourIndex = idx;
+  const stop = stops[idx];
+  const sched = computeTourSchedule(state.tourDraft, state.tourRoadDistM, state.tourRoadDurSec);
+  const slot = sched.timeline[idx] || null;
+
+  focusPlace({
+    ...stop,
+    tag: `TOUR #${idx + 1}/${stops.length}${slot ? ` · ${slot.arriveClock}–${slot.departClock}` : ""}`,
+    desc: stop.note ? `${stop.note}${stop.desc ? ` — ${stop.desc}` : ""}` : stop.desc
+  }, true);
+  updateTourPlayHud(stop, idx, stops.length, slot);
+
+  if (state.tourVoiceEnabled) {
+    const speech = `Điểm thứ ${idx + 1}: ${stop.shortName || stop.name}${stop.ward ? `, thuộc ${stop.ward}` : ""}. ${stop.note || ""}`;
+    speakVi(speech);
+  }
+
+  if (!state.tourPaused) {
+    state.tourTimer = setTimeout(() => {
+      if (!state.tourActive || state.tourPaused) return;
+      runTourStep((state.tourIndex + 1) % stops.length);
+    }, Math.max(3500, (state.tourDwellSec || 6) * 1000));
+  }
+}
+
+function toggleTourPause() {
+  if (!state.tourActive) return;
+  state.tourPaused = !state.tourPaused;
+  const stops = state.tourPlayingStops || [];
+  const cur = stops[state.tourIndex];
+  if (cur) updateTourPlayHud(cur, state.tourIndex, stops.length, null);
+  if (state.tourPaused) {
+    clearTimeout(state.tourTimer);
+    try { window.speechSynthesis?.cancel(); } catch {}
+    showToast("⏸ Đã tạm dừng trình chiếu Tour");
+  } else {
+    showToast("▶️ Tiếp tục trình chiếu Tour");
+    state.tourTimer = setTimeout(() => runTourStep((state.tourIndex + 1) % Math.max(1, stops.length)), 1800);
+  }
+}
+
+function stopTour(notify = true) {
+  state.tourActive = false;
+  state.tourPaused = false;
+  clearTimeout(state.tourTimer);
+  try { window.speechSynthesis?.cancel(); } catch {}
+  el.btnTour.classList.remove("active");
+  el.tourIconPlay.classList.remove("hidden");
+  el.tourIconPause.classList.add("hidden");
+  el.tourPlayBar?.classList.add("hidden");
+  if (notify) showToast("Đã dừng trình chiếu Tour");
+}
+
+function startTourFly3D(customTour = null) {
+  const tourObj = customTour || (state.tourDraft?.stops?.length ? state.tourDraft : resolvePresetTour(TOUR_PRESETS[0].id));
+  if (!tourObj.stops?.length) {
+    showToast("Tour chưa có điểm dừng để Bay 3D");
+    return;
+  }
+  stopTour(false);
+  state.tourDraft = tourObj;
+  state.flightMode = "tour";
+  document.querySelectorAll("[data-fl-mode]").forEach((b) => b.classList.toggle("active", b.dataset.flMode === "tour"));
+  openFlightSimHud({ autoPlay: false, altMeters: 520, pitch: 34 });
+  if (!state.cssTiltFallback) {
+    const pts = tourObj.stops.map((s) => ({
+      name: s.shortName || s.name,
+      shortName: s.shortName || s.name,
+      lat: s.lat,
+      lng: s.lng
+    }));
+    if (state.tourRoadCoords?.length >= 2) globe3D.setRouteLine(state.tourRoadCoords);
+    else if (pts.length >= 2) globe3D.setRouteLine(pts.map((p) => [p.lat, p.lng]));
+    setTimeout(() => {
+      if (!state.flightHudOpen || !state.is3D) return;
+      globe3D.startFlightSim({ mode: "tour", speedMult: state.flightSpeedMult, tourPoints: pts });
+    }, 550);
+    showToast(`🚁 Đang Bay 3D theo tuyến Tour: ${tourObj.name} (${pts.length} điểm)`, 3400);
+  }
+}
 
 function renderSearchQuickChips() {
   if (!el.searchQuickChips) return;
@@ -4117,6 +4805,17 @@ async function handleVoiceTranscript(transcript, mode = "global") {
   if (cmd.action === "wards") { toggleWardBounds(cmd.value); return; }
   if (cmd.action === "gps") { locateUserGPS(); return; }
   if (cmd.action === "stats") { openTrafficStatsModal(); return; }
+  if (cmd.action === "tour") {
+    const matched = matchPresetByVoice(cmd.query || cmd.raw);
+    if (matched) {
+      loadPresetIntoTour(matched.id, { openBuilder: true, showOnMap: true });
+      showToast(`🧳 Đã nạp Tour theo giọng nói: ${matched.name}`);
+    } else {
+      openTourPanel("presets");
+      showToast("🧳 Đã mở Trung tâm Thiết lập Tours Du lịch");
+    }
+    return;
+  }
   if (cmd.action === "civic") {
     const groups = cmd.group === "all" ? CIVIC_GROUPS.map((g) => g.id) : [cmd.group];
     state.activeCivicGroups = [...new Set([...state.activeCivicGroups, ...groups])];
@@ -4140,8 +4839,8 @@ async function handleVoiceTranscript(transcript, mode = "global") {
 }
 
 function closePanels() {
-  el.searchPanel.classList.add("hidden"); el.layersPanel.classList.add("hidden"); el.layoutPanel.classList.add("hidden"); el.weatherPanel.classList.add("hidden"); el.crmPanel.classList.add("hidden"); el.civicPanel.classList.add("hidden"); el.units64Panel.classList.add("hidden"); el.navPanel.classList.add("hidden");
-  el.btnSearch.classList.remove("active"); el.btnLayers.classList.remove("active"); el.btnCustomize.classList.remove("active"); el.btnWeather.classList.remove("active"); el.btnCrm.classList.remove("active"); el.btnNav.classList.remove("active");
+  el.searchPanel.classList.add("hidden"); el.layersPanel.classList.add("hidden"); el.layoutPanel.classList.add("hidden"); el.weatherPanel.classList.add("hidden"); el.crmPanel.classList.add("hidden"); el.civicPanel.classList.add("hidden"); el.units64Panel.classList.add("hidden"); el.navPanel.classList.add("hidden"); el.tourPanel?.classList.add("hidden");
+  el.btnSearch.classList.remove("active"); el.btnLayers.classList.remove("active"); el.btnCustomize.classList.remove("active"); el.btnWeather.classList.remove("active"); el.btnCrm.classList.remove("active"); el.btnNav.classList.remove("active"); el.btnTourStudio?.classList.remove("active");
   el.btnCivic.classList.toggle("active", state.activeCivicGroups.length > 0);
   el.btnWardBounds.classList.toggle("active", state.showWardBounds);
 }
@@ -4975,7 +5674,93 @@ function bindEvents() {
     if (pos) openStreetViewAt(pos.lat, pos.lng, pos.unit ? `Vị trí tôi · ${pos.unit.name}` : "Vị trí hiện tại của tôi");
   });
   el.btnOverview.addEventListener("click", () => { if (state.tourActive) stopTour(false); focusPlace(LANDMARKS[0], false); el.detailCard.classList.add("hidden"); showToast("Trung tâm Tỉnh Cà Mau"); });
-  el.btnTour.addEventListener("click", () => (state.tourActive ? stopTour(true) : startTour()));
+  el.btnTour.addEventListener("click", () => {
+    if (state.tourActive) stopTour(true);
+    else openTourPanel("presets");
+  });
+  el.btnTourStudio?.addEventListener("click", () => {
+    const willOpen = el.tourPanel?.classList.contains("hidden");
+    if (willOpen) openTourPanel(state.tourTab || "presets");
+    else closePanels();
+  });
+  el.btnCloseTour?.addEventListener("click", closePanels);
+  el.btnTourClearMap?.addEventListener("click", clearTourMapOverlay);
+  document.querySelectorAll("[data-tour-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => switchTourTab(btn.dataset.tourTab));
+  });
+  el.tourNameInput?.addEventListener("input", () => { ensureTourDraft().name = el.tourNameInput.value; });
+  el.tourStartTimeInput?.addEventListener("change", () => { ensureTourDraft().startTime = el.tourStartTimeInput.value || "07:30"; renderTourBuilder(); renderTourMapOverlay(false); });
+  el.tourVehicleSelect?.addEventListener("change", () => { ensureTourDraft().vehicle = el.tourVehicleSelect.value; renderTourBuilder(); });
+  el.tourDwellSelect?.addEventListener("change", () => {
+    const sec = Number(el.tourDwellSelect.value) || 6;
+    ensureTourDraft().dwellSec = sec;
+    state.tourDwellSec = sec;
+  });
+  el.chkTourVoice?.addEventListener("change", () => {
+    const on = Boolean(el.chkTourVoice.checked);
+    ensureTourDraft().voiceEnabled = on;
+    state.tourVoiceEnabled = on;
+  });
+  el.btnTourNewEmpty?.addEventListener("click", () => {
+    state.tourDraft = createEmptyCustomTour("Tour Cà Mau mới");
+    state.tourRoadCoords = null; state.tourRoadDistM = null; state.tourRoadDurSec = null;
+    renderTourBuilder();
+    tourLayer?.clearLayers();
+    showToast("Đã tạo bản thiết kế Tour trống mới");
+  });
+  el.btnTourToggleCatalog?.addEventListener("click", () => {
+    state.tourCatalogOpen = !state.tourCatalogOpen;
+    el.tourCatalogBox?.classList.toggle("hidden", !state.tourCatalogOpen);
+    if (state.tourCatalogOpen) {
+      renderTourCatalogPicker();
+      setTimeout(() => el.tourCatalogSearch?.focus(), 60);
+    }
+  });
+  el.btnCloseTourCatalog?.addEventListener("click", () => {
+    state.tourCatalogOpen = false;
+    el.tourCatalogBox?.classList.add("hidden");
+  });
+  el.tourCatalogSearch?.addEventListener("input", renderTourCatalogPicker);
+  el.btnTourPickMap?.addEventListener("click", () => startPickOnMap("tourStop"));
+  el.btnTourOptimize?.addEventListener("click", optimizeCurrentTour);
+  el.btnTourDrawRoad?.addEventListener("click", drawCurrentTourRoadRoute);
+  el.btnTourPlayStart?.addEventListener("click", () => {
+    const t = ensureTourDraft();
+    if (!t.stops.length) { showToast("Hãy thêm điểm dừng trước khi trình chiếu!"); return; }
+    startTour(t);
+  });
+  el.btnTourFly3D?.addEventListener("click", () => startTourFly3D(ensureTourDraft()));
+  el.btnTourSave?.addEventListener("click", saveCurrentTour);
+  el.btnTourShare?.addEventListener("click", () => shareTourObject(ensureTourDraft()));
+  el.btnTourPlayPrev?.addEventListener("click", () => {
+    const n = state.tourPlayingStops?.length || 1;
+    runTourStep((state.tourIndex - 1 + n) % n);
+  });
+  el.btnTourPlayNext?.addEventListener("click", () => {
+    const n = state.tourPlayingStops?.length || 1;
+    runTourStep((state.tourIndex + 1) % n);
+  });
+  el.btnTourPlayPause?.addEventListener("click", toggleTourPause);
+  el.btnTourPlayVoice?.addEventListener("click", () => {
+    state.tourVoiceEnabled = !state.tourVoiceEnabled;
+    if (!state.tourVoiceEnabled) { try { window.speechSynthesis?.cancel(); } catch {} }
+    const stops = state.tourPlayingStops || [];
+    if (stops[state.tourIndex]) updateTourPlayHud(stops[state.tourIndex], state.tourIndex, stops.length, null);
+  });
+  el.btnTourPlaySv?.addEventListener("click", () => {
+    const stops = state.tourPlayingStops || [];
+    const cur = stops[state.tourIndex];
+    if (cur) {
+      if (!state.tourPaused) toggleTourPause();
+      openStreetViewAt(cur.lat, cur.lng, cur.shortName || cur.name);
+    }
+  });
+  el.btnTourPlay3D?.addEventListener("click", () => startTourFly3D(state.tourDraft));
+  el.btnTourPlayStop?.addEventListener("click", () => stopTour(true));
+  el.btnDetailAddToTour?.addEventListener("click", () => {
+    if (!currentDetailPlace) return;
+    addPlaceToTourDraft(currentDetailPlace, false);
+  });
 
   el.btnMeasure.addEventListener("click", () => toggleMeasure());
   el.btnExitMeasure.addEventListener("click", () => toggleMeasure(false));
@@ -5248,6 +6033,7 @@ async function loadTrafficModalData(force = false) {
 }
 
 initMap();
+initTourStudio();
 bindEvents();
 autoBootstrapGrantedGps();
 initTrafficAnalytics();

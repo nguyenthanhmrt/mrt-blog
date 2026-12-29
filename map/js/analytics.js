@@ -21,7 +21,8 @@ export const FEATURE_DEFS = [
   { id: "streetview", key: "feat-streetview", icon: "🚶", label: "Xem Phố 360°" },
   { id: "flight", key: "feat-flight", icon: "🚁", label: "Bay giả lập 3D" },
   { id: "nav", key: "feat-nav", icon: "🧭", label: "Chỉ đường & Dẫn đường" },
-  { id: "gmap", key: "feat-gmap", icon: "🗺️", label: "Google Maps Địa điểm" }
+  { id: "gmap", key: "feat-gmap", icon: "🗺️", label: "Google Maps Địa điểm" },
+  { id: "tour", key: "feat-tour", icon: "🧳", label: "Tours Du lịch" }
 ];
 
 export function isProductionHost() {

@@ -15,10 +15,10 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <title>Cà Mau Satellite Pro v14 — Bay Giả Lập Độ Cao 3D, Xem Phố & 64 Xã/Phường Cà Mau</title>
+  <title>Cà Mau Satellite Pro v15 — Tours Du Lịch, Bay 3D, Xem Phố & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=143" />
+  <link rel="stylesheet" href="css/style.css?v=150" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -132,7 +132,7 @@
         <button id="btnWeather" class="omni-weather-btn" type="button" title="Xem thời tiết 24h & thông tin Tỉnh Cà Mau">
           <span class="live-dot" aria-hidden="true"></span>
           <div class="omni-brand-col">
-            <span class="omni-title">Cà Mau <span class="ver-tag">v14</span></span>
+            <span class="omni-title">Cà Mau <span class="ver-tag">v15</span></span>
             <span id="weatherLine" class="omni-sub">Vệ tinh HD…</span>
           </div>
         </button>
@@ -158,6 +158,7 @@
 
       <div class="quick-tools-row" id="quickToolsRow">
         <button id="btnQuickGps" class="tool-chip gps-chip" type="button" title="Lấy vị trí hiện tại của bạn (GPS trực tiếp)">📍 Vị trí tôi</button>
+        <button id="btnTourStudio" class="tool-chip tour-chip" type="button" title="Thiết lập lịch trình & trình chiếu Tours Du lịch Cà Mau">🧳 Tours Du lịch</button>
         <button id="btnFlightSim" class="tool-chip flight-chip" type="button" title="Bay giả lập độ cao 3D nhìn từ trên xuống (Flycam)">🚁 Bay 3D</button>
         <button id="btnNav" class="tool-chip nav-chip" type="button">🧭 Chỉ đường</button>
         <button id="btnPoi" class="tool-chip" type="button">🏪 21 Hạng mục<span id="poiCountBadge"></span></button>
@@ -177,6 +178,120 @@
         <button id="btnInstallPwa" class="tool-chip pwa-chip hidden" type="button">📲 Cài App</button>
       </div>
     </header>
+
+    <!-- Thanh điều khiển Trình chiếu Tour Du lịch Trực tiếp (v15) -->
+    <section id="tourPlayBar" class="floating-strip tour-play-bar hidden" aria-live="polite" aria-label="Điều khiển trình chiếu tour du lịch">
+      <div class="strip-top">
+        <span class="badge-live tour-live-badge" id="tourPlayProgress">TOUR 1/6</span>
+        <strong id="tourPlayStopName">Mũi Cà Mau – GPS 0001</strong>
+        <button id="btnTourPlayStop" type="button" class="ghost-icon sm" aria-label="Dừng tour" title="Dừng trình chiếu Tour">✕</button>
+      </div>
+      <div id="tourPlaySub" class="tour-play-sub">07:00 – 08:30 · Xã Đất Mũi</div>
+      <div class="strip-actions">
+        <button id="btnTourPlayPrev" type="button" class="mini-btn" title="Điểm trước">⏮</button>
+        <button id="btnTourPlayPause" type="button" class="mini-btn ok-btn" title="Tạm dừng / Tiếp tục">⏸ Dừng</button>
+        <button id="btnTourPlayNext" type="button" class="mini-btn" title="Điểm kế tiếp">⏭</button>
+        <button id="btnTourPlayVoice" type="button" class="mini-btn accent" title="Bật/tắt thuyết minh giọng nói">🔊 Thuyết minh</button>
+        <button id="btnTourPlaySv" type="button" class="mini-btn sv-btn" title="Xem Phố 360° điểm này">🚶</button>
+        <button id="btnTourPlay3D" type="button" class="mini-btn" title="Chuyển sang Bay 3D tuyến Tour này">🚁 3D</button>
+      </div>
+    </section>
+
+    <!-- Bảng Thiết Lập & Quản Lý Tours Du Lịch Cà Mau Pro (v15) -->
+    <section id="tourPanel" class="floating-panel tour-panel hidden" aria-label="Thiết lập Tours Du lịch Cà Mau">
+      <div class="panel-header">
+        <h2>🧳 Thiết Lập Tours Du Lịch</h2>
+        <div class="inline-links">
+          <button id="btnTourClearMap" type="button" class="mini-btn" title="Ẩn tuyến tour trên bản đồ">Ẩn tuyến</button>
+          <button type="button" id="btnCloseTour" class="ghost-icon sm" aria-label="Đóng">✕</button>
+        </div>
+      </div>
+
+      <div class="seg-tabs modal-tabs">
+        <button type="button" class="seg-btn active" data-tour-tab="presets">🗺️ Gợi ý (6)</button>
+        <button type="button" class="seg-btn" data-tour-tab="builder">✏️ Thiết kế (<span id="tourBuilderCount">0</span>)</button>
+        <button type="button" class="seg-btn" data-tour-tab="saved">⭐ Đã lưu (<span id="tourSavedCount">0</span>)</button>
+      </div>
+
+      <!-- Tab 1: 6 Tour Gợi Ý Chuẩn Toàn Tỉnh Cà Mau Mới -->
+      <div id="tourPresetsPane" class="tour-pane">
+        <p class="backup-hint">Chọn nhanh lịch trình du lịch toàn Tỉnh Cà Mau mới (từ Cực Nam Đất Mũi, U Minh Hạ đến Điện gió &amp; Di sản phía Đông) hoặc bấm <strong>Tùy chỉnh</strong> để tự sửa điểm.</p>
+        <div id="tourPresetsList" class="tour-card-list"></div>
+      </div>
+
+      <!-- Tab 2: Trình Tự Thiết Kế Tour Tùy Chỉnh -->
+      <div id="tourBuilderPane" class="tour-pane hidden">
+        <div class="tour-form-row">
+          <input id="tourNameInput" class="crm-input" type="text" maxlength="72" placeholder="Tên Tour (VD: Tour Gia đình Đất Mũi cuối tuần…)" />
+          <button id="btnTourNewEmpty" type="button" class="mini-btn" title="Tạo lịch trình trống mới">+ Mới</button>
+        </div>
+
+        <div class="tour-settings-grid">
+          <label class="tour-field">
+            <span>🕒 Xuất phát</span>
+            <input id="tourStartTimeInput" class="crm-input sm-inp" type="time" value="07:30" />
+          </label>
+          <label class="tour-field">
+            <span>🚘 Phương tiện</span>
+            <select id="tourVehicleSelect" class="crm-input sm-inp">
+              <option value="moto">🛵 Xe máy</option>
+              <option value="car" selected>🚗 Ô tô</option>
+              <option value="bus">🚌 Xe đoàn</option>
+            </select>
+          </label>
+          <label class="tour-field">
+            <span>⏱️ Trình chiếu</span>
+            <select id="tourDwellSelect" class="crm-input sm-inp">
+              <option value="4">Nhanh (4s)</option>
+              <option value="6" selected>Vừa (6s)</option>
+              <option value="10">Chậm (10s)</option>
+            </select>
+          </label>
+          <label class="tour-field tour-chk-field">
+            <span>🔊 Thuyết minh</span>
+            <input id="chkTourVoice" type="checkbox" checked />
+          </label>
+        </div>
+
+        <div id="tourKpiStrip" class="tour-kpi-strip">
+          <div><span>Điểm</span><strong id="tkStops">0</strong></div>
+          <div><span>Quãng đường</span><strong id="tkDist">0 km</strong></div>
+          <div><span>Tổng giờ</span><strong id="tkTime">0p</strong></div>
+          <div><span>Xăng/Xe ~</span><strong id="tkCost">0đ</strong></div>
+        </div>
+
+        <div class="strip-actions tour-add-actions">
+          <button id="btnTourToggleCatalog" type="button" class="mini-btn accent">+ Chọn từ 44 điểm</button>
+          <button id="btnTourPickMap" type="button" class="mini-btn">🎯 Chấm bản đồ</button>
+          <button id="btnTourOptimize" type="button" class="mini-btn" title="Tự động sắp xếp thứ tự đi ngắn nhất">⚡ Tối ưu</button>
+          <button id="btnTourDrawRoad" type="button" class="mini-btn" title="Vẽ tuyến đường bộ thực tế nối các điểm">🛣 Đường bộ</button>
+        </div>
+
+        <!-- Ngăn chọn nhanh từ 44+ điểm du lịch & công trình -->
+        <div id="tourCatalogBox" class="tour-catalog-box hidden">
+          <div class="tour-catalog-head">
+            <input id="tourCatalogSearch" class="crm-input sm-inp" type="search" placeholder="Tìm điểm du lịch, chùa, điện gió, vườn quốc gia…" autocomplete="off" />
+            <button id="btnCloseTourCatalog" type="button" class="ghost-icon sm" aria-label="Đóng kho điểm">✕</button>
+          </div>
+          <div id="tourCatalogList" class="tour-catalog-list"></div>
+        </div>
+
+        <div id="tourStopsList" class="tour-stops-list"></div>
+
+        <div class="strip-actions tour-bottom-actions">
+          <button id="btnTourPlayStart" type="button" class="mini-btn ok-btn">▶️ Trình chiếu</button>
+          <button id="btnTourFly3D" type="button" class="mini-btn accent">🚁 Bay 3D tuyến</button>
+          <button id="btnTourSave" type="button" class="mini-btn">💾 Lưu</button>
+          <button id="btnTourShare" type="button" class="mini-btn">🔗 Chia sẻ</button>
+          <a id="btnTourGmaps" class="mini-btn dir-link" href="#" target="_blank" rel="noopener noreferrer">↗ GMap</a>
+        </div>
+      </div>
+
+      <!-- Tab 3: Danh sách Tour đã lưu -->
+      <div id="tourSavedPane" class="tour-pane hidden">
+        <div id="tourSavedList" class="tour-card-list"></div>
+      </div>
+    </section>
 
     <!-- Bảng Chỉ Đường & Dẫn Đường chuẩn Google Maps -->
     <section id="navPanel" class="floating-panel nav-panel hidden" aria-label="Chỉ đường và dẫn đường trực tiếp">
@@ -703,6 +818,7 @@
         <div class="detail-btns">
           <a id="btnDetailQuickPhone" class="mini-btn ok-btn hidden" href="#">📞 Gọi</a>
           <button id="btnDetailNavigate" type="button" class="mini-btn ok-btn">🧭 Chỉ đường</button>
+          <button id="btnDetailAddToTour" type="button" class="mini-btn tour-add-btn" title="Thêm địa điểm này vào Tour Du lịch đang thiết kế">🧳 + Tour</button>
           <button id="btnDetailSaveAsCrm" type="button" class="mini-btn hidden" title="Lưu địa điểm này thành Khách hàng CRM">+ Khách</button>
           <button id="btnDetailFly3D" type="button" class="mini-btn accent" title="Bay 3D & Xoay 360°">🛸 Bay 3D</button>
           <button id="btnDetailStreetView" type="button" class="mini-btn sv-btn" title="Xem Phố 360° trực tiếp ngay trong bản đồ">🚶 Xem Phố</button>
@@ -1077,6 +1193,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=143"></script>
+  <script type="module" src="js/app.js?v=150"></script>
 </body>
 </html>
