@@ -6,6 +6,9 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#070d17" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
   <title>Thống Kê Lượt Truy Cập — Cà Mau Satellite Pro</title>
   <style>
     :root {
@@ -51,7 +54,9 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      text-rendering: optimizeLegibility;
       background:
         radial-gradient(900px 460px at 10% -5%, rgba(56, 189, 248, 0.18), transparent 60%),
         radial-gradient(760px 480px at 95% 0%, rgba(52, 211, 153, 0.14), transparent 60%),
@@ -59,6 +64,7 @@
       color: var(--text);
       padding: 20px 14px 48px;
     }
+    button, input, select { font-family: inherit; }
     .wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .header {
       display: flex; align-items: center; justify-content: space-between;
@@ -191,7 +197,7 @@
       .card { padding: 13px 13px; }
       .bars-wrap { gap: 5px; height: 150px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
       .bar-col { min-width: 24px; }
-      .bar-day { font-size: 9.5px; }
+      .bar-day { font-size: 10px; }
     }
   </style>
 </head>
@@ -359,7 +365,7 @@
       const myGeoEl = document.getElementById("myGeoPill");
       if (myGeoEl) {
         myGeoEl.innerHTML = report.myRegion
-          ? `IP của bạn: <strong style="color:#6ee7b7">${report.myRegion.label}</strong> (${report.myRegion.rawLabel})`
+          ? `IP của bạn: <strong style="color:var(--emerald)">${report.myRegion.label}</strong> (${report.myRegion.rawLabel})`
           : "Không nhận diện được khu vực (có thể do AdBlock)";
       }
       const maxProv = Math.max(1, ...report.provinces.map((p) => p.value));
