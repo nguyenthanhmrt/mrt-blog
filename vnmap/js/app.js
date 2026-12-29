@@ -6,20 +6,19 @@ import {
   getVnProvinceByQuery,
   normalizeVi,
   searchVnProvinces
-} from "./vn-provinces.js?v=270";
+} from "./vn-provinces.js?v=300";
 import {
   VN_SOVEREIGNTY_ISLANDS,
   getProvinceMeta,
   loadProvinceCommunes,
   searchByLicensePlate,
   searchSubUnitsInLoaded
-} from "./vn-province-meta.js?v=270";
-import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=270";
+} from "./vn-province-meta.js?v=300";
+import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=300";
 import {
   BASEMAPS,
   POI_CATS,
   buildStreetViewEmbed,
-  fetchOsrmRoute,
   fetchOverpassPoi,
   fetchStreetViewTimeline,
   fetchWeatherAt,
@@ -27,7 +26,7 @@ import {
   formatDurationVi,
   parseVoiceVi,
   searchVietnamOnline
-} from "./vn-services.js?v=270";
+} from "./vn-services.js?v=300";
 import {
   VN_FOOD_34,
   VN_FOOD_CATS,
@@ -44,7 +43,7 @@ import {
   saveCustomTourStops,
   saveVnPassport,
   toggleProvinceStamp
-} from "./vn-food-passport.js?v=270";
+} from "./vn-food-passport.js?v=300";
 import {
   CRM_TAGS,
   LOCKED_REGION_VOICES,
@@ -71,8 +70,21 @@ import {
   speakRegionalGuide,
   stopRegionalSpeech,
   unlockRegionalAudio
-} from "./vn-pro-tools.js?v=270";
-import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=270";
+} from "./vn-pro-tools.js?v=300";
+import {
+  VN_AIRPORTS,
+  VN_EXPRESSWAYS,
+  VN_HSR_STATIONS,
+  VN_SEAPORTS,
+  compareTwoProvinces,
+  downloadOfflinePack,
+  estimateTripCost,
+  fetchOsrmDetailedRoute,
+  getOfflinePackStatus,
+  renderTravelPostcardPng,
+  searchCommunesNationwide
+} from "./vn-ultra-v3.js?v=300";
+import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=300";
 
 const THEME_KEY = "vn_sat_theme_v1";
 const $ = (id) => document.getElementById(id);
@@ -98,6 +110,10 @@ const el = {
   subUnitSearch: $("subUnitSearch"),
   subUnitChips: $("subUnitChips"),
   hubPanel: $("hubPanel"),
+  comparePanel: $("comparePanel"),
+  cmpSelectA: $("cmpSelectA"),
+  cmpSelectB: $("cmpSelectB"),
+  compareResult: $("compareResult"),
   provincesPanel: $("provincesPanel"),
   provSearchInput: $("provSearchInput"),
   provincesList: $("provincesList"),
@@ -146,6 +162,8 @@ const el = {
   navFromInput: $("navFromInput"),
   navToInput: $("navToInput"),
   navSummary: $("navSummary"),
+  navStepsList: $("navStepsList"),
+  btnNavLiveGps: $("btnNavLiveGps"),
   btnNavGmap: $("btnNavGmap"),
   layersPanel: $("layersPanel"),
   basemapGrid: $("basemapGrid"),
@@ -183,6 +201,12 @@ const el = {
   modalOverlay: $("modalOverlay"),
   modalTitle: $("modalTitle"),
   modalBody: $("modalBody"),
+  welcomeOverlay: $("welcomeOverlay"),
+  lightboxOverlay: $("lightboxOverlay"),
+  lbTitle: $("lbTitle"),
+  lbImg: $("lbImg"),
+  lbCaption: $("lbCaption"),
+  btnLbZoom: $("btnLbZoom"),
   landmarkDockRow: $("landmarkDockRow"),
   btn3D: $("btn3D"),
   btnTheme: $("btnTheme"),
@@ -234,10 +258,13 @@ const state = {
   flightAlt: 3000,
   flightPitch: 35,
   flightRaf: null,
-  flightBearing: 0
+  flightBearing: 0,
+  infra: { express: false, airports: false, seaports: false, hsr: false },
+  liveGpsWatchId: null,
+  lastRouteCenter: null
 };
 
-let map, tileLayer, waybackLayer, radarLayer, boundsLayer, subUnitLayer, sovLayer, landmarkLayer, foodLayer, crmLayer, poiLayer, navLayer, gisLayer, gpsLayer;
+let map, tileLayer, waybackLayer, radarLayer, boundsLayer, subUnitLayer, sovLayer, landmarkLayer, foodLayer, crmLayer, poiLayer, navLayer, gisLayer, gpsLayer, infraExpressLayer, infraAirportsLayer, infraSeaportsLayer, infraHsrLayer;
 let map3d = null;
 let toastTimer = null;
 
@@ -266,7 +293,7 @@ function flyTo(lat, lng, zoom = 11, pitchOverride = null) {
   }
 }
 
-const ALL_PANELS = ["hubPanel", "provincesPanel", "legacyPanel", "toursPanel", "foodPanel", "passportPanel", "proStudioPanel", "searchPanel", "poiPanel", "navPanel", "layersPanel"];
+const ALL_PANELS = ["hubPanel", "comparePanel", "provincesPanel", "legacyPanel", "toursPanel", "foodPanel", "passportPanel", "proStudioPanel", "searchPanel", "poiPanel", "navPanel", "layersPanel"];
 function closePanels() {
   ALL_PANELS.forEach((k) => el[k]?.classList.add("hidden"));
   document.querySelectorAll(".tool-chip.active").forEach((b) => {
@@ -324,6 +351,11 @@ function initMap2D() {
   navLayer = L.layerGroup().addTo(map);
   gisLayer = L.layerGroup().addTo(map);
   gpsLayer = L.layerGroup().addTo(map);
+  infraExpressLayer = L.layerGroup();
+  infraAirportsLayer = L.layerGroup();
+  infraSeaportsLayer = L.layerGroup();
+  infraHsrLayer = L.layerGroup();
+  buildInfraLayers();
 
   applyBasemap("hybrid");
   drawProvinces34();
@@ -1489,11 +1521,12 @@ async function runSearch(ev) {
     icon: f.icon, name: f.dish, lat: f.lat, lng: f.lng, zoom: 14, provinceId: f.prov, region: f.reg,
     sub: `Đặc sản · ${f.place} (${f.price})`, desc: f.desc
   }));
+  const communeHits = await searchCommunesNationwide(q, 8);
 
   const renderRows = (items) => {
     el.searchResults.innerHTML = "";
     if (!items.length) { el.searchResults.innerHTML = `<p class="hint-txt">Không tìm thấy địa điểm khớp "${esc(q)}".</p>`; return; }
-    items.slice(0, 16).forEach((it) => {
+    items.slice(0, 18).forEach((it) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "prov-card";
@@ -1502,15 +1535,21 @@ async function runSearch(ev) {
         closePanels();
         if (it.isProvince) { flyTo(it.province.lat, it.province.lng, it.province.isCity ? 11 : 9); openProvinceDetail(it.province); }
         else if (it.isLandmark) focusLandmark(it.landmark);
+        else if (it.isCommune) {
+          flyTo(it.lat, it.lng, 13);
+          const prov = VN_PROVINCES_34.find((p) => p.id === it.provinceId);
+          if (prov) activateProvinceSubUnits(prov);
+          openDetailCard({ id: `cm_${it.name}`, provinceId: it.provinceId, icon: "🏛️", name: it.name, tag: `XÃ/PHƯỜNG 2026 · ${prov?.shortName || ""}`, lat: it.lat, lng: it.lng, desc: `Đơn vị hành chính cấp xã sau sáp nhập thuộc ${it.provinceName}.` });
+        }
         else { flyTo(it.lat, it.lng, it.zoom || 15); openDetailCard(it); }
       });
       el.searchResults.appendChild(btn);
     });
   };
 
-  renderRows([...plateHits, ...provHits, ...lmHits, ...foodHits]);
+  renderRows([...plateHits, ...provHits, ...communeHits, ...lmHits, ...foodHits]);
   const online = await searchVietnamOnline(q, getCenter());
-  renderRows([...plateHits, ...provHits, ...lmHits, ...foodHits, ...online]);
+  renderRows([...plateHits, ...provHits, ...communeHits, ...lmHits, ...foodHits, ...online]);
 }
 
 function renderPoiButtons() {
@@ -1560,20 +1599,191 @@ async function runRouting() {
   const to = await resolvePlaceInput(el.navToInput.value, getCenter());
   if (!from || !to) { showToast("Không tìm thấy điểm đi hoặc điểm đến"); return; }
   el.navSummary.classList.remove("hidden");
-  el.navSummary.textContent = "⏳ Đang tính tuyến đường bộ thực tế (OSRM)…";
+  el.navSummary.textContent = "⏳ Đang tính tuyến đường bộ Turn-by-Turn (OSRM)…";
+  el.navStepsList.classList.add("hidden");
   try {
-    const rt = await fetchOsrmRoute(from, to, state.navMode);
+    const rt = await fetchOsrmDetailedRoute(from, to, state.navMode);
     navLayer.clearLayers();
     const line = L.polyline(rt.coordsLatLng, { color: "#38bdf8", weight: 5, opacity: 0.92 }).addTo(navLayer);
     L.circleMarker([from.lat, from.lng], { radius: 7, color: "#fff", fillColor: "#10b981", fillOpacity: 1 }).addTo(navLayer);
     L.circleMarker([to.lat, to.lng], { radius: 8, color: "#fff", fillColor: "#ef4444", fillOpacity: 1 }).addTo(navLayer);
+    const mid = rt.coordsLatLng[Math.floor(rt.coordsLatLng.length / 2)];
+    state.lastRouteCenter = mid ? { lat: mid[0], lng: mid[1] } : to;
     if (!state.is3D) map.fitBounds(line.getBounds(), { padding: [46, 46] });
-    el.navSummary.innerHTML = `<strong>🛣️ ${esc(from.name)} → ${esc(to.name)}</strong><br/>Quãng đường: <strong>${formatDist(rt.distanceM)}</strong> · Thời gian: <strong>${formatDurationVi(rt.durationSec)}</strong>`;
+    const cost = estimateTripCost(rt.distanceM, state.navMode);
+    el.navSummary.innerHTML = `<strong>🛣️ ${esc(from.name)} → ${esc(to.name)}</strong><br/>Quãng đường: <strong>${formatDist(rt.distanceM)}</strong> · Thời gian: <strong>${formatDurationVi(rt.durationSec)}</strong><br/>💰 ${esc(cost.summary)}`;
     el.btnNavGmap.href = `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}`;
     el.btnNavGmap.classList.remove("hidden");
+
+    if (rt.steps.length) {
+      el.navStepsList.innerHTML = rt.steps.slice(0, 35).map((st, idx) =>
+        `<button type="button" class="nav-step-row" data-st-lat="${st.lat ?? ""}" data-st-lng="${st.lng ?? ""}"><span><strong>${idx + 1}.</strong> ${esc(st.instruction)}</span><span style="color:var(--accent);white-space:nowrap">${st.distanceM > 0 ? formatDist(st.distanceM) : ""}</span></button>`
+      ).join("");
+      el.navStepsList.querySelectorAll(".nav-step-row").forEach((b) => {
+        b.addEventListener("click", () => {
+          const la = parseFloat(b.dataset.stLat), ln = parseFloat(b.dataset.stLng);
+          if (Number.isFinite(la) && Number.isFinite(ln)) { closePanels(); flyTo(la, ln, 16); }
+        });
+      });
+      el.navStepsList.classList.remove("hidden");
+    }
   } catch {
     el.navSummary.textContent = "Không tính được đường bộ (có thể điểm đến nằm ngoài đảo — hãy mở Google Maps).";
   }
+}
+
+/* ---------- GÓI v3.0 ULTRA: HẠ TẦNG, SO SÁNH 2 TỈNH, LIGHTBOX, POSTCARD, OFFLINE ---------- */
+function buildInfraLayers() {
+  infraExpressLayer.clearLayers();
+  VN_EXPRESSWAYS.forEach((ex) => {
+    L.polyline(ex.coords, { color: ex.color, weight: 4, opacity: 0.9, dashArray: ex.id === "ct_bac_nam" ? null : "8 5" })
+      .bindTooltip(`🛣️ ${esc(ex.name)}`, { sticky: true, className: "vn-prov-tip" })
+      .addTo(infraExpressLayer);
+  });
+
+  infraAirportsLayer.clearLayers();
+  VN_AIRPORTS.forEach((ap) => {
+    L.marker([ap.lat, ap.lng], {
+      icon: L.divIcon({ className: "", html: `<div class="infra-pin">✈️ ${ap.code}</div>`, iconSize: [54, 22], iconAnchor: [27, 11] })
+    })
+      .bindTooltip(`✈️ <strong>${esc(ap.name)} (${ap.code})</strong><br/>${esc(ap.prov)}`, { direction: "top", className: "vn-prov-tip" })
+      .addTo(infraAirportsLayer);
+  });
+
+  infraSeaportsLayer.clearLayers();
+  VN_SEAPORTS.forEach((sp) => {
+    L.marker([sp.lat, sp.lng], {
+      icon: L.divIcon({ className: "", html: `<div class="infra-pin port">⚓ Cảng</div>`, iconSize: [58, 22], iconAnchor: [29, 11] })
+    })
+      .bindTooltip(`⚓ <strong>${esc(sp.name)}</strong><br/>${esc(sp.prov)} · ${esc(sp.note)}`, { direction: "top", className: "vn-prov-tip" })
+      .addTo(infraSeaportsLayer);
+  });
+
+  infraHsrLayer.clearLayers();
+  L.polyline(VN_HSR_STATIONS.map((s) => [s.lat, s.lng]), { color: "#ef4444", weight: 3.5, opacity: 0.92, dashArray: "10 6" })
+    .bindTooltip("🚄 Đường sắt Tốc độ cao Bắc – Nam (350 km/h · 1.541 km)", { sticky: true, className: "vn-prov-tip" })
+    .addTo(infraHsrLayer);
+  VN_HSR_STATIONS.forEach((st) => {
+    L.circleMarker([st.lat, st.lng], { radius: 5, color: "#fff", weight: 1.8, fillColor: "#dc2626", fillOpacity: 1 })
+      .bindTooltip(`🚄 ${esc(st.name)}`, { direction: "top", className: "vn-prov-tip" })
+      .addTo(infraHsrLayer);
+  });
+}
+
+function toggleInfraLayer(key, layer, btnId, label) {
+  state.infra[key] = !state.infra[key];
+  if (state.infra[key]) layer.addTo(map);
+  else map.removeLayer(layer);
+  $(btnId)?.classList.toggle("accent", state.infra[key]);
+  showToast(state.infra[key] ? `✅ Đã bật lớp ${label}` : `Đã tắt lớp ${label}`);
+}
+
+function initComparePanel() {
+  const opts = VN_PROVINCES_34.map((p) => `<option value="${p.id}">${p.icon} ${esc(p.name)}</option>`).join("");
+  el.cmpSelectA.innerHTML = opts;
+  el.cmpSelectB.innerHTML = opts;
+  el.cmpSelectA.value = "tp-hcm";
+  el.cmpSelectB.value = "ha-noi";
+  renderCompareView();
+}
+
+function renderCompareView() {
+  const res = compareTwoProvinces(el.cmpSelectA.value, el.cmpSelectB.value);
+  if (!res) return;
+  const { a, b } = res;
+  el.compareResult.innerHTML = `
+    <div class="merge-box">📏 Khoảng cách đường chim bay: <strong>${res.distKm.toLocaleString("vi-VN")} km</strong> · Tỷ lệ diện tích A/B: <strong>${res.areaRatio}x</strong> · Tỷ lệ dân số A/B: <strong>${res.popRatio}x</strong></div>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <strong>${a.icon} ${esc(a.shortName)}</strong>
+        <span>📐 ${a.areaKm2.toLocaleString("vi-VN")} km²</span>
+        <span>👥 ${(a.population / 1e6).toFixed(2)} triệu (${a.density}/km²)</span>
+        <span>🏛 ${a.meta?.communes || "—"} xã/phường</span>
+        <span>🚗 Biển số: ${esc(a.meta?.plates.join(", ") || "—")}</span>
+        <span>🧩 ${a.unchanged ? "Giữ nguyên" : esc(a.oldProvinces.join(" + "))}</span>
+        <span>🍜 ${esc(a.foods.join(" · "))}</span>
+      </div>
+      <div class="cmp-card">
+        <strong>${b.icon} ${esc(b.shortName)}</strong>
+        <span>📐 ${b.areaKm2.toLocaleString("vi-VN")} km²</span>
+        <span>👥 ${(b.population / 1e6).toFixed(2)} triệu (${b.density}/km²)</span>
+        <span>🏛 ${b.meta?.communes || "—"} xã/phường</span>
+        <span>🚗 Biển số: ${esc(b.meta?.plates.join(", ") || "—")}</span>
+        <span>🧩 ${b.unchanged ? "Giữ nguyên" : esc(b.oldProvinces.join(" + "))}</span>
+        <span>🍜 ${esc(b.foods.join(" · "))}</span>
+      </div>
+    </div>
+  `;
+}
+
+function openLightbox(photoUrl, title, caption) {
+  if (!photoUrl) return;
+  el.lbTitle.textContent = `📸 ${title}`;
+  el.lbImg.src = photoUrl;
+  el.lbImg.classList.remove("zoomed");
+  el.btnLbZoom.textContent = "🔍 2x";
+  el.lbCaption.textContent = caption || "";
+  el.lightboxOverlay.classList.remove("hidden");
+}
+
+async function openPostcardForCurrentPlace() {
+  const p = state.currentPlace;
+  if (!p) { showToast("Hãy chọn một tỉnh hoặc địa danh trước!"); return; }
+  showToast("📮 Đang tạo Bưu Thiếp Du Lịch HD (1080×1350)…", 2200);
+  const holder = loadVnPassport().holderName;
+  const base = window.location.href.split("?")[0];
+  const shareUrl = p.provinceId ? `${base}?tinh=${p.provinceId}` : base;
+  const png = await renderTravelPostcardPng({
+    title: p.name,
+    subtitle: p.tag || "Việt Nam Satellite Pro 2026",
+    coords: `${p.lat.toFixed(4)}°N, ${p.lng.toFixed(4)}°E`,
+    holderName: holder,
+    photoUrl: p.photo || "",
+    shareUrl
+  });
+  openModal("📮 Bưu Thiếp Du Lịch Việt Nam HD", `
+    <img class="pass-preview-img" src="${png}" alt="Bưu thiếp du lịch Việt Nam HD" />
+    <div class="btn-row">
+      <a class="mini-btn ok" href="${png}" download="Buu-Thiep-Viet-Nam-2026.png">⬇ Tải Ảnh HD (1080×1350)</a>
+    </div>
+  `);
+}
+
+function toggleLiveGpsFollow() {
+  if (!navigator.geolocation) { showToast("Thiết bị không hỗ trợ GPS trực tiếp"); return; }
+  if (state.liveGpsWatchId !== null) {
+    navigator.geolocation.clearWatch(state.liveGpsWatchId);
+    state.liveGpsWatchId = null;
+    el.btnNavLiveGps.classList.remove("ok");
+    el.btnNavLiveGps.textContent = "📡 Bám GPS";
+    showToast("Đã tắt chế độ bám GPS trực tiếp");
+    return;
+  }
+  el.btnNavLiveGps.classList.add("ok");
+  el.btnNavLiveGps.textContent = "📡 Đang bám…";
+  showToast("📡 Đang bám vị trí GPS thời gian thực!");
+  state.liveGpsWatchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      const { latitude: lat, longitude: lng, speed } = pos.coords;
+      state.userGps = { lat, lng };
+      gpsLayer.clearLayers();
+      L.circleMarker([lat, lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#10b981", fillOpacity: 1 }).addTo(gpsLayer);
+      flyTo(lat, lng, 16);
+      const kmh = speed ? `${Math.round(speed * 3.6)} km/h` : "0 km/h";
+      el.provReadout.textContent = `📡 GPS trực tiếp · ${kmh}`;
+    },
+    () => showToast("Không đọc được tín hiệu GPS trực tiếp"),
+    { enableHighAccuracy: true, maximumAge: 3000 }
+  );
+}
+
+function maybeShowWelcomeOnboarding() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("tinh") || params.get("ctour")) return;
+  try {
+    if (localStorage.getItem("vn_sat_welcome_v3") === "1") return;
+  } catch {}
+  el.welcomeOverlay.classList.remove("hidden");
 }
 
 function renderLandmarkDock() {
@@ -1727,6 +1937,81 @@ function bindEvents() {
   $("btnOverview").addEventListener("click", () => { closePanels(); flyTo(VN_OVERVIEW.center[0], VN_OVERVIEW.center[1], VN_OVERVIEW.zoom); });
   $("btnResetVn").addEventListener("click", () => { closePanels(); flyTo(VN_OVERVIEW.center[0], VN_OVERVIEW.center[1], VN_OVERVIEW.zoom); });
   $("btnHubOpen").addEventListener("click", () => togglePanel("hubPanel", "btnHubOpen"));
+  $("btnCompareOpen").addEventListener("click", () => { togglePanel("comparePanel"); renderCompareView(); });
+  $("btnHubInfra").addEventListener("click", () => togglePanel("layersPanel"));
+  $("btnInfraExpress").addEventListener("click", () => toggleInfraLayer("express", infraExpressLayer, "btnInfraExpress", "Cao tốc Bắc – Nam"));
+  $("btnInfraAirports").addEventListener("click", () => toggleInfraLayer("airports", infraAirportsLayer, "btnInfraAirports", "23 Sân bay toàn quốc"));
+  $("btnInfraSeaports").addEventListener("click", () => toggleInfraLayer("seaports", infraSeaportsLayer, "btnInfraSeaports", "12 Cảng biển nước sâu"));
+  $("btnInfraHsr").addEventListener("click", () => toggleInfraLayer("hsr", infraHsrLayer, "btnInfraHsr", "Đường sắt tốc độ cao 350km/h"));
+  el.cmpSelectA.addEventListener("change", renderCompareView);
+  el.cmpSelectB.addEventListener("change", renderCompareView);
+  $("btnCmpSwap").addEventListener("click", () => {
+    const tmp = el.cmpSelectA.value; el.cmpSelectA.value = el.cmpSelectB.value; el.cmpSelectB.value = tmp;
+    renderCompareView();
+  });
+  $("btnCmpRoute").addEventListener("click", () => {
+    const a = VN_PROVINCES_34.find((p) => p.id === el.cmpSelectA.value);
+    const b = VN_PROVINCES_34.find((p) => p.id === el.cmpSelectB.value);
+    if (!a || !b) return;
+    togglePanel("navPanel", "btnNavOpen");
+    el.navFromInput.value = a.name;
+    el.navToInput.value = b.name;
+    runRouting();
+  });
+  $("btnOfflinePack").addEventListener("click", async () => {
+    closePanels();
+    const st = await getOfflinePackStatus();
+    if (!st.supported) { showToast("Trình duyệt không hỗ trợ lưu Offline PWA"); return; }
+    showToast("📥 Đang tải 44 file MP3 thuyết minh & dữ liệu vào bộ nhớ Offline…", 4000);
+    try {
+      const r = await downloadOfflinePack((done, total) => {
+        if (done % 8 === 0 || done === total) showToast(`📥 Đã lưu Offline ${done}/${total} tệp…`, 2200);
+      });
+      showToast(`✅ Đã lưu sẵn ${r.done}/${r.total} tệp Offline! Đi phượt mất sóng vẫn nghe mượt!`, 3600);
+    } catch { showToast("Không thể tải gói Offline lúc này"); }
+  });
+  // Lightbox & Postcard & Welcome Onboarding
+  el.detailCover.addEventListener("click", () => {
+    if (state.currentPlace?.photo) openLightbox(state.currentPlace.photo, state.currentPlace.name, state.currentPlace.desc);
+  });
+  $("btnLbClose").addEventListener("click", () => el.lightboxOverlay.classList.add("hidden"));
+  el.btnLbZoom.addEventListener("click", () => {
+    const z = el.lbImg.classList.toggle("zoomed");
+    el.btnLbZoom.textContent = z ? "🔍 1x" : "🔍 2x";
+  });
+  $("btnLbPostcard").addEventListener("click", () => { el.lightboxOverlay.classList.add("hidden"); openPostcardForCurrentPlace(); });
+  $("btnDetailPostcard").addEventListener("click", openPostcardForCurrentPlace);
+
+  const dismissWelcome = () => {
+    unlockRegionalAudio();
+    el.welcomeOverlay.classList.add("hidden");
+    try { localStorage.setItem("vn_sat_welcome_v3", "1"); } catch {}
+  };
+  $("btnWelStart").addEventListener("click", dismissWelcome);
+  $("btnWelGps").addEventListener("click", () => { dismissWelcome(); locateGps(); });
+  $("btnWelVoice").addEventListener("click", () => {
+    dismissWelcome();
+    speakRegionalGuide("", { clipId: "sample_nam", regionHint: "nam" });
+    togglePanel("toursPanel", "btnTours");
+    renderToursList();
+  });
+  el.btnNavLiveGps.addEventListener("click", toggleLiveGpsFollow);
+  $("btnNavEvFuel").addEventListener("click", async () => {
+    const c = state.lastRouteCenter || getCenter();
+    showToast("⚡ Đang quét Cây xăng & Trạm sạc EV dọc tuyến…");
+    poiLayer.clearLayers();
+    const items = await fetchOverpassPoi("fuel", c, 8000);
+    if (!items.length) { showToast("Chưa thấy trạm xăng/sạc EV quanh khu vực này (hãy zoom gần đô thị)"); return; }
+    items.slice(0, 18).forEach((it) => {
+      L.circleMarker([it.lat, it.lng], { radius: 7.5, color: "#fff", weight: 2, fillColor: "#f59e0b", fillOpacity: 0.96 })
+        .bindTooltip(`⛽⚡ ${esc(it.name)} (${formatDist(it.dist)})`, { direction: "top", className: "vn-prov-tip" })
+        .on("click", () => openDetailCard(it))
+        .addTo(poiLayer);
+    });
+    closePanels();
+    flyTo(c.lat, c.lng, 12);
+    showToast(`✅ Đã đánh dấu ${Math.min(18, items.length)} Cây xăng / Trạm sạc EV trên bản đồ!`);
+  });
   $("btnProvinces").addEventListener("click", () => { togglePanel("provincesPanel", "btnProvinces"); renderProvincesList(); });
   $("btnLegacy").addEventListener("click", () => { togglePanel("legacyPanel", "btnLegacy"); renderLegacyList(); });
   $("btnWayback").addEventListener("click", () => toggleWaybackMode());
@@ -1946,7 +2231,7 @@ function bindEvents() {
 
   // Nav & Detail Card actions
   $("btnNavGo").addEventListener("click", runRouting);
-  $("btnNavClear").addEventListener("click", () => { navLayer.clearLayers(); el.navSummary.classList.add("hidden"); el.btnNavGmap.classList.add("hidden"); });
+  $("btnNavClear").addEventListener("click", () => { navLayer.clearLayers(); el.navSummary.classList.add("hidden"); el.navStepsList.classList.add("hidden"); el.btnNavGmap.classList.add("hidden"); });
 
   $("btnCloseDetail").addEventListener("click", () => el.detailCard.classList.add("hidden"));
   el.btnDetailSubUnits.addEventListener("click", () => {
@@ -2028,6 +2313,7 @@ function initAdaptiveHeights() {
 
 initMap2D();
 initWaybackDrag();
+initComparePanel();
 renderLandmarkDock();
 renderPoiButtons();
 applyTheme(state.theme);
@@ -2036,6 +2322,7 @@ document.addEventListener("pointerdown", unlockRegionalAudio, { once: true, pass
 document.addEventListener("touchstart", unlockRegionalAudio, { once: true, passive: true });
 initAdaptiveHeights();
 applyDeepLink();
+maybeShowWelcomeOnboarding();
 loadGuideAudioManifest().catch(() => {});
 trackVnVisit().catch(() => {});
 fetchWeatherAt(21.0285, 105.8542).then((w) => { if (w) el.weatherLine.textContent = `${w.emoji} ${w.temp}°C · 34 Tỉnh`; });

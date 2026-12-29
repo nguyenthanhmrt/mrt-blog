@@ -296,7 +296,7 @@ button, input, select, textarea { font-family: inherit; }
 .detail-tag { font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; color: var(--accent); }
 .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .detail-head h3 { margin: 2px 0 0; font-size: 14.5px; line-height: 1.25; }
-.detail-cover { width: 100%; height: 120px; border-radius: 11px; object-fit: cover; display: block; border: 1px solid var(--border-glass); }
+.detail-cover { width: 100%; height: 126px; border-radius: 11px; object-fit: cover; display: block; border: 1px solid var(--border-glass); cursor: zoom-in; }
 .detail-desc { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-main); opacity: 0.92; }
 .merge-box {
   padding: 8px 10px; border-radius: 11px; background: rgba(56, 189, 248, 0.09);
@@ -347,6 +347,43 @@ button, input, select, textarea { font-family: inherit; }
 .fl-box { background: rgba(148, 197, 255, 0.08); border: 1px solid rgba(148, 197, 255, 0.16); border-radius: 10px; padding: 4px 8px; }
 .fl-box span { display: block; font-size: 10px; color: var(--text-sub); font-weight: 700; }
 .fl-box strong { font-size: 12px; color: #38bdf8; }
+
+/* Cinema Lightbox & Liquid Glass Welcome & Compare (v3.0 Ultra) */
+.lightbox-overlay {
+  position: absolute; inset: 0; z-index: 65; background: rgba(2, 6, 23, 0.94);
+  backdrop-filter: blur(12px); display: flex; flex-direction: column;
+}
+.lightbox-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  background: rgba(7, 13, 23, 0.9); border-bottom: 1px solid var(--border-glass);
+}
+.lightbox-bar strong { font-size: 13px; color: #fef08a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lightbox-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.lightbox-img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; transition: transform 0.25s ease; }
+.lightbox-img.zoomed { transform: scale(1.9); transform-origin: center center; cursor: zoom-out; }
+.lightbox-cap { margin: 0; padding: 10px 14px max(12px, env(safe-area-inset-bottom)); text-align: center; font-size: 12px; color: #cbd5e1; background: rgba(7, 13, 23, 0.85); }
+
+.glass-welcome {
+  background: linear-gradient(145deg, rgba(12, 23, 44, 0.94), rgba(8, 15, 30, 0.96));
+  border: 1.5px solid rgba(250, 204, 21, 0.45); text-align: center; gap: 12px; padding: 18px 16px;
+}
+.welcome-badge {
+  display: inline-block; margin: 0 auto; padding: 4px 12px; border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.5);
+  color: #fde047; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
+}
+.welcome-title { margin: 0; font-size: 18px; line-height: 1.3; color: #fff; }
+.cmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.cmp-card { padding: 9px; border-radius: 12px; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-glass); display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; }
+.cmp-card strong { font-size: 13px; color: var(--accent); }
+.nav-step-row { padding: 7px 9px; border-radius: 10px; background: rgba(15, 23, 42, 0.62); border: 1px solid var(--border-glass); font-size: 11.5px; display: flex; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; color: var(--text-main); }
+.infra-pin {
+  padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #fff;
+  background: rgba(2, 132, 199, 0.92); border: 1.5px solid #e0f2fe; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+}
+.infra-pin.port { background: rgba(5, 150, 105, 0.92); border-color: #a7f3d0; }
+.infra-pin.hsr { background: rgba(220, 38, 38, 0.92); border-color: #fecaca; }
 
 /* In-page Modal (QR & Passport HD Preview) */
 .modal-overlay {
@@ -444,6 +481,8 @@ button, input, select, textarea { font-family: inherit; }
 .app-shell.theme-light .tool-chip.tour-chip { background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.36); color: #b45309; }
 .app-shell.theme-light .tool-chip.flight-chip { background: rgba(124, 58, 237, 0.12); border-color: rgba(124, 58, 237, 0.36); color: #6d28d9; }
 .app-shell.theme-light .tool-chip.hub-chip { background: rgba(2, 132, 199, 0.14); border-color: rgba(2, 132, 199, 0.4); color: #0369a1; }
+.app-shell.theme-light .cmp-card,
+.app-shell.theme-light .nav-step-row,
 .app-shell.theme-light .hub-tile,
 .app-shell.theme-light .local-pill,
 .app-shell.theme-light .itin-step { background: rgba(241, 245, 249, 0.96); color: #0f172a; border-color: rgba(15, 23, 42, 0.16); }

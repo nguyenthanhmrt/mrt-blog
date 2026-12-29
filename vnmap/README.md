@@ -1,4 +1,4 @@
-# 🇻🇳 Việt Nam Satellite Pro 2026 — v2.7 Flagship
+# 🇻🇳 Việt Nam Satellite Pro 2026 — v3.0 Ultra
 
 Ứng dụng web & PWA bản đồ vệ tinh 2D/3D toàn quốc Việt Nam theo **Nghị quyết 202/2025/QH15 (34 Tỉnh/Thành phố trực thuộc Trung ương sau sáp nhập)** — tách biệt hoàn toàn thư mục với bản chuyên sâu Tỉnh Cà Mau (`/map/`).
 
@@ -6,9 +6,11 @@
 - 📊 **Thống kê truy cập 34 tỉnh:** `https://nguyenthanhazt.tech/vnmap/stats.html`
 - 🧭 **Bản chuyên sâu Tỉnh Cà Mau (64 xã/phường):** `https://nguyenthanhazt.tech/map/`
 
-## Điểm Nổi Bật v2.7
+## Trọn Bộ Tính Năng v3.0 Ultra
 
-1. **🔒 Đóng Gói Đủ 44/44 File MP3 Tiếng Việt Thật (Chặn 100% Giọng Tiếng Anh Trên PC)** — Toàn bộ 38 địa danh phủ kín 34/34 tỉnh + 6 clip mẫu/hoàn thành 3 miền đều phát trực tiếp từ file MP3 `24kHz · 32kbps · loudnorm -16 LUFS` qua HTML5 `<audio>` đã unlock, chạy mượt trên mọi PC Windows, Mac, iPhone, Android, Zalo/FB WebView mà không cần cài gói ngôn ngữ hệ thống.
-   - 🏛️ **Miền Bắc**: *Ngọc Huyền* · 🌊 **Miền Trung & Tây Nguyên**: *Ngọc Trân* · 🌾 **Miền Nam**: *Thùy Dung / Mỹ Duyên* (VieNeu-TTS v3 & MP3 Nữ Tiếng Việt chuẩn).
-2. **🏛️ Phủ kín 34/34 Tỉnh với 38 Địa danh & 12 Tour Du lịch + Ẩm thực + 4 Cực** — 100% ảnh thật Wikimedia Commons, tự gợi ý *Đi Đâu & Ăn Gì* + *Lịch trình 1 ngày* cho từng tỉnh, Quick Hub 3 cột gọn nhẹ trên mobile, và 1.161 Xã/Phường/Đặc khu nạp sẵn Lazy-Load cho 11 tỉnh/TP trọng điểm (+ Overpass live cho 23 tỉnh còn lại).
-3. **🛰️ Trọn bộ Công cụ Pro**: Esri Wayback 2014–2026 kéo rèm A/B, Hộ chiếu 34 Tỉnh xuất PNG HD 1080×1350 kèm QR, 68 Đặc sản, Tự tạo Tour ghép lẫn Địa danh + Đặc sản & QR thuần JS, Bay 3D Flight Arc + Orbit 360°, GIS đo khoảng cách/diện tích, Hải văn & Giờ Vàng, Sổ điểm CRM 34 tỉnh, và Thống kê truy cập 34 tỉnh (`stats.html`).
+1. **📡 Hạ Tầng Chiến Lược 2026–2030**: Bật/tắt 4 lớp trực quan gồm **6 tuyến Cao tốc Bắc–Nam & ĐBSCL**, **23 Sân bay toàn quốc** (gồm Long Thành, Gia Bình), **12 Cảng biển nước sâu**, và **Đường sắt Tốc độ cao Bắc–Nam (350 km/h)**.
+2. **🚗 Dẫn Đường Turn-by-Turn & Chi Phí Hành Trình**: OSRM chi tiết từng bước rẽ tiếng Việt, chế độ **Bám GPS trực tiếp (`km/h`)**, tự tính **tiền xăng / điện EV & phí cao tốc** (Ô tô / Xe điện EV / Xe máy / Đi bộ) + quét **Cây xăng & Trạm sạc EV** dọc tuyến.
+3. **⚖️ So Sánh 2 Tỉnh Mới (A vs B) & Liquid Glass Onboarding**: So sánh diện tích, dân số, mật độ, số xã/phường, biển số, khoảng cách & đặc sản của bất kỳ 2 tỉnh nào; màn hình chào mừng Kính Lỏng mở khóa âm thanh 1 chạm.
+4. **📸 Cinema Lightbox 2x & Ảnh Thật 34/34 Tỉnh + 56/68 Món Đặc Sản**: Xem ảnh phóng to toàn màn hình sắc nét, 38 địa danh phủ kín 34/34 tỉnh, 12 Tour Du lịch & Ẩm thực + 4 Cực, gợi ý *Đi Đâu & Ăn Gì* + *Lịch trình 1 ngày*.
+5. **🗺️ Phủ Kín Lazy-Load Xã/Phường Toàn Quốc (`34/34` Tỉnh · `~3.321` ĐVHC) & Tìm Kiếm Xã/Phường**: Tải rời từng tỉnh không tốn RAM + tìm trực tiếp tên bất kỳ Xã/Phường/Đặc khu mới nào trên cả nước qua `commune-index.json`.
+6. **📮 Bưu Thiếp Du Lịch HD, Hộ Chiếu 34 Tỉnh & Gói Tải Offline 44/44 MP3**: Xuất Bưu thiếp HD 1080×1350 kèm QR, Hộ chiếu Xuyên Việt PNG HD, 44/44 file MP3 tiếng Việt thật (hết 100% lỗi tiếng Anh trên PC) và nút **📥 Tải Offline 1 chạm** vào Cache PWA đi phượt không cần 4G.

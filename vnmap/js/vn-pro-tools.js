@@ -82,7 +82,7 @@ export function buildFlightArcGeoJson(stops = []) {
   };
 }
 
-export const GUIDE_AUDIO_VER = "270";
+export const GUIDE_AUDIO_VER = "300";
 const GUIDE_AUDIO_BASE = "./audio/guide";
 const VOICE_RATE_KEY = "vn_sat_voice_rate_v26";
 const SILENT_WAV_URI = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";

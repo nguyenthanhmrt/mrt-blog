@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-  <title>Việt Nam Satellite Pro 2026 v2.5 — Bản Đồ Vệ Tinh, Du Lịch &amp; Đặc Sản 34 Tỉnh</title>
+  <title>Việt Nam Satellite Pro 2026 v3.0 Ultra — Bản Đồ Vệ Tinh, Hạ Tầng, Du Lịch &amp; Đặc Sản 34 Tỉnh</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=270" />
+  <link rel="stylesheet" href="css/style.css?v=300" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -39,7 +39,7 @@
       <div class="omni-bar">
         <button id="btnOverview" class="brand-btn" type="button" title="Toàn cảnh Việt Nam 34 Tỉnh/Thành">
           <div class="brand-col">
-            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v2.7</span></span>
+            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v3.0</span></span>
             <span id="weatherLine" class="brand-sub">34 Tỉnh/Thành…</span>
           </div>
         </button>
@@ -77,14 +77,34 @@
       </div>
       <div class="hub-grid">
         <button id="btnLegacy" class="hub-tile" type="button"><span>🔄</span><strong>63→34 &amp; Biển số</strong></button>
+        <button id="btnCompareOpen" class="hub-tile" type="button"><span>⚖️</span><strong>So sánh 2 Tỉnh</strong></button>
+        <button id="btnHubInfra" class="hub-tile" type="button"><span>📡</span><strong>Hạ tầng 2030</strong></button>
         <button id="btnProStudio" class="hub-tile" type="button"><span>📐</span><strong>GIS · Biển · CRM</strong></button>
         <button id="btnPoiOpen" class="hub-tile" type="button"><span>🏪</span><strong>12 Hạng mục</strong></button>
         <button id="btnFlight" class="hub-tile" type="button"><span>🚁</span><strong>Bay 3D Độ cao</strong></button>
         <button id="btnGps" class="hub-tile" type="button"><span>📍</span><strong>Vị trí của tôi</strong></button>
+        <button id="btnOfflinePack" class="hub-tile" type="button"><span>📥</span><strong>Tải Offline MP3</strong></button>
         <button id="btnTheme" class="hub-tile" type="button"><span>☀️</span><strong>Sáng / Tối</strong></button>
         <a id="btnStatsLink" class="hub-tile" href="stats.html"><span>📊</span><strong>Thống kê 34 Tỉnh</strong></a>
         <button id="btnShare" class="hub-tile" type="button"><span>🔗</span><strong>Chia sẻ &amp; QR</strong></button>
         <a class="hub-tile camau-tile" href="../map/"><span>🧭</span><strong>Cà Mau Pro ↗</strong></a>
+      </div>
+    </section>
+
+    <!-- Panel So Sánh 2 Tỉnh Mới 2026 (Pack 3) -->
+    <section id="comparePanel" class="floating-panel hidden" aria-label="So sánh 2 Tỉnh Thành Việt Nam 2026">
+      <div class="panel-head">
+        <h2>⚖️ So Sánh 2 Tỉnh/Thành Mới 2026</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div class="input-row">
+        <select id="cmpSelectA" class="inp"></select>
+        <button id="btnCmpSwap" type="button" class="mini-btn accent">⇄</button>
+        <select id="cmpSelectB" class="inp"></select>
+      </div>
+      <div id="compareResult" class="list-col"></div>
+      <div class="btn-row">
+        <button id="btnCmpRoute" type="button" class="mini-btn ok">🧭 Chỉ đường A → B</button>
       </div>
     </section>
 
@@ -289,7 +309,7 @@
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
       <form id="searchForm" class="input-row">
-        <input id="searchInput" class="inp" type="search" placeholder="Tỉnh cũ/mới, biển số (92, 61…), đặc sản, địa danh…" autocomplete="off" />
+        <input id="searchInput" class="inp" type="search" placeholder="Tỉnh cũ/mới, Xã/Phường mới, biển số (92, 61…), đặc sản…" autocomplete="off" />
         <button type="submit" class="mini-btn accent">Tìm</button>
       </form>
       <div id="searchResults" class="list-col"></div>
@@ -313,19 +333,23 @@
         <h2>🧭 Chỉ Đường Toàn Quốc (OSRM)</h2>
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
-      <div class="seg-tabs cols-3" id="navModeTabs">
+      <div class="seg-tabs" id="navModeTabs">
         <button type="button" class="seg-btn active" data-nav-mode="car">🚗 Ô tô</button>
+        <button type="button" class="seg-btn" data-nav-mode="ev">⚡ Xe EV</button>
         <button type="button" class="seg-btn" data-nav-mode="moto">🛵 Xe máy</button>
         <button type="button" class="seg-btn" data-nav-mode="foot">🚶 Đi bộ</button>
       </div>
       <input id="navFromInput" class="inp" type="text" placeholder="Điểm đi (VD: Hà Nội, TP.HCM, hoặc bỏ trống = Vị trí tôi)" />
       <input id="navToInput" class="inp" type="text" placeholder="Điểm đến (VD: Đà Nẵng, Vịnh Hạ Long, Cà Mau…)" />
       <div class="btn-row">
-        <button id="btnNavGo" type="button" class="mini-btn ok">🧭 Tìm đường ngay</button>
-        <button id="btnNavClear" type="button" class="mini-btn danger">Xóa tuyến</button>
-        <a id="btnNavGmap" class="mini-btn hidden" href="#" target="_blank" rel="noopener noreferrer">↗ Google Maps</a>
+        <button id="btnNavGo" type="button" class="mini-btn ok">🧭 Tìm đường</button>
+        <button id="btnNavLiveGps" type="button" class="mini-btn accent">📡 Bám GPS</button>
+        <button id="btnNavEvFuel" type="button" class="mini-btn warn">⚡ Xăng/Sạc EV</button>
+        <button id="btnNavClear" type="button" class="mini-btn danger">Xóa</button>
+        <a id="btnNavGmap" class="mini-btn hidden" href="#" target="_blank" rel="noopener noreferrer">↗ GMap</a>
       </div>
       <div id="navSummary" class="merge-box hidden"></div>
+      <div id="navStepsList" class="list-col hidden"></div>
     </section>
 
     <!-- Panel 10: Lớp Bản Đồ Vệ Tinh -->
@@ -338,6 +362,13 @@
       <div class="btn-row">
         <button id="btnToggle34Layer" type="button" class="mini-btn accent">🗺 Ranh giới 34 Tỉnh: BẬT</button>
         <button id="btnToggleRadar" type="button" class="mini-btn">🌦 Radar mưa: TẮT</button>
+      </div>
+      <div class="panel-sub-head">📡 Hạ Tầng Chiến Lược Việt Nam 2026–2030</div>
+      <div class="btn-row">
+        <button id="btnInfraExpress" type="button" class="mini-btn">🛣️ Cao tốc Bắc–Nam</button>
+        <button id="btnInfraAirports" type="button" class="mini-btn">✈️ 23 Sân bay</button>
+        <button id="btnInfraSeaports" type="button" class="mini-btn">⚓ 12 Cảng biển</button>
+        <button id="btnInfraHsr" type="button" class="mini-btn">🚄 Đường sắt 350km/h</button>
       </div>
     </section>
 
@@ -408,7 +439,7 @@
         </div>
         <button id="btnCloseDetail" type="button" class="ghost-icon">✕</button>
       </div>
-      <img id="detailCover" class="detail-cover hidden" alt="Ảnh địa danh Việt Nam" />
+      <img id="detailCover" class="detail-cover hidden" alt="Ảnh địa danh Việt Nam" title="Chạm để phóng to toàn màn hình" />
       <p id="detailDesc" class="detail-desc"></p>
       <div id="detailMerge" class="merge-box hidden"></div>
       <div id="detailLocalRecs" class="local-recs hidden"></div>
@@ -416,15 +447,46 @@
         <button id="btnDetailSubUnits" type="button" class="mini-btn warn hidden">🗺️ Tải Xã/Phường</button>
         <button id="btnDetailStamp" type="button" class="mini-btn ok hidden">🛂 Đóng dấu</button>
         <button id="btnDetailNarrate" type="button" class="mini-btn accent">🎙️ Thuyết minh</button>
+        <button id="btnDetailPostcard" type="button" class="mini-btn warn">📮 Bưu thiếp</button>
         <button id="btnDetailNav" type="button" class="mini-btn ok">🧭 Chỉ đường</button>
-        <button id="btnDetailSv" type="button" class="mini-btn warn">🚶 Phố</button>
+        <button id="btnDetailSv" type="button" class="mini-btn">🚶 Phố</button>
         <button id="btnDetail3D" type="button" class="mini-btn">🛸 3D</button>
         <a id="btnDetailCaMauDeep" class="mini-btn ok hidden" href="../map/">🧭 Cà Mau 64 Xã/Phường ↗</a>
         <a id="btnDetailGmap" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer">↗ GMap</a>
       </div>
     </article>
 
-    <!-- In-Page Modal (QR Code / HD Passport Preview) -->
+    <!-- Fullscreen Cinema Photo Lightbox (Pack 4) -->
+    <div id="lightboxOverlay" class="lightbox-overlay hidden" role="dialog" aria-modal="true">
+      <div class="lightbox-bar">
+        <strong id="lbTitle">📸 Ảnh Địa Danh</strong>
+        <div class="btn-row">
+          <button id="btnLbZoom" type="button" class="mini-btn accent">🔍 2x</button>
+          <button id="btnLbPostcard" type="button" class="mini-btn warn">📮 Bưu thiếp</button>
+          <button id="btnLbClose" type="button" class="ghost-icon">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lbImg" class="lightbox-img" alt="Ảnh phóng to toàn màn hình" />
+      </div>
+      <p id="lbCaption" class="lightbox-cap"></p>
+    </div>
+
+    <!-- Liquid Glass Welcome Onboarding Modal (Pack 3) -->
+    <div id="welcomeOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-box glass-welcome">
+        <div class="welcome-badge">🇻🇳 VIỆT NAM SATELLITE PRO 2026 · v3.0 ULTRA</div>
+        <h2 class="welcome-title">Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D</h2>
+        <p class="hint-txt">Khám phá trọn vẹn Việt Nam sau sáp nhập (NQ 202/2025/QH15): <strong>34/34 tỉnh có ảnh thật</strong>, <strong>12 Tour Du lịch &amp; Ẩm thực</strong>, <strong>44/44 MP3 thuyết minh tiếng Việt</strong>, <strong>Hạ tầng 2030</strong>, <strong>Wayback 2014–2026</strong> &amp; <strong>Hộ chiếu Xuyên Việt</strong>.</p>
+        <div class="btn-row" style="justify-content:center;width:100%">
+          <button id="btnWelGps" type="button" class="mini-btn ok">📍 Định vị Tỉnh tôi</button>
+          <button id="btnWelVoice" type="button" class="mini-btn warn">🎧 Nghe 3 Miền</button>
+          <button id="btnWelStart" type="button" class="mini-btn accent">🚀 Bắt đầu ngay</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Page Modal (QR Code / HD Passport / Postcard Preview) -->
     <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="modal-box">
         <div class="panel-head">
@@ -455,6 +517,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=270"></script>
+  <script type="module" src="js/app.js?v=300"></script>
 </body>
 </html>
