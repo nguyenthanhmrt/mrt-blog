@@ -11,6 +11,8 @@
   if (path === "/" || path === "/index.html") pageKey = "page-home";
   else if (path.indexOf("/mroffice/app") === 0) pageKey = "page-mroffice-app";
   else if (path.indexOf("/mroffice/stats") === 0) return; // Don't inflate stats when viewing dashboard
+  else if (path.indexOf("/map/stats") === 0) return; // Don't inflate stats when viewing map dashboard
+  else if (path.indexOf("/map") === 0) pageKey = "page-map";
   else if (path.indexOf("/mroffice") === 0) pageKey = "page-mroffice-landing";
   else if (path.indexOf("projects") !== -1) pageKey = "page-projects";
 

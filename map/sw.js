@@ -1,8 +1,9 @@
-const CACHE_NAME = "camau-sat-v142b";
+const CACHE_NAME = "camau-sat-v143";
 const TILE_CACHE_NAME = "camau-sat-tiles-v6";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
+  "./stats.html",
   "./css/style.css",
   "./js/data.js",
   "./js/merged-admin.js",
@@ -10,6 +11,7 @@ const SHELL_ASSETS = [
   "./js/voice-layout.js",
   "./js/area-highlights.js",
   "./js/unit-details.js",
+  "./js/analytics.js",
   "./js/globe3d.js",
   "./js/crm.js",
   "./js/heatmap.js",

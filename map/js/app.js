@@ -103,7 +103,13 @@ import {
   loadLayoutPrefs,
   parseVoiceCommandVi,
   saveLayoutPrefs
-} from "./voice-layout.js";
+} from "./voice-layout.js?v=143";
+import {
+  fetchTrafficReport,
+  formatCompactCount,
+  trackFeatureUse,
+  trackVisit
+} from "./analytics.js?v=143";
 import {
   fetchAreaHighlightsOnline,
   getAreaHighlightsOffline,
@@ -368,6 +374,19 @@ const el = {
   btnVoiceSearch: document.getElementById("btnVoiceSearch"),
   btnLayers: document.getElementById("btnLayers"),
   btnCustomize: document.getElementById("btnCustomize"),
+  btnTrafficStats: document.getElementById("btnTrafficStats"),
+  trafficBadge: document.getElementById("trafficBadge"),
+  trafficModal: document.getElementById("trafficModal"),
+  btnRefreshTraffic: document.getElementById("btnRefreshTraffic"),
+  btnCloseTrafficModal: document.getElementById("btnCloseTrafficModal"),
+  trafficStatusMeta: document.getElementById("trafficStatusMeta"),
+  trKpiTotal: document.getElementById("trKpiTotal"),
+  trKpiToday: document.getElementById("trKpiToday"),
+  trKpiUnique: document.getElementById("trKpiUnique"),
+  trKpiMobile: document.getElementById("trKpiMobile"),
+  trPeriodSum: document.getElementById("trPeriodSum"),
+  trafficBars7d: document.getElementById("trafficBars7d"),
+  trafficFeatList: document.getElementById("trafficFeatList"),
   quickToolsRow: document.getElementById("quickToolsRow"),
   voiceOverlay: document.getElementById("voiceOverlay"),
   voiceStatusTitle: document.getElementById("voiceStatusTitle"),
@@ -2466,6 +2485,7 @@ function toggle3D(force, silent = false) {
     const c = map.getCenter();
     const ok = globe3D.enter(c, map.getZoom());
     state.is3D = true; el.btn3D.classList.add("active"); el.app.classList.add("mode-3d");
+    trackFeatureUse("3d");
     if (ok) {
       state.cssTiltFallback = false; syncAll3DMarkers();
       if (state.activeRoute) globe3D.setRouteLine(state.activeRoute.roadCoords);
@@ -3274,6 +3294,7 @@ function openStreetViewAt(lat, lng, label = "") {
   const titleText = label || (unit ? unit.name : "Tỉnh Cà Mau");
   state.svActive = true;
   state.svTarget = { lat, lng, name: titleText };
+  trackFeatureUse("streetview");
 
   el.btnStreetView?.classList.add("active");
   el.streetViewPanel.classList.remove("hidden");
@@ -3414,6 +3435,7 @@ function openFlightSimHud({ autoPlay = true, altMeters = 350, pitch = 28 } = {})
   }
 
   state.flightHudOpen = true;
+  trackFeatureUse("flight");
   el.flightHud?.classList.remove("hidden");
   el.btnFlightSim?.classList.add("active");
   el.app.classList.add("flight-sim-open");
@@ -3475,6 +3497,7 @@ function openGoogleMapsPlaces(query = "tạp hóa", lat = null, lng = null) {
   state.gmActive = true;
   state.gmQuery = cleanQ;
   state.gmCoords = { lat: origin.lat, lng: origin.lng };
+  trackFeatureUse("gmap");
 
   el.gmapPlacesPanel.classList.remove("hidden");
   el.gmPlaceTitle.textContent = `🗺️ "${cleanQ}" · Dữ liệu Google Maps`;
@@ -4093,6 +4116,7 @@ async function handleVoiceTranscript(transcript, mode = "global") {
   if (cmd.action === "radar") { toggleRadar(cmd.value); return; }
   if (cmd.action === "wards") { toggleWardBounds(cmd.value); return; }
   if (cmd.action === "gps") { locateUserGPS(); return; }
+  if (cmd.action === "stats") { openTrafficStatsModal(); return; }
   if (cmd.action === "civic") {
     const groups = cmd.group === "all" ? CIVIC_GROUPS.map((g) => g.id) : [cmd.group];
     state.activeCivicGroups = [...new Set([...state.activeCivicGroups, ...groups])];
@@ -4282,6 +4306,7 @@ async function calculateNavigationRoutes(silent = false) {
   }
 
   el.btnNavCalc.textContent = "⏳…";
+  trackFeatureUse("nav");
   try {
     const routes = await fetchTurnByTurnRoutes(from, to, state.navMode);
     state.navRoutes = routes;
@@ -5132,11 +5157,17 @@ function bindEvents() {
   el.areaHighlightsTitle?.addEventListener("click", () => {
     if (state.areaExploreUnit) selectAdminUnit(state.areaExploreUnit, state.areaExploreCenter);
   });
+  el.btnTrafficStats?.addEventListener("click", () => openTrafficStatsModal(false));
+  el.btnCloseTrafficModal?.addEventListener("click", closeTrafficStatsModal);
+  el.btnRefreshTraffic?.addEventListener("click", () => loadTrafficModalData(true));
+  el.trafficModal?.addEventListener("click", (ev) => {
+    if (ev.target === el.trafficModal) closeTrafficStatsModal();
+  });
 
   window.addEventListener("keydown", (ev) => {
     if (["INPUT", "TEXTAREA", "SELECT"].includes(ev.target.tagName)) return;
     if (ev.key === "Escape") {
-      closePanels(); closePinModal(); closeMapActionSheet(); stopPickOnMapForCrm(); stopZoneDrawing(); closeAreaHighlights(); closeStreetView(); closeGoogleMapsPlaces();
+      closePanels(); closePinModal(); closeMapActionSheet(); stopPickOnMapForCrm(); stopZoneDrawing(); closeAreaHighlights(); closeStreetView(); closeGoogleMapsPlaces(); closeTrafficStatsModal();
       if (state.flightHudOpen) closeFlightSimHud(false);
       el.shapeModal.classList.add("hidden"); el.checkinModal.classList.add("hidden");
       el.zoneModal.classList.add("hidden"); el.pinLockModal.classList.add("hidden"); el.photoViewerModal.classList.add("hidden");
@@ -5145,6 +5176,78 @@ function bindEvents() {
   });
 }
 
+async function initTrafficAnalytics() {
+  try {
+    const res = await trackVisit();
+    if (el.trafficBadge && Number.isFinite(res?.total)) {
+      el.trafficBadge.textContent = formatCompactCount(res.total);
+    }
+  } catch {}
+}
+
+function openTrafficStatsModal(force = false) {
+  closePanels();
+  el.trafficModal?.classList.remove("hidden");
+  el.btnTrafficStats?.classList.add("active");
+  loadTrafficModalData(force);
+}
+
+function closeTrafficStatsModal() {
+  el.trafficModal?.classList.add("hidden");
+  el.btnTrafficStats?.classList.remove("active");
+}
+
+async function loadTrafficModalData(force = false) {
+  if (!el.trafficModal) return;
+  if (el.trafficStatusMeta) el.trafficStatusMeta.textContent = "Đang đồng bộ số liệu thời gian thực…";
+  try {
+    const r = await fetchTrafficReport(7, force);
+    if (el.trafficBadge) el.trafficBadge.textContent = formatCompactCount(r.total);
+    if (el.trKpiTotal) el.trKpiTotal.textContent = r.total.toLocaleString("vi-VN");
+    if (el.trKpiToday) el.trKpiToday.textContent = r.today.toLocaleString("vi-VN");
+    if (el.trKpiUnique) el.trKpiUnique.textContent = r.unique.toLocaleString("vi-VN");
+    const hasDev = r.mobile + r.desktop > 0;
+    if (el.trKpiMobile) el.trKpiMobile.textContent = hasDev ? `${r.mobilePct}%` : "—";
+    if (el.trPeriodSum) el.trPeriodSum.textContent = `${r.periodTotal.toLocaleString("vi-VN")} lượt`;
+
+    if (el.trafficBars7d) {
+      const maxVal = Math.max(1, ...r.days.map((d) => d.value));
+      el.trafficBars7d.innerHTML = r.days.map((d) => {
+        const pct = Math.max(8, Math.round((d.value / maxVal) * 100));
+        return `<div class="tr-bar-col${d.isToday ? " today" : ""}" title="${d.iso}: ${d.value} lượt">
+          <span class="tr-bar-num">${d.value}</span>
+          <div class="tr-bar-fill" style="height:${pct}%"></div>
+          <span class="tr-bar-day">${d.label}</span>
+        </div>`;
+      }).join("");
+    }
+
+    if (el.trafficFeatList) {
+      const maxFeat = Math.max(1, ...r.features.map((f) => f.value));
+      el.trafficFeatList.innerHTML = r.features.map((f) => {
+        const pct = f.value > 0 ? Math.max(8, Math.round((f.value / maxFeat) * 100)) : 0;
+        return `<div class="tr-feat-row">
+          <div class="tr-feat-top">
+            <span>${f.icon} ${escHtml(f.label)}</span>
+            <strong>${f.value.toLocaleString("vi-VN")}</strong>
+          </div>
+          <div class="tr-feat-track"><div class="tr-feat-bar" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    if (el.trafficStatusMeta) {
+      const timeStr = r.updatedAt.toLocaleTimeString("vi-VN");
+      el.trafficStatusMeta.textContent = r.isPreview
+        ? `Chế độ xem thử (không cộng lượt ảo) · Đọc số liệu thật lúc ${timeStr}`
+        : `Số liệu trực tiếp lúc ${timeStr} · Hôm qua: ${r.yesterday.toLocaleString("vi-VN")} lượt · Đếm ẩn danh không cookie.`;
+    }
+  } catch {
+    if (el.trafficStatusMeta) el.trafficStatusMeta.textContent = "Không tải được số liệu lúc này (vui lòng kiểm tra kết nối mạng).";
+  }
+}
+
 initMap();
 bindEvents();
 autoBootstrapGrantedGps();
+initTrafficAnalytics();

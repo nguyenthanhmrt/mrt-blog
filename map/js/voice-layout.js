@@ -13,7 +13,7 @@ export const LAYOUT_PRESETS = [
     id: "smart",
     label: "✨ Thông minh",
     desc: "Cân bằng tìm kiếm, 21 hạng mục & chỉ đường",
-    visibleTools: ["btnQuickGps", "btnFlightSim", "btnNav", "btnPoi", "btnCivic", "btnWardBounds", "btnCrm", "btnRadar", "btnSwipe", "btnCorridors", "btnPinCenter", "btnShare", "btnCustomize"],
+    visibleTools: ["btnQuickGps", "btnFlightSim", "btnNav", "btnPoi", "btnCivic", "btnWardBounds", "btnCrm", "btnRadar", "btnSwipe", "btnCorridors", "btnPinCenter", "btnShare", "btnTrafficStats", "btnCustomize"],
     showBottomDock: true,
     showTelemetry: true,
     largeControls: false
@@ -31,7 +31,7 @@ export const LAYOUT_PRESETS = [
     id: "sales",
     label: "💼 Thị trường CRM",
     desc: "Ưu tiên Khách hàng, 64 Xã/Phường & Hạng mục",
-    visibleTools: ["btnQuickGps", "btnCrm", "btnPoi", "btnWardBounds", "btnNav", "btnCivic", "btnPinCenter", "btnSwipe", "btnCustomize"],
+    visibleTools: ["btnQuickGps", "btnCrm", "btnPoi", "btnWardBounds", "btnNav", "btnCivic", "btnPinCenter", "btnSwipe", "btnTrafficStats", "btnCustomize"],
     showBottomDock: true,
     showTelemetry: true,
     largeControls: false
@@ -50,7 +50,8 @@ export const QUICK_TOOL_DEFS = [
   { id: "btnSwipe", label: "◧ So sánh rèm" },
   { id: "btnCorridors", label: "🛣 Tuyến chính" },
   { id: "btnPinCenter", label: "📌 Ghim & GeoJSON" },
-  { id: "btnShare", label: "🔗 Chia sẻ" }
+  { id: "btnShare", label: "🔗 Chia sẻ" },
+  { id: "btnTrafficStats", label: "📊 Thống kê truy cập" }
 ];
 
 export const DEFAULT_LAYOUT_PREFS = {
@@ -77,11 +78,17 @@ export function loadLayoutPrefs() {
     if (!parsed.v140FlightReady && !visibleTools.includes("btnFlightSim")) {
       visibleTools.splice(Math.min(1, visibleTools.length), 0, "btnFlightSim");
     }
+    if (!parsed.v143StatsReady && !visibleTools.includes("btnTrafficStats")) {
+      const custIdx = visibleTools.indexOf("btnCustomize");
+      if (custIdx >= 0) visibleTools.splice(custIdx, 0, "btnTrafficStats");
+      else visibleTools.push("btnTrafficStats");
+    }
     return {
       ...DEFAULT_LAYOUT_PREFS,
       ...parsed,
       v133GpsReady: true,
       v140FlightReady: true,
+      v143StatsReady: true,
       visibleTools
     };
   } catch {
@@ -133,6 +140,7 @@ export function parseVoiceCommandVi(transcript) {
     return { action: "civic", group, raw };
   }
   if (/^(vi tri cua toi|vi tri hien tai|dinh vi|toi o dau|gps)$/.test(norm)) return { action: "gps", raw };
+  if (/^(?:mo|xem|bat)?\s*(thong ke truy cap|luot truy cap|thong ke luot xem|luot xem)\b/.test(norm)) return { action: "stats", raw };
 
   // 3. Mặc định: Tìm kiếm thông minh (có hỗ trợ tự bật lớp hạng mục & xếp Gần -> Xa)
   return { action: "search", query: raw, raw };

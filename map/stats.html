@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#070d17" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <title>Thống Kê Lượt Truy Cập — Cà Mau Satellite Pro</title>
+  <style>
+    :root {
+      --bg: #070d17;
+      --card: rgba(15, 25, 43, 0.78);
+      --card-2: rgba(20, 34, 58, 0.85);
+      --border: rgba(148, 197, 255, 0.18);
+      --text: #f1f6ff;
+      --muted: #93a8c7;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 460px at 10% -5%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(760px 480px at 95% 0%, rgba(52, 211, 153, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      padding: 20px 14px 48px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px 18px;
+      backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.28);
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7; font-size: 11px; font-weight: 700;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; min-height: 38px; border-radius: 11px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05);
+      color: var(--text); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; text-decoration: none; transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+    .btn.primary {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #041322; border-color: transparent;
+    }
+    .btn.primary:hover { filter: brightness(1.07); }
+    .btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--cyan); color: #bae6fd; }
+
+    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 18px;
+      backdrop-filter: blur(14px);
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 30px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .trend-up { color: #6ee7b7; font-weight: 700; }
+    .trend-down { color: #fda4af; font-weight: 700; }
+
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+    }
+    .sec-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .seg-row { display: flex; gap: 6px; }
+    .seg-btn {
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
+      color: var(--muted); cursor: pointer;
+    }
+    .seg-btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); color: #e0f2fe; }
+
+    .bars-wrap {
+      display: grid;
+      grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr));
+      gap: 8px; align-items: end; height: 175px; padding-top: 18px;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; min-width: 0; }
+    .bar-num { font-size: 11.5px; font-weight: 800; color: #bae6fd; font-variant-numeric: tabular-nums; }
+    .bar-fill {
+      width: 100%; max-width: 44px; min-height: 6px; border-radius: 8px 8px 3px 3px;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+      transition: height 280ms ease;
+    }
+    .bar-col.today .bar-fill {
+      background: linear-gradient(180deg, #34d399, #0ea5e9);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
+    }
+    .bar-day { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+    .bar-col.today .bar-day { color: #6ee7b7; font-weight: 700; }
+
+    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
+
+    .feat-list { display: flex; flex-direction: column; gap: 11px; }
+    .feat-item { display: flex; flex-direction: column; gap: 5px; }
+    .feat-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+    .feat-val { font-variant-numeric: tabular-nums; color: #bae6fd; font-weight: 800; }
+    .feat-track { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; }
+    .feat-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #34d399); transition: width 320ms ease; }
+
+    .dev-bar {
+      display: flex; height: 14px; border-radius: 999px; overflow: hidden;
+      background: rgba(148, 163, 184, 0.16); margin: 12px 0 10px;
+    }
+    .dev-seg-mob { background: linear-gradient(90deg, #38bdf8, #0ea5e9); transition: width 300ms ease; }
+    .dev-seg-pc { background: linear-gradient(90deg, #a78bfa, #8b5cf6); transition: width 300ms ease; }
+    .dev-legend { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+    .dev-legend strong { color: var(--text); }
+
+    .site-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+    .mini-stat {
+      background: var(--card-2); border: 1px solid rgba(148, 197, 255, 0.12);
+      border-radius: 12px; padding: 11px 13px;
+    }
+    .mini-stat span { display: block; font-size: 11.5px; color: var(--muted); }
+    .mini-stat strong { display: block; font-size: 20px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    .foot-note {
+      font-size: 12px; color: var(--muted); line-height: 1.55;
+      text-align: center; padding: 4px 8px;
+    }
+    @media (max-width: 520px) {
+      h1 { font-size: 17px; }
+      .kpi-val { font-size: 25px; }
+      .bars-wrap { gap: 4px; height: 150px; }
+      .bar-day { font-size: 9.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">📊</div>
+        <div>
+          <h1>Thống Kê Truy Cập — Cà Mau Satellite Pro</h1>
+          <div class="sub">
+            <span class="live-pill"><span class="live-dot"></span> Thời gian thực</span>
+            <span id="updatedAt">Đang tải số liệu…</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnRefresh" class="btn" type="button">↻ Làm mới</button>
+        <a class="btn primary" href="./index.html">🗺️ Mở Bản Đồ</a>
+        <a id="btnCfReport" class="btn" href="https://mrt-analytics.tiktoknguyenthanh952.workers.dev/report" target="_blank" rel="noopener noreferrer">🔐 Báo cáo Cloudflare</a>
+      </div>
+    </header>
+
+    <section class="grid-kpi">
+      <div class="card">
+        <div class="kpi-label">👁️ Tổng lượt truy cập Bản đồ</div>
+        <div class="kpi-val" style="color:var(--cyan)" id="kpiTotal">…</div>
+        <div class="kpi-sub" id="kpiPeriodSub">7 ngày gần nhất: …</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">📅 Truy cập Hôm nay</div>
+        <div class="kpi-val" style="color:var(--emerald)" id="kpiToday">…</div>
+        <div class="kpi-sub" id="kpiYesterday">Hôm qua: …</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">👥 Người dùng duy nhất</div>
+        <div class="kpi-val" style="color:var(--violet)" id="kpiUnique">…</div>
+        <div class="kpi-sub">Đếm theo trình duyệt / thiết bị (không cookie)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">📱 Tỉ lệ Điện thoại / Máy tính</div>
+        <div class="kpi-val" style="color:var(--amber)" id="kpiMobilePct">…</div>
+        <div class="kpi-sub" id="kpiDeviceSub">Di động: … · Máy tính: …</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2 class="sec-title" id="chartTitle">Biểu đồ lượt truy cập 7 ngày gần nhất</h2>
+        <div class="seg-row" role="tablist">
+          <button type="button" class="seg-btn active" data-days="7">7 ngày</button>
+          <button type="button" class="seg-btn" data-days="14">14 ngày</button>
+        </div>
+      </div>
+      <div id="barsChart" class="bars-wrap"></div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">🔥 Tính năng được dùng nhiều nhất</h2>
+          <span class="sub">Tính 1 lượt/phiên</span>
+        </div>
+        <div id="featuresList" class="feat-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">📱 Phân bố Thiết bị & Hệ sinh thái</h2>
+        </div>
+        <div class="dev-bar" aria-label="Tỉ lệ thiết bị">
+          <div id="devSegMob" class="dev-seg-mob" style="width:50%"></div>
+          <div id="devSegPc" class="dev-seg-pc" style="width:50%"></div>
+        </div>
+        <div class="dev-legend">
+          <span>📱 Điện thoại / Tablet: <strong id="lblMobVal">0</strong></span>
+          <span>💻 Máy tính (PC): <strong id="lblPcVal">0</strong></span>
+        </div>
+
+        <div class="site-grid">
+          <div class="mini-stat">
+            <span>Tổng lượt toàn nguyenthanhazt.tech</span>
+            <strong id="siteTotalViews" style="color:var(--cyan)">…</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Lượt vào /map/ (Site Counter)</span>
+            <strong id="siteMapViews" style="color:var(--emerald)">…</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot-note">
+      Trang thống kê này hoạt động ở chế độ <strong>chỉ đọc</strong> (mở trang này không làm tăng lượt truy cập).
+      Số liệu đếm ẩn danh qua Abacus Counter &amp; đồng bộ về Cloudflare Worker D1 của <strong>nguyenthanhazt.tech</strong> — không lưu IP, không đặt cookie theo dõi.
+    </p>
+  </div>
+
+  <script type="module">
+    import {
+      SITE_COUNTER_NS,
+      abacusGet,
+      fetchTrafficReport
+    } from "./js/analytics.js?v=143";
+
+    let currentDays = 7;
+
+    async function loadDashboard(force = false) {
+      const updatedEl = document.getElementById("updatedAt");
+      updatedEl.textContent = "Đang đồng bộ số liệu…";
+
+      const [report, siteTotal, siteMap] = await Promise.all([
+        fetchTrafficReport(currentDays, force),
+        abacusGet(SITE_COUNTER_NS, "total-views", force),
+        abacusGet(SITE_COUNTER_NS, "page-map", force)
+      ]);
+
+      document.getElementById("kpiTotal").textContent = report.total.toLocaleString("vi-VN");
+      document.getElementById("kpiPeriodSub").textContent = `${currentDays} ngày gần nhất: ${report.periodTotal.toLocaleString("vi-VN")} lượt`;
+      document.getElementById("kpiToday").textContent = report.today.toLocaleString("vi-VN");
+
+      const trendClass = report.deltaPct >= 0 ? "trend-up" : "trend-down";
+      const trendSign = report.deltaPct > 0 ? "+" : "";
+      document.getElementById("kpiYesterday").innerHTML =
+        `Hôm qua: <strong>${report.yesterday.toLocaleString("vi-VN")}</strong> · <span class="${trendClass}">${trendSign}${report.deltaPct}%</span>`;
+
+      document.getElementById("kpiUnique").textContent = report.unique.toLocaleString("vi-VN");
+      const hasDev = report.mobile + report.desktop > 0;
+      document.getElementById("kpiMobilePct").textContent = hasDev ? `${report.mobilePct}%` : "—";
+      document.getElementById("kpiDeviceSub").textContent = `Di động: ${report.mobile.toLocaleString("vi-VN")} · Máy tính: ${report.desktop.toLocaleString("vi-VN")}`;
+
+      document.getElementById("devSegMob").style.width = `${hasDev ? report.mobilePct : 50}%`;
+      document.getElementById("devSegPc").style.width = `${hasDev ? report.desktopPct : 50}%`;
+      document.getElementById("lblMobVal").textContent = `${report.mobile.toLocaleString("vi-VN")} (${report.mobilePct}%)`;
+      document.getElementById("lblPcVal").textContent = `${report.desktop.toLocaleString("vi-VN")} (${report.desktopPct}%)`;
+
+      document.getElementById("siteTotalViews").textContent = siteTotal.toLocaleString("vi-VN");
+      document.getElementById("siteMapViews").textContent = siteMap.toLocaleString("vi-VN");
+
+      // Biểu đồ cột
+      const chart = document.getElementById("barsChart");
+      chart.style.setProperty("--cols", String(report.days.length));
+      document.getElementById("chartTitle").textContent = `Biểu đồ lượt truy cập ${currentDays} ngày gần nhất`;
+      const maxDay = Math.max(1, ...report.days.map((d) => d.value));
+      chart.innerHTML = report.days.map((d) => {
+        const pct = Math.max(6, Math.round((d.value / maxDay) * 100));
+        return `<div class="bar-col${d.isToday ? " today" : ""}" title="${d.iso}: ${d.value} lượt">
+          <div class="bar-num">${d.value}</div>
+          <div class="bar-fill" style="height:${pct}%"></div>
+          <div class="bar-day">${d.label}</div>
+        </div>`;
+      }).join("");
+
+      // Tính năng
+      const maxFeat = Math.max(1, ...report.features.map((f) => f.value));
+      document.getElementById("featuresList").innerHTML = report.features.map((f) => {
+        const pct = Math.round((f.value / maxFeat) * 100);
+        return `<div class="feat-item">
+          <div class="feat-top">
+            <span>${f.icon} ${f.label}</span>
+            <span class="feat-val">${f.value.toLocaleString("vi-VN")} lượt</span>
+          </div>
+          <div class="feat-track"><div class="feat-bar" style="width:${f.value > 0 ? Math.max(8, pct) : 0}%"></div></div>
+        </div>`;
+      }).join("");
+
+      updatedEl.textContent = `Cập nhật lúc ${report.updatedAt.toLocaleTimeString("vi-VN")} · ${report.updatedAt.toLocaleDateString("vi-VN")}`;
+    }
+
+    document.querySelectorAll("[data-days]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentDays = Number(btn.dataset.days) || 7;
+        document.querySelectorAll("[data-days]").forEach((b) => b.classList.toggle("active", b === btn));
+        loadDashboard(false);
+      });
+    });
+
+    document.getElementById("btnRefresh").addEventListener("click", () => loadDashboard(true));
+    loadDashboard(false);
+  </script>
+</body>
+</html>

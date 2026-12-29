@@ -18,7 +18,7 @@
   <title>Cà Mau Satellite Pro v14 — Bay Giả Lập Độ Cao 3D, Xem Phố & 64 Xã/Phường Cà Mau</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=142" />
+  <link rel="stylesheet" href="css/style.css?v=143" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -172,6 +172,7 @@
         <button id="btnCorridors" class="tool-chip" type="button">🛣 Tuyến chính</button>
         <button id="btnPinCenter" class="tool-chip" type="button">📌 Ghim</button>
         <button id="btnShare" class="tool-chip" type="button">🔗 Chia sẻ</button>
+        <button id="btnTrafficStats" class="tool-chip stats-chip" type="button" title="Xem thống kê lượt truy cập trực tiếp">📊 Truy cập <span id="trafficBadge" class="traffic-badge">…</span></button>
         <button id="btnCustomize" class="tool-chip" type="button">⚙️ Bố cục</button>
         <button id="btnInstallPwa" class="tool-chip pwa-chip hidden" type="button">📲 Cài App</button>
       </div>
@@ -1021,11 +1022,61 @@
       </div>
     </section>
 
+    <!-- Modal Thống Kê Lượt Truy Cập Thời Gian Thực (v14.3) -->
+    <div id="trafficModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="trafficModalTitle">
+      <div class="modal-box traffic-modal-box">
+        <div class="panel-header">
+          <h3 id="trafficModalTitle">📊 Thống Kê Lượt Truy Cập</h3>
+          <div class="inline-links">
+            <button id="btnRefreshTraffic" type="button" class="mini-btn" title="Tải lại số liệu mới nhất">↻ Làm mới</button>
+            <button id="btnCloseTrafficModal" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+          </div>
+        </div>
+        <p id="trafficStatusMeta" class="backup-hint">Đang tải số liệu thời gian thực…</p>
+        <div class="traffic-kpi-grid">
+          <div class="traffic-kpi">
+            <span>👁️ Tổng lượt</span>
+            <strong id="trKpiTotal">…</strong>
+          </div>
+          <div class="traffic-kpi">
+            <span>📅 Hôm nay</span>
+            <strong id="trKpiToday">…</strong>
+          </div>
+          <div class="traffic-kpi">
+            <span>👥 Khách duy nhất</span>
+            <strong id="trKpiUnique">…</strong>
+          </div>
+          <div class="traffic-kpi">
+            <span>📱 Di động</span>
+            <strong id="trKpiMobile">…</strong>
+          </div>
+        </div>
+        <div class="traffic-section">
+          <div class="traffic-sec-head">
+            <span>Biểu đồ 7 ngày gần nhất</span>
+            <strong id="trPeriodSum">0 lượt</strong>
+          </div>
+          <div id="trafficBars7d" class="traffic-bars"></div>
+        </div>
+        <div class="traffic-section">
+          <div class="traffic-sec-head">
+            <span>Tính năng được dùng nhiều</span>
+            <span>Theo phiên</span>
+          </div>
+          <div id="trafficFeatList" class="traffic-feat-list"></div>
+        </div>
+        <div class="modal-actions">
+          <a id="btnOpenStatsPage" class="mini-btn accent" href="stats.html" target="_blank" rel="noopener noreferrer">↗ Dashboard đầy đủ</a>
+          <a class="mini-btn" href="https://mrt-analytics.tiktoknguyenthanh952.workers.dev/report" target="_blank" rel="noopener noreferrer">🔐 Báo cáo Cloudflare</a>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=142b"></script>
+  <script type="module" src="js/app.js?v=143"></script>
 </body>
 </html>
