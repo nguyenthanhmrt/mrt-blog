@@ -21,6 +21,32 @@
       --violet: #a78bfa;
       --rose: #fb7185;
     }
+    body.theme-light {
+      --bg: #f1f5f9;
+      --card: rgba(255, 255, 255, 0.94);
+      --card-2: rgba(241, 245, 249, 0.92);
+      --border: rgba(15, 23, 42, 0.13);
+      --text: #0f172a;
+      --muted: #475569;
+      --cyan: #0284c7;
+      --emerald: #059669;
+      --amber: #d97706;
+      --violet: #7c3aed;
+      --rose: #e11d48;
+      background:
+        radial-gradient(900px 460px at 10% -5%, rgba(14, 165, 233, 0.14), transparent 60%),
+        radial-gradient(760px 480px at 95% 0%, rgba(16, 185, 129, 0.12), transparent 60%),
+        var(--bg);
+    }
+    body.theme-light .btn { background: rgba(15, 23, 42, 0.05); }
+    body.theme-light .btn.primary { color: #ffffff; }
+    body.theme-light .live-pill { background: rgba(5, 150, 105, 0.12); color: #047857; border-color: rgba(5, 150, 105, 0.32); }
+    body.theme-light .bar-num,
+    body.theme-light .feat-val { color: #0369a1; }
+    body.theme-light .bar-col.today .bar-day,
+    body.theme-light .trend-up { color: #047857; }
+    body.theme-light .me-pill { background: rgba(5, 150, 105, 0.14); color: #047857; border-color: rgba(5, 150, 105, 0.35); }
+    body.theme-light .seg-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -183,6 +209,7 @@
         </div>
       </div>
       <div class="actions">
+        <button id="btnStatsTheme" class="btn" type="button" title="Chuyển Giao diện Sáng / Tối">☀️ Sáng</button>
         <button id="btnRefresh" class="btn" type="button">↻ Làm mới</button>
         <a class="btn primary" href="./index.html">🗺️ Mở Bản Đồ</a>
         <a id="btnCfReport" class="btn" href="https://mrt-analytics.tiktoknguyenthanh952.workers.dev/report" target="_blank" rel="noopener noreferrer">🔐 Báo cáo Cloudflare</a>
@@ -373,6 +400,38 @@
     });
 
     document.getElementById("btnRefresh").addEventListener("click", () => loadDashboard(true));
+
+    // Đồng bộ Giao diện Sáng / Tối chung với trang bản đồ
+    const PREFS_KEY = "camau_sat_layout_prefs_v12";
+    function readStatsTheme() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        const t = raw ? JSON.parse(raw)?.theme : "auto";
+        if (t === "light") return "light";
+        if (t === "dark" || t === "oled") return "dark";
+        return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      } catch {
+        return "dark";
+      }
+    }
+    function applyStatsTheme(mode) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("theme-light", isLight);
+      const btn = document.getElementById("btnStatsTheme");
+      if (btn) btn.textContent = isLight ? "🌙 Tối" : "☀️ Sáng";
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", isLight ? "#f1f5f9" : "#070d17");
+    }
+    document.getElementById("btnStatsTheme")?.addEventListener("click", () => {
+      const next = document.body.classList.contains("theme-light") ? "dark" : "light";
+      applyStatsTheme(next);
+      try {
+        const cur = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        cur.theme = next;
+        localStorage.setItem(PREFS_KEY, JSON.stringify(cur));
+      } catch {}
+    });
+    applyStatsTheme(readStatsTheme());
     loadDashboard(false);
   </script>
 </body>

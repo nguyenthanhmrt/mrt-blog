@@ -103,7 +103,7 @@ import {
   loadLayoutPrefs,
   parseVoiceCommandVi,
   saveLayoutPrefs
-} from "./voice-layout.js?v=150";
+} from "./voice-layout.js?v=153";
 import {
   fetchTrafficReport,
   formatCompactCount,
@@ -401,6 +401,7 @@ const el = {
   btnVoiceSearch: document.getElementById("btnVoiceSearch"),
   btnLayers: document.getElementById("btnLayers"),
   btnCustomize: document.getElementById("btnCustomize"),
+  btnThemeToggle: document.getElementById("btnThemeToggle"),
   btnTourStudio: document.getElementById("btnTourStudio"),
   tourPanel: document.getElementById("tourPanel"),
   btnCloseTour: document.getElementById("btnCloseTour"),
@@ -4624,10 +4625,36 @@ function renderSearchSuggestions(filterText) {
   renderSearchResultRows(sorted, note);
 }
 
+function resolveEffectiveTheme(themePref) {
+  if (themePref === "auto") {
+    try {
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  }
+  return themePref || "dark";
+}
+
 function applyLayoutPrefs() {
   const p = state.layoutPrefs;
-  el.app.classList.toggle("theme-light", p.theme === "light");
-  el.app.classList.toggle("theme-oled", p.theme === "oled");
+  const eff = resolveEffectiveTheme(p.theme);
+  el.app.classList.toggle("theme-light", eff === "light");
+  el.app.classList.toggle("theme-oled", eff === "oled");
+  document.documentElement.style.colorScheme = eff === "light" ? "light" : "dark";
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute("content", eff === "light" ? "#f1f5f9" : eff === "oled" ? "#000000" : "#070d17");
+  }
+  if (el.btnThemeToggle) {
+    if (eff === "light") {
+      el.btnThemeToggle.textContent = p.theme === "auto" ? "🔄 Sáng" : "🌙 Chế độ Tối";
+      el.btnThemeToggle.title = "Đang dùng Giao diện Sáng · Chạm để chuyển sang Giao diện Tối";
+    } else {
+      el.btnThemeToggle.textContent = p.theme === "auto" ? "🔄 Tối" : "☀️ Chế độ Sáng";
+      el.btnThemeToggle.title = "Đang dùng Giao diện Tối · Chạm để chuyển sang Giao diện Sáng";
+    }
+  }
   el.app.classList.toggle("layout-driving", Boolean(p.largeControls));
   el.app.classList.toggle("hide-bottom-dock", !p.showBottomDock);
   el.app.classList.toggle("hide-telemetry", !p.showTelemetry);
@@ -4645,6 +4672,16 @@ function applyLayoutPrefs() {
       el.quickToolsRow.appendChild(btn);
     });
   }
+}
+
+function toggleQuickLightDarkTheme() {
+  const eff = resolveEffectiveTheme(state.layoutPrefs.theme);
+  const next = eff === "light" ? "dark" : "light";
+  state.layoutPrefs.theme = next;
+  saveLayoutPrefs(state.layoutPrefs);
+  applyLayoutPrefs();
+  if (!el.layoutPanel.classList.contains("hidden")) renderLayoutCustomizerUI();
+  showToast(next === "light" ? "☀️ Đã chuyển sang Giao diện Sáng dịu mắt" : "🌙 Đã chuyển sang Giao diện Tối vệ tinh");
 }
 
 function renderLayoutCustomizerUI() {
@@ -4825,6 +4862,14 @@ async function handleVoiceTranscript(transcript, mode = "global") {
     renderCivicControls();
     renderCivicLayer();
     showToast("Đã bật lớp Cơ quan theo lệnh giọng nói!");
+    return;
+  }
+  if (cmd.action === "theme") {
+    state.layoutPrefs.theme = cmd.value;
+    saveLayoutPrefs(state.layoutPrefs);
+    applyLayoutPrefs();
+    const label = LAYOUT_THEMES.find((t) => t.id === cmd.value)?.label || cmd.value;
+    showToast(`Đã đổi giao diện: ${label}`);
     return;
   }
 
@@ -5629,6 +5674,13 @@ function bindEvents() {
     closePanels();
     if (open) { el.layoutPanel.classList.remove("hidden"); el.btnCustomize.classList.add("active"); renderLayoutCustomizerUI(); }
   });
+  el.btnThemeToggle?.addEventListener("click", toggleQuickLightDarkTheme);
+  try {
+    const mqLight = window.matchMedia?.("(prefers-color-scheme: light)");
+    mqLight?.addEventListener?.("change", () => {
+      if (state.layoutPrefs.theme === "auto") applyLayoutPrefs();
+    });
+  } catch {}
   el.btnCloseLayout.addEventListener("click", closePanels);
   el.btnResetLayoutPrefs.addEventListener("click", () => {
     state.layoutPrefs = { ...DEFAULT_LAYOUT_PREFS, visibleTools: [...DEFAULT_LAYOUT_PREFS.visibleTools] };

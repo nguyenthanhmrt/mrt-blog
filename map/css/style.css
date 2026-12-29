@@ -4,6 +4,7 @@
   --border-glass: rgba(148, 197, 255, 0.24);
   --text-main: #f3f7ff;
   --text-sub: #a8bbd6;
+  --text-muted: #9eb3d1;
   --accent: #38bdf8;
   --accent-strong: #0ea5e9;
   --accent-glow: rgba(56, 189, 248, 0.34);
@@ -762,12 +763,15 @@ html, body {
 
 /* 3 Chủ đề Tùy biến (Dark / Light Glass / OLED) & Chế độ Lái xe */
 .app-shell.theme-light {
-  --bg-glass: rgba(255, 255, 255, 0.9);
-  --bg-glass-strong: rgba(248, 250, 252, 0.96);
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-glass-strong: rgba(248, 250, 252, 0.97);
   --border-glass: rgba(15, 23, 42, 0.14);
   --text-main: #0f172a;
   --text-sub: #475569;
-  --shadow: 0 8px 26px rgba(15, 23, 42, 0.18);
+  --text-muted: #475569;
+  --accent: #0284c7;
+  --accent-strong: #0284c7;
+  --shadow: 0 8px 26px rgba(15, 23, 42, 0.16);
 }
 .app-shell.theme-light .tool-chip,
 .app-shell.theme-light .omni-act-btn,
@@ -837,10 +841,126 @@ html, body {
 .app-shell.theme-light .ghost-icon { background: rgba(15, 23, 42, 0.08); color: #0f172a; }
 .app-shell.theme-light .dist-pill { background: rgba(14, 165, 233, 0.14); color: #0369a1; }
 
+/* Nút đổi nhanh Sáng/Tối & Tinh chỉnh độ tương phản toàn diện cho Giao diện Sáng (v15.3) */
+.tool-chip.theme-chip {
+  border-color: rgba(250, 204, 21, 0.45);
+  background: rgba(250, 204, 21, 0.14);
+  color: #fef08a;
+}
+.app-shell.theme-light .tool-chip.theme-chip {
+  border-color: rgba(71, 85, 105, 0.34);
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+.app-shell.theme-light .ver-tag,
+.app-shell.theme-light .badge-live {
+  background: rgba(2, 132, 199, 0.14);
+  color: #0369a1;
+}
+.app-shell.theme-light .badge-live.tour-live-badge {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+}
+.app-shell.theme-light .seg-tabs {
+  background: rgba(15, 23, 42, 0.07);
+}
+.app-shell.theme-light .seg-btn { color: #334155; }
+.app-shell.theme-light .seg-btn.active { color: #ffffff; }
+.app-shell.theme-light .tool-chip.crm-chip {
+  background: rgba(126, 34, 206, 0.1);
+  border-color: rgba(126, 34, 206, 0.36);
+  color: #6b21a8;
+}
+.app-shell.theme-light .tool-chip.crm-chip.active { background: #7e22ce; color: #ffffff; }
+.app-shell.theme-light .tool-chip.civic-chip {
+  background: rgba(185, 28, 28, 0.1);
+  border-color: rgba(185, 28, 28, 0.35);
+  color: #991b1b;
+}
+.app-shell.theme-light .tool-chip.civic-chip.active { background: #b91c1c; color: #ffffff; }
+.app-shell.theme-light .tool-chip.nav-chip {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.38);
+  color: #065f46;
+}
+.app-shell.theme-light .tool-chip.nav-chip.active { background: #059669; color: #ffffff; }
+.app-shell.theme-light .tool-chip.pwa-chip {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.38);
+  color: #047857;
+}
+.app-shell.theme-light .nav-route-card,
+.app-shell.theme-light .nav-step-item,
+.app-shell.theme-light .civic-toggle-card,
+.app-shell.theme-light .stat-box,
+.app-shell.theme-light .poi-cat-btn,
+.app-shell.theme-light .tour-cat-item,
+.app-shell.theme-light .tour-mini-pill {
+  background: rgba(241, 245, 249, 0.92);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+.app-shell.theme-light .nav-route-card.active,
+.app-shell.theme-light .civic-toggle-card.active {
+  background: rgba(2, 132, 199, 0.13);
+  border-color: #0284c7;
+}
+.app-shell.theme-light .nav-route-card strong { color: #059669; }
+.app-shell.theme-light .nav-route-card span { color: #1e293b; }
+.app-shell.theme-light .nav-step-ico { color: #0284c7; }
+.app-shell.theme-light .poi-cat-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+.app-shell.theme-light .landmark-pill {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #0f172a;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+}
+.app-shell.theme-light .landmark-pill.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+.app-shell.theme-light .ctrl-btn,
+.app-shell.theme-light .icon-btn,
+.app-shell.theme-light .restore-hud {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.15);
+}
+.app-shell.theme-light .ctrl-btn.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+.app-shell.theme-light .toast {
+  background: rgba(255, 255, 255, 0.97);
+  border-color: rgba(2, 132, 199, 0.42);
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+}
+.app-shell.theme-light .swipe-tag {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+}
+.app-shell.theme-light .swipe-tag select {
+  background: #f1f5f9;
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+.app-shell.theme-light .mini-btn.dir-link { color: #047857; border-color: rgba(5, 150, 105, 0.45); }
+.app-shell.theme-light .mini-btn.danger { color: #be123c; border-color: rgba(225, 29, 72, 0.4); background: rgba(225, 29, 72, 0.07); }
+.app-shell.theme-light .tour-cat-add { color: #0284c7; }
+.app-shell.theme-light .tour-cat-item.is-added { background: rgba(5, 150, 105, 0.08); border-color: rgba(5, 150, 105, 0.35); }
+.app-shell.theme-light .tour-cat-item.is-added .tour-cat-add { color: #047857; }
+.app-shell.theme-light .voice-overlay { background: rgba(15, 23, 42, 0.48); }
+.app-shell.theme-light .modal-backdrop { background: rgba(15, 23, 42, 0.45); }
+
 .app-shell.theme-oled {
   --bg-glass: rgba(0, 0, 0, 0.92);
   --bg-glass-strong: rgba(0, 0, 0, 0.98);
   --border-glass: rgba(56, 189, 248, 0.42);
+  --text-muted: #94a3b8;
 }
 
 .app-shell.layout-driving .ctrl-btn { width: 44px; height: 44px; font-size: 18px; }
