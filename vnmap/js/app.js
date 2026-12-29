@@ -6,15 +6,15 @@ import {
   getVnProvinceByQuery,
   normalizeVi,
   searchVnProvinces
-} from "./vn-provinces.js?v=200";
+} from "./vn-provinces.js?v=250";
 import {
   VN_SOVEREIGNTY_ISLANDS,
   getProvinceMeta,
   loadProvinceCommunes,
   searchByLicensePlate,
   searchSubUnitsInLoaded
-} from "./vn-province-meta.js?v=200";
-import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=200";
+} from "./vn-province-meta.js?v=250";
+import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=250";
 import {
   BASEMAPS,
   POI_CATS,
@@ -27,12 +27,15 @@ import {
   formatDurationVi,
   parseVoiceVi,
   searchVietnamOnline
-} from "./vn-services.js?v=200";
+} from "./vn-services.js?v=250";
 import {
   VN_FOOD_34,
   VN_FOOD_CATS,
+  buildProvinceDayItinerary,
   encodeCustomTourParam,
   exportVnPassportPng,
+  getFoodPhoto,
+  getFoodsForProvince,
   getVnPassportStats,
   loadCustomTourStops,
   loadVnPassport,
@@ -41,7 +44,7 @@ import {
   saveCustomTourStops,
   saveVnPassport,
   toggleProvinceStamp
-} from "./vn-food-passport.js?v=200";
+} from "./vn-food-passport.js?v=250";
 import {
   CRM_TAGS,
   VN_MARINE_SPOTS,
@@ -64,8 +67,8 @@ import {
   setSavedVoiceRegion,
   speakRegionalGuide,
   stopRegionalSpeech
-} from "./vn-pro-tools.js?v=200";
-import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=200";
+} from "./vn-pro-tools.js?v=250";
+import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=250";
 
 const THEME_KEY = "vn_sat_theme_v1";
 const $ = (id) => document.getElementById(id);
@@ -90,6 +93,7 @@ const el = {
   subUnitTitle: $("subUnitTitle"),
   subUnitSearch: $("subUnitSearch"),
   subUnitChips: $("subUnitChips"),
+  hubPanel: $("hubPanel"),
   provincesPanel: $("provincesPanel"),
   provSearchInput: $("provSearchInput"),
   provincesList: $("provincesList"),
@@ -97,6 +101,7 @@ const el = {
   legacyInput: $("legacyInput"),
   legacyList: $("legacyList"),
   toursPanel: $("toursPanel"),
+  tourKindFilter: $("tourKindFilter"),
   toursList: $("toursList"),
   customTourBox: $("customTourBox"),
   customTourStops: $("customTourStops"),
@@ -166,6 +171,7 @@ const el = {
   detailCover: $("detailCover"),
   detailDesc: $("detailDesc"),
   detailMerge: $("detailMerge"),
+  detailLocalRecs: $("detailLocalRecs"),
   btnDetailSubUnits: $("btnDetailSubUnits"),
   btnDetailStamp: $("btnDetailStamp"),
   btnDetailCaMauDeep: $("btnDetailCaMauDeep"),
@@ -190,6 +196,8 @@ const state = {
   dockRegion: "all",
   foodRegion: "all",
   foodCat: "all",
+  tourKind: "all",
+  customPickTab: "landmarks",
   navMode: "car",
   theme: localStorage.getItem(THEME_KEY) || "dark",
   voicePref: getSavedVoiceRegion(),
@@ -254,7 +262,7 @@ function flyTo(lat, lng, zoom = 11, pitchOverride = null) {
   }
 }
 
-const ALL_PANELS = ["provincesPanel", "legacyPanel", "toursPanel", "foodPanel", "passportPanel", "proStudioPanel", "searchPanel", "poiPanel", "navPanel", "layersPanel"];
+const ALL_PANELS = ["hubPanel", "provincesPanel", "legacyPanel", "toursPanel", "foodPanel", "passportPanel", "proStudioPanel", "searchPanel", "poiPanel", "navPanel", "layersPanel"];
 function closePanels() {
   ALL_PANELS.forEach((k) => el[k]?.classList.add("hidden"));
   document.querySelectorAll(".tool-chip.active").forEach((b) => {
@@ -765,15 +773,96 @@ function openDetailCard(place) {
     const stamped = Boolean(loadVnPassport().stamps[provObj.id]);
     el.btnDetailStamp.textContent = stamped ? "✅ Đã đi" : "🛂 Đóng dấu";
     el.btnDetailStamp.classList.remove("hidden");
+    renderDetailLocalRecs(provObj);
   } else {
     el.btnDetailSubUnits.classList.add("hidden");
     el.btnDetailStamp.classList.add("hidden");
+    el.detailLocalRecs.classList.add("hidden");
   }
 
   const isCaMau = place.provinceId === "ca-mau" || place.id === "prov_ca-mau" || place.id === "vn_datmui";
   el.btnDetailCaMauDeep.classList.toggle("hidden", !isCaMau);
   el.btnDetailGmap.href = `https://www.google.com/maps/search/?api=1&query=${place.lat.toFixed(6)},${place.lng.toFixed(6)}`;
   el.detailCard.classList.remove("hidden");
+}
+
+function openFoodDetail(f) {
+  const p = VN_PROVINCES_34.find((x) => x.id === f.prov);
+  const fallbackPhoto = VN_LANDMARKS.find((l) => l.provinceId === f.prov)?.photo || "";
+  flyTo(f.lat, f.lng, 14);
+  openDetailCard({
+    id: f.id,
+    provinceId: f.prov,
+    region: f.reg,
+    icon: f.icon,
+    name: f.dish,
+    tag: `ĐẶC SẢN ĐỊA PHƯƠNG · ${f.price}`,
+    photo: getFoodPhoto(f, fallbackPhoto),
+    lat: f.lat,
+    lng: f.lng,
+    zoom: 15,
+    desc: f.desc,
+    mergeHtml: `<strong>📍 ${esc(f.place)}</strong> · Thuộc ${esc(p?.name || "Việt Nam")} · Giá tham khảo: <strong>${esc(f.price)}</strong>`,
+    story: `Đặc sản ${f.dish} tại ${f.place}. ${f.desc}`
+  });
+}
+
+function openProvinceItineraryModal(prov, provLms, provFoods) {
+  const steps = buildProvinceDayItinerary(prov, provLms, provFoods);
+  const textCopy = [`📅 LỊCH TRÌNH 1 NGÀY TẠI ${prov.name.toUpperCase()}`, ...steps.map((s) => `${s.time}: ${s.title} — ${s.detail}`)].join("\n");
+  openModal(`📅 Lịch Trình 1 Ngày · ${prov.shortName}`, `
+    ${steps.map((s) => `<div class="itin-step"><span>${esc(s.time)}</span><strong>${esc(s.title)}</strong><p>${esc(s.detail)}</p></div>`).join("")}
+    <div class="btn-row" style="justify-content:center;width:100%">
+      <button id="btnItinPlayMini" type="button" class="mini-btn ok">▶ Chạy Mini-Tour Tỉnh Này</button>
+      <button id="btnItinCopy" type="button" class="mini-btn accent">📋 Sao chép</button>
+    </div>
+  `);
+  $("btnItinPlayMini")?.addEventListener("click", () => {
+    closeModal();
+    const stops = [
+      ...provLms,
+      ...provFoods.map((f) => ({
+        id: f.id, provinceId: f.prov, region: f.reg, icon: f.icon,
+        shortName: f.dish, name: f.dish, tag: `ĐẶC SẢN · ${f.price}`,
+        lat: f.lat, lng: f.lng, zoom: 14,
+        photo: getFoodPhoto(f, provLms[0]?.photo || ""),
+        desc: f.desc, story: `Thưởng thức đặc sản ${f.dish} tại ${f.place}. ${f.desc}`
+      }))
+    ];
+    if (stops.length) startVnTour({ id: `mini_${prov.id}`, icon: prov.icon, name: `Mini-Tour ${prov.shortName}`, stops }, false);
+  });
+  $("btnItinCopy")?.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(textCopy); showToast("📋 Đã sao chép lịch trình 1 ngày!"); } catch { showToast("Đã tạo lịch trình!"); }
+  });
+}
+
+function renderDetailLocalRecs(prov) {
+  const provLms = VN_LANDMARKS.filter((l) => l.provinceId === prov.id);
+  const provFoods = getFoodsForProvince(prov.id);
+  if (!provLms.length && !provFoods.length) { el.detailLocalRecs.classList.add("hidden"); return; }
+
+  el.detailLocalRecs.innerHTML = `
+    <div class="local-recs-head">
+      <span>✨ Đi đâu &amp; Ăn gì tại ${esc(prov.shortName)}</span>
+      <button type="button" class="mini-btn warn" style="min-height:26px;padding:0 8px;font-size:10.5px" data-open-itin>📅 Lịch trình 1 ngày</button>
+    </div>
+    ${provLms.length ? `<div class="local-pill-row">${provLms.map((l) => `<button type="button" class="local-pill" data-rec-lm="${l.id}">📸 ${esc(l.shortName)}</button>`).join("")}</div>` : ""}
+    ${provFoods.length ? `<div class="local-pill-row">${provFoods.map((f) => `<button type="button" class="local-pill" data-rec-food="${f.id}">${f.icon} ${esc(f.dish)} (${esc(f.price)})</button>`).join("")}</div>` : ""}
+  `;
+  el.detailLocalRecs.querySelector("[data-open-itin]")?.addEventListener("click", () => openProvinceItineraryModal(prov, provLms, provFoods));
+  el.detailLocalRecs.querySelectorAll("[data-rec-lm]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const lm = VN_LANDMARKS.find((x) => x.id === b.dataset.recLm);
+      if (lm) focusLandmark(lm);
+    });
+  });
+  el.detailLocalRecs.querySelectorAll("[data-rec-food]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const f = VN_FOOD_34.find((x) => x.id === b.dataset.recFood);
+      if (f) openFoodDetail(f);
+    });
+  });
+  el.detailLocalRecs.classList.remove("hidden");
 }
 
 function openProvinceDetail(p, clickLatLng = null) {
@@ -928,11 +1017,19 @@ function renderToursList() {
   renderVoicePrefButtons();
   el.toursList.innerHTML = "";
   const frag = document.createDocumentFragment();
-  VN_TOURS.forEach((t) => {
+  const filtered = VN_TOURS.filter((t) => {
+    if (state.tourKind === "all") return true;
+    if (state.tourKind === "food") return t.kind === "food" || t.kind === "extreme";
+    return !t.kind || t.kind === "sight";
+  });
+  filtered.forEach((t) => {
     const resolved = resolveVnTour(t.id);
     const thumbs = resolved.stops.slice(0, 3);
     const card = document.createElement("div");
     card.className = "tour-card";
+    const foodChips = (t.foodHighlights || []).length
+      ? `<div class="food-tags">${t.foodHighlights.map((m) => `<span class="food-tag-chip">🍜 ${esc(m)}</span>`).join("")}</div>`
+      : "";
     card.innerHTML = `
       <div class="prov-card-top">
         <strong>${t.icon} ${esc(t.name)}</strong>
@@ -941,6 +1038,7 @@ function renderToursList() {
       <div class="tour-thumbs">
         ${thumbs.map((st) => `<div class="tour-thumb"><img src="${st.photo}" alt="${esc(st.shortName)}" loading="lazy" /><span>${esc(st.shortName)}</span></div>`).join("")}
       </div>
+      ${foodChips}
       <p class="hint-txt">${esc(t.desc)}</p>
       <div class="btn-row">
         <button type="button" class="mini-btn ok" data-play-tour="${t.id}">▶ Trình chiếu (${resolved.stops.length} điểm)</button>
@@ -958,12 +1056,12 @@ function renderToursList() {
 function renderCustomTourBuilder() {
   el.customTourStops.innerHTML = "";
   if (!state.customTourStops.length) {
-    el.customTourStops.innerHTML = `<p class="hint-txt">Chưa có điểm nào — chạm các nút bên dưới để ghép lịch trình xuyên Việt của riêng bạn!</p>`;
+    el.customTourStops.innerHTML = `<p class="hint-txt">Chưa có điểm nào — chọn Địa danh hoặc Đặc sản bên dưới để ghép lịch trình của riêng bạn!</p>`;
   } else {
     state.customTourStops.forEach((st, idx) => {
       const row = document.createElement("div");
       row.className = "prov-card";
-      row.innerHTML = `<div class="prov-card-top"><strong>${idx + 1}. ${st.icon} ${esc(st.shortName)}</strong><button type="button" class="mini-btn danger" data-rm-ct="${idx}">✕</button></div>`;
+      row.innerHTML = `<div class="prov-card-top"><strong>${idx + 1}. ${st.icon} ${esc(st.shortName || st.name)}</strong><button type="button" class="mini-btn danger" data-rm-ct="${idx}">✕</button></div>`;
       row.querySelector("[data-rm-ct]").addEventListener("click", () => {
         state.customTourStops.splice(idx, 1);
         saveCustomTourStops(state.customTourStops);
@@ -974,15 +1072,25 @@ function renderCustomTourBuilder() {
   }
 
   el.customTourPicker.innerHTML = "";
-  VN_LANDMARKS.forEach((lm) => {
-    const exists = state.customTourStops.some((s) => s.id === lm.id);
+  const pool = state.customPickTab === "foods"
+    ? VN_FOOD_34.map((f) => ({
+        id: f.id, provinceId: f.prov, region: f.reg, icon: f.icon,
+        shortName: f.dish, name: f.dish, tag: `ĐẶC SẢN · ${f.price}`,
+        lat: f.lat, lng: f.lng, zoom: 14,
+        photo: getFoodPhoto(f, VN_LANDMARKS.find((l) => l.provinceId === f.prov)?.photo || ""),
+        desc: f.desc, story: `Thưởng thức đặc sản ${f.dish} tại ${f.place}. ${f.desc}`
+      }))
+    : VN_LANDMARKS;
+
+  pool.forEach((item) => {
+    const exists = state.customTourStops.some((s) => s.id === item.id);
     const b = document.createElement("button");
     b.type = "button";
     b.className = `mini-btn${exists ? " ok" : ""}`;
-    b.textContent = `${exists ? "✓ " : "+ "}${lm.icon} ${lm.shortName}`;
+    b.textContent = `${exists ? "✓ " : "+ "}${item.icon} ${item.shortName}`;
     b.addEventListener("click", () => {
-      if (exists) state.customTourStops = state.customTourStops.filter((s) => s.id !== lm.id);
-      else state.customTourStops.push(lm);
+      if (exists) state.customTourStops = state.customTourStops.filter((s) => s.id !== item.id);
+      else state.customTourStops.push(item);
       saveCustomTourStops(state.customTourStops);
       renderCustomTourBuilder();
     });
@@ -1027,9 +1135,10 @@ function runVnTourStep(idx) {
   el.btnTourPause.textContent = state.tourPaused ? "▶ Tiếp" : "⏸ Dừng";
   el.btnTourVoice.textContent = state.tourVoiceOn ? "🎙️ Thuyết minh" : "🔇 Tắt tiếng";
 
+  const foodExtra = st.foodTip ? ` Đặc sản nên thử ngay tại đây: ${st.foodTip}!` : "";
   const script = i === 0
-    ? `Điểm đầu tiên trong ${state.tourObj.name} là ${st.shortName}. ${st.story}`
-    : `${st.shortName}. ${st.story}`;
+    ? `Điểm đầu tiên trong ${state.tourObj.name} là ${st.shortName}. ${st.story}${foodExtra}`
+    : `${st.shortName}. ${st.story}${foodExtra}`;
   el.tourPlayScript.textContent = `🎙️ HDV: “${script}”`;
 
   const scheduleNext = () => {
@@ -1037,8 +1146,10 @@ function runVnTourStep(idx) {
     state.tourTimer = setTimeout(() => {
       if (!state.tourActive || state.tourPaused || state.tourIdx !== i) return;
       if (i >= stops.length - 1) {
+        const doneTour = state.tourObj;
+        const was3D = state.is3D;
         stopVnTour();
-        showToast(`🎉 Hoàn thành ${state.tourObj.name}! Đã đóng dấu Hộ chiếu 34 Tỉnh.`, 3600);
+        openTourCompletedModal(doneTour, was3D);
       } else {
         runVnTourStep(i + 1);
       }
@@ -1066,6 +1177,30 @@ function stopVnTour() {
   stopRegionalSpeech();
   update3DFlightArc([]);
   el.tourPlayBar.classList.add("hidden");
+}
+
+function openTourCompletedModal(doneTour, was3D = false) {
+  const pass = getVnPassportStats();
+  const curIdx = VN_TOURS.findIndex((t) => t.id === doneTour?.id);
+  const nextTour = VN_TOURS[(curIdx + 1) % VN_TOURS.length];
+  openModal("🎉 Hoàn Thành Hành Trình!", `
+    <p class="hint-txt">Bạn vừa hoàn tất <strong>${esc(doneTour?.name || "Tour Việt Nam")}</strong>! Hộ chiếu Xuyên Việt hiện đã đóng <strong>${pass.count}/34 tỉnh (${pass.pct}%)</strong>.</p>
+    <p class="hint-txt">Bạn có muốn tiếp tục tham quan tour kế tiếp hay khám phá đặc sản địa phương không?</p>
+    <div class="btn-row" style="justify-content:center;width:100%">
+      <button id="btnNextTourGo" type="button" class="mini-btn ok">▶ Đi tiếp: ${nextTour.icon} ${esc(nextTour.name.split("—")[0].trim())}</button>
+      <button id="btnDoneOpenFood" type="button" class="mini-btn warn">🍜 Đặc sản vùng vừa đi</button>
+      <button id="btnDoneOpenPass" type="button" class="mini-btn accent">🛂 Xem Hộ chiếu (${pass.count}/34)</button>
+    </div>
+  `);
+  $("btnNextTourGo")?.addEventListener("click", () => { closeModal(); startVnTour(resolveVnTour(nextTour.id), was3D); });
+  $("btnDoneOpenFood")?.addEventListener("click", () => {
+    closeModal();
+    state.foodRegion = ["bac", "trung", "nam"].includes(doneTour?.region) ? doneTour.region : "all";
+    document.querySelectorAll("[data-food-reg]").forEach((x) => x.classList.toggle("active", x.dataset.foodReg === state.foodRegion));
+    togglePanel("foodPanel", "btnFood");
+    renderFoodPanel();
+  });
+  $("btnDoneOpenPass")?.addEventListener("click", () => { closeModal(); togglePanel("passportPanel", "btnPassport"); renderPassportPanel(); });
 }
 
 /* ============================================================================
@@ -1100,21 +1235,7 @@ function renderFoodPanel() {
     `;
     btn.addEventListener("click", () => {
       closePanels();
-      flyTo(f.lat, f.lng, 14);
-      openDetailCard({
-        id: f.id,
-        provinceId: f.prov,
-        region: f.reg,
-        icon: f.icon,
-        name: f.dish,
-        tag: `ĐẶC SẢN 34 TỈNH · ${f.price}`,
-        lat: f.lat,
-        lng: f.lng,
-        zoom: 15,
-        desc: f.desc,
-        mergeHtml: `<strong>📍 ${esc(f.place)}</strong> · Thuộc ${esc(p?.name || "Việt Nam")}`,
-        story: `${f.dish} tại ${f.place}. ${f.desc}`
-      });
+      openFoodDetail(f);
     });
     frag.appendChild(btn);
   });
@@ -1128,7 +1249,7 @@ function showFoodPinsOnMap() {
       .bindTooltip(`${f.icon} ${esc(f.dish)} (${esc(f.price)})`, { direction: "top", className: "vn-prov-tip" })
       .on("click", (ev) => {
         L.DomEvent.stopPropagation(ev);
-        openDetailCard({ id: f.id, provinceId: f.prov, region: f.reg, icon: f.icon, name: f.dish, tag: `ĐẶC SẢN · ${f.price}`, lat: f.lat, lng: f.lng, desc: f.desc, mergeHtml: `<strong>📍 ${esc(f.place)}</strong>` });
+        openFoodDetail(f);
       })
       .addTo(foodLayer);
   });
@@ -1453,7 +1574,11 @@ function applyTheme(t) {
   localStorage.setItem(THEME_KEY, t);
   el.app.classList.toggle("theme-light", t === "light");
   el.app.classList.toggle("theme-oled", t === "oled");
-  el.btnTheme.textContent = t === "light" ? "🌙 Tối" : "☀️ Sáng";
+  if (el.btnTheme) {
+    const sp = el.btnTheme.querySelector("span"), st = el.btnTheme.querySelector("strong");
+    if (sp && st) { sp.textContent = t === "light" ? "🌙" : "☀️"; st.textContent = t === "light" ? "Giao diện Tối" : "Giao diện Sáng"; }
+    else el.btnTheme.textContent = t === "light" ? "🌙 Tối" : "☀️ Sáng";
+  }
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#f1f5f9" : "#070d17");
 }
 
@@ -1537,7 +1662,19 @@ function applyDeepLink() {
   const ctour = params.get("ctour");
   if (ctour) {
     const ids = ctour.split(",").map((x) => x.trim()).filter(Boolean);
-    const stops = ids.map((id) => VN_LANDMARKS.find((l) => l.id === id)).filter(Boolean);
+    const stops = ids.map((id) => {
+      const lm = VN_LANDMARKS.find((l) => l.id === id);
+      if (lm) return lm;
+      const f = VN_FOOD_34.find((x) => x.id === id);
+      if (f) return {
+        id: f.id, provinceId: f.prov, region: f.reg, icon: f.icon,
+        shortName: f.dish, name: f.dish, tag: `ĐẶC SẢN · ${f.price}`,
+        lat: f.lat, lng: f.lng, zoom: 14,
+        photo: getFoodPhoto(f, VN_LANDMARKS.find((l) => l.provinceId === f.prov)?.photo || ""),
+        desc: f.desc, story: `Thưởng thức đặc sản ${f.dish} tại ${f.place}. ${f.desc}`
+      };
+      return null;
+    }).filter(Boolean);
     if (stops.length) {
       state.customTourStops = stops;
       saveCustomTourStops(stops);
@@ -1557,6 +1694,7 @@ function applyDeepLink() {
 function bindEvents() {
   $("btnOverview").addEventListener("click", () => { closePanels(); flyTo(VN_OVERVIEW.center[0], VN_OVERVIEW.center[1], VN_OVERVIEW.zoom); });
   $("btnResetVn").addEventListener("click", () => { closePanels(); flyTo(VN_OVERVIEW.center[0], VN_OVERVIEW.center[1], VN_OVERVIEW.zoom); });
+  $("btnHubOpen").addEventListener("click", () => togglePanel("hubPanel", "btnHubOpen"));
   $("btnProvinces").addEventListener("click", () => { togglePanel("provincesPanel", "btnProvinces"); renderProvincesList(); });
   $("btnLegacy").addEventListener("click", () => { togglePanel("legacyPanel", "btnLegacy"); renderLegacyList(); });
   $("btnWayback").addEventListener("click", () => toggleWaybackMode());
@@ -1634,8 +1772,19 @@ function bindEvents() {
   document.querySelectorAll("[data-tour-tab]").forEach((b) => b.addEventListener("click", () => {
     const tab = b.dataset.tourTab;
     document.querySelectorAll("[data-tour-tab]").forEach((x) => x.classList.toggle("active", x === b));
+    el.tourKindFilter.classList.toggle("hidden", tab !== "preset");
     el.toursList.classList.toggle("hidden", tab !== "preset");
     el.customTourBox.classList.toggle("hidden", tab !== "builder");
+  }));
+  document.querySelectorAll("[data-tour-kind]").forEach((b) => b.addEventListener("click", () => {
+    state.tourKind = b.dataset.tourKind;
+    document.querySelectorAll("[data-tour-kind]").forEach((x) => x.classList.toggle("active", x === b));
+    renderToursList();
+  }));
+  document.querySelectorAll("[data-cpick]").forEach((b) => b.addEventListener("click", () => {
+    state.customPickTab = b.dataset.cpick;
+    document.querySelectorAll("[data-cpick]").forEach((x) => x.classList.toggle("active", x === b));
+    renderCustomTourBuilder();
   }));
   document.querySelectorAll("[data-pro-tab]").forEach((b) => b.addEventListener("click", () => {
     const tab = b.dataset.proTab;

@@ -1,4 +1,4 @@
-/* Kho 23 Địa Danh Biểu Tượng 3 Miền & 6 Tour Xuyên Việt (100% ảnh thật Wikimedia Commons) */
+/* Kho 38 Địa Danh Biểu Tượng Phủ Kín 34/34 Tỉnh/Thành & 12 Tour Du Lịch + Ẩm Thực (100% ảnh thật Wikimedia Commons) */
 export const VN_LANDMARKS = [
   {
     "id": "vn_hanoi",
@@ -345,6 +345,231 @@ export const VN_LANDMARKS = [
     "desc": "Cực Nam thiêng liêng của Tổ quốc với Cột cờ Hà Nội, Mốc GPS 0001 và rừng ngập mặn Ramsar. Có bản đồ chuyên sâu riêng tại /map/!",
     "detailAppUrl": "../map/",
     "story": "Dạ đây chính là Đất Mũi Cà Mau thiêng liêng — cực Nam của Tổ quốc mình nè quý cô chú anh chị ơi! Mình có thể bấm nút Bản Cà Mau Chuyên Sâu để xem đủ 64 xã phường và 6 Tour Cà Mau chi tiết nghen!"
+  },
+  {
+    "id": "vn_bacninh",
+    "region": "bac",
+    "provinceId": "bac-ninh",
+    "icon": "🏮",
+    "shortName": "Chùa Dâu – Bắc Ninh",
+    "name": "Chùa Dâu & Miền Quan Họ Kinh Bắc",
+    "tag": "DI SẢN KINH BẮC · BẮC NINH",
+    "lat": 21.0322,
+    "lng": 106.0385,
+    "zoom": 14,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/ChuaDau_ToanCanh.JPG/960px-ChuaDau_ToanCanh.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Ngôi chùa cổ nhất Việt Nam gắn với cái nôi Dân ca Quan họ UNESCO, thuộc Tỉnh Bắc Ninh mới (Bắc Ninh + Bắc Giang).",
+    "story": "Chào mừng quý khách về miền Kinh Bắc! Trước mắt mình là Chùa Dâu cổ kính hơn 1.800 năm tuổi tại Tỉnh Bắc Ninh mới — nơi vang vọng làn điệu Quan họ và ngọt lịm mùa vải thiều Lục Ngạn!"
+  },
+  {
+    "id": "vn_hungyen",
+    "region": "bac",
+    "provinceId": "hung-yen",
+    "icon": "🔔",
+    "shortName": "Phố Hiến – Chùa Chuông",
+    "name": "Quần thể Di tích Phố Hiến & Chùa Chuông",
+    "tag": "ĐỆ NHẤT DANH LAM · HƯNG YÊN",
+    "lat": 20.6512,
+    "lng": 106.0558,
+    "zoom": 14,
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Ch%C3%B9a_Chu%C3%B4ng_H%C6%B0ng_Y%C3%AAn.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "desc": "Thương cảng Phố Hiến trứ danh 'Thứ nhất Kinh Kỳ, thứ nhì Phố Hiến', nay thuộc Tỉnh Hưng Yên mới (Hưng Yên + Thái Bình).",
+    "story": "Quý khách đang dừng chân tại Phố Hiến và Chùa Chuông cổ kính ở Tỉnh Hưng Yên mới — vùng đất trù phú hợp nhất Hưng Yên và Thái Bình, nổi danh với nhãn lồng tiến vua và bánh cáy thơm bùi!"
+  },
+  {
+    "id": "vn_denhung",
+    "region": "bac",
+    "provinceId": "phu-tho",
+    "icon": "⛩️",
+    "shortName": "Đền Hùng – Phú Thọ",
+    "name": "Khu Di Tích Lịch Sử Đền Hùng — Đất Tổ",
+    "tag": "ĐẤT TỔ VUA HÙNG · PHÚ THỌ",
+    "lat": 21.3667,
+    "lng": 105.3236,
+    "zoom": 14,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Mausoleum_of_Hung_King.JPG/960px-Mausoleum_of_Hung_King.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Núi Nghĩa Lĩnh linh thiêng — cội nguồn dân tộc Việt Nam, thuộc Tỉnh Phú Thọ mới (Phú Thọ + Vĩnh Phúc + Hòa Bình).",
+    "story": "Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng mười tháng ba! Đền Hùng trên đỉnh Nghĩa Lĩnh thuộc Tỉnh Phú Thọ mới là điểm hành hương thiêng liêng kết nối Tam Đảo và lòng hồ Hòa Bình!"
+  },
+  {
+    "id": "vn_babe",
+    "region": "bac",
+    "provinceId": "thai-nguyen",
+    "icon": "🏞️",
+    "shortName": "Hồ Ba Bể – Thái Nguyên",
+    "name": "VQG Hồ Ba Bể & Đồi Chè Tân Cương",
+    "tag": "HỒ TRÊN NÚI · THÁI NGUYÊN",
+    "lat": 22.4162,
+    "lng": 105.6168,
+    "zoom": 13,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Babenp_2007_01_3.jpg/960px-Babenp_2007_01_3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Một trong 20 hồ nước ngọt tự nhiên đẹp nhất thế giới, nay thuộc Tỉnh Thái Nguyên mới (Thái Nguyên + Bắc Kạn).",
+    "story": "Trước mắt quý khách là Hồ Ba Bể xanh ngọc giữa rừng nguyên sinh — nay thuộc Tỉnh Thái Nguyên mới, nơi kết hợp tuyệt hảo giữa du thuyền trên núi và thưởng thức đệ nhất danh trà Tân Cương!"
+  },
+  {
+    "id": "vn_lungcu",
+    "region": "bac",
+    "provinceId": "tuyen-quang",
+    "icon": "🚩",
+    "shortName": "Cột Cờ Lũng Cú (Cực Bắc)",
+    "name": "Cột Cờ Quốc Gia Lũng Cú — Địa Đầu Cực Bắc",
+    "tag": "CỰC BẮC TỔ QUỐC · TUYÊN QUANG",
+    "lat": 23.3635,
+    "lng": 105.3168,
+    "zoom": 15,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/C%E1%BB%99t_c%E1%BB%9D_L%C5%A9ng_C%C3%BA_1.jpg/960px-C%E1%BB%99t_c%E1%BB%9D_L%C5%A9ng_C%C3%BA_1.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Đỉnh núi Rồng nơi lá cờ Tổ quốc 54m² tung bay giữa trời biên cương, thuộc Tỉnh Tuyên Quang mới (Tuyên Quang + Hà Giang).",
+    "story": "Xin chúc mừng quý khách đã chạm tới Cột cờ Lũng Cú — điểm cực Bắc thiêng liêng của Tổ quốc trên Cao nguyên đá Đồng Văn, nay thuộc Tỉnh Tuyên Quang mới!"
+  },
+  {
+    "id": "vn_mauson",
+    "region": "bac",
+    "provinceId": "lang-son",
+    "icon": "⛰️",
+    "shortName": "Đỉnh Mẫu Sơn – Lạng Sơn",
+    "name": "Khu Du Lịch Đỉnh Mẫu Sơn — Xứ Lạng",
+    "tag": "BIÊN CƯƠNG · LẠNG SƠN",
+    "lat": 21.8495,
+    "lng": 106.9562,
+    "zoom": 13,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Mau_Son.JPG/960px-Mau_Son.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Đỉnh núi mây phủ quanh năm ở độ cao 1.541m, nơi đón băng tuyết mùa đông và nổi tiếng vịt quay lá mắc mật.",
+    "story": "Chào mừng quý khách lên đỉnh Mẫu Sơn lộng gió ở Lạng Sơn! Từ đây phóng tầm mắt ra biển mây biên cương và đừng quên thưởng thức vịt quay mắc mật, phở chua xứ Lạng nhé!"
+  },
+  {
+    "id": "vn_oquyho",
+    "region": "bac",
+    "provinceId": "lai-chau",
+    "icon": "🛣️",
+    "shortName": "Đèo Ô Quy Hồ – Lai Châu",
+    "name": "Đèo Ô Quy Hồ & Cổng Trời Hoàng Liên",
+    "tag": "TỨ ĐẠI ĐỈNH ĐÈO · LAI CHÂU",
+    "lat": 22.3538,
+    "lng": 103.7705,
+    "zoom": 13,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/O_Quy_Ho_pass.jpg/960px-O_Quy_Ho_pass.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Con đèo dài và hùng vĩ bậc nhất Tây Bắc dài gần 50 km vắt ngang dãy Hoàng Liên Sơn, ngắm hoàng hôn biển mây tuyệt mỹ.",
+    "story": "Quý khách đang bay ngang Đèo Ô Quy Hồ ở Lai Châu — vua của Tứ đại đỉnh đèo Tây Bắc với biển mây cuồn cuộn và món cá suối nướng Pa Pỉnh Tộp thơm nồng mắc khén!"
+  },
+  {
+    "id": "vn_dienbien",
+    "region": "bac",
+    "provinceId": "dien-bien",
+    "icon": "⭐",
+    "shortName": "Điện Biên Phủ – A Pa Chải",
+    "name": "Tượng Đài Điện Biên Phủ & Cực Tây A Pa Chải",
+    "tag": "CỰC TÂY & LỊCH SỬ · ĐIỆN BIÊN",
+    "lat": 21.386,
+    "lng": 103.023,
+    "zoom": 14,
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/8/86/Dien_Bien_Phu%2C_statue.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "desc": "Chiến trường lừng lẫy năm châu, cánh đồng Mường Thanh trù phú và ngã ba biên giới Cực Tây A Pa Chải.",
+    "story": "Chào mừng quý khách đến với Điện Biên Phủ anh hùng và hành trình chinh phục Cực Tây A Pa Chải — nơi một tiếng gà gáy ba nước cùng nghe, thơm nồng xôi nếp nương và thịt trâu gác bếp!"
+  },
+  {
+    "id": "vn_mocchau",
+    "region": "bac",
+    "provinceId": "son-la",
+    "icon": "🍃",
+    "shortName": "Cao Nguyên Mộc Châu",
+    "name": "Cao Nguyên Mộc Châu & Săn Mây Tà Xùa",
+    "tag": "CAO NGUYÊN XANH · SƠN LA",
+    "lat": 20.8465,
+    "lng": 104.6425,
+    "zoom": 13,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Between_Son_La_and_Moc_Chau.png/960px-Between_Son_La_and_Moc_Chau.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Đồi chè trái tim xanh mướt, mùa hoa mận trắng muốt, sống lưng khủng long Tà Xùa và món bê chao nóng hổi.",
+    "story": "Cao nguyên Mộc Châu của Sơn La đón chào quý khách bằng khí hậu mát lành bốn mùa, đồi chè xanh ngát trải dài và món bê chao chấm tương gừng béo ngọt!"
+  },
+  {
+    "id": "vn_thanhnhaho",
+    "region": "trung",
+    "provinceId": "thanh-hoa",
+    "icon": "🏯",
+    "shortName": "Thành Nhà Hồ – Thanh Hóa",
+    "name": "Thành Nhà Hồ & Biển Sầm Sơn — Thanh Hóa",
+    "tag": "DI SẢN UNESCO · THANH HÓA",
+    "lat": 20.0778,
+    "lng": 105.605,
+    "zoom": 14,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Tay_Do_castle_South_gate.JPG/960px-Tay_Do_castle_South_gate.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Tòa thành đá nguyên khối độc đáo bậc nhất Đông Nam Á, kết nối thiên đường ruộng bậc thang Pù Luông và biển Sầm Sơn.",
+    "story": "Đây là Thành nhà Hồ — Di sản Văn hóa Thế giới bằng đá nguyên khối tại Thanh Hóa, nơi nổi tiếng cùng biển Sầm Sơn sôi động và đặc sản nem chua giòn thơm!"
+  },
+  {
+    "id": "vn_kimlien",
+    "region": "trung",
+    "provinceId": "nghe-an",
+    "icon": "🪷",
+    "shortName": "Làng Sen Kim Liên – Nghệ An",
+    "name": "Khu Di Tích Kim Liên & Biển Cửa Lò",
+    "tag": "QUÊ BÁC · NGHỆ AN",
+    "lat": 18.6728,
+    "lng": 105.5542,
+    "zoom": 14,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Kim_Lien_Monuments_Park.JPG/960px-Kim_Lien_Monuments_Park.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Làng Sen quê hương Chủ tịch Hồ Chí Minh rợp bóng tre xanh và bãi biển Cửa Lò nổi tiếng mực nháy nướng.",
+    "story": "Về thăm Làng Sen Kim Liên tại Nghệ An giữa mùa sen nở ngát hương, rồi ra biển Cửa Lò thưởng thức cháo lươn cay nồng và mực nháy tươi rói!"
+  },
+  {
+    "id": "vn_dongloc",
+    "region": "trung",
+    "provinceId": "ha-tinh",
+    "icon": "🕊️",
+    "shortName": "Ngã Ba Đồng Lộc – Hà Tĩnh",
+    "name": "Ngã Ba Đồng Lộc & Biển Thiên Cầm",
+    "tag": "ĐỊA CHỈ ĐỎ & BIỂN · HÀ TĨNH",
+    "lat": 18.3822,
+    "lng": 105.7365,
+    "zoom": 14,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Lighting_incense_at_the_Dong_Loc_Junction_memorial.jpg/960px-Lighting_incense_at_the_Dong_Loc_Junction_memorial.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Di tích lịch sử huyền thoại gắn liền tuyến đường Trường Sơn và bãi biển Thiên Cầm hình cánh cung trong xanh.",
+    "story": "Dừng chân dâng hương tại Ngã ba Đồng Lộc anh hùng ở Hà Tĩnh, nghe sóng biển Thiên Cầm và nhâm nhi miếng kẹo cu đơ nóng hổi cùng chén nước chè xanh!"
+  },
+  {
+    "id": "vn_muidoi",
+    "region": "trung",
+    "provinceId": "khanh-hoa",
+    "icon": "🌅",
+    "shortName": "Mũi Đôi (Cực Đông)",
+    "name": "Mũi Đôi – Vịnh Vân Phong (Cực Đông Đất Liền)",
+    "tag": "CỰC ĐÔNG TỔ QUỐC · KHÁNH HÒA",
+    "lat": 12.6489,
+    "lng": 109.4631,
+    "zoom": 13,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Doc_Let_beach.jpg/960px-Doc_Let_beach.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Nơi đón ánh bình minh đầu tiên trên đất liền Việt Nam thuộc bán đảo Hòn Gốm – Vịnh Vân Phong, Tỉnh Khánh Hòa.",
+    "story": "Chào đón ánh bình minh đầu tiên trên đất liền Việt Nam tại Mũi Đôi – Vịnh Vân Phong, Tỉnh Khánh Hòa — điểm Cực Đông kỳ vĩ giữa làn nước biển xanh ngọc!"
+  },
+  {
+    "id": "vn_cattien",
+    "region": "nam",
+    "provinceId": "dong-nai",
+    "icon": "🌿",
+    "shortName": "VQG Cát Tiên – Đồng Nai",
+    "name": "VQG Cát Tiên & Đại Công Trình Long Thành",
+    "tag": "SINH QUYỂN UNESCO · ĐỒNG NAI",
+    "lat": 11.4235,
+    "lng": 107.4272,
+    "zoom": 12,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Cat_Tien_National_Park%2C_Vietnam.jpg/960px-Cat_Tien_National_Park%2C_Vietnam.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Khu Dự trữ Sinh quyển Thế giới rừng mưa nhiệt đới xanh ngát, thuộc Tỉnh Đồng Nai mới (Đồng Nai + Bình Phước).",
+    "story": "Quý khách đang bay trên Vườn Quốc gia Cát Tiên xanh bạt ngàn ở Tỉnh Đồng Nai mới — nơi hội tụ thiên nhiên hoang dã, bưởi Tân Triều ngọt thanh và hạt điều Bình Phước trứ danh!"
+  },
+  {
+    "id": "vn_sadec",
+    "region": "nam",
+    "provinceId": "dong-thap",
+    "icon": "🌸",
+    "shortName": "Làng Hoa Sa Đéc – Đồng Tháp",
+    "name": "Làng Hoa Sa Đéc & VQG Tràm Chim",
+    "tag": "XỨ SEN HỒNG · ĐỒNG THÁP",
+    "lat": 10.3082,
+    "lng": 105.7568,
+    "zoom": 14,
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/S%C3%B4ng_Sa_%C4%90%C3%A9c.jpg/960px-S%C3%B4ng_Sa_%C4%90%C3%A9c.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "desc": "Thủ phủ hoa kiểng rực rỡ bên sông Tiền và VQG Tràm Chim, thuộc Tỉnh Đồng Tháp mới (Đồng Tháp + Tiền Giang).",
+    "story": "Chào mừng anh chị về xứ sen hồng Đồng Tháp mới — ngắm Làng hoa Sa Đéc rực rỡ sắc màu, thưởng thức hủ tiếu Sa Đéc, hủ tiếu Mỹ Tho và cá lóc nướng lá sen thơm nức!"
   }
 ];
 
@@ -438,6 +663,142 @@ export const VN_TOURS = [
       "vn_cairang",
       "vn_datmui"
     ]
+  },
+  {
+    "id": "tour_food_bac",
+    "icon": "🍜",
+    "kind": "food",
+    "name": "Food Tour Phố Cổ & Đất Cảng (Miền Bắc)",
+    "badge": "ẨM THỰC BẮC · 4 ĐIỂM",
+    "region": "bac",
+    "desc": "Thưởng thức Phở bò & Bún chả Hà Nội → Bánh đa cua Hải Phòng → Chả mực giã tay Hạ Long → Cơm cháy dê núi Ninh Bình.",
+    "stopIds": [
+      "vn_hanoi",
+      "vn_haiphong",
+      "vn_halong",
+      "vn_trangan"
+    ],
+    "foodHighlights": [
+      "Phở Bò & Bún Chả Hà Nội",
+      "Bánh Đa Cua Hải Phòng",
+      "Chả Mực Giã Tay Hạ Long",
+      "Cơm Cháy Dê Núi Hoa Lư"
+    ]
+  },
+  {
+    "id": "tour_food_taybac",
+    "icon": "🔥",
+    "kind": "food",
+    "name": "Săn Mây Tây Bắc & Đặc Sản Núi Rừng",
+    "badge": "ẨM THỰC TÂY BẮC · 5 ĐIỂM",
+    "region": "bac",
+    "desc": "Bê chao Mộc Châu → Thịt trâu gác bếp Điện Biên → Pa Pỉnh Tộp Lai Châu → Lẩu cá hồi Sa Pa → Cháo ấu tẩu Đồng Văn.",
+    "stopIds": [
+      "vn_mocchau",
+      "vn_dienbien",
+      "vn_oquyho",
+      "vn_sapa",
+      "vn_mapileng"
+    ],
+    "foodHighlights": [
+      "Bê Chao Mộc Châu",
+      "Thịt Trâu Gác Bếp Điện Biên",
+      "Pa Pỉnh Tộp Lai Châu",
+      "Lẩu Cá Hồi Sa Pa",
+      "Cháo Ấu Tẩu Đồng Văn"
+    ]
+  },
+  {
+    "id": "tour_food_trung",
+    "icon": "👑",
+    "kind": "food",
+    "name": "Food Tour Con Đường Di Sản Miền Trung",
+    "badge": "ẨM THỰC TRUNG · 5 ĐIỂM",
+    "region": "trung",
+    "desc": "Cháo lươn Nghệ An → Kẹo cu đơ Hà Tĩnh → Gà nướng Phong Nha → Bún bò & Cơm hến Huế → Mì Quảng & Cao lầu Đà Nẵng – Hội An.",
+    "stopIds": [
+      "vn_kimlien",
+      "vn_dongloc",
+      "vn_phongnha",
+      "vn_hue",
+      "vn_hoian"
+    ],
+    "foodHighlights": [
+      "Cháo Lươn Xứ Nghệ",
+      "Kẹo Cu Đơ Hà Tĩnh",
+      "Gà Nướng Muối Cheo Phong Nha",
+      "Bún Bò Huế Cố Đô",
+      "Mì Quảng & Cao Lầu Hội An"
+    ]
+  },
+  {
+    "id": "tour_food_biendao",
+    "icon": "☕",
+    "kind": "food",
+    "name": "Đại Ngàn Cà Phê & Hải Sản Nam Trung Bộ",
+    "badge": "CÀ PHÊ & BIỂN · 5 ĐIỂM",
+    "region": "trung",
+    "desc": "Bánh xèo tôm nhảy Quy Nhơn → Cà phê phin & Bún đỏ Buôn Ma Thuột → Nem nướng Nha Trang → Lẩu gà lá é Đà Lạt → Lẩu thả Mũi Né.",
+    "stopIds": [
+      "vn_quynhon",
+      "vn_buonmathuot",
+      "vn_nhatrang",
+      "vn_dalat",
+      "vn_muine"
+    ],
+    "foodHighlights": [
+      "Bánh Xèo Tôm Nhảy Quy Nhơn",
+      "Bún Đỏ & Cà Phê BMT",
+      "Nem Nướng Ninh Hòa",
+      "Lẩu Gà Lá É Đà Lạt",
+      "Lẩu Thả & Cua Huỳnh Đế"
+    ]
+  },
+  {
+    "id": "tour_food_nam",
+    "icon": "🦀",
+    "kind": "food",
+    "name": "Food Tour Chợ Nổi & Đặc Sản Miền Tây",
+    "badge": "ẨM THỰC NAM · 6 ĐIỂM",
+    "region": "nam",
+    "desc": "Cơm tấm Sài Gòn → Hủ tiếu Sa Đéc & Mỹ Tho → Cá tai tượng Vĩnh Long → Lẩu mắm Cần Thơ → Bún quậy Phú Quốc → Cua Năm Căn Cà Mau.",
+    "stopIds": [
+      "vn_hcm",
+      "vn_sadec",
+      "vn_mythuan",
+      "vn_cairang",
+      "vn_phuquoc",
+      "vn_datmui"
+    ],
+    "foodHighlights": [
+      "Cơm Tấm Sài Gòn",
+      "Hủ Tiếu Sa Đéc – Mỹ Tho",
+      "Cá Tai Tượng & Dừa Sáp",
+      "Lẩu Mắm Cần Thơ",
+      "Bún Quậy Phú Quốc",
+      "Cua Năm Căn & Bánh Tằm Cay"
+    ]
+  },
+  {
+    "id": "tour_4cuc",
+    "icon": "🧭",
+    "kind": "extreme",
+    "name": "Chinh Phục 4 Cực Thiêng Liêng Tổ Quốc",
+    "badge": "4 CỰC ĐÔNG TÂY NAM BẮC",
+    "region": "all",
+    "desc": "Hành trình để đời qua Cực Bắc Lũng Cú (Tuyên Quang) → Cực Tây A Pa Chải (Điện Biên) → Cực Đông Mũi Đôi (Khánh Hòa) → Cực Nam Đất Mũi (Cà Mau).",
+    "stopIds": [
+      "vn_lungcu",
+      "vn_dienbien",
+      "vn_muidoi",
+      "vn_datmui"
+    ],
+    "foodHighlights": [
+      "Thắng Cố & Cháo Ấu Tẩu",
+      "Xôi Nếp Nương & Trâu Gác Bếp",
+      "Nem Nướng & Hải Sản Vân Phong",
+      "Cá Thòi Lòi & Cua Biển Đất Mũi"
+    ]
   }
 ];
 
@@ -447,6 +808,11 @@ export function resolveVnTour(tourId) {
   const t = VN_TOURS.find((x) => x.id === tourId) || VN_TOURS[0];
   return {
     ...t,
-    stops: t.stopIds.map((id) => LM_MAP.get(id)).filter(Boolean)
+    stops: t.stopIds.map((id, idx) => {
+      const lm = LM_MAP.get(id);
+      if (!lm) return null;
+      const foodTip = t.foodHighlights?.[idx] || '';
+      return foodTip ? { ...lm, foodTip } : lm;
+    }).filter(Boolean)
   };
 }

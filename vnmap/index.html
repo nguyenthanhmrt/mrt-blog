@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-  <title>Việt Nam Satellite Pro 2026 v2.0 — Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D</title>
+  <title>Việt Nam Satellite Pro 2026 v2.5 — Bản Đồ Vệ Tinh, Du Lịch &amp; Đặc Sản 34 Tỉnh</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=200" />
+  <link rel="stylesheet" href="css/style.css?v=250" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -39,7 +39,7 @@
       <div class="omni-bar">
         <button id="btnOverview" class="brand-btn" type="button" title="Toàn cảnh Việt Nam 34 Tỉnh/Thành">
           <div class="brand-col">
-            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v2.0</span></span>
+            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v2.5</span></span>
             <span id="weatherLine" class="brand-sub">34 Tỉnh/Thành…</span>
           </div>
         </button>
@@ -58,23 +58,35 @@
       </div>
 
       <div class="quick-tools" id="quickTools">
-        <button id="btnProvinces" class="tool-chip vn-chip" type="button">🇻🇳 34 Tỉnh/Thành</button>
-        <button id="btnLegacy" class="tool-chip" type="button">🔄 63→34 &amp; Biển số</button>
-        <button id="btnWayback" class="tool-chip wb-chip" type="button">🕰️ Vệ tinh 2014–2026</button>
-        <button id="btnTours" class="tool-chip tour-chip" type="button">🧳 Tour &amp; Tự tạo</button>
+        <button id="btnHubOpen" class="tool-chip hub-chip" type="button">⚡ Tiện ích</button>
+        <button id="btnProvinces" class="tool-chip vn-chip" type="button">🇻🇳 34 Tỉnh</button>
+        <button id="btnTours" class="tool-chip tour-chip" type="button">🧳 12 Tour &amp; Ẩm thực</button>
         <button id="btnFood" class="tool-chip food-chip" type="button">🍜 68 Đặc sản</button>
-        <button id="btnPassport" class="tool-chip pass-chip" type="button">🛂 Hộ chiếu 34 Tỉnh</button>
-        <button id="btnProStudio" class="tool-chip pro-chip" type="button">📐 GIS · Biển · CRM</button>
-        <button id="btnPoiOpen" class="tool-chip" type="button">🏪 12 Hạng mục</button>
+        <button id="btnWayback" class="tool-chip wb-chip" type="button">🕰️ Vệ tinh 2014–2026</button>
+        <button id="btnPassport" class="tool-chip pass-chip" type="button">🛂 Hộ chiếu</button>
         <button id="btnNavOpen" class="tool-chip nav-chip" type="button">🧭 Chỉ đường</button>
-        <button id="btnFlight" class="tool-chip flight-chip" type="button">🚁 Bay 3D</button>
-        <button id="btnGps" class="tool-chip" type="button">📍 Vị trí tôi</button>
-        <button id="btnTheme" class="tool-chip" type="button">☀️ Sáng</button>
-        <a id="btnStatsLink" class="tool-chip" href="stats.html" title="Thống kê lượt truy cập theo 34 tỉnh">📊 Thống kê</a>
-        <button id="btnShare" class="tool-chip" type="button">🔗 Chia sẻ &amp; QR</button>
-        <a id="btnOpenCaMauApp" class="tool-chip camau-chip" href="../map/" title="Mở ứng dụng chuyên sâu Tỉnh Cà Mau (64 xã/phường)">🧭 Bản Cà Mau Pro ↗</a>
+        <a id="btnOpenCaMauApp" class="tool-chip camau-chip" href="../map/" title="Mở ứng dụng chuyên sâu Tỉnh Cà Mau (64 xã/phường)">🧭 Cà Mau Pro ↗</a>
       </div>
     </header>
+
+    <!-- Quick Hub 3-Column Drawer (Mobile-Friendly) -->
+    <section id="hubPanel" class="floating-panel hidden" aria-label="Trung tâm tiện ích bản đồ Việt Nam">
+      <div class="panel-head">
+        <h2>⚡ Trung Tâm Tiện Ích Toàn Quốc</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div class="hub-grid">
+        <button id="btnLegacy" class="hub-tile" type="button"><span>🔄</span><strong>63→34 &amp; Biển số</strong></button>
+        <button id="btnProStudio" class="hub-tile" type="button"><span>📐</span><strong>GIS · Biển · CRM</strong></button>
+        <button id="btnPoiOpen" class="hub-tile" type="button"><span>🏪</span><strong>12 Hạng mục</strong></button>
+        <button id="btnFlight" class="hub-tile" type="button"><span>🚁</span><strong>Bay 3D Độ cao</strong></button>
+        <button id="btnGps" class="hub-tile" type="button"><span>📍</span><strong>Vị trí của tôi</strong></button>
+        <button id="btnTheme" class="hub-tile" type="button"><span>☀️</span><strong>Sáng / Tối</strong></button>
+        <a id="btnStatsLink" class="hub-tile" href="stats.html"><span>📊</span><strong>Thống kê 34 Tỉnh</strong></a>
+        <button id="btnShare" class="hub-tile" type="button"><span>🔗</span><strong>Chia sẻ &amp; QR</strong></button>
+        <a class="hub-tile camau-tile" href="../map/"><span>🧭</span><strong>Cà Mau Pro ↗</strong></a>
+      </div>
+    </section>
 
     <!-- Side Zoom Controls -->
     <div class="side-controls">
@@ -141,16 +153,21 @@
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
       <div class="seg-tabs cols-2" id="tourPanelTabs">
-        <button type="button" class="seg-btn active" data-tour-tab="preset">🧳 6 Tour 3 Miền</button>
+        <button type="button" class="seg-btn active" data-tour-tab="preset">🧳 12 Tour 3 Miền</button>
         <button type="button" class="seg-btn" data-tour-tab="builder">✨ Tự Tạo Tour + QR</button>
       </div>
       <div class="voice-pref-box">
         <span class="voice-lbl">🎙️ Giọng HDV:</span>
         <div id="voicePrefRow" class="btn-row"></div>
       </div>
+      <div id="tourKindFilter" class="seg-tabs cols-3">
+        <button type="button" class="seg-btn active" data-tour-kind="all">Tất cả (12)</button>
+        <button type="button" class="seg-btn" data-tour-kind="sight">🏞️ Danh thắng (6)</button>
+        <button type="button" class="seg-btn" data-tour-kind="food">🍜 Ẩm thực &amp; 4 Cực (6)</button>
+      </div>
       <div id="toursList" class="list-col"></div>
       <div id="customTourBox" class="list-col hidden">
-        <p class="hint-txt">Chọn các danh thắng bên dưới để ghép <strong>Tour Xuyên Việt của riêng bạn</strong>, bay 3D điện ảnh có đường bay cong &amp; chia sẻ bằng <strong>Mã QR</strong>.</p>
+        <p class="hint-txt">Ghép <strong>Địa danh (38)</strong> lẫn <strong>Đặc sản địa phương (68)</strong> thành Tour Xuyên Việt của riêng bạn, bay 3D điện ảnh &amp; chia sẻ bằng <strong>Mã QR</strong>.</p>
         <div id="customTourStops" class="list-col"></div>
         <div class="btn-row">
           <button id="btnPlayCustom2D" type="button" class="mini-btn ok">▶ Chạy 2D</button>
@@ -158,7 +175,10 @@
           <button id="btnQrCustomTour" type="button" class="mini-btn warn">📱 Xuất QR / Link</button>
           <button id="btnClearCustomTour" type="button" class="mini-btn danger">Xóa</button>
         </div>
-        <div class="panel-sub-head">➕ Chọn thêm điểm vào hành trình:</div>
+        <div class="seg-tabs cols-2" id="customPickerTabs">
+          <button type="button" class="seg-btn active" data-cpick="landmarks">📸 Địa danh (38)</button>
+          <button type="button" class="seg-btn" data-cpick="foods">🍜 Đặc sản (68)</button>
+        </div>
         <div id="customTourPicker" class="btn-row"></div>
       </div>
     </section>
@@ -391,6 +411,7 @@
       <img id="detailCover" class="detail-cover hidden" alt="Ảnh địa danh Việt Nam" />
       <p id="detailDesc" class="detail-desc"></p>
       <div id="detailMerge" class="merge-box hidden"></div>
+      <div id="detailLocalRecs" class="local-recs hidden"></div>
       <div class="btn-row">
         <button id="btnDetailSubUnits" type="button" class="mini-btn warn hidden">🗺️ Tải Xã/Phường</button>
         <button id="btnDetailStamp" type="button" class="mini-btn ok hidden">🛂 Đóng dấu</button>
@@ -434,6 +455,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=200"></script>
+  <script type="module" src="js/app.js?v=250"></script>
 </body>
 </html>

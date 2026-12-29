@@ -92,6 +92,40 @@ export const VN_FOOD_34 = [
   { id: "f_cm_2", prov: "ca-mau", reg: "nam", cat: "noodle", icon: "🍜", dish: "Bánh Tằm Cay Cà Mau & Bánh Xèo Bạc Liêu", place: "Tân Thành – Bạc Liêu (Cà Mau mới)", lat: 9.1794, lng: 105.1468, price: "35k – 65k", desc: "Bánh tằm chan cà ri cay đậm đà cùng bánh xèo Giồng Nhãn giòn rụm cuốn rau rừng." }
 ];
 
+export const VN_FOOD_PHOTOS = {
+  f_hn_1: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg/960px-Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  f_hn_2: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/B%C3%BAn_ch%E1%BA%A3_Th%E1%BB%A5y_Khu%C3%AA.jpg/960px-B%C3%BAn_ch%E1%BA%A3_Th%E1%BB%A5y_Khu%C3%AA.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  f_hp_1: "https://upload.wikimedia.org/wikipedia/commons/8/81/BANH_DA_CUA_1.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  f_qn_1: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Ch%E1%BA%A3_m%E1%BB%B1c.jpg/960px-Ch%E1%BA%A3_m%E1%BB%B1c.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  f_hue_1: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Bun-Bo-Hue-from-Huong-Giang-2011.jpg/960px-Bun-Bo-Hue-from-Huong-Giang-2011.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  f_dn_1: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Mi_Quang_1A_Danang.jpg/960px-Mi_Quang_1A_Danang.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  f_gl_2: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/B%C3%A1nh_x%C3%A8o_with_n%C6%B0%E1%BB%9Bc_m%E1%BA%AFm.jpg/960px-B%C3%A1nh_x%C3%A8o_with_n%C6%B0%E1%BB%9Bc_m%E1%BA%AFm.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  f_hcm_1: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/C%C6%A1m_T%E1%BA%A5m%2C_Da_Nang%2C_Vietnam.jpg/960px-C%C6%A1m_T%E1%BA%A5m%2C_Da_Nang%2C_Vietnam.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  f_dt_1: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/H%E1%BB%A7_t%C3%ADu_Nam_Vang_%28h%E1%BB%A7_t%C3%ADu_t%C3%B4m%29%2C_qu%C3%A1n_C%E1%BA%A7u_Tr%E1%BA%AFng%2C_K%C3%AAnh_n%C6%B0%E1%BB%9Bc_%C4%91en_%281%29.jpg/960px-H%E1%BB%A7_t%C3%ADu_Nam_Vang_%28h%E1%BB%A7_t%C3%ADu_t%C3%B4m%29%2C_qu%C3%A1n_C%E1%BA%A7u_Tr%E1%BA%AFng%2C_K%C3%AAnh_n%C6%B0%E1%BB%9Bc_%C4%91en_%281%29.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  f_cm_2: "https://upload.wikimedia.org/wikipedia/commons/5/59/Banh_Xeo_with_fish_sauce_and_vegetables.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+};
+
+export function getFoodPhoto(foodItem, fallbackPhoto = "") {
+  return VN_FOOD_PHOTOS[foodItem?.id] || fallbackPhoto || "";
+}
+
+export function getFoodsForProvince(provId) {
+  return VN_FOOD_34.filter((f) => f.prov === provId);
+}
+
+export function buildProvinceDayItinerary(prov, landmarks = [], foods = []) {
+  const lm1 = landmarks[0];
+  const lm2 = landmarks[1] || lm1;
+  const f1 = foods[0];
+  const f2 = foods[1] || f1;
+  return [
+    { time: "🌅 07:30 · Sáng", title: f1 ? `Ăn sáng đặc sản: ${f1.dish}` : `Cà phê sáng trung tâm ${prov.adminCenter}`, detail: f1 ? `${f1.place} (${f1.price}) — ${f1.desc}` : `Khởi đầu ngày mới tại ${prov.adminCenter}.` },
+    { time: "📸 09:00 · Tham quan", title: lm1 ? `Check-in ${lm1.name}` : `Khám phá ${prov.name}`, detail: lm1 ? lm1.desc : prov.highlight },
+    { time: "🍽️ 12:00 · Trưa", title: f2 ? `Thưởng thức: ${f2.dish}` : `Bữa trưa ẩm thực bản địa`, detail: f2 ? `${f2.place} (${f2.price}) — ${f2.desc}` : `Trải nghiệm ẩm thực đặc trưng ${prov.shortName}.` },
+    { time: "🌇 15:30 · Chiều", title: lm2 && lm2.id !== lm1?.id ? `Ngắm hoàng hôn tại ${lm2.shortName}` : `Dạo phố & Xem Phố 360° quanh ${prov.adminCenter}`, detail: `Khám phá hạ tầng, check-in đóng dấu Hộ chiếu 34 Tỉnh & mua đặc sản ${prov.shortName} làm quà.` }
+  ];
+}
+
 export function queryVnFood({ region = "all", cat = "all", query = "", origin = null } = {}) {
   const q = normalizeVi(query);
   return VN_FOOD_34.filter((f) => {
