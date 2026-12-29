@@ -4,25 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="disabled-adaptations" content="watch">
+<meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="WatchBridge">
 <meta name="robots" content="noindex,nofollow">
-<title>WatchBridge Ultra • Apple Watch</title>
+<title>WatchBridge</title>
 <style>
   :root {
     --bg: #000000;
-    --card: #121620;
-    --card2: #1C2333;
-    --border: rgba(255,255,255,0.14);
+    --card: #141923;
+    --card2: #1E2636;
+    --border: rgba(255,255,255,0.13);
     --orange: #FF6B00;
     --green: #30D158;
     --red: #FF453A;
     --blue: #0A84FF;
+    --purple: #BF5AF2;
     --yellow: #FFD60A;
-    --text: #F5F7FA;
+    --text: #FFFFFF;
     --sub: #9AA6BC;
-    --inputBg: #070A0F;
+    --inBg: #090C12;
   }
   body.light {
     --bg: #F2F5FA;
@@ -33,224 +35,313 @@
     --green: #169B3A;
     --red: #D92D20;
     --blue: #006EE6;
+    --purple: #9333EA;
     --yellow: #C98A00;
     --text: #0F172A;
     --sub: #475467;
-    --inputBg: #FFFFFF;
+    --inBg: #FFFFFF;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-    font-size: 12.5px; line-height: 1.32;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", sans-serif;
+    font-size: 13px; line-height: 1.3; min-height: 100vh;
   }
-  body { padding: 4px 5px 24px 5px; max-width: 420px; margin: 0 auto; }
-  .top { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 5px 2px; }
-  .brand { font-size: 10px; font-weight: 900; color: var(--orange); letter-spacing: 0.4px; }
-  .pill { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--card2); color: var(--sub); cursor: pointer; }
+  body {
+    padding: 4px 6px 28px 6px;
+    max-width: 420px; margin: 0 auto;
+  }
+
+  /* Thanh đầu trang tối giản cho màn hình chính & nút Back kiểu native watchOS */
+  .home-top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 2px 3px 7px 3px;
+  }
+  .pill {
+    font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+    background: var(--card2); color: var(--sub); cursor: pointer;
+  }
   .pill.ok { background: rgba(48,209,88,0.22); color: var(--green); }
   .pill.wait { background: rgba(255,107,0,0.22); color: var(--orange); }
-  .tab-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-bottom: 6px; }
-  .tab-btn {
-    border: 1px solid var(--border); background: var(--card); color: var(--sub);
-    border-radius: 10px; min-height: 31px; font-size: 13px; padding: 2px 0; cursor: pointer;
+
+  .app-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; margin-bottom: 6px;
   }
-  .tab-btn.active { background: var(--orange); color: #000; border-color: var(--orange); font-weight: 900; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 8px; margin-bottom: 6px; }
-  .title { font-weight: 800; font-size: 12px; margin-bottom: 3px; word-break: break-word; }
-  .sub { font-size: 10px; color: var(--sub); word-break: break-word; }
+  .back-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 800;
+    cursor: pointer; min-height: 28px;
+  }
+  .app-title { font-size: 12px; font-weight: 900; color: var(--orange); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Màn hình chính: Lưới chọn từng chức năng kiểu app gốc watchOS 44mm */
+  .app-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .app-tile {
+    position: relative;
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 11px 6px 9px 6px; text-align: center; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    min-height: 76px;
+  }
+  .app-tile:active { transform: scale(0.95); opacity: 0.85; }
+  .tile-ico {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; line-height: 1;
+  }
+  .tile-lbl { font-size: 11.5px; font-weight: 800; color: var(--text); }
+  .tile-badge {
+    position: absolute; top: 5px; right: 6px; min-width: 17px; height: 17px;
+    border-radius: 99px; background: var(--red); color: #fff;
+    font-size: 9.5px; font-weight: 900; display: none;
+    align-items: center; justify-content: center; padding: 0 4px;
+  }
+
+  /* Các màn hình full-screen riêng cho từng chức năng */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 9px 8px; margin-bottom: 7px;
+  }
+  .title { font-weight: 800; font-size: 12.5px; margin-bottom: 3px; word-break: break-word; }
+  .sub { font-size: 10.5px; color: var(--sub); word-break: break-word; }
   .row { display: flex; gap: 5px; align-items: center; }
-  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 5px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 5px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 5px; }
+
   .btn {
-    width: 100%; min-height: 33px; border: none; border-radius: 11px; padding: 5px 6px;
-    font-size: 11px; font-weight: 800; color: var(--text); background: var(--card2);
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; text-decoration: none;
+    width: 100%; min-height: 36px; border: none; border-radius: 13px; padding: 6px 8px;
+    font-size: 12px; font-weight: 800; color: var(--text); background: var(--card2);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    text-decoration: none; text-align: center;
   }
-  .btn:active { opacity: 0.85; }
+  .btn:active { opacity: 0.84; transform: scale(0.98); }
   .btn-orange { background: var(--orange); color: #000; }
   .btn-green { background: var(--green); color: #000; }
   .btn-red { background: var(--red); color: #fff; }
   .btn-blue { background: var(--blue); color: #fff; }
   .btn-yellow { background: var(--yellow); color: #000; }
-  .btn-sm { min-height: 26px; padding: 3px 7px; font-size: 10px; border-radius: 9px; width: auto; }
-  .btn-xs { min-height: 29px; padding: 4px 4px; font-size: 10.5px; border-radius: 10px; }
+  .btn-sm { min-height: 28px; padding: 4px 8px; font-size: 10.5px; border-radius: 10px; width: auto; }
+  .btn-xs { min-height: 32px; padding: 4px 5px; font-size: 11px; border-radius: 11px; }
+
   input {
-    width: 100%; min-height: 32px; background: var(--inputBg); color: var(--text);
-    border: 1px solid var(--border); border-radius: 10px; padding: 5px 8px;
+    width: 100%; min-height: 34px; background: var(--inBg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 11px; padding: 5px 8px;
     font-size: 12px; outline: none; margin-top: 4px;
   }
-  .view { display: none; }
-  .view.active { display: block; }
-  .clock-box {
-    text-align: center; padding: 9px 4px; border-radius: 16px; margin-bottom: 6px;
-    background: radial-gradient(circle at top, rgba(255,107,0,0.22), var(--card));
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .chip {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 99px; padding: 5px 9px; font-size: 10.5px; font-weight: 700; min-height: 28px; cursor: pointer;
+  }
+
+  /* Mặt đồng hồ full-screen */
+  .clock-full {
+    text-align: center; padding: 18px 6px 14px 6px; border-radius: 20px; margin-bottom: 8px;
+    background: radial-gradient(circle at top, rgba(255,107,0,0.26), var(--card));
     border: 1px solid var(--border);
   }
-  .clock-box.night { background: #000; border-color: rgba(48,209,88,0.45); }
-  .clock-box.night .clock-t { color: #30D158; }
-  .clock-box.bold { border: 1.5px solid var(--orange); }
-  .clock-box.bold .clock-t { font-size: 42px; }
-  .clock-t { font-size: 32px; font-weight: 900; letter-spacing: 1px; line-height: 1.05; }
-  .clock-d { font-size: 10px; color: var(--sub); margin-top: 2px; }
-  .face-row { display: flex; gap: 3px; justify-content: center; margin-top: 5px; }
-  .f-chip { background: var(--card2); border: 1px solid var(--border); color: var(--sub); border-radius: 99px; font-size: 9px; font-weight: 800; padding: 2px 6px; cursor: pointer; }
-  .f-chip.active { background: var(--orange); color: #000; border-color: var(--orange); }
-  .batt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 6px; }
-  .batt-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 7px 5px; text-align: center; cursor: pointer; }
-  .batt-v { font-size: 16px; font-weight: 900; }
-  .otp-card { background: rgba(48,209,88,0.14); border: 1.5px solid var(--green); border-radius: 13px; padding: 7px; margin-bottom: 6px; display: none; text-align: center; }
-  .otp-val { font-size: 21px; font-weight: 900; letter-spacing: 3px; color: var(--green); font-family: ui-monospace, Menlo, monospace; }
-  .call-card { background: linear-gradient(135deg, rgba(255,69,58,0.28), var(--card)); border: 1.5px solid var(--red); border-radius: 13px; padding: 8px; margin-bottom: 6px; display: none; }
-  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-  .chip { background: var(--card2); border: 1px solid var(--border); color: var(--text); border-radius: 99px; padding: 4px 8px; font-size: 10px; font-weight: 700; min-height: 26px; cursor: pointer; }
+  .clock-full.night { background: #000; border-color: rgba(48,209,88,0.5); }
+  .clock-full.night .clock-t { color: #30D158; }
+  .clock-t { font-size: 46px; font-weight: 900; letter-spacing: 1px; line-height: 1; }
+  .clock-d { font-size: 11px; color: var(--sub); margin-top: 5px; }
+
+  .alert-call { background: linear-gradient(135deg, rgba(255,69,58,0.32), var(--card)); border: 1.5px solid var(--red); border-radius: 16px; padding: 9px; margin-bottom: 7px; display: none; }
+  .alert-otp { background: rgba(48,209,88,0.16); border: 1.5px solid var(--green); border-radius: 16px; padding: 8px; margin-bottom: 7px; display: none; text-align: center; }
+  .otp-val { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: var(--green); font-family: ui-monospace, Menlo, monospace; }
   .badge-hl { display: inline-block; margin: 2px 0; padding: 2px 7px; border-radius: 99px; background: rgba(48,209,88,0.2); color: var(--green); font-size: 10px; font-weight: 900; }
-  .inline-panel { display: none; background: var(--card); border: 1.5px solid var(--green); border-radius: 14px; padding: 7px; margin-bottom: 6px; }
-  .inline-panel.show { display: block; }
-  /* Bản đồ Chỉ đường tối giản chuẩn Apple Watch */
-  .nav-banner { background: linear-gradient(135deg, rgba(48,209,88,0.24), rgba(10,132,255,0.16)); border: 1.5px solid var(--green); border-radius: 13px; padding: 7px; margin-bottom: 6px; }
+
+  /* Full-screen Video (TikTok & YouTube 44mm) */
+  .vid-stage {
+    background: #0A0D14; border: 1.5px solid var(--orange); border-radius: 16px;
+    overflow: hidden; margin-bottom: 8px; display: none;
+  }
+  .vid-thumb {
+    width: 100%; height: 112px; object-fit: cover; display: block; background: #000;
+  }
+  .vid-el {
+    width: 100%; max-height: 126px; background: #000; display: none; object-fit: contain;
+  }
+  .vid-meta { padding: 7px; }
+  .vid-item {
+    display: flex; align-items: center; gap: 7px; padding: 7px 3px;
+    border-top: 1px solid var(--border); cursor: pointer;
+  }
+  .vid-mini-img {
+    width: 40px; height: 40px; border-radius: 9px; object-fit: cover; background: #1E2636; flex-shrink: 0;
+  }
+
+  /* Full-screen Bản đồ Chỉ đường tối giản 44mm */
+  .nav-banner { background: linear-gradient(135deg, rgba(48,209,88,0.25), rgba(10,132,255,0.16)); border: 1.5px solid var(--green); border-radius: 15px; padding: 8px; margin-bottom: 6px; }
   .nav-top { display: flex; align-items: center; gap: 7px; }
-  .nav-arrow { font-size: 27px; line-height: 1; min-width: 30px; text-align: center; }
-  .nav-dist { font-size: 19px; font-weight: 900; color: var(--green); line-height: 1.05; }
-  .nav-instr { font-size: 11px; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .nav-arrow { font-size: 28px; line-height: 1; min-width: 30px; text-align: center; }
+  .nav-dist { font-size: 20px; font-weight: 900; color: var(--green); line-height: 1.05; }
+  .nav-instr { font-size: 11.5px; font-weight: 800; color: var(--text); margin-top: 2px; }
   .nav-meta { display: flex; justify-content: space-between; margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--border); font-size: 10px; font-weight: 800; }
-  .map-box { position: relative; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #0B121B; }
+  .map-box { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #0B121B; }
   .map-canvas { display: block; width: 100%; height: auto; }
   .map-fab-col { position: absolute; right: 5px; top: 5px; display: flex; flex-direction: column; gap: 4px; }
   .map-fab {
-    width: 26px; height: 26px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.25);
-    background: rgba(7,9,14,0.85); color: #fff; font-size: 12px; font-weight: 900;
+    width: 28px; height: 28px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(7,9,14,0.85); color: #fff; font-size: 13px; font-weight: 900;
     display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
   }
-  .poi-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 2px; border-top: 1px solid var(--border); cursor: pointer; }
-  .chk-row { display: flex; align-items: center; gap: 6px; padding: 6px 2px; border-top: 1px solid var(--border); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .poi-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 3px; border-top: 1px solid var(--border); cursor: pointer; }
+  .chk-row { display: flex; align-items: center; gap: 6px; padding: 7px 3px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 700; cursor: pointer; }
   .chk-done { text-decoration: line-through; color: var(--sub); }
-  /* YouTube & TikTok tối ưu chuẩn màn hình Apple Watch 44mm */
-  .vid-box-44 { display: none; background: #000; border: 1.5px solid var(--orange); border-radius: 13px; overflow: hidden; margin-bottom: 6px; }
-  .vid-el-yt { width: 100%; max-height: 112px; background: #000; display: block; object-fit: contain; }
-  .vid-el-tt { width: 100%; height: 154px; background: #000; display: block; object-fit: contain; }
-  .vid-iframe-44 { width: 100%; height: 112px; border: none; display: none; background: #000; }
-  .vid-bar { padding: 5px 6px; background: #0E121B; }
-  .vid-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 2px; border-top: 1px solid var(--border); cursor: pointer; }
-  .vid-dur { font-size: 9.5px; font-weight: 800; color: var(--orange); white-space: nowrap; }
+
   .toast {
-    position: fixed; top: 4px; left: 6px; right: 6px; z-index: 120;
-    background: var(--orange); color: #000; font-weight: 900; font-size: 10.5px;
-    padding: 5px 8px; border-radius: 10px; text-align: center; display: none;
+    position: fixed; top: 5px; left: 8px; right: 8px; z-index: 200;
+    background: var(--orange); color: #000; font-weight: 900; font-size: 11px;
+    padding: 6px 8px; border-radius: 11px; text-align: center; display: none;
   }
 </style>
 </head>
 <body>
 <div id="toast" class="toast"></div>
 
-<div class="top">
-  <div class="brand">WATCHBRIDGE HTTPS</div>
-  <div class="row" style="gap:4px;">
-    <button id="themeBtn" class="btn btn-sm" style="padding:2px 6px;min-height:22px;" onclick="toggleTheme()">☀️</button>
-    <div id="connPill" class="pill wait" onclick="manualSync()">Đang nối</div>
-  </div>
-</div>
-
-<!-- Chọn PIN nhanh (ẩn mặc định vì dùng sẵn 248690) -->
-<div id="pinPanel" class="inline-panel" style="border-color:var(--orange);">
-  <div class="row" style="justify-content:space-between;">
-    <div class="title" style="margin:0;color:var(--orange);">Mã PIN 6 số (khớp Android)</div>
-    <button class="btn btn-sm" onclick="togglePinPanel(false)">✕</button>
-  </div>
-  <input id="pinInput" type="tel" maxlength="6" value="248690" placeholder="248690">
-  <button class="btn btn-orange" style="margin-top:6px;" onclick="savePin()">Lưu & Đồng bộ</button>
-</div>
-
-<!-- Chọn % pin Watch gửi sang Android -->
-<div id="battPanel" class="inline-panel">
-  <div class="row" style="justify-content:space-between;">
-    <div class="title" style="margin:0;color:var(--green);">Báo % pin Apple Watch</div>
-    <button class="btn btn-sm" onclick="toggleBattPanel(false)">✕</button>
-  </div>
-  <div class="grid3">
-    <button class="btn btn-xs btn-green" onclick="sendWatchBatt(100,false)">100%</button>
-    <button class="btn btn-xs" onclick="sendWatchBatt(85,false)">85%</button>
-    <button class="btn btn-xs" onclick="sendWatchBatt(70,false)">70%</button>
-    <button class="btn btn-xs" onclick="sendWatchBatt(50,false)">50%</button>
-    <button class="btn btn-xs" onclick="sendWatchBatt(30,false)">30%</button>
-    <button class="btn btn-xs btn-red" onclick="sendWatchBatt(15,false)">15%</button>
-  </div>
-  <button class="btn btn-xs btn-blue" style="margin-top:5px;" onclick="sendWatchBatt(80,true)">⚡ Đang sạc</button>
-</div>
-
-<!-- 6 Tab toàn bộ chức năng chạy 100% HTTPS -->
-<div class="tab-bar">
-  <button class="tab-btn active" onclick="switchTab('face',this)">⌚</button>
-  <button class="tab-btn" onclick="switchTab('notif',this)">💬</button>
-  <button class="tab-btn" onclick="switchTab('map',this)">🗺</button>
-  <button class="tab-btn" onclick="switchTab('media',this)">▶</button>
-  <button class="tab-btn" onclick="switchTab('tools',this)">📸</button>
-  <button class="tab-btn" onclick="switchTab('notes',this)">📝</button>
-</div>
-
-<!-- TAB 1: MẶT ĐỒNG HỒ & TRẠNG THÁI -->
-<div id="view-face" class="view active">
-  <div id="clockBox" class="clock-box">
-    <div id="clockTime" class="clock-t">--:--</div>
-    <div id="clockDate" class="clock-d">Apple Watch Series 7 • HTTPS 24/7</div>
-    <div class="face-row">
-      <button class="f-chip active" onclick="setFace('ultra',this)">Ultra</button>
-      <button class="f-chip" onclick="setFace('night',this)">Đêm</button>
-      <button class="f-chip" onclick="setFace('bold',this)">Cỡ lớn</button>
-      <button class="f-chip" onclick="togglePinPanel(true)">PIN</button>
+<!-- ==================== MÀN HÌNH CHÍNH: MENU CHỌN TỪNG CHỨC NĂNG (NATIVE WATCHOS) ==================== -->
+<div id="screen-home" class="screen active">
+  <div class="home-top">
+    <div id="connPill" class="pill wait" onclick="manualSync()">● Đang nối</div>
+    <div class="row" style="gap:4px;">
+      <span id="homeBatt" class="pill">🔋 --%</span>
+      <button id="themeBtn" class="pill" style="border:none;" onclick="toggleTheme()">☀️</button>
     </div>
   </div>
 
-  <div id="callCard" class="call-card">
-    <div class="title" style="color:var(--red);">📞 CUỘC GỌI ĐẾN ANDROID</div>
+  <!-- Cảnh báo Cuộc gọi đến & OTP hiện ngay đầu Menu -->
+  <div id="callCard" class="alert-call">
+    <div class="title" style="color:var(--red);">📞 CUỘC GỌI ĐẾN</div>
     <div id="callerName" class="sub" style="color:var(--text);font-weight:800;margin-bottom:6px;">Đang đổ chuông...</div>
     <div class="grid2">
-      <button class="btn btn-xs btn-red" onclick="sendCmd({type:'CALL_ACTION',action:'SILENCE'})">🔇 Tắt chuông</button>
-      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'CALL_ACTION',action:'BUSY_SMS'})">💬 SMS bận</button>
+      <button class="btn btn-xs btn-red" onclick="sendCmd({type:'CALL_ACTION',action:'SILENCE'})">🔇 Tắt</button>
+      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'CALL_ACTION',action:'BUSY_SMS'})">💬 Bận</button>
     </div>
   </div>
 
-  <div id="otpCard" class="otp-card">
-    <div class="sub" style="color:var(--green);font-weight:900;">🔑 OTP / CLIPBOARD ANDROID</div>
+  <div id="otpCard" class="alert-otp">
+    <div class="sub" style="color:var(--green);font-weight:900;">🔑 MÃ OTP ANDROID</div>
     <div id="otpVal" class="otp-val"></div>
-    <div id="otpSub" class="sub"></div>
+  </div>
+
+  <!-- Lưới 8 chức năng lớn chuẩn Apple Watch 44mm -->
+  <div class="app-grid">
+    <div class="app-tile" onclick="openApp('notif')">
+      <span id="notifBadge" class="tile-badge">0</span>
+      <div class="tile-ico" style="background:rgba(10,132,255,0.22);">💬</div>
+      <div class="tile-lbl">Zalo & Tin</div>
+    </div>
+    <div class="app-tile" onclick="openApp('map')">
+      <div class="tile-ico" style="background:rgba(48,209,88,0.22);">🗺</div>
+      <div class="tile-lbl">Chỉ đường</div>
+    </div>
+    <div class="app-tile" onclick="openApp('tiktok')">
+      <div class="tile-ico" style="background:rgba(255,45,85,0.24);">🎵</div>
+      <div class="tile-lbl">TikTok</div>
+    </div>
+    <div class="app-tile" onclick="openApp('youtube')">
+      <div class="tile-ico" style="background:rgba(255,69,58,0.25);">▶</div>
+      <div class="tile-lbl">YouTube</div>
+    </div>
+    <div class="app-tile" onclick="openApp('clock')">
+      <div class="tile-ico" style="background:rgba(255,107,0,0.22);">⌚</div>
+      <div class="tile-lbl">Đồng hồ</div>
+    </div>
+    <div class="app-tile" onclick="openApp('music')">
+      <div class="tile-ico" style="background:rgba(191,90,242,0.24);">🎧</div>
+      <div class="tile-lbl">Nhạc ĐT</div>
+    </div>
+    <div class="app-tile" onclick="openApp('ctrl')">
+      <div class="tile-ico" style="background:rgba(255,214,10,0.22);">📸</div>
+      <div class="tile-lbl">Điều khiển</div>
+    </div>
+    <div class="app-tile" onclick="openApp('notes')">
+      <div class="tile-ico" style="background:rgba(100,210,255,0.22);">📝</div>
+      <div class="tile-lbl">Ghi chú</div>
+    </div>
+  </div>
+
+  <div id="syncInfo" class="sub" style="text-align:center;margin-top:8px;">Chạm từng mục để mở toàn màn hình</div>
+</div>
+
+<!-- ==================== 1. FULL-SCREEN: ĐỒNG HỒ & PIN ==================== -->
+<div id="screen-clock" class="screen">
+  <div class="app-nav">
+    <button class="back-pill" onclick="goHome()">‹ Menu</button>
+    <div class="app-title">⌚ Đồng hồ & Pin</div>
+  </div>
+
+  <div id="clockBox" class="clock-full" onclick="cycleFace()">
+    <div id="clockTime" class="clock-t">--:--</div>
+    <div id="clockDate" class="clock-d">Chạm mặt đồng hồ để đổi kiểu</div>
   </div>
 
   <div id="timerCard" class="card" style="display:none;text-align:center;border-color:var(--orange);">
     <div id="timerLbl" class="sub" style="color:var(--orange);font-weight:800;">⏱ Hẹn giờ</div>
-    <div id="timerVal" style="font-size:22px;font-weight:900;font-family:monospace;">00:00</div>
-    <button class="btn btn-xs btn-red" style="margin-top:4px;" onclick="sendCmd({type:'TIMER_CMD',action:'STOP'})">Dừng hẹn giờ</button>
+    <div id="timerVal" style="font-size:24px;font-weight:900;font-family:monospace;">00:00</div>
+    <button class="btn btn-xs btn-red" style="margin-top:4px;" onclick="sendCmd({type:'TIMER_CMD',action:'STOP'})">Dừng</button>
   </div>
 
-  <div class="batt-grid">
-    <div class="batt-card" onclick="manualSync()">
+  <div class="grid2" style="margin-top:0;margin-bottom:7px;">
+    <div class="card" style="text-align:center;margin:0;" onclick="manualSync()">
       <div class="sub">Android</div>
-      <div id="battA" class="batt-v" style="color:var(--orange);">--%</div>
+      <div id="battA" style="font-size:18px;font-weight:900;color:var(--orange);">--%</div>
       <div id="tempA" class="sub">--°C</div>
     </div>
-    <div class="batt-card" onclick="toggleBattPanel(true)">
+    <div class="card" style="text-align:center;margin:0;">
       <div class="sub">Apple Watch</div>
-      <div id="battW" class="batt-v" style="color:var(--green);">Chạm</div>
-      <div class="sub">Cập nhật %</div>
+      <div id="battW" style="font-size:18px;font-weight:900;color:var(--green);">--%</div>
+      <div class="sub">Chọn bên dưới</div>
     </div>
   </div>
 
-  <div class="grid2">
-    <button id="findBtn" class="btn btn-orange" onclick="toggleFind()">🔔 Tìm Android</button>
-    <button id="torchBtn" class="btn" onclick="sendCmd({type:'TOGGLE_TORCH'})">🔦 Đèn pin</button>
+  <div class="card">
+    <div class="sub" style="margin-bottom:4px;font-weight:800;">Báo % pin Watch về Android</div>
+    <div class="grid3">
+      <button class="btn btn-xs btn-green" onclick="sendWatchBatt(100,false)">100%</button>
+      <button class="btn btn-xs" onclick="sendWatchBatt(75,false)">75%</button>
+      <button class="btn btn-xs" onclick="sendWatchBatt(50,false)">50%</button>
+      <button class="btn btn-xs" onclick="sendWatchBatt(25,false)">25%</button>
+      <button class="btn btn-xs btn-blue" onclick="sendWatchBatt(80,true)">⚡ Sạc</button>
+      <button class="btn btn-xs btn-orange" onclick="openPinEditor()">PIN</button>
+    </div>
   </div>
-  <div id="syncInfo" class="sub" style="text-align:center;margin-top:6px;">Đang đồng bộ HTTPS với Android...</div>
+
+  <div id="pinCard" class="card" style="display:none;border-color:var(--orange);">
+    <div class="title" style="color:var(--orange);">Mã PIN 6 số (khớp Android)</div>
+    <div class="row">
+      <input id="pinInput" type="tel" maxlength="6" value="248690" style="margin:0;">
+      <button class="btn btn-sm btn-orange" onclick="savePin()">Lưu</button>
+    </div>
+  </div>
 </div>
 
-<!-- TAB 2: TIN NHẮN ZALO & THÔNG BÁO ANDROID -->
-<div id="view-notif" class="view">
+<!-- ==================== 2. FULL-SCREEN: ZALO & THÔNG BÁO ==================== -->
+<div id="screen-notif" class="screen">
+  <div class="app-nav">
+    <button class="back-pill" onclick="goHome()">‹ Menu</button>
+    <div class="app-title">💬 Zalo & Thông báo</div>
+    <button class="back-pill" onclick="manualSync()">↻</button>
+  </div>
   <div id="notifList">
-    <div class="card"><div class="title">Chờ thông báo Zalo / SMS</div><div class="sub">Mở WatchBridge v5.3.0 trên Android và bấm Khởi động cầu nối.</div></div>
+    <div class="card"><div class="title">Chưa có thông báo</div><div class="sub">Mở WatchBridge v5.3.0 trên Android và bấm Khởi động cầu nối.</div></div>
   </div>
 </div>
 
-<!-- TAB 3: BẢN ĐỒ CHỈ ĐƯỜNG TỐI GIẢN CHO APPLE WATCH (100% HTTPS) -->
-<div id="view-map" class="view">
+<!-- ==================== 3. FULL-SCREEN: CHỈ ĐƯỜNG TỐI GIẢN ==================== -->
+<div id="screen-map" class="screen">
+  <div class="app-nav">
+    <button class="back-pill" onclick="goHome()">‹ Menu</button>
+    <div class="app-title">🗺 Chỉ đường</div>
+  </div>
+
   <div id="navBanner" class="nav-banner" style="display:none;">
     <div class="nav-top">
       <div id="navArrow" class="nav-arrow">⬆️</div>
@@ -273,9 +364,9 @@
     <div id="navSearchResults" style="margin-top:4px;"></div>
   </div>
 
-  <div class="card" style="padding:5px;">
+  <div class="card" style="padding:4px;">
     <div class="map-box">
-      <canvas id="watchMapCanvas" class="map-canvas" width="220" height="172" onclick="onWatchMapTap(event)"></canvas>
+      <canvas id="watchMapCanvas" class="map-canvas" width="220" height="192" onclick="onWatchMapTap(event)"></canvas>
       <div class="map-fab-col">
         <button class="map-fab" onclick="zoomMap(1)">+</button>
         <button class="map-fab" onclick="zoomMap(-1)">−</button>
@@ -299,153 +390,177 @@
   </div>
 </div>
 
-<!-- TAB 4: TIKTOK • YOUTUBE (CHUẨN APPLE WATCH 44mm CÓ TIẾNG) • NHẠC ĐT -->
-<div id="view-media" class="view">
-  <div class="grid3" style="margin-top:0;margin-bottom:6px;">
-    <button id="subTtBtn" class="btn btn-xs btn-orange" onclick="setMediaSub('tt')">🎵 TikTok</button>
-    <button id="subYtBtn" class="btn btn-xs" onclick="setMediaSub('yt')">▶ YouTube</button>
-    <button id="subMusicBtn" class="btn btn-xs" onclick="setMediaSub('music')">🎧 Nhạc</button>
+<!-- ==================== 4. FULL-SCREEN: TIKTOK 44mm ==================== -->
+<div id="screen-tiktok" class="screen">
+  <div class="app-nav">
+    <button class="back-pill" onclick="stopAllVideos();goHome()">‹ Menu</button>
+    <div class="app-title">🎵 TikTok 44mm</div>
+    <button class="back-pill" onclick="loadTikTok('')">🔥 Hot</button>
   </div>
 
-  <!-- Khối Video YouTube & TikTok tối ưu chuẩn màn hình 44mm -->
-  <div id="videoPane">
-    <div id="vidPushedCard" class="card" style="display:none;border-color:var(--green);padding:6px;">
-      <div class="sub" style="color:var(--green);font-weight:900;">📲 VIDEO ĐẨY TỪ ANDROID</div>
-      <div id="vidPushedTitle" class="title" style="margin:2px 0 4px 0;"></div>
-      <div class="grid2" style="margin-top:3px;">
-        <button class="btn btn-xs btn-green" onclick="playSharedVideoOnWatch()">▶ Xem 44mm</button>
-        <button class="btn btn-xs btn-blue" onclick="openSharedVideoOnPhone()">📱 Mở ĐT</button>
+  <!-- Khung phát TikTok full màn hình kiểu Native AVPlayer -->
+  <div id="ttStage" class="vid-stage">
+    <img id="ttPoster" class="vid-thumb" src="" alt="" referrerpolicy="no-referrer">
+    <video id="ttInlineVid" class="vid-el" controls playsinline webkit-playsinline preload="auto"></video>
+    <div class="vid-meta">
+      <div id="ttTitle" class="title" style="font-size:11.5px;margin-bottom:6px;">Đang chọn video...</div>
+      <!-- Nút MỞ NATIVE AVPLAYER FULL MÀN HÌNH WATCH (vượt lỗi cấm video inline trên watchOS!) -->
+      <a id="ttNativeLink" class="btn btn-green" href="#" style="margin-bottom:5px;">▶ XEM FULL MÀN HÌNH (CÓ TIẾNG)</a>
+      <div class="grid3" style="margin-top:0;">
+        <button class="btn btn-xs" onclick="stepTikTok(-1)">⏮ Trước</button>
+        <button class="btn btn-xs btn-orange" onclick="stepTikTok(1)">⏭ Tiếp</button>
+        <button class="btn btn-xs btn-blue" onclick="openCurTtOnPhone()">📱 ĐT</button>
       </div>
-    </div>
-
-    <div id="watchVidBox" class="vid-box-44">
-      <video id="watchVidEl" class="vid-el-tt" controls playsinline webkit-playsinline preload="metadata"></video>
-      <iframe id="watchVidFrame" class="vid-iframe-44" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-      <div class="vid-bar">
-        <div id="nowVidTitle" class="title" style="margin:0 0 4px 0;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Đang tải video...</div>
-        <div class="row" style="gap:4px;">
-          <button id="prevTtBtn" class="btn btn-xs" style="width:32px;display:none;" onclick="stepTikTok(-1)">⏮</button>
-          <button class="btn btn-xs btn-green" style="flex:1;" onclick="ensureWatchVidSound()">🔊 Tiếng</button>
-          <button id="nextTtBtn" class="btn btn-xs btn-orange" style="flex:1;display:none;" onclick="stepTikTok(1)">⏭ Tiếp</button>
-          <button id="ytEmbedBtn" class="btn btn-xs btn-blue" style="display:none;width:44px;" onclick="switchYtEmbed()">📺</button>
-          <button class="btn btn-xs" style="width:34px;" onclick="openCurVidOnPhone()">📱</button>
-          <button class="btn btn-xs btn-red" style="width:30px;" onclick="stopWatchVid()">✕</button>
-        </div>
+      <div class="grid2">
+        <button class="btn btn-xs" onclick="tryInlineTikTok()">▶ Thử tại chỗ</button>
+        <a id="ttAudioLink" class="btn btn-xs" href="#">🎧 Nghe MP3</a>
       </div>
-    </div>
-
-    <div class="card" style="padding:6px;">
-      <div class="row">
-        <input id="vidSearchInput" type="text" placeholder="Tìm TikTok / YouTube..." style="margin:0;">
-        <button class="btn btn-sm btn-orange" onclick="runVidSearch()">Tìm</button>
-      </div>
-      <div class="chips">
-        <button class="chip" onclick="quickVid('')">🔥 Hot VN</button>
-        <button class="chip" onclick="quickVid('nhạc trẻ remix')">🎵 Nhạc</button>
-        <button class="chip" onclick="quickVid('cà mau')">🗺 Cà Mau</button>
-        <button class="chip" onclick="quickVid('hài ngắn')">😂 Hài</button>
-      </div>
-      <div id="vidStatus" class="sub" style="margin-top:5px;">Chạm 🔥 Hot VN để xem TikTok/YouTube có tiếng trên 44mm!</div>
-      <div id="vidList" style="margin-top:3px;"></div>
     </div>
   </div>
 
-  <!-- Khối Nhạc Android + Thể thao -->
-  <div id="musicPane" style="display:none;">
-    <div class="card" style="text-align:center;">
-      <div id="mediaTitle" class="title">Chưa có nhạc</div>
-      <div id="mediaArtist" class="sub" style="margin-bottom:6px;">Điều khiển nhạc trên Android</div>
-      <div class="grid3">
-        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'PREV'})">⏮</button>
-        <button id="playBtn" class="btn btn-xs btn-orange" onclick="sendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'})">⏯</button>
-        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'NEXT'})">⏭</button>
-      </div>
-      <div class="grid2">
-        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_BACK'})">⏪ -15s</button>
-        <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_FWD'})">+15s ⏩</button>
-      </div>
-      <div class="sub" style="margin:6px 0 3px 0;">Âm lượng: <strong id="volLbl">50%</strong></div>
-      <div class="grid2">
-        <button class="btn btn-xs" onclick="changeVol(-10)">🔉 -10%</button>
-        <button class="btn btn-xs" onclick="changeVol(10)">🔊 +10%</button>
+  <div class="card" style="padding:7px;">
+    <div class="row">
+      <input id="ttSearch" type="text" placeholder="Tìm TikTok..." style="margin:0;">
+      <button class="btn btn-sm btn-orange" onclick="loadTikTok(document.getElementById('ttSearch').value)">Tìm</button>
+    </div>
+    <div class="chips">
+      <button class="chip" onclick="loadTikTok('')">🔥 Hot VN</button>
+      <button class="chip" onclick="loadTikTok('nhạc remix')">🎵 Nhạc</button>
+      <button class="chip" onclick="loadTikTok('cà mau')">🗺 Cà Mau</button>
+      <button class="chip" onclick="loadTikTok('hài ngắn')">😂 Hài</button>
+    </div>
+    <div id="ttStatus" class="sub" style="margin-top:5px;">Đang tải video TikTok VN...</div>
+    <div id="ttList" style="margin-top:3px;"></div>
+  </div>
+</div>
+
+<!-- ==================== 5. FULL-SCREEN: YOUTUBE 44mm ==================== -->
+<div id="screen-youtube" class="screen">
+  <div class="app-nav">
+    <button class="back-pill" onclick="stopAllVideos();goHome()">‹ Menu</button>
+    <div class="app-title">▶ YouTube 44mm</div>
+  </div>
+
+  <div id="ytPushedCard" class="card" style="display:none;border-color:var(--green);padding:7px;">
+    <div class="sub" style="color:var(--green);font-weight:900;">📲 VIDEO ĐẨY TỪ ANDROID</div>
+    <div id="ytPushedTitle" class="title" style="margin:2px 0 5px 0;"></div>
+    <button class="btn btn-xs btn-green" onclick="playSharedYt()">▶ Giải luồng xem ngay</button>
+  </div>
+
+  <div id="ytStage" class="vid-stage">
+    <img id="ytPoster" class="vid-thumb" src="" alt="" referrerpolicy="no-referrer">
+    <video id="ytInlineVid" class="vid-el" controls playsinline webkit-playsinline preload="auto"></video>
+    <div class="vid-meta">
+      <div id="ytTitle" class="title" style="font-size:11.5px;margin-bottom:6px;">Đang nạp YouTube...</div>
+      <a id="ytNativeLink" class="btn btn-green" href="#" style="margin-bottom:5px;display:none;">▶ XEM FULL MÀN HÌNH (CÓ TIẾNG)</a>
+      <div class="grid2" style="margin-top:0;">
+        <button id="ytTryInlineBtn" class="btn btn-xs" style="display:none;" onclick="tryInlineYt()">▶ Thử tại chỗ</button>
+        <button class="btn btn-xs btn-blue" onclick="openCurYtOnPhone()">📱 Mở trên ĐT</button>
       </div>
     </div>
+  </div>
 
-    <div class="card" style="text-align:center;">
-      <div class="sub" style="color:var(--orange);font-weight:800;">⏱ BẤM GIỜ THỂ THAO</div>
-      <div id="swVal" style="font-size:21px;font-weight:900;font-family:monospace;margin:3px 0;">00:00.0</div>
-      <div class="grid3">
-        <button id="swBtn" class="btn btn-xs btn-green" onclick="sendCmd({type:'STOPWATCH',action:'TOGGLE'})">▶ Chạy</button>
-        <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'STOPWATCH',action:'LAP'})">🏁 Vòng</button>
-        <button class="btn btn-xs" onclick="sendCmd({type:'STOPWATCH',action:'RESET'})">↺ Đặt lại</button>
-      </div>
+  <div class="card" style="padding:7px;">
+    <div class="row">
+      <input id="ytSearch" type="text" placeholder="Tìm YouTube..." style="margin:0;">
+      <button class="btn btn-sm btn-red" onclick="searchYouTube(document.getElementById('ytSearch').value)">Tìm</button>
     </div>
+    <div class="chips">
+      <button class="chip" onclick="searchYouTube('')">🔥 Hot VN</button>
+      <button class="chip" onclick="searchYouTube('nhạc trẻ remix')">🎵 Nhạc</button>
+      <button class="chip" onclick="searchYouTube('cà mau du lịch')">🗺 Cà Mau</button>
+      <button class="chip" onclick="searchYouTube('tin tức việt nam')">📰 Tin</button>
+    </div>
+    <div id="ytStatus" class="sub" style="margin-top:5px;">Chạm 🔥 Hot VN hoặc gõ tên bài hát!</div>
+    <div id="ytList" style="margin-top:3px;"></div>
+  </div>
+</div>
 
-    <div class="card" style="text-align:center;">
-      <div id="repLbl" class="sub" style="font-weight:800;">💪 Đếm lượt tập • Hiệp 1</div>
-      <div id="repVal" style="font-size:24px;font-weight:900;color:var(--green);margin:2px 0;">0</div>
-      <div class="grid3">
-        <button class="btn btn-xs" onclick="sendCmd({type:'REP_COUNTER',action:'DEC'})">-1</button>
-        <button class="btn btn-xs btn-green" onclick="sendCmd({type:'REP_COUNTER',action:'INC'})">+1</button>
-        <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'REP_COUNTER',action:'NEXT_SET'})">Hiệp +</button>
-      </div>
+<!-- ==================== 6. FULL-SCREEN: NHẠC ANDROID ==================== -->
+<div id="screen-music" class="screen">
+  <div class="app-nav">
+    <button class="back-pill" onclick="goHome()">‹ Menu</button>
+    <div class="app-title">🎧 Nhạc Android</div>
+  </div>
+  <div class="card" style="text-align:center;padding:12px 9px;">
+    <div id="mediaTitle" class="title" style="font-size:14px;">Chưa có nhạc</div>
+    <div id="mediaArtist" class="sub" style="margin-bottom:10px;">Mở Spotify / YouTube / Zing trên Android</div>
+    <div class="grid3">
+      <button class="btn" onclick="sendCmd({type:'MEDIA_CMD',action:'PREV'})">⏮</button>
+      <button id="playBtn" class="btn btn-orange" onclick="sendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'})">⏯</button>
+      <button class="btn" onclick="sendCmd({type:'MEDIA_CMD',action:'NEXT'})">⏭</button>
+    </div>
+    <div class="grid2" style="margin-top:6px;">
+      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_BACK'})">⏪ -15s</button>
+      <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'SEEK_FWD'})">+15s ⏩</button>
+    </div>
+    <div class="sub" style="margin:10px 0 4px 0;font-weight:800;">Âm lượng: <strong id="volLbl">50%</strong></div>
+    <div class="grid2">
+      <button class="btn btn-xs" onclick="changeVol(-10)">🔉 -10%</button>
+      <button class="btn btn-xs" onclick="changeVol(10)">🔊 +10%</button>
     </div>
   </div>
 </div>
 
-<!-- TAB 5: ĐIỀU KHIỂN ANDROID TỪ XA -->
-<div id="view-tools" class="view">
+<!-- ==================== 7. FULL-SCREEN: ĐIỀU KHIỂN ANDROID ==================== -->
+<div id="screen-ctrl" class="screen">
+  <div class="app-nav">
+    <button class="back-pill" onclick="goHome()">‹ Menu</button>
+    <div class="app-title">📸 Điều khiển ĐT</div>
+  </div>
+
+  <div class="grid2" style="margin-top:0;margin-bottom:7px;">
+    <button id="findBtn" class="btn btn-orange" onclick="toggleFind()">🔔 Tìm máy</button>
+    <button id="torchBtn" class="btn" onclick="sendCmd({type:'TOGGLE_TORCH'})">🔦 Đèn pin</button>
+  </div>
+
   <div class="card">
-    <div class="title">⚡ Ngữ cảnh 1 chạm Android</div>
+    <div class="sub" style="font-weight:800;margin-bottom:4px;">⚡ Ngữ cảnh 1 chạm</div>
     <div class="grid3">
-      <button class="btn btn-xs btn-green" onclick="sendCmd({type:'ROUTINE',name:'DRIVE'});toast('Bật Lái xe!')">🚗 Lái xe</button>
-      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'ROUTINE',name:'MEETING'});toast('Bật Phòng họp!')">💼 Họp</button>
-      <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'ROUTINE',name:'SLEEP'});toast('Bật Đi ngủ!')">🌙 Ngủ</button>
+      <button class="btn btn-xs btn-green" onclick="sendCmd({type:'ROUTINE',name:'DRIVE'});toast('Bật Lái xe')">🚗 Lái xe</button>
+      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'ROUTINE',name:'MEETING'});toast('Bật Phòng họp')">💼 Họp</button>
+      <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'ROUTINE',name:'SLEEP'});toast('Bật Đi ngủ')">🌙 Ngủ</button>
     </div>
   </div>
 
   <div class="card">
-    <div class="title">🔔 Chuông / Rung / Im lặng</div>
+    <div class="sub" style="font-weight:800;margin-bottom:4px;">🔔 Chuông / Rung / Im lặng</div>
     <div class="grid3">
       <button id="rmN" class="btn btn-xs" onclick="sendCmd({type:'RINGER_MODE',mode:'NORMAL'})">🔔 Chuông</button>
       <button id="rmV" class="btn btn-xs" onclick="sendCmd({type:'RINGER_MODE',mode:'VIBRATE'})">📳 Rung</button>
-      <button id="rmS" class="btn btn-xs" onclick="sendCmd({type:'RINGER_MODE',mode:'SILENT'})">🔕 Im lặng</button>
+      <button id="rmS" class="btn btn-xs" onclick="sendCmd({type:'RINGER_MODE',mode:'SILENT'})">🔕 Im</button>
     </div>
   </div>
 
   <div class="card">
-    <div class="title">📸 Chụp ảnh & Ghi âm từ xa</div>
+    <div class="sub" style="font-weight:800;margin-bottom:4px;">📸 Chụp ảnh & Ghi âm từ xa</div>
     <div class="grid2">
       <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'CAMERA_SHUTTER',useFront:false,delaySec:0});toast('Đang chụp sau!')">📸 Sau</button>
       <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'CAMERA_SHUTTER',useFront:true,delaySec:0});toast('Đang chụp trước!')">🤳 Trước</button>
       <button class="btn btn-xs" onclick="sendCmd({type:'CAMERA_SHUTTER',useFront:false,delaySec:3});toast('Chụp sau 3s!')">⏱ 3 giây</button>
-      <button class="btn btn-xs btn-yellow" onclick="sendCmd({type:'CAMERA_BURST',useFront:false,count:3});toast('Chụp ×3!')">⚡ Chụp ×3</button>
+      <button class="btn btn-xs btn-yellow" onclick="sendCmd({type:'CAMERA_BURST',useFront:false,count:3});toast('Chụp ×3!')">⚡ ×3</button>
     </div>
-    <button id="recBtn" class="btn btn-xs btn-red" style="margin-top:6px;" onclick="toggleRec()">🎙 Ghi âm từ xa (.m4a)</button>
+    <button id="recBtn" class="btn btn-xs btn-red" style="margin-top:6px;" onclick="toggleRec()">🎙 Ghi âm (.m4a)</button>
   </div>
 
   <div class="card">
-    <div class="title">🔊 Đọc loa tiếng Việt trên Android</div>
+    <div class="sub" style="font-weight:800;margin-bottom:4px;">🔊 Loa tiếng Việt trên Android</div>
     <div class="row">
-      <input id="ttsInput" type="text" placeholder="Nhập câu cần đọc to..." style="margin:0;">
+      <input id="ttsInput" type="text" placeholder="Nhập câu cần đọc..." style="margin:0;">
       <button class="btn btn-sm btn-orange" onclick="speakTts()">Đọc</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="title">⏱ Hẹn giờ nhanh</div>
-    <div class="grid3">
-      <button class="btn btn-xs" onclick="sendCmd({type:'TIMER_CMD',action:'START',seconds:300,label:'5 phút'})">5p</button>
-      <button class="btn btn-xs" onclick="sendCmd({type:'TIMER_CMD',action:'START',seconds:900,label:'15 phút'})">15p</button>
-      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'TIMER_CMD',action:'START',seconds:1500,label:'Pomodoro'})">25p</button>
     </div>
   </div>
 </div>
 
-<!-- TAB 6: GHI CHÚ & CHECKLIST -->
-<div id="view-notes" class="view">
+<!-- ==================== 8. FULL-SCREEN: GHI CHÚ, CHECKLIST & THỂ THAO ==================== -->
+<div id="screen-notes" class="screen">
+  <div class="app-nav">
+    <button class="back-pill" onclick="goHome()">‹ Menu</button>
+    <div class="app-title">📝 Ghi chú & Thể thao</div>
+  </div>
+
   <div class="card">
-    <div class="title">☑️ Việc cần làm (Checklist)</div>
+    <div class="title">☑️ Việc cần làm</div>
     <div class="row">
       <input id="chkInput" type="text" placeholder="Thêm việc..." style="margin:0;">
       <button class="btn btn-sm btn-green" onclick="addChk()">+</button>
@@ -461,6 +576,31 @@
     </div>
     <div id="noteList" style="margin-top:5px;"></div>
   </div>
+
+  <div class="card" style="text-align:center;">
+    <div class="sub" style="color:var(--orange);font-weight:800;">⏱ BẤM GIỜ & HẸN GIỜ</div>
+    <div id="swVal" style="font-size:21px;font-weight:900;font-family:monospace;margin:3px 0;">00:00.0</div>
+    <div class="grid3">
+      <button id="swBtn" class="btn btn-xs btn-green" onclick="sendCmd({type:'STOPWATCH',action:'TOGGLE'})">▶ Chạy</button>
+      <button class="btn btn-xs btn-blue" onclick="sendCmd({type:'STOPWATCH',action:'LAP'})">🏁 Vòng</button>
+      <button class="btn btn-xs" onclick="sendCmd({type:'STOPWATCH',action:'RESET'})">↺</button>
+    </div>
+    <div class="grid3" style="margin-top:6px;">
+      <button class="btn btn-xs" onclick="sendCmd({type:'TIMER_CMD',action:'START',seconds:300,label:'5 phút'});toast('Hẹn 5 phút')">5p</button>
+      <button class="btn btn-xs" onclick="sendCmd({type:'TIMER_CMD',action:'START',seconds:900,label:'15 phút'});toast('Hẹn 15 phút')">15p</button>
+      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'TIMER_CMD',action:'START',seconds:1500,label:'Pomodoro'});toast('Hẹn 25 phút')">25p</button>
+    </div>
+  </div>
+
+  <div class="card" style="text-align:center;">
+    <div id="repLbl" class="sub" style="font-weight:800;">💪 Đếm lượt tập • Hiệp 1</div>
+    <div id="repVal" style="font-size:24px;font-weight:900;color:var(--green);margin:2px 0;">0</div>
+    <div class="grid3">
+      <button class="btn btn-xs" onclick="sendCmd({type:'REP_COUNTER',action:'DEC'})">-1</button>
+      <button class="btn btn-xs btn-green" onclick="sendCmd({type:'REP_COUNTER',action:'INC'})">+1</button>
+      <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'REP_COUNTER',action:'NEXT_SET'})">Hiệp +</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -474,7 +614,9 @@
   let pin = localStorage.getItem(LS_PIN) || '248690';
   let lastState = null;
   let lastRev = -1;
+  let activeScreen = 'home';
   let isLight = localStorage.getItem(LS_THEME) === 'light';
+  let faceIdx = 0;
   let toastTimer = null;
 
   document.getElementById('pinInput').value = pin;
@@ -496,38 +638,36 @@
     applyTheme();
   }
 
-  function setFace(mode, btn) {
-    const box = document.getElementById('clockBox');
-    box.className = 'clock-box' + (mode === 'ultra' ? '' : ' ' + mode);
-    document.querySelectorAll('.f-chip').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+  function cycleFace() {
+    faceIdx = (faceIdx + 1) % 2;
+    document.getElementById('clockBox').className = faceIdx === 1 ? 'clock-full night' : 'clock-full';
   }
-
-  function togglePinPanel(show) { document.getElementById('pinPanel').classList.toggle('show', show); }
-  function toggleBattPanel(show) { document.getElementById('battPanel').classList.toggle('show', show); }
-
+  function openPinEditor() {
+    const el = document.getElementById('pinCard');
+    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+  }
   function savePin() {
     const v = String(document.getElementById('pinInput').value || '').replace(/[^0-9]/g, '');
     if (v.length < 4) { toast('PIN cần ít nhất 4 số'); return; }
     pin = v;
     try { localStorage.setItem(LS_PIN, pin); } catch (e) {}
-    togglePinPanel(false);
-    manualSync();
+    document.getElementById('pinCard').style.display = 'none';
+    manualSync(); toast('Đã lưu PIN ' + pin);
   }
 
-  function switchTab(name, btn) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    if (name === 'map') {
-      renderQuickPois();
-      renderMap();
-    }
-    if (name === 'media' && !vidListLoadedOnce) {
-      vidListLoadedOnce = true;
-      quickVid('');
-    }
+  function openApp(name) {
+    activeScreen = name;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+    if (name === 'map') { renderQuickPois(); renderMap(); }
+    if (name === 'tiktok' && !ttItems.length) { loadTikTok(''); }
+    if (name === 'youtube' && !ytItems.length) { searchYouTube(''); }
+  }
+  function goHome() {
+    activeScreen = 'home';
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-home').classList.add('active');
     window.scrollTo(0, 0);
   }
 
@@ -538,11 +678,7 @@
   }
 
   async function sendCmd(cmdObj) {
-    const envelope = {
-      id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
-      pin: pin,
-      cmd: cmdObj
-    };
+    const envelope = { id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 9999), pin: pin, cmd: cmdObj };
     try {
       const res = await fetch(CMD_URL, {
         method: 'POST',
@@ -553,13 +689,11 @@
         setTimeout(() => fetchState(true), 700);
         setTimeout(() => fetchState(true), 1700);
       }
-    } catch (e) {
-      toast('Lỗi mạng gửi lệnh');
-    }
+    } catch (e) { toast('Lỗi mạng gửi lệnh'); }
   }
 
   function manualSync() {
-    setConn('Đang tải', false);
+    setConn('● Đang tải', false);
     sendCmd({ type: 'SYNC_NOW' });
     fetchState(true);
   }
@@ -568,10 +702,7 @@
     try {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const tid = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
-      const res = await fetch(STATE_URL + '&_t=' + Date.now(), {
-        cache: 'no-store',
-        signal: ctrl ? ctrl.signal : undefined
-      });
+      const res = await fetch(STATE_URL + '&_t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
       if (tid) clearTimeout(tid);
       if (!res.ok) return;
       const txt = await res.text();
@@ -584,8 +715,7 @@
             const st = JSON.parse(env.message);
             if (st && st.v && st.batt) {
               if (!st.ts && env.time) st.ts = env.time * 1000;
-              latest = st;
-              break;
+              latest = st; break;
             }
           }
         } catch (e) {}
@@ -593,97 +723,75 @@
       if (latest) {
         try { localStorage.setItem(LS_STATE, JSON.stringify(latest)); } catch (e) {}
         if (forceRender || latest.rev !== lastRev) {
-          lastRev = latest.rev;
-          lastState = latest;
-          applyState(latest);
+          lastRev = latest.rev; lastState = latest; applyState(latest);
         } else {
-          lastState = latest;
-          updateSyncTimestamp(latest.ts);
+          lastState = latest; updateSyncMeta(latest.ts);
         }
       } else {
-        setConn('Chờ ĐT', false);
-        document.getElementById('syncInfo').textContent = 'Mở WatchBridge v5.3.0 trên Android & bấm Khởi động cầu nối';
+        setConn('● Chờ ĐT', false);
+        document.getElementById('syncInfo').textContent = 'Bật WatchBridge v5.3.0 trên Android để đồng bộ';
       }
-    } catch (e) {
-      setConn('Chờ mạng', false);
-    }
+    } catch (e) { setConn('● Chờ mạng', false); }
   }
 
-  function updateSyncTimestamp(ts) {
+  function updateSyncMeta(ts) {
     const sec = ts ? Math.max(0, Math.floor((Date.now() - ts) / 1000)) : 9999;
-    const online = sec < 120;
-    setConn(online ? 'HTTPS OK' : 'Đã đồng bộ', online);
+    setConn(sec < 120 ? '● Đã nối' : '● Đã lưu', sec < 120);
     const ago = sec < 60 ? (sec + 's trước') : (Math.floor(sec / 60) + 'p trước');
-    document.getElementById('syncInfo').textContent = 'Đồng bộ HTTPS • ' + ago + (lastState && lastState.ip ? (' • ' + lastState.ip) : '');
+    document.getElementById('syncInfo').textContent = 'Đồng bộ HTTPS • ' + ago;
   }
 
   function applyState(st) {
-    updateSyncTimestamp(st.ts);
-    if (st.pin && !localStorage.getItem(LS_PIN)) {
-      pin = st.pin;
-      document.getElementById('pinInput').value = pin;
-    }
-
-    // Pin
+    updateSyncMeta(st.ts);
+    if (st.pin && !localStorage.getItem(LS_PIN)) { pin = st.pin; document.getElementById('pinInput').value = pin; }
+    document.getElementById('homeBatt').textContent = '🔋 ' + st.batt.a + '%' + (st.batt.ac ? '⚡' : '');
     document.getElementById('battA').textContent = st.batt.a + '%' + (st.batt.ac ? '⚡' : '');
     document.getElementById('tempA').textContent = (st.batt.t || '--') + '°C';
-    document.getElementById('battW').textContent = (st.batt.w >= 0) ? (st.batt.w + '%' + (st.batt.wc ? '⚡' : '')) : 'Chạm';
+    document.getElementById('battW').textContent = (st.batt.w >= 0) ? (st.batt.w + '%' + (st.batt.wc ? '⚡' : '')) : '--%';
 
-    // Cuộc gọi
     const cCard = document.getElementById('callCard');
     if (st.call && st.call.r) {
       cCard.style.display = 'block';
       document.getElementById('callerName').textContent = (st.call.n || 'Số lạ') + (st.call.num ? (' • ' + st.call.num) : '');
-    } else {
-      cCard.style.display = 'none';
-    }
+    } else cCard.style.display = 'none';
 
-    // OTP / Clipboard
     const oCard = document.getElementById('otpCard');
-    if (st.clip && (st.clip.o || st.clip.t)) {
+    if (st.clip && st.clip.o) {
       oCard.style.display = 'block';
-      document.getElementById('otpVal').textContent = st.clip.o || st.clip.t.slice(0, 18);
-      document.getElementById('otpSub').textContent = st.clip.o ? st.clip.t : '';
-    } else {
-      oCard.style.display = 'none';
-    }
+      document.getElementById('otpVal').textContent = st.clip.o;
+    } else oCard.style.display = 'none';
 
-    // Control buttons
+    const notifs = st.notifs || [];
+    const nb = document.getElementById('notifBadge');
+    if (notifs.length > 0) { nb.style.display = 'flex'; nb.textContent = notifs.length > 9 ? '9+' : String(notifs.length); }
+    else nb.style.display = 'none';
+
     const ctrl = st.ctrl || {};
     const fBtn = document.getElementById('findBtn');
-    fBtn.textContent = ctrl.f ? '🔇 Tắt chuông' : '🔔 Tìm Android';
+    fBtn.textContent = ctrl.f ? '🔇 Tắt chuông' : '🔔 Tìm máy';
     fBtn.className = 'btn ' + (ctrl.f ? 'btn-red' : 'btn-orange');
-
     const tBtn = document.getElementById('torchBtn');
     tBtn.textContent = ctrl.th ? '🔦 Tắt đèn' : '🔦 Đèn pin';
     tBtn.className = 'btn ' + (ctrl.th ? 'btn-yellow' : '');
-
     const rBtn = document.getElementById('recBtn');
-    rBtn.textContent = ctrl.rec ? '⏹ Dừng ghi âm (.m4a)' : '🎙 Ghi âm từ xa (.m4a)';
+    rBtn.textContent = ctrl.rec ? '⏹ Dừng ghi âm' : '🎙 Ghi âm (.m4a)';
     rBtn.className = 'btn btn-xs ' + (ctrl.rec ? 'btn-orange' : 'btn-red');
-
     document.getElementById('rmN').className = 'btn btn-xs' + (ctrl.rm === 'NORMAL' ? ' btn-green' : '');
     document.getElementById('rmV').className = 'btn btn-xs' + (ctrl.rm === 'VIBRATE' ? ' btn-orange' : '');
     document.getElementById('rmS').className = 'btn btn-xs' + (ctrl.rm === 'SILENT' ? ' btn-red' : '');
 
-    // Media
     if (st.media) {
       document.getElementById('mediaTitle').textContent = st.media.t || 'Chưa có nhạc';
       document.getElementById('mediaArtist').textContent = st.media.a || '';
       document.getElementById('playBtn').textContent = st.media.p ? '⏸' : '▶';
       document.getElementById('volLbl').textContent = (st.media.v || 0) + '%';
     }
-
-    // Shared video
-    const vCard = document.getElementById('vidPushedCard');
+    const ytP = document.getElementById('ytPushedCard');
     if (st.vid && st.vid.u) {
-      vCard.style.display = 'block';
-      document.getElementById('vidPushedTitle').textContent = st.vid.t || st.vid.u;
-    } else {
-      vCard.style.display = 'none';
-    }
+      ytP.style.display = 'block';
+      document.getElementById('ytPushedTitle').textContent = st.vid.t || st.vid.u;
+    } else ytP.style.display = 'none';
 
-    // Rep counter
     if (st.rep) {
       document.getElementById('repLbl').textContent = '💪 Đếm lượt tập • Hiệp ' + (st.rep.s || 1);
       document.getElementById('repVal').textContent = st.rep.c || 0;
@@ -694,19 +802,16 @@
       sb.className = 'btn btn-xs ' + (st.sw.r ? 'btn-orange' : 'btn-green');
     }
 
-    renderNotifs(st.notifs || []);
+    renderNotifs(notifs);
     renderChecklist(st.chk || []);
     renderNotes(st.notes || []);
-    if (document.getElementById('view-map').classList.contains('active')) {
-      renderQuickPois();
-      renderMap();
-    }
+    if (activeScreen === 'map') { renderQuickPois(); renderMap(); }
   }
 
   function renderNotifs(list) {
     const box = document.getElementById('notifList');
     if (!list.length) {
-      box.innerHTML = '<div class="card"><div class="title">Chưa có thông báo mới</div><div class="sub">Tin nhắn Zalo, Messenger, Ngân hàng từ Android sẽ tự hiện tại đây.</div></div>';
+      box.innerHTML = '<div class="card"><div class="title">Chưa có tin nhắn mới</div><div class="sub">Thông báo Zalo, Messenger, Ngân hàng từ Android sẽ hiện tại đây.</div></div>';
       return;
     }
     box.innerHTML = list.map((n, idx) => {
@@ -726,69 +831,93 @@
       '</div>';
     }).join('');
   }
-
-  function replyQuick(ek, et) {
-    sendCmd({ type: 'QUICK_REPLY', key: decodeURIComponent(ek), text: decodeURIComponent(et) });
-    toast('Đã gửi trả lời!');
-  }
+  function replyQuick(ek, et) { sendCmd({ type: 'QUICK_REPLY', key: decodeURIComponent(ek), text: decodeURIComponent(et) }); toast('Đã gửi!'); }
   function replyCustom(ek, idx) {
-    const inp = document.getElementById('rp_' + idx);
-    if (!inp || !inp.value.trim()) return;
-    sendCmd({ type: 'QUICK_REPLY', key: decodeURIComponent(ek), text: inp.value.trim() });
-    inp.value = ''; toast('Đã gửi!');
+    const i = document.getElementById('rp_' + idx); if (!i || !i.value.trim()) return;
+    sendCmd({ type: 'QUICK_REPLY', key: decodeURIComponent(ek), text: i.value.trim() }); i.value = ''; toast('Đã gửi!');
   }
 
-  function sendWatchBatt(pct, charging) {
-    sendCmd({ type: 'WATCH_BATTERY', percent: pct, charging: charging });
-    document.getElementById('battW').textContent = pct + '%' + (charging ? '⚡' : '');
-    toggleBattPanel(false); toast('Đã gửi % pin sang Android!');
-  }
-  function toggleFind() {
-    const r = lastState && lastState.ctrl && lastState.ctrl.f;
-    sendCmd({ type: r ? 'STOP_FIND_PHONE' : 'FIND_PHONE' });
-    toast(r ? 'Tắt chuông' : 'Đang đổ chuông Android!');
-  }
-  function toggleRec() {
-    const rec = lastState && lastState.ctrl && lastState.ctrl.rec;
-    sendCmd({ type: 'AUDIO_RECORD', start: !rec });
-    toast(rec ? 'Đang lưu ghi âm...' : 'Đang ghi âm trên Android...');
-  }
-  function changeVol(d) {
-    const cur = (lastState && lastState.media) ? (lastState.media.v || 50) : 50;
-    sendCmd({ type: 'MEDIA_CMD', action: 'VOLUME', volume: Math.max(0, Math.min(100, cur + d)) });
-  }
-  function openSharedVideoOnPhone() {
-    if (!lastState || !lastState.vid || !lastState.vid.u) return;
-    sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: lastState.vid.u });
-    toast('Đang mở video trên Android!');
-  }
-
-  /* ===== TIKTOK & YOUTUBE TỐI ƯU CHUẨN APPLE WATCH 44mm (100% HTTPS CÓ TIẾNG) ===== */
-  let mediaSub = 'tt';
-  let vidListLoadedOnce = false;
-  let curVidItems = [];
-  let curTtIndex = -1;
-  let curPlayingUrl = '';
-  let curYtEmbedUrl = '';
-
-  function setMediaSub(mode) {
-    mediaSub = mode;
-    document.getElementById('subTtBtn').className = 'btn btn-xs' + (mode === 'tt' ? ' btn-orange' : '');
-    document.getElementById('subYtBtn').className = 'btn btn-xs' + (mode === 'yt' ? ' btn-red' : '');
-    document.getElementById('subMusicBtn').className = 'btn btn-xs' + (mode === 'music' ? ' btn-blue' : '');
-    document.getElementById('videoPane').style.display = (mode === 'music') ? 'none' : 'block';
-    document.getElementById('musicPane').style.display = (mode === 'music') ? 'block' : 'none';
-    if (mode !== 'music') {
-      document.getElementById('vidSearchInput').placeholder = mode === 'tt' ? 'Tìm video TikTok...' : 'Tìm video YouTube...';
-      quickVid('');
+  /* ===== TIKTOK 44mm FULL-SCREEN (VƯỢT LỖI CẤM VIDEO INLINE TRÊN WATCHOS BẰNG NATIVE AVPLAYER) ===== */
+  let ttItems = [], ttIdx = 0;
+  async function loadTikTok(query) {
+    const q = (query || '').trim();
+    const st = document.getElementById('ttStatus');
+    const lb = document.getElementById('ttList');
+    st.textContent = '⏳ Đang tải TikTok VN...';
+    lb.innerHTML = '';
+    try {
+      const api = q
+        ? ('https://www.tikwm.com/api/feed/search?keywords=' + encodeURIComponent(q) + '&count=8')
+        : 'https://www.tikwm.com/api/feed/list?region=VN&count=8';
+      const res = await fetch(api);
+      const data = await res.json();
+      const raw = Array.isArray(data.data) ? data.data : ((data.data && data.data.videos) || []);
+      // Ưu tiên chọn các video dung lượng nhẹ (< 12MB) để Apple Watch 44mm giải mã mượt!
+      ttItems = raw.filter(x => x && (x.play || x.wmplay)).map(x => ({
+        id: x.video_id || x.id || '',
+        t: x.title || 'Video TikTok',
+        au: (x.author && x.author.nickname) || 'TikTok',
+        d: x.duration ? (x.duration + 's') : '',
+        cover: x.cover || x.origin_cover || '',
+        mp4: x.play || x.wmplay || '',
+        audio: x.music || '',
+        u: 'https://www.tiktok.com/@user/video/' + (x.video_id || x.id || '')
+      }));
+      if (!ttItems.length) { st.textContent = 'Không thấy video TikTok nào.'; return; }
+      st.textContent = 'Chạm 1 video rồi bấm nút xanh để xem full màn hình có tiếng:';
+      lb.innerHTML = ttItems.map((it, idx) =>
+        '<div class="vid-item" onclick="selectTikTok(' + idx + ')">' +
+          (it.cover ? ('<img class="vid-mini-img" src="' + esc(it.cover) + '" referrerpolicy="no-referrer">') : '') +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:11px;font-weight:800;line-height:1.25;">' + esc(it.t.slice(0, 52)) + '</div>' +
+            '<div class="sub">' + esc(it.au) + (it.d ? (' • ' + it.d) : '') + '</div>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+      selectTikTok(0);
+    } catch (e) {
+      st.textContent = 'Lỗi tải TikTok — thử bấm 🔥 Hot lại!';
     }
   }
 
-  function quickVid(q) {
-    document.getElementById('vidSearchInput').value = q;
-    runVidSearch();
+  function selectTikTok(idx) {
+    if (!ttItems.length) return;
+    ttIdx = (idx + ttItems.length) % ttItems.length;
+    const it = ttItems[ttIdx];
+    stopAllVideos();
+    document.getElementById('ttStage').style.display = 'block';
+    const poster = document.getElementById('ttPoster');
+    poster.src = it.cover || '';
+    poster.style.display = it.cover ? 'block' : 'none';
+    document.getElementById('ttTitle').textContent = '🎵 ' + it.t;
+    // Gắn trực tiếp link MP4 HTTPS vào thẻ <a> -> watchOS mở trình phát AVPlayer gốc FULL MÀN HÌNH có tiếng!
+    document.getElementById('ttNativeLink').href = it.mp4;
+    const aud = document.getElementById('ttAudioLink');
+    if (it.audio) { aud.href = it.audio; aud.style.display = 'inline-flex'; }
+    else { aud.style.display = 'none'; }
+    window.scrollTo(0, 0);
   }
 
+  function tryInlineTikTok() {
+    const it = ttItems[ttIdx]; if (!it || !it.mp4) return;
+    const vid = document.getElementById('ttInlineVid');
+    document.getElementById('ttPoster').style.display = 'none';
+    vid.style.display = 'block';
+    vid.innerHTML = '<source src="' + esc(it.mp4) + '" type="video/mp4">';
+    vid.muted = false; vid.volume = 1.0; vid.load();
+    const p = vid.play();
+    if (p && p.catch) p.catch(() => toast('Nếu bị chặn phát tại chỗ, hãy bấm nút XANH ở trên!'));
+  }
+
+  function stepTikTok(d) { selectTikTok(ttIdx + d); }
+  function openCurTtOnPhone() {
+    const it = ttItems[ttIdx]; if (!it) return;
+    sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: it.u });
+    toast('Đang mở TikTok trên Android!');
+  }
+
+  /* ===== YOUTUBE 44mm FULL-SCREEN (GIẢI LUỒNG HLS .m3u8 HTTPS MỞ NATIVE AVPLAYER) ===== */
+  let ytItems = [], ytCurUrl = '', ytStreamUrl = '';
   async function waitCloudVideoReply(reqId, maxMs) {
     const start = Date.now();
     while (Date.now() - start < maxMs) {
@@ -802,8 +931,8 @@
           try {
             const env = JSON.parse(lines[i]);
             if (env && env.event === 'message' && env.message) {
-              const payload = JSON.parse(env.message);
-              if (payload && payload.reqId === reqId) return payload;
+              const pl = JSON.parse(env.message);
+              if (pl && pl.reqId === reqId) return pl;
             }
           } catch (e) {}
         }
@@ -812,192 +941,100 @@
     return null;
   }
 
-  async function runVidSearch() {
-    const q = (document.getElementById('vidSearchInput').value || '').trim();
-    const status = document.getElementById('vidStatus');
-    const listBox = document.getElementById('vidList');
-    status.textContent = mediaSub === 'tt' ? '⏳ Đang tải TikTok VN...' : '⏳ Đang tìm YouTube qua Android...';
-    listBox.innerHTML = '';
-
-    // 1. TikTok: gọi trực tiếp TikWM HTTPS CORS (*) — siêu nhanh kể cả khi Android tắt màn hình!
-    if (mediaSub === 'tt') {
-      try {
-        const api = q
-          ? ('https://www.tikwm.com/api/feed/search?keywords=' + encodeURIComponent(q) + '&count=8')
-          : 'https://www.tikwm.com/api/feed/list?region=VN&count=8';
-        const res = await fetch(api);
-        const data = await res.json();
-        const rawArr = Array.isArray(data.data) ? data.data : ((data.data && data.data.videos) || []);
-        curVidItems = rawArr.filter(x => x && x.play).map(x => ({
-          id: x.video_id || x.id || '',
-          p: 'tt',
-          t: x.title || 'Video TikTok',
-          au: (x.author && x.author.nickname) || 'TikTok',
-          d: x.duration ? (x.duration + 's') : '',
-          u: 'https://www.tiktok.com/@user/video/' + (x.video_id || x.id || ''),
-          mp4: x.play
-        }));
-        renderVidList();
-        return;
-      } catch (e) {}
-    }
-
-    // 2. YouTube (hoặc dự phòng TikTok): tìm qua Android CloudBridgeEngine
-    const reqId = 'vs_' + Date.now() + '_' + Math.floor(Math.random() * 999);
-    await sendCmd({ type: 'CLOUD_VIDEO_SEARCH', reqId: reqId, platform: mediaSub, q: q });
-    const reply = await waitCloudVideoReply(reqId, 9500);
-    if (reply && reply.items && reply.items.length) {
-      curVidItems = reply.items;
-      renderVidList();
+  async function searchYouTube(query) {
+    const q = (query || '').trim();
+    const st = document.getElementById('ytStatus');
+    const lb = document.getElementById('ytList');
+    st.textContent = '⏳ Đang tìm YouTube qua Android...';
+    lb.innerHTML = '';
+    const reqId = 'ys_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    await sendCmd({ type: 'CLOUD_VIDEO_SEARCH', reqId: reqId, platform: 'yt', q: q });
+    const rep = await waitCloudVideoReply(reqId, 9500);
+    if (rep && rep.items && rep.items.length) {
+      ytItems = rep.items;
+      st.textContent = 'Chạm 1 video để giải luồng phát trên 44mm:';
+      lb.innerHTML = ytItems.map((it, idx) =>
+        '<div class="vid-item" onclick="selectYouTube(' + idx + ')">' +
+          (it.id ? ('<img class="vid-mini-img" src="https://i.ytimg.com/vi/' + esc(it.id) + '/mqdefault.jpg" referrerpolicy="no-referrer">') : '') +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:11px;font-weight:800;line-height:1.25;">' + esc(it.t) + '</div>' +
+            '<div class="sub">' + esc(it.au) + (it.d ? (' • ' + it.d) : '') + '</div>' +
+          '</div>' +
+        '</div>'
+      ).join('');
     } else {
-      status.textContent = '⚠ Chưa nhận được kết quả (hãy bật WatchBridge v5.3.0 trên Android rồi thử lại)';
+      st.textContent = '⚠ Chưa thấy kết quả — hãy mở WatchBridge v5.3.0 trên Android và bấm Khởi động cầu nối!';
     }
   }
 
-  function renderVidList() {
-    const status = document.getElementById('vidStatus');
-    const listBox = document.getElementById('vidList');
-    if (!curVidItems.length) {
-      status.textContent = 'Không tìm thấy video phù hợp.';
-      listBox.innerHTML = '';
-      return;
-    }
-    status.textContent = 'Tìm thấy ' + curVidItems.length + ' video (chạm để phát có tiếng):';
-    listBox.innerHTML = curVidItems.map((it, idx) =>
-      '<div class="vid-row" onclick="playVidIndex(' + idx + ')">' +
-        '<div style="flex:1;min-width:0;">' +
-          '<div style="font-size:11px;font-weight:800;line-height:1.25;">' + (it.p === 'tt' ? '🎵 ' : '▶ ') + esc(it.t) + '</div>' +
-          '<div class="sub">' + esc(it.au) + '</div>' +
-        '</div>' +
-        '<span class="vid-dur">' + esc(it.d || 'Xem') + '</span>' +
-      '</div>'
-    ).join('');
-  }
-
-  async function playVidIndex(idx) {
-    const it = curVidItems[idx];
-    if (!it) return;
-    curTtIndex = idx;
-    curPlayingUrl = it.u || '';
-    curYtEmbedUrl = (it.p === 'yt' && it.id) ? ('https://www.youtube-nocookie.com/embed/' + encodeURIComponent(it.id) + '?playsinline=1&autoplay=1') : '';
-
-    const box = document.getElementById('watchVidBox');
-    const vid = document.getElementById('watchVidEl');
-    const frm = document.getElementById('watchVidFrame');
-    box.style.display = 'block';
-    frm.style.display = 'none';
-    frm.src = 'about:blank';
-    vid.style.display = 'block';
-    vid.className = (it.p === 'tt') ? 'vid-el-tt' : 'vid-el-yt';
-    document.getElementById('prevTtBtn').style.display = (it.p === 'tt') ? 'inline-flex' : 'none';
-    document.getElementById('nextTtBtn').style.display = (it.p === 'tt') ? 'inline-flex' : 'none';
-    document.getElementById('ytEmbedBtn').style.display = (it.p === 'yt' && curYtEmbedUrl) ? 'inline-flex' : 'none';
-    document.getElementById('nowVidTitle').textContent = '⏳ Đang nạp: ' + it.t;
+  async function selectYouTube(idx) {
+    const it = ytItems[idx]; if (!it) return;
+    ytCurUrl = it.u || ''; ytStreamUrl = '';
+    stopAllVideos();
+    document.getElementById('ytStage').style.display = 'block';
+    const poster = document.getElementById('ytPoster');
+    poster.src = it.id ? ('https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg') : '';
+    poster.style.display = it.id ? 'block' : 'none';
+    document.getElementById('ytTitle').textContent = '⏳ Đang giải luồng: ' + it.t;
+    document.getElementById('ytNativeLink').style.display = 'none';
+    document.getElementById('ytTryInlineBtn').style.display = 'none';
     window.scrollTo(0, 0);
 
-    // TikTok phát thẳng MP4 HTTPS có tiếng tức thì
-    if (it.p === 'tt' && it.mp4) {
-      startHtml5Video(it.mp4, it.t, true);
-      return;
-    }
-
-    // YouTube: nhờ Android giải luồng Apple IOS HLS (.m3u8 HTTPS phát chuẩn có tiếng trên Apple Watch 44mm!)
-    const reqId = 'vr_' + Date.now() + '_' + Math.floor(Math.random() * 999);
-    await sendCmd({ type: 'CLOUD_VIDEO_RESOLVE', reqId: reqId, platform: it.p, id: it.id || '', url: it.u || '' });
-    const reply = await waitCloudVideoReply(reqId, 10000);
-    if (reply && reply.ok && reply.streamUrl) {
-      if (reply.embedUrl) curYtEmbedUrl = reply.embedUrl;
-      startHtml5Video(reply.streamUrl, it.t, false);
-    } else if (curYtEmbedUrl) {
-      document.getElementById('nowVidTitle').textContent = '📺 ' + it.t;
-      switchYtEmbed();
+    const reqId = 'yr_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    await sendCmd({ type: 'CLOUD_VIDEO_RESOLVE', reqId: reqId, platform: 'yt', id: it.id || '', url: ytCurUrl });
+    const rep = await waitCloudVideoReply(reqId, 10000);
+    if (rep && rep.ok && rep.streamUrl) {
+      ytStreamUrl = rep.streamUrl;
+      document.getElementById('ytTitle').textContent = '▶ ' + it.t;
+      const nLink = document.getElementById('ytNativeLink');
+      nLink.href = ytStreamUrl;
+      nLink.style.display = 'flex';
+      document.getElementById('ytTryInlineBtn').style.display = 'inline-flex';
     } else {
-      document.getElementById('nowVidTitle').textContent = '⚠ Không mở được — chạm 📱 để xem trên ĐT';
+      document.getElementById('ytTitle').textContent = '⚠ Không giải được luồng — bấm 📱 Mở trên ĐT';
     }
   }
 
-  function startHtml5Video(srcUrl, title, autoNextTt) {
-    const vid = document.getElementById('watchVidEl');
-    vid.pause();
-    vid.muted = false;
-    vid.volume = 1.0;
-    vid.src = srcUrl;
-    vid.load();
-    vid.onended = autoNextTt ? () => stepTikTok(1) : null;
-    document.getElementById('nowVidTitle').textContent = '▶ ' + title;
+  function tryInlineYt() {
+    if (!ytStreamUrl) return;
+    const vid = document.getElementById('ytInlineVid');
+    document.getElementById('ytPoster').style.display = 'none';
+    vid.style.display = 'block';
+    const mime = ytStreamUrl.includes('m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp4';
+    vid.innerHTML = '<source src="' + esc(ytStreamUrl) + '" type="' + mime + '">';
+    vid.muted = false; vid.volume = 1.0; vid.load();
     const p = vid.play();
-    if (p && p.catch) p.catch(() => toast('Chạm ▶ trên video để phát có tiếng!'));
+    if (p && p.catch) p.catch(() => toast('Hãy bấm nút XANH để mở trình phát gốc Watch!'));
   }
 
-  function switchYtEmbed() {
-    if (!curYtEmbedUrl) return;
-    const vid = document.getElementById('watchVidEl');
-    const frm = document.getElementById('watchVidFrame');
-    vid.pause(); vid.style.display = 'none';
-    frm.src = curYtEmbedUrl;
-    frm.style.display = 'block';
-  }
-
-  function stepTikTok(delta) {
-    if (!curVidItems.length) return;
-    const next = (curTtIndex + delta + curVidItems.length) % curVidItems.length;
-    playVidIndex(next);
-  }
-
-  function ensureWatchVidSound() {
-    const vid = document.getElementById('watchVidEl');
-    vid.muted = false; vid.volume = 1.0;
-    const p = vid.play();
-    if (p && p.catch) p.catch(() => {});
-    toast('🔊 Âm lượng 100%!');
-  }
-
-  function stopWatchVid() {
-    const vid = document.getElementById('watchVidEl');
-    const frm = document.getElementById('watchVidFrame');
-    vid.pause(); vid.removeAttribute('src'); vid.load();
-    frm.src = 'about:blank'; frm.style.display = 'none';
-    document.getElementById('watchVidBox').style.display = 'none';
-  }
-
-  function openCurVidOnPhone() {
-    if (!curPlayingUrl) return;
-    sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: curPlayingUrl });
-    toast('Đang mở video trên Android!');
-  }
-
-  function playSharedVideoOnWatch() {
+  function playSharedYt() {
     if (!lastState || !lastState.vid || !lastState.vid.u) return;
     const sv = lastState.vid;
-    curVidItems = [{
-      id: (sv.u.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/) || [])[1] || '',
-      p: sv.p || 'yt',
-      t: sv.t || 'Video từ Android',
-      au: 'Android',
-      d: '',
-      u: sv.u,
-      mp4: ''
-    }];
-    playVidIndex(0);
+    const m = sv.u.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    ytItems = [{ id: m ? m[1] : '', p: 'yt', t: sv.t || 'Video từ Android', au: 'Android', d: '', u: sv.u }];
+    selectYouTube(0);
   }
-  function speakTts() {
-    const i = document.getElementById('ttsInput');
-    if (!i.value.trim()) return;
-    sendCmd({ type: 'TTS_SPEAK', text: i.value.trim() });
-    i.value = ''; toast('Android đang đọc loa!');
+  function openCurYtOnPhone() {
+    if (!ytCurUrl) return;
+    sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: ytCurUrl });
+    toast('Đang mở YouTube trên Android!');
   }
-  function addChk() {
-    const i = document.getElementById('chkInput');
-    if (!i.value.trim()) return;
-    sendCmd({ type: 'CHECKLIST_ADD', text: i.value.trim() });
-    i.value = ''; toast('Đã thêm việc!');
+  function stopAllVideos() {
+    ['ttInlineVid', 'ytInlineVid'].forEach(id => {
+      const v = document.getElementById(id);
+      if (v) { v.pause(); v.innerHTML = ''; v.removeAttribute('src'); v.load(); v.style.display = 'none'; }
+    });
   }
-  function addNote() {
-    const i = document.getElementById('noteInput');
-    if (!i.value.trim()) return;
-    sendCmd({ type: 'ADD_NOTE', title: i.value.trim(), content: 'Từ Apple Watch' });
-    i.value = ''; toast('Đã lưu ghi chú!');
-  }
+
+  /* ===== ĐIỀU KHIỂN CHUNG ===== */
+  function sendWatchBatt(pct, chg) { sendCmd({ type: 'WATCH_BATTERY', percent: pct, charging: chg }); document.getElementById('battW').textContent = pct + '%' + (chg ? '⚡' : ''); toast('Đã báo ' + pct + '% pin!'); }
+  function toggleFind() { const r = lastState && lastState.ctrl && lastState.ctrl.f; sendCmd({ type: r ? 'STOP_FIND_PHONE' : 'FIND_PHONE' }); toast(r ? 'Tắt chuông' : 'Đang đổ chuông Android!'); }
+  function toggleRec() { const rec = lastState && lastState.ctrl && lastState.ctrl.rec; sendCmd({ type: 'AUDIO_RECORD', start: !rec }); toast(rec ? 'Đang lưu ghi âm...' : 'Đang ghi âm...'); }
+  function changeVol(d) { const cur = (lastState && lastState.media) ? (lastState.media.v || 50) : 50; sendCmd({ type: 'MEDIA_CMD', action: 'VOLUME', volume: Math.max(0, Math.min(100, cur + d)) }); }
+  function speakTts() { const i = document.getElementById('ttsInput'); if (!i.value.trim()) return; sendCmd({ type: 'TTS_SPEAK', text: i.value.trim() }); i.value = ''; toast('Android đang đọc loa!'); }
+  function addChk() { const i = document.getElementById('chkInput'); if (!i.value.trim()) return; sendCmd({ type: 'CHECKLIST_ADD', text: i.value.trim() }); i.value = ''; toast('Đã thêm!'); }
+  function addNote() { const i = document.getElementById('noteInput'); if (!i.value.trim()) return; sendCmd({ type: 'ADD_NOTE', title: i.value.trim(), content: 'Từ Apple Watch' }); i.value = ''; toast('Đã lưu!'); }
+
   function renderChecklist(items) {
     const b = document.getElementById('chkList');
     if (!items.length) { b.innerHTML = '<div class="sub">Chưa có việc cần làm.</div>'; return; }
@@ -1010,13 +1047,13 @@
     const b = document.getElementById('noteList');
     if (!items.length) { b.innerHTML = '<div class="sub">Chưa có ghi chú.</div>'; return; }
     b.innerHTML = items.map(n =>
-      '<div class="poi-item"><div><div style="font-size:11px;font-weight:800;">' + (n.p ? '📌 ' : '') + esc(n.t) + '</div>' +
+      '<div class="poi-item"><div><div style="font-size:11.5px;font-weight:800;">' + (n.p ? '📌 ' : '') + esc(n.t) + '</div>' +
       (n.c ? ('<div class="sub">' + esc(n.c) + '</div>') : '') + '</div>' +
       '<button class="btn btn-sm" onclick="sendCmd({type:\'DELETE_NOTE\',id:\'' + esc(n.i) + '\'})">🗑</button></div>'
     ).join('');
   }
 
-  /* ===== BẢN ĐỒ CHỈ ĐƯỜNG TỐI GIẢN CHO APPLE WATCH (100% HTTPS TRỰC TIẾP) ===== */
+  /* ===== BẢN ĐỒ CHỈ ĐƯỜNG TỐI GIẢN FULL-SCREEN ===== */
   const QUICK_POIS = [
     { icon: '🏛', name: 'Quảng trường Phan Ngọc Hiển', lat: 9.1788, lng: 105.1578 },
     { icon: '🛒', name: 'Chợ Cà Mau', lat: 9.1781, lng: 105.1496 },
@@ -1030,22 +1067,11 @@
   let navCoords = [], navSteps = [], navTotalM = 0, navTotalSec = 0;
   const tileCache = {};
 
-  function latLngToTile(lat, lng, z) {
-    const n = Math.pow(2, z), r = lat * Math.PI / 180;
-    return { x: (lng + 180) / 360 * n, y: (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n };
-  }
-  function tileToLatLng(x, y, z) {
-    const n = Math.pow(2, z);
-    return { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, lng: x / n * 360 - 180 };
-  }
-  function havKm(a1, o1, a2, o2) {
-    const R = 6371, dA = (a2 - a1) * Math.PI / 180, dO = (o2 - o1) * Math.PI / 180;
-    const x = Math.sin(dA / 2) ** 2 + Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) * Math.sin(dO / 2) ** 2;
-    return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-  }
+  function latLngToTile(lat, lng, z) { const n = Math.pow(2, z), r = lat * Math.PI / 180; return { x: (lng + 180) / 360 * n, y: (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n }; }
+  function tileToLatLng(x, y, z) { const n = Math.pow(2, z); return { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, lng: x / n * 360 - 180 }; }
+  function havKm(a1, o1, a2, o2) { const R = 6371, dA = (a2 - a1) * Math.PI / 180, dO = (o2 - o1) * Math.PI / 180; const x = Math.sin(dA / 2) ** 2 + Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) * Math.sin(dO / 2) ** 2; return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); }
   function fmtM(m) { return m < 1000 ? (Math.max(10, Math.round(m / 10) * 10) + ' m') : ((m / 1000).toFixed(1) + ' km'); }
   function fmtMin(s) { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? (m + ' phút') : (Math.floor(m / 60) + 'g' + (m % 60 ? (m % 60 + 'p') : '')); }
-
   function viManeuver(type, mod, road) {
     const r = road ? (' vào ' + road) : '';
     if (type === 'arrive') return ['🏁', 'Đã tới đích'];
@@ -1058,21 +1084,13 @@
     if (mod === 'uturn') return ['↺', 'Quay đầu' + r];
     return ['⬆️', road ? ('Đi thẳng theo ' + road) : 'Đi thẳng'];
   }
-
   function zoomMap(d) { mapZoom = Math.max(10, Math.min(17, mapZoom + d)); renderMap(); }
   function centerGps() {
     sendCmd({ type: 'REFRESH_LOCATION' });
-    if (lastState && lastState.loc) {
-      mapLat = lastState.loc.lat; mapLng = lastState.loc.lng; mapZoom = 16;
-      renderMap(); toast('Đã về vị trí GPS!');
-    } else {
-      toast('Đang lấy GPS từ Android...');
-    }
+    if (lastState && lastState.loc) { mapLat = lastState.loc.lat; mapLng = lastState.loc.lng; mapZoom = 16; renderMap(); toast('Về vị trí GPS!'); }
+    else toast('Đang lấy GPS Android...');
   }
-  function openMapsOnAndroid() {
-    sendCmd({ type: 'MAP_NAVIGATE', lat: navDestLat, lng: navDestLng, name: navDestName });
-    toast('Đang mở Google Maps trên Android!');
-  }
+  function openMapsOnAndroid() { sendCmd({ type: 'MAP_NAVIGATE', lat: navDestLat, lng: navDestLng, name: navDestName }); toast('Mở Google Maps trên ĐT!'); }
   function stopNav() {
     navActive = false; navCoords = []; navSteps = [];
     document.getElementById('navBanner').style.display = 'none';
@@ -1082,7 +1100,6 @@
     document.getElementById('navQuickCard').style.display = 'block';
     renderMap();
   }
-
   async function startRoute(lat, lng, name) {
     navActive = true; navDestLat = lat; navDestLng = lng; navDestName = name;
     document.getElementById('navSearchCard').style.display = 'none';
@@ -1092,27 +1109,20 @@
     document.getElementById('navDestName').textContent = '📍 ' + name;
     document.getElementById('navArrow').textContent = '⏳';
     document.getElementById('navStepDist').textContent = '...';
-    document.getElementById('navStepText').textContent = 'Đang tính đường đi...';
+    document.getElementById('navStepText').textContent = 'Đang tính đường...';
     window.scrollTo(0, 0);
-
     const hasGps = lastState && lastState.loc;
-    const fLat = hasGps ? lastState.loc.lat : 9.1788;
-    const fLng = hasGps ? lastState.loc.lng : 105.1578;
+    const fLat = hasGps ? lastState.loc.lat : 9.1788, fLng = hasGps ? lastState.loc.lng : 105.1578;
     if (!hasGps) sendCmd({ type: 'REFRESH_LOCATION' });
-
     try {
-      const u = 'https://router.project-osrm.org/route/v1/driving/' + fLng + ',' + fLat + ';' + lng + ',' + lat + '?overview=simplified&geometries=geojson&steps=true';
-      const res = await fetch(u);
+      const res = await fetch('https://router.project-osrm.org/route/v1/driving/' + fLng + ',' + fLat + ';' + lng + ',' + lat + '?overview=simplified&geometries=geojson&steps=true');
       const data = await res.json();
       if (data && data.routes && data.routes.length) {
         const rt = data.routes[0];
-        navTotalM = Math.round(rt.distance || 0);
-        navTotalSec = Math.round(rt.duration || 60);
+        navTotalM = Math.round(rt.distance || 0); navTotalSec = Math.round(rt.duration || 60);
         navCoords = ((rt.geometry && rt.geometry.coordinates) || []).map(c => [c[1], c[0]]);
-        const rawSteps = (rt.legs && rt.legs[0] && rt.legs[0].steps) || [];
-        navSteps = rawSteps.slice(0, 14).map(s => {
-          const m = s.maneuver || {};
-          const [ar, tx] = viManeuver(m.type || '', m.modifier || '', s.name || '');
+        navSteps = ((rt.legs && rt.legs[0] && rt.legs[0].steps) || []).slice(0, 14).map(s => {
+          const m = s.maneuver || {}, [ar, tx] = viManeuver(m.type || '', m.modifier || '', s.name || '');
           return { arrow: ar, text: tx, distM: Math.round(s.distance || 0), lat: (m.location ? m.location[1] : lat), lng: (m.location ? m.location[0] : lng) };
         });
         mapLat = (fLat + lat) / 2; mapLng = (fLng + lng) / 2;
@@ -1121,15 +1131,10 @@
         renderNavUi(); renderMap(); return;
       }
     } catch (e) {}
-
-    navTotalM = Math.round(havKm(fLat, fLng, lat, lng) * 1000);
-    navTotalSec = Math.max(60, Math.round(navTotalM / 8.5));
-    navCoords = [[fLat, fLng], [lat, lng]];
-    navSteps = [{ arrow: '🧭', text: 'Đi thẳng tới ' + name, distM: navTotalM, lat: lat, lng: lng }];
-    mapLat = lat; mapLng = lng; mapZoom = 15;
-    renderNavUi(); renderMap();
+    navTotalM = Math.round(havKm(fLat, fLng, lat, lng) * 1000); navTotalSec = Math.max(60, Math.round(navTotalM / 8.5));
+    navCoords = [[fLat, fLng], [lat, lng]]; navSteps = [{ arrow: '🧭', text: 'Đi thẳng tới ' + name, distM: navTotalM, lat: lat, lng: lng }];
+    mapLat = lat; mapLng = lng; mapZoom = 15; renderNavUi(); renderMap();
   }
-
   function renderNavUi() {
     if (!navActive) return;
     let cur = navSteps[0] || { arrow: '⬆️', text: 'Đi theo tuyến xanh', distM: navTotalM };
@@ -1143,13 +1148,10 @@
           if (d > 35 || i === navSteps.length - 1) { cur = { arrow: navSteps[i].arrow, text: navSteps[i].text, distM: Math.round(d) }; break; }
         }
       }
-    } else {
-      document.getElementById('navEta').textContent = fmtM(navTotalM) + ' • ' + fmtMin(navTotalSec);
-    }
+    } else document.getElementById('navEta').textContent = fmtM(navTotalM) + ' • ' + fmtMin(navTotalSec);
     document.getElementById('navArrow').textContent = cur.arrow;
     document.getElementById('navStepDist').textContent = cur.distM > 0 ? fmtM(cur.distM) : 'Tới nơi';
     document.getElementById('navStepText').textContent = cur.text;
-
     const sc = document.getElementById('navStepsCard');
     if (navSteps.length > 1) {
       sc.style.display = 'block';
@@ -1159,11 +1161,9 @@
       ).join('');
     } else sc.style.display = 'none';
   }
-
   async function searchNavPlace() {
     const q = (document.getElementById('navSearchInput').value || '').trim();
-    const box = document.getElementById('navSearchResults');
-    if (!q) return;
+    const box = document.getElementById('navSearchResults'); if (!q) return;
     box.innerHTML = '<div class="sub">⏳ Đang tìm...</div>';
     try {
       const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=vn&accept-language=vi&q=' + encodeURIComponent(q));
@@ -1171,56 +1171,36 @@
       if (!arr || !arr.length) { box.innerHTML = '<div class="sub">Không thấy địa điểm này.</div>'; return; }
       box.innerHTML = arr.map(it => {
         const parts = String(it.display_name || '').split(',').map(s => s.trim());
-        const nm = parts[0] || q, sb = parts.slice(1, 3).join(', ');
-        return '<div class="poi-item" onclick="startRoute(' + it.lat + ',' + it.lon + ',\'' + esc(nm) + '\')">' +
-          '<div><div style="font-size:11px;font-weight:800;">🧭 ' + esc(nm) + '</div><div class="sub">' + esc(sb) + '</div></div></div>';
+        return '<div class="poi-item" onclick="startRoute(' + it.lat + ',' + it.lon + ',\'' + esc(parts[0] || q) + '\')">' +
+          '<div><div style="font-size:11px;font-weight:800;">🧭 ' + esc(parts[0] || q) + '</div><div class="sub">' + esc(parts.slice(1, 3).join(', ')) + '</div></div></div>';
       }).join('');
-    } catch (e) {
-      box.innerHTML = '<div class="sub">Lỗi mạng tìm địa điểm.</div>';
-    }
+    } catch (e) { box.innerHTML = '<div class="sub">Lỗi tìm địa điểm.</div>'; }
   }
-
   function onWatchMapTap(ev) {
-    const c = document.getElementById('watchMapCanvas');
-    const r = c.getBoundingClientRect();
+    const c = document.getElementById('watchMapCanvas'), r = c.getBoundingClientRect();
     const px = (ev.clientX - r.left) * (c.width / r.width), py = (ev.clientY - r.top) * (c.height / r.height);
     const cur = latLngToTile(mapLat, mapLng, mapZoom);
     const nxt = tileToLatLng(cur.x + (px - c.width / 2) / 256 * 0.75, cur.y + (py - c.height / 2) / 256 * 0.75, mapZoom);
     if (!navActive) startRoute(nxt.lat, nxt.lng, 'Điểm chọn bản đồ');
     else { mapLat = nxt.lat; mapLng = nxt.lng; renderMap(); }
   }
-
   function renderMap() {
-    const canvas = document.getElementById('watchMapCanvas');
-    if (!canvas) return;
+    const canvas = document.getElementById('watchMapCanvas'); if (!canvas) return;
     if (navActive) renderNavUi();
     const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
-    const cf = latLngToTile(mapLat, mapLng, mapZoom);
-    const cx = Math.floor(cf.x), cy = Math.floor(cf.y), maxT = Math.pow(2, mapZoom) - 1;
+    const cf = latLngToTile(mapLat, mapLng, mapZoom), cx = Math.floor(cf.x), cy = Math.floor(cf.y), maxT = Math.pow(2, mapZoom) - 1;
     ctx.fillStyle = '#0B121B'; ctx.fillRect(0, 0, W, H);
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
-        const tx = cx + dx, ty = cy + dy;
-        if (tx < 0 || ty < 0 || tx > maxT || ty > maxT) continue;
-        const dxP = Math.round(W / 2 + (tx - cf.x) * 256), dyP = Math.round(H / 2 + (ty - cf.y) * 256);
-        const k = mapZoom + '/' + tx + '/' + ty;
-        let img = tileCache[k];
-        if (!img) {
-          img = new Image();
-          img.onload = () => { if (document.getElementById('view-map').classList.contains('active')) renderMap(); };
-          img.src = 'https://tile.openstreetmap.org/' + k + '.png';
-          tileCache[k] = img;
-        }
-        if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, dxP, dyP, 256, 256);
+        const tx = cx + dx, ty = cy + dy; if (tx < 0 || ty < 0 || tx > maxT || ty > maxT) continue;
+        const k = mapZoom + '/' + tx + '/' + ty; let img = tileCache[k];
+        if (!img) { img = new Image(); img.onload = () => { if (activeScreen === 'map') renderMap(); }; img.src = 'https://tile.openstreetmap.org/' + k + '.png'; tileCache[k] = img; }
+        if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, Math.round(W / 2 + (tx - cf.x) * 256), Math.round(H / 2 + (ty - cf.y) * 256), 256, 256);
       }
     }
     if (navActive && navCoords.length >= 2) {
       ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
-      navCoords.forEach((pt, idx) => {
-        const tf = latLngToTile(pt[0], pt[1], mapZoom);
-        const x = W / 2 + (tf.x - cf.x) * 256, y = H / 2 + (tf.y - cf.y) * 256;
-        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
+      navCoords.forEach((pt, i) => { const tf = latLngToTile(pt[0], pt[1], mapZoom); const x = W / 2 + (tf.x - cf.x) * 256, y = H / 2 + (tf.y - cf.y) * 256; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
       ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 7.5; ctx.stroke();
       ctx.strokeStyle = '#30D158'; ctx.lineWidth = 4.5; ctx.stroke();
       const df = latLngToTile(navDestLat, navDestLng, mapZoom);
@@ -1228,17 +1208,14 @@
       ctx.fillStyle = '#FF6B00'; ctx.fill(); ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
     }
     if (lastState && lastState.loc) {
-      const gf = latLngToTile(lastState.loc.lat, lastState.loc.lng, mapZoom);
-      const gx = W / 2 + (gf.x - cf.x) * 256, gy = H / 2 + (gf.y - cf.y) * 256;
+      const gf = latLngToTile(lastState.loc.lat, lastState.loc.lng, mapZoom), gx = W / 2 + (gf.x - cf.x) * 256, gy = H / 2 + (gf.y - cf.y) * 256;
       ctx.beginPath(); ctx.arc(gx, gy, 10, 0, Math.PI * 2); ctx.fillStyle = 'rgba(10,132,255,0.35)'; ctx.fill();
       ctx.beginPath(); ctx.arc(gx, gy, 5, 0, Math.PI * 2); ctx.fillStyle = '#0A84FF'; ctx.fill();
       ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.8; ctx.stroke();
     }
   }
-
   function renderQuickPois() {
-    const box = document.getElementById('cmPoiList');
-    const items = [];
+    const box = document.getElementById('cmPoiList'), items = [];
     if (lastState && lastState.park) items.push({ icon: '🚗', name: 'Về chỗ đỗ xe', lat: lastState.park.lat, lng: lastState.park.lng });
     QUICK_POIS.forEach(p => items.push(p));
     box.innerHTML = items.map(p => {
@@ -1260,23 +1237,15 @@
       tc.style.display = 'block';
     } else tc.style.display = 'none';
     if (lastState && lastState.sw) {
-      const sw = lastState.sw;
-      const ms = sw.r ? (sw.a + Math.max(0, Date.now() - sw.s)) : sw.a;
+      const sw = lastState.sw, ms = sw.r ? (sw.a + Math.max(0, Date.now() - sw.s)) : sw.a;
       const t = Math.floor(ms / 100), s = Math.floor(t / 10) % 60, m = Math.floor(t / 600);
       document.getElementById('swVal').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + (t % 10);
     }
   }
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-  try {
-    const cached = localStorage.getItem(LS_STATE);
-    if (cached) { lastState = JSON.parse(cached); applyState(lastState); }
-  } catch (e) {}
-
-  applyTheme();
-  tick();
-  setInterval(tick, 500);
-  fetchState(true);
+  try { const cached = localStorage.getItem(LS_STATE); if (cached) { lastState = JSON.parse(cached); applyState(lastState); } } catch (e) {}
+  applyTheme(); tick(); setInterval(tick, 500); fetchState(true);
   setInterval(() => { if (!document.hidden) fetchState(false); }, 2500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchState(true); });
 </script>
