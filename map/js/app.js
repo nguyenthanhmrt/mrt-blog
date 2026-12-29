@@ -3381,6 +3381,36 @@ function buildGoogleStreetViewEmbedUrl(lat, lng, panoid = "", heading = 0) {
   return buildStreetViewEmbedByPano({ panoid, lat, lng, heading });
 }
 
+function renderStreetViewPegman(lat, lng, label) {
+  if (!svMarkerLayer) return;
+  svMarkerLayer.clearLayers();
+  if (!state.svActive) return;
+  L.marker([lat, lng], {
+    interactive: false,
+    icon: L.divIcon({
+      className: "",
+      html: '<div class="sv-pegman-marker" title="Vị trí đang Xem Phố 360°">🚶</div>',
+      iconSize: [34, 34],
+      iconAnchor: [17, 17]
+    })
+  })
+    .bindTooltip(`🚶 Đang xem phố: ${escHtml(label)}`, { direction: "top", offset: [0, -16], className: "corridor-label" })
+    .addTo(svMarkerLayer);
+}
+
+function setStreetViewSplit(isSplit) {
+  state.svSplit = Boolean(isSplit);
+  if (!el.streetViewPanel) return;
+  el.streetViewPanel.classList.toggle("sv-split", state.svSplit);
+  el.streetViewPanel.classList.toggle("sv-full", !state.svSplit);
+  el.app.classList.toggle("sv-split-open", state.svActive && state.svSplit);
+  el.svSplitHint?.classList.toggle("hidden", !state.svSplit);
+  if (el.btnSvSplitToggle) {
+    el.btnSvSplitToggle.textContent = state.svSplit ? "⛶ Toàn màn" : "◫ Chia đôi";
+  }
+  setTimeout(() => { try { map?.invalidateSize(); } catch {} }, 220);
+}
+
 function renderStreetViewTimelineChips() {
   if (!el.svYearChips) return;
   const list = state.svTimeline || [];
