@@ -310,16 +310,28 @@
       <button class="btn btn-xs" onclick="sendWatchBatt(50,false)">50%</button>
       <button class="btn btn-xs" onclick="sendWatchBatt(25,false)">25%</button>
       <button class="btn btn-xs btn-blue" onclick="sendWatchBatt(80,true)">⚡ Sạc</button>
-      <button class="btn btn-xs btn-orange" onclick="openPinEditor()">PIN</button>
+      <button class="btn btn-xs btn-orange" onclick="openPinEditor()">⚙️ Kết nối</button>
     </div>
   </div>
 
-  <div id="pinCard" class="card" style="display:none;border-color:var(--orange);">
-    <div class="title" style="color:var(--orange);">Mã PIN 6 số (khớp Android)</div>
-    <div class="row">
-      <input id="pinInput" type="tel" maxlength="6" value="248690" style="margin:0;">
-      <button class="btn btn-sm btn-orange" onclick="savePin()">Lưu</button>
+  <div class="card" style="padding:8px;">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <div id="diagMode" class="title" style="margin:0;color:var(--green);font-size:11.5px;">● Đang kiểm tra...</div>
+        <div id="diagRoom" class="sub">Phòng bảo mật: --</div>
+      </div>
+      <button class="btn btn-sm btn-green" onclick="runPingTest()">🩺 Ping</button>
     </div>
+    <div id="diagMsg" class="sub" style="margin-top:4px;color:var(--orange);"></div>
+  </div>
+
+  <div id="pinCard" class="card" style="display:none;border-color:var(--orange);">
+    <div class="title" style="color:var(--orange);">Cấu hình PIN & Cloudflare Relay</div>
+    <div class="sub">Mã PIN 6 số (khớp Android để tách kênh bảo mật):</div>
+    <input id="pinInput" type="tel" maxlength="6" value="248690" placeholder="248690">
+    <div class="sub" style="margin-top:6px;">URL Cloudflare Worker (tuỳ chọn • ~30ms • để trống = ntfy):</div>
+    <input id="relayInput" type="url" placeholder="https://watchbridge-relay....workers.dev">
+    <button class="btn btn-orange" style="margin-top:7px;" onclick="saveConnConfig()">Lưu & Nối lại ngay</button>
   </div>
 </div>
 
@@ -607,22 +619,103 @@
 </div>
 
 <script>
-  const STATE_URL = 'https://ntfy.sh/wb-nt-s7-state-v53/json?poll=1&since=all';
-  const CMD_URL = 'https://ntfy.sh/wb-nt-s7-cmd-v53';
-  const VID_URL = 'https://ntfy.sh/wb-nt-s7-vid-v53/json?poll=1&since=2m';
   const LS_PIN = 'wb_https_pin';
+  const LS_RELAY = 'wb_cf_relay_url';
   const LS_THEME = 'wb_https_theme';
   const LS_STATE = 'wb_https_state_cache';
 
+  // Đọc ?relay=... & ?pin=... từ URL nếu người dùng mở 1 lần để tự lưu vĩnh viễn
+  (function initFromQuery() {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const qPin = (qs.get('pin') || '').replace(/[^0-9]/g, '');
+      const qRelay = (qs.get('relay') || '').trim();
+      if (qPin.length >= 4) localStorage.setItem(LS_PIN, qPin);
+      if (qRelay) localStorage.setItem(LS_RELAY, qRelay.replace(/\/+$/, ''));
+    } catch (e) {}
+  })();
+
   let pin = localStorage.getItem(LS_PIN) || '248690';
+  let relayUrl = (localStorage.getItem(LS_RELAY) || '').replace(/\/+$/, '');
   let lastState = null;
   let lastRev = -1;
+  let lastNtfyId = '';
+  let lastPingMs = -1;
   let activeScreen = 'home';
   let isLight = localStorage.getItem(LS_THEME) === 'light';
   let faceIdx = 0;
   let toastTimer = null;
 
+  // WebSocket Cloudflare & Adaptive Polling chống 429
+  let cfWs = null;
+  let wsConnected = false;
+  let wsReconnectTimer = null;
+  let wsPingSentAt = 0;
+  let pollTimer = null;
+  let fastBurstLeft = 0;
+  let ntfyBackoffUntil = 0;
+  const wsVideoWaiters = new Map();
+
+  // Pure-JS SHA-256 gọn nhẹ (khớp 100% với CloudBridgeEngine.deriveRoomId trên Android!)
+  function sha256Hex(ascii) {
+    function rrot(v, a) { return (v >>> a) | (v << (32 - a)); }
+    const maxW = Math.pow(2, 32);
+    const words = [];
+    const bitLen = ascii.length * 8;
+    const hash = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const k = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    ascii += '\x80';
+    while (ascii.length % 64 - 56) ascii += '\x00';
+    for (let i = 0; i < ascii.length; i++) words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
+    words[words.length] = (bitLen / maxW) | 0;
+    words[words.length] = bitLen | 0;
+    for (let j = 0; j < words.length;) {
+      const w = words.slice(j, j += 16);
+      const old = hash.slice(0);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const t1 = hash[7] + (rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+          (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rrot(w15, 7) ^ rrot(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rrot(w2, 17) ^ rrot(w2, 19) ^ (w2 >>> 10))) | 0);
+        const t2 = (rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash.unshift((t1 + t2) | 0);
+        hash[4] = (hash[4] + t1) | 0;
+        hash.pop();
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+    }
+    let out = '';
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j >= 0; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        out += (b < 16 ? '0' : '') + b.toString(16);
+      }
+    }
+    return out;
+  }
+
+  function getRoomId() {
+    const clean = String(pin || '248690').trim() || '248690';
+    return 'wb54-' + sha256Hex('watchbridge-v54:' + clean).slice(0, 10);
+  }
+  function getNtfyStateUrl() {
+    const base = 'https://ntfy.sh/' + getRoomId() + '-st/json?poll=1&since=' + (lastNtfyId ? encodeURIComponent(lastNtfyId) : 'all');
+    return base + '&_t=' + Date.now();
+  }
+  function getNtfyCmdUrl() { return 'https://ntfy.sh/' + getRoomId() + '-cmd'; }
+  function getNtfyVidUrl() { return 'https://ntfy.sh/' + getRoomId() + '-vid/json?poll=1&since=2m&_t=' + Date.now(); }
+
   document.getElementById('pinInput').value = pin;
+  document.getElementById('relayInput').value = relayUrl;
 
   function toast(msg) {
     const t = document.getElementById('toast');
@@ -649,13 +742,19 @@
     const el = document.getElementById('pinCard');
     el.style.display = (el.style.display === 'none') ? 'block' : 'none';
   }
-  function savePin() {
+  function saveConnConfig() {
     const v = String(document.getElementById('pinInput').value || '').replace(/[^0-9]/g, '');
     if (v.length < 4) { toast('PIN cần ít nhất 4 số'); return; }
-    pin = v;
-    try { localStorage.setItem(LS_PIN, pin); } catch (e) {}
+    let r = String(document.getElementById('relayInput').value || '').trim().replace(/\/+$/, '');
+    if (r && !r.startsWith('http://') && !r.startsWith('https://')) r = 'https://' + r;
+    pin = v; relayUrl = r; lastNtfyId = ''; lastRev = -1;
+    try {
+      localStorage.setItem(LS_PIN, pin);
+      if (relayUrl) localStorage.setItem(LS_RELAY, relayUrl); else localStorage.removeItem(LS_RELAY);
+    } catch (e) {}
     document.getElementById('pinCard').style.display = 'none';
-    manualSync(); toast('Đã lưu PIN ' + pin);
+    restartTransport();
+    toast('Đã lưu & đang nối lại...');
   }
 
   function openApp(name) {
@@ -663,6 +762,7 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('screen-' + name).classList.add('active');
     window.scrollTo(0, 0);
+    if (name === 'clock') updateDiagCard();
     if (name === 'map') { renderQuickPois(); renderMap(); }
     if (name === 'tiktok' && !ttItems.length) { loadTikTok(''); }
     if (name === 'youtube' && !ytItems.length) { searchYouTube(''); }
@@ -680,40 +780,208 @@
     p.className = 'pill ' + (ok ? 'ok' : 'wait');
   }
 
-  async function sendCmd(cmdObj) {
-    const envelope = { id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 9999), pin: pin, cmd: cmdObj };
+  function updateDiagCard() {
+    const mode = wsConnected ? '● WSS Cloudflare' : (relayUrl ? '● CF REST' : '● HTTPS ntfy (chống 429)');
+    const elM = document.getElementById('diagMode');
+    if (elM) elM.textContent = mode + (lastPingMs > 0 ? (' • ' + lastPingMs + 'ms') : '');
+    const elR = document.getElementById('diagRoom');
+    if (elR) elR.textContent = 'Phòng bảo mật: ' + getRoomId();
+  }
+
+  /* ===== GÓI A + D: KẾT NỐI WEBSOCKET CLOUDFLARE THỜI GIAN THỰC (<30ms) ===== */
+  function closeWebSocket() {
+    clearTimeout(wsReconnectTimer);
+    wsConnected = false;
+    if (cfWs) {
+      try { cfWs.onclose = null; cfWs.onerror = null; cfWs.close(); } catch (e) {}
+      cfWs = null;
+    }
+  }
+
+  function connectCloudflareWs() {
+    closeWebSocket();
+    if (!relayUrl || typeof WebSocket === 'undefined') return;
+    const wsBase = relayUrl.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+    const wsUrl = wsBase + '/ws?room=' + encodeURIComponent(getRoomId()) + '&role=watch&pin=' + encodeURIComponent(pin);
     try {
-      const res = await fetch(CMD_URL, {
+      const ws = new WebSocket(wsUrl);
+      cfWs = ws;
+      ws.onopen = () => {
+        wsConnected = true;
+        wsPingSentAt = Date.now();
+        ws.send(JSON.stringify({ type: 'PING', t: wsPingSentAt }));
+        setConn('● WS OK', true);
+        updateDiagCard();
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (!msg || !msg.type) return;
+          if (msg.type === 'PONG') {
+            lastPingMs = Math.max(1, Date.now() - (msg.t || wsPingSentAt));
+            setConn('● WS ' + lastPingMs + 'ms', true);
+            updateDiagCard();
+            const dm = document.getElementById('diagMsg');
+            if (dm) dm.textContent = '✓ WebSocket thông suốt (' + lastPingMs + 'ms)';
+          } else if (msg.type === 'STATE' && msg.data) {
+            const st = msg.data;
+            try { localStorage.setItem(LS_STATE, JSON.stringify(st)); } catch (e) {}
+            lastRev = st.rev; lastState = st;
+            applyState(st);
+          } else if (msg.type === 'VIDEO_REPLY' && msg.data && msg.data.reqId) {
+            const resolveFn = wsVideoWaiters.get(msg.data.reqId);
+            if (resolveFn) { wsVideoWaiters.delete(msg.data.reqId); resolveFn(msg.data); }
+          }
+        } catch (e) {}
+      };
+      ws.onerror = () => { wsConnected = false; };
+      ws.onclose = () => {
+        wsConnected = false;
+        if (cfWs === ws) cfWs = null;
+        updateDiagCard();
+        if (relayUrl && !document.hidden) {
+          wsReconnectTimer = setTimeout(connectCloudflareWs, 4000);
+        }
+      };
+    } catch (e) { wsConnected = false; }
+  }
+
+  /* ===== GỬI LỆNH 2 CHIỀU (WS TỨC THÌ ➔ CF REST ➔ NTFY DỰ PHÒNG) ===== */
+  async function sendCmd(cmdObj) {
+    const envelope = { type: 'CMD', id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 9999), pin: pin, cmd: cmdObj };
+    if (cfWs && wsConnected && cfWs.readyState === 1) {
+      try { cfWs.send(JSON.stringify(envelope)); return; } catch (e) {}
+    }
+    if (relayUrl) {
+      try {
+        const res = await fetch(relayUrl + '/api/cmd?room=' + encodeURIComponent(getRoomId()) + '&pin=' + encodeURIComponent(pin), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(envelope)
+        });
+        if (res.ok) { triggerFastBurst(); return; }
+      } catch (e) {}
+    }
+    try {
+      const res = await fetch(getNtfyCmdUrl(), {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
         body: JSON.stringify(envelope)
       });
       if (res.ok) {
-        setTimeout(() => fetchState(true), 700);
-        setTimeout(() => fetchState(true), 1700);
+        triggerFastBurst();
+      } else if (res.status === 429) {
+        ntfyBackoffUntil = Date.now() + 25000;
+        toast('ntfy tạm bận 429 — chờ vài giây...');
       }
     } catch (e) { toast('Lỗi mạng gửi lệnh'); }
   }
 
+  function triggerFastBurst() {
+    fastBurstLeft = 3;
+    scheduleNextPoll(1100);
+  }
+
   function manualSync() {
     setConn('● Đang tải', false);
+    if (relayUrl && !wsConnected) connectCloudflareWs();
     sendCmd({ type: 'SYNC_NOW' });
     fetchState(true);
   }
 
+  async function runPingTest() {
+    const dm = document.getElementById('diagMsg');
+    if (dm) dm.textContent = '⏳ Đang đo Ping...';
+    const t0 = Date.now();
+    if (cfWs && wsConnected && cfWs.readyState === 1) {
+      wsPingSentAt = t0;
+      cfWs.send(JSON.stringify({ type: 'PING', t: t0 }));
+      return;
+    }
+    try {
+      const target = relayUrl
+        ? (relayUrl + '/api/ping?_t=' + t0)
+        : ('https://ntfy.sh/' + getRoomId() + '-st/json?poll=1&since=1s&_t=' + t0);
+      const res = await fetch(target, { cache: 'no-store' });
+      const ms = Math.max(1, Date.now() - t0);
+      lastPingMs = ms;
+      if (res.ok) {
+        if (dm) dm.textContent = '✓ Thông suốt (' + ms + 'ms • ' + (relayUrl ? 'Cloudflare' : 'ntfy') + ')';
+        toast('Ping: ' + ms + 'ms ✓');
+      } else if (res.status === 429) {
+        ntfyBackoffUntil = Date.now() + 30000;
+        if (dm) dm.textContent = '⚠ ntfy giới hạn 429 — nên gắn Cloudflare Worker!';
+      } else {
+        if (dm) dm.textContent = '⚠ Lỗi HTTP ' + res.status;
+      }
+      updateDiagCard();
+    } catch (e) {
+      if (dm) dm.textContent = '⚠ Không nối được mạng!';
+    }
+  }
+
+  /* ===== GÓI B: ADAPTIVE POLLING + INCREMENTAL since=<lastId> (ZERO 429) ===== */
+  function scheduleNextPoll(customMs) {
+    clearTimeout(pollTimer);
+    if (document.hidden) return;
+    let delayMs = customMs;
+    if (!delayMs) {
+      if (wsConnected) delayMs = 25000; // Khi WS sống chỉ kiểm tra giữ nhịp nhẹ 25s
+      else if (Date.now() < ntfyBackoffUntil) delayMs = 22000;
+      else if (fastBurstLeft > 0) { fastBurstLeft--; delayMs = 1300; }
+      else delayMs = relayUrl ? 3500 : 7500; // 7.5s với ntfy = ~40 req/5p -> KHÔNG BAO GIỜ dính 429!
+    }
+    pollTimer = setTimeout(async () => {
+      if (!document.hidden && !wsConnected) await fetchState(false);
+      scheduleNextPoll();
+    }, delayMs);
+  }
+
   async function fetchState(forceRender) {
+    if (!relayUrl && !forceRender && Date.now() < ntfyBackoffUntil) return;
+    const t0 = Date.now();
+    // 1. Thử Cloudflare Worker REST trước nếu đã cấu hình URL
+    if (relayUrl) {
+      try {
+        const res = await fetch(relayUrl + '/api/state?room=' + encodeURIComponent(getRoomId()) + '&sinceRev=' + (forceRender ? -1 : lastRev) + '&_t=' + t0, { cache: 'no-store' });
+        if (res.ok) {
+          lastPingMs = Math.max(1, Date.now() - t0);
+          const body = await res.json();
+          if (body && body.hasState) {
+            if (body.changed && body.data) {
+              try { localStorage.setItem(LS_STATE, JSON.stringify(body.data)); } catch (e) {}
+              lastRev = body.data.rev; lastState = body.data; applyState(body.data);
+            } else if (lastState) {
+              updateSyncMeta(body.ts || lastState.ts);
+            }
+          } else {
+            setConn('● Chờ ĐT', false);
+          }
+          updateDiagCard();
+          return;
+        }
+      } catch (e) {}
+    }
+
+    // 2. Dự phòng ntfy.sh Incremental (since=lastNtfyId để không kéo lại lịch sử cũ!)
     try {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tid = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
-      const res = await fetch(STATE_URL + '&_t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+      const res = await fetch(getNtfyStateUrl(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
       if (tid) clearTimeout(tid);
+      if (res.status === 429) {
+        ntfyBackoffUntil = Date.now() + 30000;
+        setConn('● 429 chờ', false);
+        updateDiagCard();
+        return;
+      }
       if (!res.ok) return;
+      lastPingMs = Math.max(1, Date.now() - t0);
       const txt = await res.text();
       const lines = txt.trim().split('\n').filter(Boolean);
       let latest = null;
       for (let i = lines.length - 1; i >= 0; i--) {
         try {
           const env = JSON.parse(lines[i]);
+          if (env && env.id) lastNtfyId = env.id;
           if (env && env.event === 'message' && env.message) {
             const st = JSON.parse(env.message);
             if (st && st.v && st.batt) {
@@ -730,18 +998,31 @@
         } else {
           lastState = latest; updateSyncMeta(latest.ts);
         }
+      } else if (lastState) {
+        updateSyncMeta(lastState.ts);
       } else {
         setConn('● Chờ ĐT', false);
-        document.getElementById('syncInfo').textContent = 'Bật WatchBridge v5.3.0 trên Android để đồng bộ';
+        document.getElementById('syncInfo').textContent = 'Mở WatchBridge v5.4.0 trên Android (Phòng ' + getRoomId() + ')';
       }
+      updateDiagCard();
     } catch (e) { setConn('● Chờ mạng', false); }
+  }
+
+  function restartTransport() {
+    closeWebSocket();
+    clearTimeout(pollTimer);
+    if (relayUrl) connectCloudflareWs();
+    fetchState(true);
+    scheduleNextPoll();
+    updateDiagCard();
   }
 
   function updateSyncMeta(ts) {
     const sec = ts ? Math.max(0, Math.floor((Date.now() - ts) / 1000)) : 9999;
-    setConn(sec < 120 ? '● Đã nối' : '● Đã lưu', sec < 120);
+    const tag = wsConnected ? 'WS' : (relayUrl ? 'CF' : 'HTTPS');
+    setConn(sec < 180 ? ('● ' + tag + (lastPingMs > 0 ? (' ' + lastPingMs + 'ms') : '')) : '● Đã lưu', sec < 180);
     const ago = sec < 60 ? (sec + 's trước') : (Math.floor(sec / 60) + 'p trước');
-    document.getElementById('syncInfo').textContent = 'Đồng bộ HTTPS • ' + ago;
+    document.getElementById('syncInfo').textContent = tag + ' • ' + ago + ' • ' + getRoomId();
   }
 
   function applyState(st) {
@@ -907,11 +1188,26 @@
   /* ===== YOUTUBE 44mm: TÌM TRÊN WATCH ➔ PHÁT NGAY TRÊN ANDROID + ĐIỀU KHIỂN ===== */
   let ytItems = [], ytCurUrl = '';
   async function waitCloudVideoReply(reqId, maxMs) {
+    // 1. Nếu đang mở WebSocket Cloudflare: nhận tức thì qua sự kiện VIDEO_REPLY (<300ms)!
+    if (cfWs && wsConnected && cfWs.readyState === 1) {
+      const wsRes = await new Promise(resolve => {
+        const tid = setTimeout(() => { wsVideoWaiters.delete(reqId); resolve(null); }, Math.min(maxMs, 6500));
+        wsVideoWaiters.set(reqId, (data) => { clearTimeout(tid); resolve(data); });
+      });
+      if (wsRes) return wsRes;
+    }
     const start = Date.now();
     while (Date.now() - start < maxMs) {
-      await new Promise(r => setTimeout(r, 650));
+      await new Promise(r => setTimeout(r, 750));
       try {
-        const res = await fetch(VID_URL + '&_t=' + Date.now(), { cache: 'no-store' });
+        if (relayUrl) {
+          const rCf = await fetch(relayUrl + '/api/video?room=' + encodeURIComponent(getRoomId()) + '&reqId=' + encodeURIComponent(reqId) + '&_t=' + Date.now(), { cache: 'no-store' });
+          if (rCf.ok) {
+            const j = await rCf.json();
+            if (j && j.ok && j.data) return j.data;
+          }
+        }
+        const res = await fetch(getNtfyVidUrl(), { cache: 'no-store' });
         if (!res.ok) continue;
         const txt = await res.text();
         const lines = txt.trim().split('\n').filter(Boolean);
@@ -1198,9 +1494,21 @@
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
   try { const cached = localStorage.getItem(LS_STATE); if (cached) { lastState = JSON.parse(cached); applyState(lastState); } } catch (e) {}
-  applyTheme(); tick(); setInterval(tick, 500); fetchState(true);
-  setInterval(() => { if (!document.hidden) fetchState(false); }, 2500);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchState(true); });
+  applyTheme(); tick(); setInterval(tick, 500);
+  restartTransport();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearTimeout(pollTimer);
+    } else {
+      if (relayUrl && !wsConnected) connectCloudflareWs();
+      fetchState(true);
+      scheduleNextPoll();
+    }
+  });
+  window.addEventListener('pageshow', () => {
+    if (relayUrl && !wsConnected) connectCloudflareWs();
+    fetchState(true);
+  });
 </script>
 </body>
 </html>
