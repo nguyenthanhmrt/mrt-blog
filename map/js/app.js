@@ -3980,7 +3980,7 @@ function renderTourBuilder() {
 
   if (el.btnTourGmaps) {
     if (tour.stops.length >= 2) {
-      el.btnTourGmaps.href = buildMultiStopGoogleMapsUrl(tour.stops);
+      el.btnTourGmaps.href = buildMultiStopGoogleMapsUrl(tour.stops[0], tour.stops.slice(1));
       el.btnTourGmaps.classList.remove("hidden");
     } else {
       el.btnTourGmaps.classList.add("hidden");
@@ -4248,14 +4248,14 @@ async function drawCurrentTourRoadRoute() {
   }
   if (el.btnTourDrawRoad) el.btnTourDrawRoad.textContent = "⏳…";
   try {
-    const res = await fetchOsrmRoadRoute(tour.stops);
-    if (res && res.coords?.length >= 2) {
-      state.tourRoadCoords = res.coords;
+    const res = await fetchOsrmRoadRoute(tour.stops[0], tour.stops.slice(1));
+    if (res && res.coordsLatLng?.length >= 2) {
+      state.tourRoadCoords = res.coordsLatLng;
       state.tourRoadDistM = res.distanceMeters;
-      state.tourRoadDurSec = res.durationSec;
+      state.tourRoadDurSec = (res.durationMinutes || 1) * 60;
       renderTourBuilder();
       renderTourMapOverlay(true);
-      if (state.is3D && !state.cssTiltFallback) globe3D.setRouteLine(res.coords);
+      if (state.is3D && !state.cssTiltFallback) globe3D.setRouteLine(res.coordsLatLng);
       showToast(`🛣 Đã vẽ đường bộ thực tế: ${(res.distanceMeters / 1000).toFixed(1)} km`, 2600);
     } else {
       renderTourMapOverlay(true);
