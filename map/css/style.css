@@ -3320,179 +3320,264 @@ button, input, select, textarea { font-family: inherit; }
   color: #78350f;
 }
 
-/* Bảng Chào Mừng & Giới Thiệu Chức Năng (v16.6) */
+/* Bảng Chào Mừng Kính Lỏng Siêu Gọn (Liquid Glass v17.3) */
+.modal-backdrop.welcome-liquid-backdrop {
+  background: rgba(2, 6, 23, 0.34);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
 .welcome-modal-box {
-  width: min(680px, calc(100vw - 24px));
-  max-height: min(90vh, 720px);
+  position: relative;
+  width: min(440px, calc(100vw - 26px));
+  max-height: min(84dvh, 520px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 9px;
+  padding: 13px 14px;
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(15, 23, 42, 0.46) 48%,
+    rgba(56, 189, 248, 0.14) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 22px 52px rgba(2, 6, 23, 0.52),
+    0 0 0 0.5px rgba(56, 189, 248, 0.18);
+  animation: liquidPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.welcome-modal-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at 14% 8%, rgba(255, 255, 255, 0.26), transparent 44%),
+              radial-gradient(circle at 88% 92%, rgba(56, 189, 248, 0.18), transparent 46%);
+}
+.welcome-modal-box > * {
+  position: relative;
+  z-index: 1;
+}
+@keyframes liquidPopIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .welcome-hero {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
+  gap: 4px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 .welcome-hero-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
 }
 .welcome-badge {
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(16, 185, 129, 0.24));
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  color: #7dd3fc;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #e0f2fe;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .welcome-title {
   margin: 0;
-  font-size: 17px;
-  line-height: 1.3;
+  font-size: 14.5px;
+  line-height: 1.26;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  color: #ffffff;
 }
 .welcome-lead {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.48;
-  color: var(--text-sub);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(226, 232, 240, 0.86);
 }
 .welcome-lead strong {
-  color: var(--text-main);
+  color: #7dd3fc;
 }
 .welcome-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 7px;
 }
 .welcome-card {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   text-align: left;
-  padding: 10px 11px;
-  border-radius: 13px;
-  border: 1px solid var(--border);
-  background: rgba(15, 23, 42, 0.52);
-  color: var(--text-main);
+  padding: 8px 9px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(15, 23, 42, 0.28));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 .welcome-card:hover {
-  border-color: var(--accent);
-  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(125, 211, 252, 0.72);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(14, 165, 233, 0.22));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 18px rgba(14, 165, 233, 0.22);
   transform: translateY(-1px);
 }
 .welcome-card:active {
-  transform: scale(0.985);
+  transform: scale(0.97);
 }
 .welcome-ico {
-  font-size: 20px;
+  font-size: 16px;
   line-height: 1;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .welcome-card-body {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
   min-width: 0;
 }
 .welcome-card-body strong {
-  font-size: 12.5px;
-  line-height: 1.28;
+  font-size: 11.5px;
+  line-height: 1.2;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .welcome-card-body span {
-  font-size: 11px;
-  line-height: 1.38;
-  color: var(--text-sub);
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: rgba(226, 232, 240, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .welcome-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
+  gap: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 .welcome-skip-chk {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  color: var(--text-sub);
+  gap: 5px;
+  font-size: 11px;
+  color: rgba(226, 232, 240, 0.84);
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
 }
 .welcome-skip-chk input {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  accent-color: #38bdf8;
   cursor: pointer;
 }
 .welcome-cta-group {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
 }
-.welcome-cta-group .mini-btn {
-  padding: 7px 13px;
-  font-size: 12.5px;
-  font-weight: 600;
+.welcome-pill-btn {
+  border-radius: 999px !important;
+  padding: 5px 11px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
+.welcome-close-btn {
+  border-radius: 999px !important;
+  width: 26px !important;
+  height: 26px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Liquid Glass chế độ Sáng (iOS Light Glass) */
+.app-shell.theme-light .modal-backdrop.welcome-liquid-backdrop {
+  background: rgba(15, 23, 42, 0.2);
+}
+.app-shell.theme-light .welcome-modal-box {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(240, 249, 255, 0.66) 55%,
+    rgba(224, 242, 254, 0.72) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 20px 46px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+.app-shell.theme-light .welcome-title { color: #0f172a; }
+.app-shell.theme-light .welcome-lead { color: #334155; }
+.app-shell.theme-light .welcome-lead strong { color: #0284c7; }
+.app-shell.theme-light .welcome-hero,
+.app-shell.theme-light .welcome-foot { border-color: rgba(15, 23, 42, 0.1); }
 .app-shell.theme-light .welcome-badge {
-  background: rgba(14, 165, 233, 0.12);
-  border-color: rgba(2, 132, 199, 0.3);
+  background: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.26);
   color: #0369a1;
 }
 .app-shell.theme-light .welcome-card {
-  background: rgba(248, 250, 252, 0.94);
-  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.62);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 23, 42, 0.06);
+  color: #0f172a;
 }
 .app-shell.theme-light .welcome-card:hover {
-  background: rgba(224, 242, 254, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   border-color: #0284c7;
 }
+.app-shell.theme-light .welcome-card-body span,
+.app-shell.theme-light .welcome-skip-chk { color: #475569; }
 .app-shell.theme-light .welcome-ico {
   background: rgba(2, 132, 199, 0.1);
-  border-color: rgba(2, 132, 199, 0.2);
+  border-color: rgba(2, 132, 199, 0.18);
 }
-@media (max-width: 560px) {
+.app-shell.theme-light .welcome-close-btn {
+  background: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a;
+}
+
+@media (max-width: 480px) {
   .welcome-modal-box {
-    padding: 13px;
-    gap: 10px;
+    width: min(352px, calc(100vw - 22px));
+    padding: 11px 11px;
+    gap: 8px;
+    border-radius: 22px;
   }
-  .welcome-title {
-    font-size: 15.5px;
-  }
-  .welcome-grid {
-    grid-template-columns: 1fr;
-    gap: 7px;
-  }
-  .welcome-card {
-    padding: 9px 10px;
-  }
-  .welcome-foot {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .welcome-cta-group {
-    justify-content: flex-end;
-  }
+  .welcome-title { font-size: 13.5px; }
+  .welcome-grid { gap: 6px; }
+  .welcome-card { padding: 7px 7px; gap: 6px; border-radius: 13px; }
+  .welcome-ico { width: 25px; height: 25px; font-size: 14px; border-radius: 8px; }
+  .welcome-card-body strong { font-size: 11px; }
+  .welcome-card-body span { font-size: 10px; }
 }
 
 /* ============================================================================

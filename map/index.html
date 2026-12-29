@@ -21,7 +21,7 @@
   <title>Cà Mau Satellite Pro v17 — Tours 3D HDV Miền Tây, Ẩm Thực, Biển, Tra Cứu Cũ→Mới & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=172" />
+  <link rel="stylesheet" href="css/style.css?v=173" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -1485,67 +1485,67 @@
       </div>
     </div>
 
-    <!-- Modal Chào Mừng & Giới Thiệu Chức Năng (v17.0) -->
-    <div id="welcomeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <!-- Modal Chào Mừng Kính Lỏng Siêu Gọn (Liquid Glass v17.3) -->
+    <div id="welcomeModal" class="modal-backdrop welcome-liquid-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
       <div class="modal-box welcome-modal-box">
         <div class="welcome-hero">
           <div class="welcome-hero-top">
-            <span class="badge-live welcome-badge">🛰️ CÀ MAU SATELLITE PRO · v17.0</span>
+            <span class="badge-live welcome-badge">🛰️ CÀ MAU PRO · v17</span>
             <div class="inline-links">
-              <button id="btnWelcomeVoice" type="button" class="mini-btn accent" title="Nghe Hướng dẫn viên Nữ Miền Tây chào mừng">🔊 Nghe chào</button>
-              <button id="btnCloseWelcome" type="button" class="ghost-icon sm" aria-label="Đóng bảng chào mừng">✕</button>
+              <button id="btnWelcomeVoice" type="button" class="mini-btn accent welcome-pill-btn" title="Nghe Hướng dẫn viên Nữ Miền Tây chào mừng">🔊 Chào</button>
+              <button id="btnCloseWelcome" type="button" class="ghost-icon sm welcome-close-btn" aria-label="Đóng bảng chào mừng">✕</button>
             </div>
           </div>
-          <h2 id="welcomeTitle" class="welcome-title">Chào mừng đến Bản đồ Vệ tinh &amp; Du lịch Tỉnh Cà Mau Mới</h2>
-          <p class="welcome-lead">Phủ trọn <strong>64 Xã/Phường</strong> sau sáp nhập 01/07/2025 · Tích hợp <strong>HDV Nữ Miền Tây chuẩn khóa cứng</strong> cho mọi máy. Chạm tính năng bất kỳ để dùng ngay:</p>
+          <h2 id="welcomeTitle" class="welcome-title">Bản đồ Vệ tinh &amp; Du lịch Tỉnh Cà Mau Mới</h2>
+          <p class="welcome-lead">64 Xã/Phường 2025 · <strong>HDV Nữ Miền Tây</strong> chuẩn mọi thiết bị</p>
         </div>
 
         <div class="welcome-grid" role="list">
           <button type="button" class="welcome-card" data-welcome-action="tour" role="listitem">
             <span class="welcome-ico">🎬</span>
             <div class="welcome-card-body">
-              <strong>Tours 3D &amp; HDV Nữ Miền Tây</strong>
-              <span>6 Tour / 40 điểm, Bay 3D thuyết minh, tải offline 66 giọng (2.5MB) &amp; Poster HD.</span>
+              <strong>Tours 3D &amp; HDV</strong>
+              <span>6 Tour · 66 giọng offline</span>
             </div>
           </button>
 
           <button type="button" class="welcome-card" data-welcome-action="food" role="listitem">
             <span class="welcome-ico">🍽️</span>
             <div class="welcome-card-body">
-              <strong>26 Đặc Sản &amp; Ẩm Thực Cà Mau</strong>
-              <span>Cua Năm Căn, bánh tằm cay, lẩu mắm U Minh, bánh xèo Giồng Nhãn kèm giá &amp; chỉ đường.</span>
+              <strong>26 Đặc Sản</strong>
+              <span>Cua Năm Căn, lẩu mắm…</span>
             </div>
           </button>
 
           <button type="button" class="welcome-card" data-welcome-action="legacy" role="listitem">
             <span class="welcome-ico">🔄</span>
             <div class="welcome-card-body">
-              <strong>Tra Cứu Địa Chỉ Cũ → Mới 2025</strong>
-              <span>Chuyển đổi xã/phường/ấp cũ Cà Mau &amp; Bạc Liêu sang 64 Xã/Phường mới &amp; trụ sở UBND.</span>
+              <strong>Cũ → Mới 2025</strong>
+              <span>64 Xã/Phường &amp; UBND</span>
             </div>
           </button>
 
           <button type="button" class="welcome-card" data-welcome-action="marine" role="listitem">
             <span class="welcome-ico">🌊</span>
             <div class="welcome-card-body">
-              <strong>Biển, Thủy Triều &amp; Giờ Vàng</strong>
-              <span>Sóng gió biển thực tế, Bình minh Biển Đông Khai Long &amp; Hoàng hôn Biển Tây Đất Mũi.</span>
+              <strong>Biển &amp; Giờ Vàng</strong>
+              <span>Sóng, triều, bình minh</span>
             </div>
           </button>
 
           <button type="button" class="welcome-card" data-welcome-action="wayback" role="listitem">
             <span class="welcome-ico">🕰️</span>
             <div class="welcome-card-body">
-              <strong>So Sánh Vệ Tinh 2014 ↔ 2025</strong>
-              <span>Kéo rèm xem Đất Mũi lấn biển, Cao tốc, Cầu Gành Hào, Điện gió &amp; Xem Phố 360°.</span>
+              <strong>2014 ↔ 2025</strong>
+              <span>Vệ tinh &amp; Phố 360°</span>
             </div>
           </button>
 
           <button type="button" class="welcome-card" data-welcome-action="sos" role="listitem">
             <span class="welcome-ico">🆘</span>
             <div class="welcome-card-body">
-              <strong>Khẩn Cấp SOS, QR &amp; Hộ Chiếu</strong>
-              <span>Gọi 113/114/115, tìm trạm xăng/sạc EV/bệnh viện, mã QR offline &amp; Hộ chiếu 5 vùng.</span>
+              <strong>SOS, QR &amp; Dấu</strong>
+              <span>113/115 · Hộ chiếu 5 vùng</span>
             </div>
           </button>
         </div>
@@ -1553,11 +1553,11 @@
         <div class="welcome-foot">
           <label class="welcome-skip-chk">
             <input id="chkWelcomeSkip" type="checkbox" />
-            <span>Không hiện lại lần sau</span>
+            <span>Ẩn lần sau</span>
           </label>
           <div class="welcome-cta-group">
-            <button id="btnWelcomeTour" type="button" class="mini-btn accent">🧳 Xem 6 Tour</button>
-            <button id="btnWelcomeStart" type="button" class="mini-btn ok-btn">🚀 Bắt đầu khám phá</button>
+            <button id="btnWelcomeTour" type="button" class="mini-btn accent welcome-pill-btn">🧳 6 Tour</button>
+            <button id="btnWelcomeStart" type="button" class="mini-btn ok-btn welcome-pill-btn">🚀 Khám phá</button>
           </div>
         </div>
       </div>
