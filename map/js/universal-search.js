@@ -30,7 +30,10 @@ export const POI_LAYERS = [
     label: "Tạp hóa & Tiện lợi",
     short: "Tạp hóa",
     color: "#16a34a",
-    overpassClauses: ['nwr["shop"~"^(convenience|general|variety_store|kiosk|beverages|alcohol|tobacco|wholesale|mini_mart)$"]'],
+    overpassClauses: [
+      'nwr["shop"~"^(convenience|general|variety_store|kiosk|beverages|alcohol|tobacco|wholesale|mini_mart)$"]',
+      'nwr["name"~"tạp\\\\s*hóa|tap\\\\s*hoa|bách\\\\s*hóa|bach\\\\s*hoa|winmart|tiện\\\\s*lợi|mini\\\\s*mart|minimart|đại\\\\s*lý\\\\s*tạp",i]'
+    ],
     keywords: ["tap hoa", "taphoa", "tiem tap hoa", "cua hang tien loi", "bach hoa", "bach hoa xanh", "winmart", "gs25", "circle k", "cua hang"]
   },
   {
@@ -278,11 +281,15 @@ export function classifyOsmElementToLayer(tags, requestedIds = null) {
   const ae = tags.aeroway || "";
   const pt = tags.public_transport || "";
   const cu = (tags.cuisine || "").toLowerCase();
+  const normName = normalizeVi(tags["name:vi"] || tags.name || tags.brand || "");
 
   const candidates = [];
   if (am === "cafe" || /coffee|bubble_tea|tea/.test(cu)) candidates.push("cafe");
   if (/^(restaurant|fast_food|food_court|pub|bar|biergarten|ice_cream)$/.test(am)) candidates.push("food");
-  if (/^(convenience|general|variety_store|kiosk|beverages|alcohol|tobacco|wholesale|mini_mart)$/.test(sh)) candidates.push("grocery");
+  if (
+    /^(convenience|general|variety_store|kiosk|beverages|alcohol|tobacco|wholesale|mini_mart)$/.test(sh) ||
+    /\b(tap hoa|bach hoa|winmart|minimart|mini mart|cua hang tien loi|dai ly tap hoa)\b/.test(normName)
+  ) candidates.push("grocery");
   if (am === "marketplace" || /^(supermarket|department_store|mall)$/.test(sh)) candidates.push("market");
   if (/^(bakery|pastry|confectionery|seafood|butcher|greengrocer|deli|dairy|tea|coffee|spices|farm)$/.test(sh)) candidates.push("bakery");
   if (/^(clothes|shoes|bag|fashion|electronics|mobile_phone|computer|telecommunication|jewelry|watches|optician|books|stationery|gift|toys|baby_goods|sports|photo|copyshop)$/.test(sh)) candidates.push("shopping");
@@ -434,6 +441,7 @@ export async function discoverAllCategoriesInBounds(bounds, center, forceRefresh
     nwr["amenity"]["name"](${bboxStr});
     nwr["amenity"~"^(cafe|restaurant|fast_food|fuel|bank|atm|pharmacy|hospital|clinic|marketplace|bus_station|ferry_terminal|post_office|place_of_worship|school|car_wash)$"](${bboxStr});
     nwr["shop"](${bboxStr});
+    nwr["name"~"tạp\\\\s*hóa|bách\\\\s*hóa|winmart|tiện\\\\s*lợi",i](${bboxStr});
     nwr["tourism"]["name"](${bboxStr});
     nwr["leisure"]["name"](${bboxStr});
     nwr["office"]["name"](${bboxStr});
@@ -608,4 +616,25 @@ export async function searchUniversalOnline(rawQuery, center) {
   out.sort((a, b) => (a.dist ?? 999999) - (b.dist ?? 999999));
 
   return { results: out.slice(0, 22), intentLayer, isNearby };
+}
+
+/* Mã hóa UTF-8 sang Base64 URL-safe cho Google Maps Embed (miễn phí 100%, không cần API Key) */
+function encodeUtf8Base64Url(str) {
+  const bytes = new TextEncoder().encode(String(str || ""));
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/* Tạo URL nhúng trực tiếp danh sách tìm kiếm Google Maps (Tạp hóa, Cafe, Quán ăn...) tại đúng tọa độ */
+export function buildGoogleMapsSearchEmbedUrl(query, lat, lng, zoom = 16) {
+  const cleanQ = String(query || "tạp hóa").trim() || "tạp hóa";
+  const b64 = encodeUtf8Base64Url(cleanQ);
+  const spanM = zoom >= 17 ? 1600 : zoom === 16 ? 3200 : 6500;
+  return `https://www.google.com/maps/embed?origin=mfe&pb=!1m12!1m8!1m3!1d${spanM}!2d${Number(lng).toFixed(6)}!3d${Number(lat).toFixed(6)}!3m2!1i1024!2i768!4f13.1!2m1!1z${b64}!6i${zoom}!3m1!1svi!5m1!1svi`;
+}
+
+export function buildGoogleMapsSearchExternalUrl(query, lat, lng, zoom = 16) {
+  const cleanQ = String(query || "tạp hóa").trim() || "tạp hóa";
+  return `https://www.google.com/maps/search/${encodeURIComponent(cleanQ)}/@${Number(lat).toFixed(6)},${Number(lng).toFixed(6)},${zoom}z`;
 }

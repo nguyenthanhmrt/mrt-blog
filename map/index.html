@@ -18,7 +18,7 @@
   <title>Cà Mau Satellite Pro v14 — Bay Giả Lập Độ Cao 3D, Xem Phố & 64 Xã/Phường Cà Mau</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=141" />
+  <link rel="stylesheet" href="css/style.css?v=142" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -475,6 +475,7 @@
         <span class="badge-live">21 HẠNG MỤC TỰ LIỆT KÊ</span>
         <strong id="poiStatus">Bấm "🔎 Tự quét vùng này" hoặc chọn từng hạng mục</strong>
         <div class="inline-links">
+          <button id="btnPoiGoogleMaps" type="button" class="mini-btn gmap-live-btn" title="Xem đầy đủ 100% Tạp hóa & địa điểm từ dữ liệu Google Maps tại khu vực này">🗺️ Google Maps</button>
           <button id="btnDiscoverArea" type="button" class="mini-btn accent" title="Tự động quét và liệt kê mọi hạng mục đang có trong khung bản đồ">🔎 Tự quét</button>
           <button id="btnPoiRefresh" type="button" class="ghost-icon sm" title="Quét lại vùng đang xem">🔄</button>
           <button id="btnPoiClearAll" type="button" class="ghost-icon sm" title="Tắt hết hạng mục">🗑</button>
@@ -981,11 +982,50 @@
       </div>
     </section>
 
+    <!-- Trình Xem Danh Sách Địa Điểm Google Maps Trực Tiếp (Tạp hóa, Cafe, Quán ăn... đầy đủ 100%, miễn phí không cần Key) -->
+    <section id="gmapPlacesPanel" class="streetview-panel gmap-places-panel sv-split hidden" aria-label="Dữ liệu địa điểm Google Maps trực tiếp">
+      <div class="sv-head">
+        <div class="sv-title-col">
+          <strong id="gmPlaceTitle">🛒 Tạp hóa · Dữ liệu Google Maps</strong>
+          <span id="gmPlaceCoord" class="sv-coord-sub">Cà Mau · Đầy đủ 100% từ Google Maps</span>
+        </div>
+        <div class="sv-actions">
+          <button id="btnGmMyLocation" type="button" class="mini-btn" title="Tải tiệm tạp hóa/địa điểm quanh vị trí GPS hiện tại của tôi">📍 Quanh tôi</button>
+          <button id="btnGmSplitToggle" type="button" class="mini-btn accent" title="Đổi giữa Chia đôi bản đồ và Toàn màn hình">⛶ Toàn màn</button>
+          <a id="btnGmOpenExternal" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer" title="Mở trên ứng dụng Google Maps">↗ App</a>
+          <button id="btnCloseGm" type="button" class="ghost-icon sm" aria-label="Đóng Google Maps">✕</button>
+        </div>
+      </div>
+      <div id="gmQuickRow" class="gm-quick-row" role="tablist" aria-label="Chọn nhanh ngành hàng Google Maps">
+        <button type="button" class="gm-chip active" data-gm-q="tạp hóa">🛒 Tạp hóa</button>
+        <button type="button" class="gm-chip" data-gm-q="bách hóa xanh">🥬 Bách Hóa</button>
+        <button type="button" class="gm-chip" data-gm-q="quán cafe">☕ Cafe</button>
+        <button type="button" class="gm-chip" data-gm-q="quán ăn">🍜 Quán ăn</button>
+        <button type="button" class="gm-chip" data-gm-q="nhà thuốc">💊 Nhà thuốc</button>
+        <button type="button" class="gm-chip" data-gm-q="cây xăng">⛽ Cây xăng</button>
+        <button type="button" class="gm-chip" data-gm-q="ATM ngân hàng">🏧 ATM</button>
+        <button type="button" class="gm-chip" data-gm-q="sửa xe">🔧 Sửa xe</button>
+      </div>
+      <div id="gmSplitHint" class="sv-split-hint gm-hint">👆 Chạm bất kỳ khu vực nào trên bản đồ bên dưới để xem danh sách Google Maps ngay tại đó</div>
+      <div class="sv-frame-wrap">
+        <div id="gmLoadingMask" class="sv-loading-mask">⏳ Đang tải dữ liệu Google Maps tại khu vực này…</div>
+        <iframe
+          id="gmapPlacesFrame"
+          class="sv-iframe"
+          title="Tìm kiếm địa điểm Google Maps trực tiếp"
+          src="about:blank"
+          loading="eager"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </section>
+
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=141"></script>
+  <script type="module" src="js/app.js?v=142"></script>
 </body>
 </html>
