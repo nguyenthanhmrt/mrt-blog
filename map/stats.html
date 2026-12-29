@@ -149,9 +149,14 @@
       text-align: center; padding: 4px 8px;
     }
     @media (max-width: 520px) {
-      h1 { font-size: 17px; }
-      .kpi-val { font-size: 25px; }
-      .bars-wrap { gap: 4px; height: 150px; }
+      body { padding: 14px 10px 36px; }
+      .header { padding: 13px 14px; }
+      h1 { font-size: 16.5px; }
+      .kpi-val { font-size: 24px; }
+      .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .card { padding: 13px 13px; }
+      .bars-wrap { gap: 5px; height: 150px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+      .bar-col { min-width: 24px; }
       .bar-day { font-size: 9.5px; }
     }
   </style>

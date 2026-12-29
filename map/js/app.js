@@ -6032,7 +6032,40 @@ async function loadTrafficModalData(force = false) {
   }
 }
 
+function initAdaptivePhoneLayout() {
+  const root = document.documentElement;
+  const syncMetrics = () => {
+    const vv = window.visualViewport;
+    if (vv && vv.height > 200) {
+      root.style.setProperty("--app-h", `${Math.round(vv.height)}px`);
+    } else {
+      root.style.setProperty("--app-h", `${window.innerHeight}px`);
+    }
+    const topEl = document.getElementById("topHud");
+    if (topEl) {
+      const r = topEl.getBoundingClientRect();
+      if (r.height > 20) root.style.setProperty("--top-h", `${Math.round(r.bottom)}px`);
+    }
+    if (el.bottomDock) {
+      const hidden = getComputedStyle(el.bottomDock).display === "none";
+      const h = hidden ? 12 : Math.round(el.bottomDock.getBoundingClientRect().height);
+      root.style.setProperty("--dock-h", `${Math.max(12, h)}px`);
+    }
+  };
+  syncMetrics();
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => requestAnimationFrame(syncMetrics));
+    const topEl = document.getElementById("topHud");
+    if (topEl) ro.observe(topEl);
+    if (el.bottomDock) ro.observe(el.bottomDock);
+  }
+  window.addEventListener("resize", syncMetrics, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(syncMetrics, 180), { passive: true });
+  window.visualViewport?.addEventListener("resize", syncMetrics, { passive: true });
+}
+
 initMap();
+initAdaptivePhoneLayout();
 initTourStudio();
 bindEvents();
 autoBootstrapGrantedGps();

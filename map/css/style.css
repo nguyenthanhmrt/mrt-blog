@@ -17,6 +17,9 @@
   --safe-bottom: max(8px, env(safe-area-inset-bottom));
   --safe-left: max(10px, env(safe-area-inset-left));
   --safe-right: max(10px, env(safe-area-inset-right));
+  --dock-h: 118px;
+  --top-h: 92px;
+  --app-h: 100dvh;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,7 +31,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-.app-shell { position: relative; width: 100%; height: 100%; height: 100dvh; overflow: hidden; }
+.app-shell { position: relative; width: 100%; height: 100%; height: var(--app-h, 100dvh); overflow: hidden; }
 .map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: #09121e; z-index: 1; }
 .map-3d { z-index: 2; }
 .map-canvas.picking-cursor { cursor: crosshair !important; }
@@ -43,14 +46,14 @@ html, body {
 
 /* Pick Banner & Long-press Action Sheet */
 .pick-banner {
-  position: absolute; top: calc(var(--safe-top) + 88px); left: 10px; right: 58px; max-width: 390px; z-index: 32;
+  position: absolute; top: calc(var(--top-h, 92px) + 6px); left: var(--safe-left); right: calc(var(--safe-right) + 48px); max-width: 390px; z-index: 32;
   background: rgba(14, 165, 233, 0.94); border: 1px solid #bae6fd; border-radius: var(--radius-md);
   padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   font-size: 12px; font-weight: 700; color: #fff; box-shadow: var(--shadow);
 }
 
 .action-sheet {
-  position: absolute; left: 10px; right: 58px; bottom: calc(var(--safe-bottom) + 124px); max-width: 390px; z-index: 31;
+  position: absolute; left: var(--safe-left); right: var(--safe-right); bottom: calc(var(--dock-h, 118px) + 8px); max-width: 400px; z-index: 33;
   background: var(--bg-glass-strong); border: 1px solid var(--accent); border-radius: var(--radius-lg);
   padding: 11px 12px; backdrop-filter: blur(18px); box-shadow: var(--shadow);
   display: flex; flex-direction: column; gap: 7px; animation: slideUp 0.16s ease-out;
@@ -64,9 +67,9 @@ html, body {
 .swipe-handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 48px; transform: translateX(-50%); pointer-events: auto; cursor: ew-resize; touch-action: none; display: flex; align-items: center; justify-content: center; }
 .swipe-line { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 10px rgba(0, 0, 0, 0.85); }
 .swipe-knob { position: relative; width: 40px; height: 40px; border-radius: 50%; background: rgba(9, 15, 26, 0.92); border: 2px solid var(--accent); color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 6px 18px rgba(0, 0, 0, 0.55); }
-.swipe-tag { position: absolute; top: calc(var(--safe-top) + 90px); padding: 5px 9px; border-radius: 999px; background: var(--bg-glass-strong); border: 1px solid var(--border-glass); font-size: 11px; color: #e2e8f0; backdrop-filter: blur(10px); box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 5px; }
-.swipe-tag.left { left: 10px; }
-.swipe-tag.right { right: 58px; pointer-events: auto; }
+.swipe-tag { position: absolute; top: calc(var(--top-h, 92px) + 6px); padding: 5px 9px; border-radius: 999px; background: var(--bg-glass-strong); border: 1px solid var(--border-glass); font-size: 11px; color: #e2e8f0; backdrop-filter: blur(10px); box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 5px; }
+.swipe-tag.left { left: var(--safe-left); }
+.swipe-tag.right { right: calc(var(--safe-right) + 48px); pointer-events: auto; }
 .swipe-tag select { background: rgba(15, 23, 42, 0.95); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 2px 5px; font-size: 11px; outline: none; }
 
 /* Crosshair */
@@ -147,7 +150,7 @@ html, body {
 
 /* Live Driving HUD (Google Maps green banner + bottom ETA bar) */
 .nav-live-banner {
-  position: absolute; top: var(--safe-top); left: 10px; right: 10px; max-width: 460px; margin: 0 auto; z-index: 38;
+  position: absolute; top: var(--safe-top); left: var(--safe-left); right: var(--safe-right); max-width: 460px; margin: 0 auto; z-index: 38;
   border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); border: 1px solid #6ee7b7;
 }
 .nav-live-main {
@@ -327,7 +330,7 @@ html, body {
 .side-controls { position: absolute; right: var(--safe-right); top: 52%; transform: translateY(-50%); z-index: 19; display: flex; flex-direction: column; gap: 6px; transition: transform 0.25s ease, opacity 0.25s ease; }
 .ctrl-divider { height: 1px; margin: 1px 6px; background: rgba(148, 197, 255, 0.2); }
 
-.floating-strip { position: absolute; top: calc(var(--safe-top) + 88px); left: 10px; right: 58px; max-width: 390px; z-index: 23; background: var(--bg-glass-strong); border: 1px solid var(--accent); border-radius: var(--radius-md); padding: 9px 11px; backdrop-filter: blur(16px); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 7px; }
+.floating-strip { position: absolute; top: calc(var(--top-h, 92px) + 6px); left: var(--safe-left); right: calc(var(--safe-right) + 48px); max-width: 390px; z-index: 23; background: var(--bg-glass-strong); border: 1px solid var(--accent); border-radius: var(--radius-md); padding: 9px 11px; backdrop-filter: blur(16px); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 7px; }
 .app-shell.mode-3d #poiBar { top: calc(var(--safe-top) + 195px); }
 
 .strip-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -343,7 +346,7 @@ html, body {
 .measure-readout { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; color: #f8fafc; }
 .strip-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-.floating-panel { position: absolute; top: calc(var(--safe-top) + 56px); left: var(--safe-left); right: var(--safe-right); max-width: 420px; max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 68px); overflow-y: auto; -webkit-overflow-scrolling: touch; margin-left: auto; z-index: 28; background: var(--bg-glass-strong); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 12px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); animation: popIn 0.14s ease-out; contain: layout style; }
+.floating-panel { position: absolute; top: calc(var(--safe-top) + 54px); left: var(--safe-left); right: var(--safe-right); max-width: 420px; max-height: calc(var(--app-h, 100dvh) - var(--safe-top) - var(--safe-bottom) - 64px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin-left: auto; z-index: 28; background: var(--bg-glass-strong); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 12px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); animation: popIn 0.14s ease-out; contain: layout style; }
 @keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .panel-header.sub { margin-top: 11px; margin-bottom: 7px; }
@@ -372,7 +375,7 @@ html, body {
 .search-item span { display: block; font-size: 11px; color: var(--text-sub); margin-top: 2px; }
 
 /* Detail Card */
-.detail-card { position: absolute; left: var(--safe-left); right: calc(var(--safe-right) + 48px); bottom: calc(var(--safe-bottom) + 124px); max-width: 400px; max-height: 54dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 22; background: var(--bg-glass-strong); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 11px 12px; backdrop-filter: blur(12px); box-shadow: var(--shadow); animation: slideUp 0.15s ease-out; contain: layout style; }
+.detail-card { position: absolute; left: var(--safe-left); right: var(--safe-right); bottom: calc(var(--dock-h, 118px) + 8px); max-width: 400px; max-height: min(50dvh, calc(var(--app-h, 100dvh) - var(--top-h, 92px) - var(--dock-h, 118px) - 18px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; z-index: 26; background: var(--bg-glass-strong); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 11px 12px; backdrop-filter: blur(12px); box-shadow: var(--shadow); animation: slideUp 0.15s ease-out; contain: layout style; }
 @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .detail-tag { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; color: var(--accent); margin-bottom: 2px; }
@@ -421,7 +424,7 @@ html, body {
 .app-shell.clean-view .bottom-dock { transform: translateY(130%); }
 .app-shell.clean-view .side-controls { transform: translate(140%, -50%); }
 .app-shell.clean-view .detail-card, .app-shell.clean-view .floating-panel, .app-shell.clean-view .floating-strip, .app-shell.clean-view .hud-3d, .app-shell.clean-view .action-sheet { display: none !important; }
-.restore-hud { position: absolute; bottom: calc(var(--safe-bottom) + 6px); right: 12px; z-index: 35; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-glass); background: var(--bg-glass-strong); color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(12px); box-shadow: var(--shadow); }
+.restore-hud { position: absolute; bottom: calc(var(--safe-bottom) + 6px); right: var(--safe-right); z-index: 35; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-glass); background: var(--bg-glass-strong); color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(12px); box-shadow: var(--shadow); }
 
 /* Modals */
 .modal-backdrop { position: absolute; inset: 0; z-index: 45; background: rgba(3, 7, 15, 0.72); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 14px; }
@@ -2501,6 +2504,200 @@ html, body {
   background: #ffffff;
   color: #0f172a;
   border-color: rgba(15, 23, 42, 0.16);
+}
+
+/* ============================================================================
+   ADAPTIVE MOBILE-FIRST POLISH CHO MỌI DÒNG ĐIỆN THOẠI (v15.1)
+   - Hỗ trợ từ iPhone SE / Android 320px đến Pro Max / Ultra 440px, màn thấp & ngang
+   - Chống zoom tự động trên iOS Safari, cuộn mượt cảm ứng, chuẩn tai thỏ/thanh vuốt
+   ============================================================================ */
+.quick-tools-row,
+.category-strip,
+.landmark-strip,
+.area-hl-list,
+.gm-quick-row,
+.poi-cat-row,
+.poi-result-strip,
+.nav-routes-list {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scroll-snap-type: x proximity;
+}
+.modal-backdrop {
+  padding: max(12px, var(--safe-top)) var(--safe-right) max(12px, var(--safe-bottom)) var(--safe-left);
+}
+.modal-box {
+  max-height: calc(var(--app-h, 100dvh) - var(--safe-top) - var(--safe-bottom) - 24px);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.tour-pane,
+.crm-list,
+.search-results,
+.tour-catalog-list,
+.nav-steps-list {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Mọi điện thoại dọc (<= 767px): Bảng nổi & thẻ chi tiết canh đều theo Safe Area */
+@media (max-width: 767px) {
+  .floating-panel,
+  .tour-panel,
+  .nav-panel {
+    left: var(--safe-left);
+    right: var(--safe-right);
+    width: auto;
+    max-width: none;
+    margin-left: 0;
+    top: calc(var(--safe-top) + 52px);
+    max-height: calc(var(--app-h, 100dvh) - var(--safe-top) - var(--safe-bottom) - 60px);
+  }
+  .detail-card,
+  .action-sheet {
+    left: var(--safe-left);
+    right: var(--safe-right);
+    max-width: none;
+  }
+  .floating-strip.tour-play-bar {
+    left: var(--safe-left);
+    right: var(--safe-right);
+    max-width: none;
+  }
+  .nav-live-footer {
+    left: var(--safe-left);
+    right: var(--safe-right);
+  }
+  /* Buồng lái Bay 3D trên điện thoại: gọn 1 dòng cuộn ngang để giữ >68% màn hình cho bản đồ 3D */
+  .flight-hud {
+    padding: 8px 9px;
+    gap: 6px;
+  }
+  .fl-alt-top-line {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 5px;
+    padding-bottom: 1px;
+  }
+  .fl-alt-top-line::-webkit-scrollbar { display: none; }
+  .fl-alt-presets { flex-wrap: nowrap; flex-shrink: 0; }
+  .fl-custom-alt-row { flex-shrink: 0; }
+  .fl-cam-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 5px;
+  }
+  .fl-cam-row::-webkit-scrollbar { display: none; }
+  .fl-btn-group { flex-wrap: nowrap; flex-shrink: 0; }
+  .fl-ctrl-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+  .fl-ctrl-row::-webkit-scrollbar { display: none; }
+  .fl-ctrl-row .mini-btn { flex-shrink: 0; min-height: 32px; padding: 0 9px; font-size: 11px; }
+  .fl-play-btn { min-width: 102px; }
+}
+
+/* Chống iOS Safari / Android tự phóng to màn hình khi bấm vào ô nhập chữ */
+@media (pointer: coarse) and (max-width: 767px) {
+  .search-form input,
+  .crm-input,
+  .modal-box input,
+  .modal-box textarea,
+  .tour-note-inp {
+    font-size: 16px;
+  }
+  .tour-field .sm-inp,
+  .tour-stay-sel,
+  .fl-alt-input {
+    font-size: 14px;
+  }
+}
+
+/* Điện thoại màn nhỏ / hẹp (<= 395px: iPhone SE, Galaxy S nhỏ, Android 360px) */
+@media (max-width: 395px) {
+  .sv-head { flex-wrap: wrap; }
+  .sv-title-col { flex: 1 1 100%; }
+  .sv-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .tour-settings-grid { gap: 5px; }
+  .tour-stop-edit-row { flex-wrap: wrap; }
+  .tour-note-inp { flex: 1 1 130px; }
+  .tour-kpi-strip { padding: 7px 4px; gap: 4px; }
+  .tour-kpi-strip strong { font-size: 11.5px; }
+  .detail-btns .mini-btn { min-height: 32px; padding: 0 8px; font-size: 11px; }
+  .traffic-kpi strong { font-size: 18px; }
+}
+
+/* Điện thoại siêu hẹp (<= 360px: iPhone SE 320px, máy 5 inch, chế độ chữ lớn) */
+@media (max-width: 360px) {
+  :root {
+    --safe-left: max(7px, env(safe-area-inset-left));
+    --safe-right: max(7px, env(safe-area-inset-right));
+  }
+  .omni-sub { display: none; }
+  .omni-weather-btn { padding: 4px 6px; }
+  .omni-title { font-size: 10.5px; }
+  .omni-right-btns { gap: 3px; }
+  .omni-act-btn { width: 30px; height: 30px; font-size: 12.5px; }
+  .omni-search-trigger { font-size: 11px; padding: 0 2px; }
+  .tour-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .area-hl-card { flex: 0 0 218px; }
+  .ctrl-btn { width: 34px; height: 34px; font-size: 16px; }
+  .side-controls { gap: 4px; }
+}
+
+/* Điện thoại màn dọc nhưng chiều cao thấp (<= 700px: iPhone SE 667px, Android thanh điều hướng cao, chia màn hình) */
+@media (max-height: 700px) and (max-width: 767px) and (orientation: portrait) {
+  .side-controls {
+    top: calc(var(--top-h, 92px) + (var(--app-h, 100dvh) - var(--top-h, 92px) - var(--dock-h, 118px)) / 2);
+    gap: 4px;
+  }
+  .side-controls .ctrl-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+  .side-controls .ctrl-divider { margin: 0 5px; }
+  .bottom-dock { gap: 3px; }
+  .landmark-pill { min-height: 33px; padding: 0 10px; font-size: 11.5px; }
+  .cat-pill { min-height: 25px; padding: 0 8px; font-size: 10.5px; }
+  .mono-meta { font-size: 9.5px; padding: 2px 6px; }
+  .streetview-panel.sv-split { height: min(42dvh, 270px); }
+}
+
+/* Bổ sung chế độ xoay ngang (Landscape) cho Xem Phố, Google Maps, Bay 3D & Tour Studio */
+@media (max-height: 520px) and (orientation: landscape) and (min-width: 500px) {
+  .streetview-panel.sv-split {
+    top: calc(var(--safe-top) + 46px);
+    left: var(--safe-left);
+    right: auto;
+    bottom: calc(var(--safe-bottom) + 6px);
+    width: min(440px, 50vw);
+    height: auto;
+  }
+  .flight-hud {
+    left: var(--safe-left);
+    right: auto;
+    margin: 0;
+    width: min(440px, 64vw);
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .tour-panel {
+    width: min(390px, 58vw);
+    max-height: calc(var(--app-h, 100dvh) - var(--safe-top) - var(--safe-bottom) - 52px);
+  }
+  .floating-strip.tour-play-bar {
+    left: var(--safe-left);
+    right: auto;
+    width: min(370px, 56vw);
+  }
 }
 
 /* Thiết bị dùng chuột (Desktop / Tablet bàn phím): Hover mượt & Scrollbar mảnh */
