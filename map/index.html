@@ -18,7 +18,7 @@
   <title>Cà Mau Satellite Pro v15 — Tours Du Lịch, Bay 3D, Xem Phố & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=153" />
+  <link rel="stylesheet" href="css/style.css?v=154" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -1003,6 +1003,13 @@
           <button id="btnCloseSv" type="button" class="ghost-icon sm" aria-label="Đóng Xem Phố">✕</button>
         </div>
       </div>
+      <div id="svTimelineBar" class="sv-timeline-bar" aria-label="Chọn năm chụp Xem Phố 360 độ">
+        <span class="sv-yr-label">🕒 Năm:</span>
+        <div id="svYearChips" class="sv-yr-chips" role="tablist" aria-label="Danh sách năm chụp đường phố">
+          <span class="sv-yr-status">⏳ Đang tìm các mốc năm…</span>
+        </div>
+        <button id="btnSvCompareYear" type="button" class="sv-yr-cmp hidden" title="Chuyển nhanh giữa Năm cũ nhất và Năm mới nhất">⇄ Cũ/Mới</button>
+      </div>
       <div id="svSplitHint" class="sv-split-hint">👆 Chạm trực tiếp vào bất kỳ con đường nào trên bản đồ để đổi góc Xem Phố ngay</div>
       <div class="sv-frame-wrap">
         <div id="svLoadingMask" class="sv-loading-mask">⏳ Đang tải góc nhìn đường phố 360° Google Maps…</div>
@@ -1201,6 +1208,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=153"></script>
+  <script type="module" src="js/app.js?v=154"></script>
 </body>
 </html>

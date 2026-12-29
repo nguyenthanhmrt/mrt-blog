@@ -140,6 +140,8 @@ export function parseVoiceCommandVi(transcript) {
   if (/^(tat|dong|dung|thoat)\s+(bay|bay 3d|bay gia lap|flycam)\b/.test(norm)) return { action: "flight", value: false, raw };
   if (/^(bat|mo|xem)\s+(?:(?:ban do|che do|lop|goc nhin)\s+)?3d\b/.test(norm)) return { action: "toggle3d", value: true, raw };
   if (/^(tat|dong|an|thoat)\s+(?:(?:ban do|che do|lop|goc nhin)\s+)?3d\b/.test(norm)) return { action: "toggle3d", value: false, raw };
+  const svYearMatch = norm.match(/^(?:bat|mo|xem)?\s*(?:che do\s+)?(?:xem pho|duong pho|street view|streetview)\s*(?:nam\s*)?(20\d{2})\b/);
+  if (svYearMatch) return { action: "streetview", value: true, year: Number(svYearMatch[1]), raw };
   if (/^(bat|mo|xem)?\s*(?:che do\s+)?(xem pho|duong pho|street view|streetview)\b/.test(norm)) return { action: "streetview", value: true, raw };
   if (/^(tat|dong|an|thoat)\s+(xem pho|duong pho|street view|streetview)\b/.test(norm)) return { action: "streetview", value: false, raw };
   if (/^(bat|mo|xem)\s+(?:(?:lop|ban do)\s+)?(radar|mua|radar mua)/.test(norm)) return { action: "radar", value: true, raw };

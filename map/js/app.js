@@ -103,7 +103,13 @@ import {
   loadLayoutPrefs,
   parseVoiceCommandVi,
   saveLayoutPrefs
-} from "./voice-layout.js?v=153";
+} from "./voice-layout.js?v=154";
+import {
+  buildStreetViewEmbedByPano,
+  buildStreetViewExternalUrl,
+  fetchStreetViewTimeline,
+  pickEntryForYear
+} from "./streetview-history.js?v=154";
 import {
   fetchTrafficReport,
   formatCompactCount,
@@ -261,6 +267,11 @@ const state = {
   svActive: false,
   svSplit: true,
   svTarget: null,
+  svTimeline: [],
+  svSelectedPano: null,
+  svPreferredYear: null,
+  svReqId: 0,
+  svStreetAddress: "",
   gpsWatchId: null,
   gpsLiveTracking: false,
   flightHudOpen: false,
@@ -359,6 +370,9 @@ const el = {
   btnSvOpenGmap: document.getElementById("btnSvOpenGmap"),
   btnCloseSv: document.getElementById("btnCloseSv"),
   svSplitHint: document.getElementById("svSplitHint"),
+  svTimelineBar: document.getElementById("svTimelineBar"),
+  svYearChips: document.getElementById("svYearChips"),
+  btnSvCompareYear: document.getElementById("btnSvCompareYear"),
   svLoadingMask: document.getElementById("svLoadingMask"),
   streetViewFrame: document.getElementById("streetViewFrame"),
   gpsPermBanner: document.getElementById("gpsPermBanner"),
@@ -3363,41 +3377,69 @@ async function exploreAreaAt(lat, lng, opts = {}) {
   }
 }
 
-function buildGoogleStreetViewEmbedUrl(lat, lng) {
-  return `https://www.google.com/maps/embed?origin=mfe&pb=!6m6!1m5!2m2!1d${lat.toFixed(6)}!2d${lng.toFixed(6)}!4f0!5f1&hl=vi`;
+function buildGoogleStreetViewEmbedUrl(lat, lng, panoid = "", heading = 0) {
+  return buildStreetViewEmbedByPano({ panoid, lat, lng, heading });
 }
 
-function renderStreetViewPegman(lat, lng, label) {
-  if (!svMarkerLayer) return;
-  svMarkerLayer.clearLayers();
-  if (!state.svActive) return;
-  L.marker([lat, lng], {
-    interactive: false,
-    icon: L.divIcon({
-      className: "",
-      html: '<div class="sv-pegman-marker" title="Vị trí đang Xem Phố 360°">🚶</div>',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
-    })
-  })
-    .bindTooltip(`🚶 Đang xem phố: ${escHtml(label)}`, { direction: "top", offset: [0, -16], className: "corridor-label" })
-    .addTo(svMarkerLayer);
-}
-
-function setStreetViewSplit(isSplit) {
-  state.svSplit = Boolean(isSplit);
-  if (!el.streetViewPanel) return;
-  el.streetViewPanel.classList.toggle("sv-split", state.svSplit);
-  el.streetViewPanel.classList.toggle("sv-full", !state.svSplit);
-  el.app.classList.toggle("sv-split-open", state.svActive && state.svSplit);
-  el.svSplitHint?.classList.toggle("hidden", !state.svSplit);
-  if (el.btnSvSplitToggle) {
-    el.btnSvSplitToggle.textContent = state.svSplit ? "⛶ Toàn màn" : "◫ Chia đôi";
+function renderStreetViewTimelineChips() {
+  if (!el.svYearChips) return;
+  const list = state.svTimeline || [];
+  el.svYearChips.innerHTML = "";
+  if (!list.length) {
+    el.svYearChips.innerHTML = `<span class="sv-yr-status">Mặc định (không có lịch sử nhiều năm tại điểm này)</span>`;
+    el.btnSvCompareYear?.classList.add("hidden");
+    return;
   }
-  setTimeout(() => { try { map?.invalidateSize(); } catch {} }, 220);
+  const frag = document.createDocumentFragment();
+  list.forEach((entry, idx) => {
+    const active = state.svSelectedPano?.panoid === entry.panoid;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `sv-yr-chip${active ? " active" : ""}${idx === 0 ? " is-newest" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+    btn.dataset.svYear = String(entry.year || "");
+    btn.textContent = idx === 0 ? `✨ ${entry.label}` : `📅 ${entry.label}`;
+    btn.title = idx === 0 ? `Ảnh mới nhất (${entry.label})` : `Xem lại góc phố thời điểm ${entry.label}`;
+    btn.addEventListener("click", () => selectStreetViewEntry(entry, true));
+    frag.appendChild(btn);
+  });
+  el.svYearChips.appendChild(frag);
+
+  if (el.btnSvCompareYear) {
+    const canCompare = list.length >= 2;
+    el.btnSvCompareYear.classList.toggle("hidden", !canCompare);
+    if (canCompare) {
+      const oldest = list[list.length - 1];
+      const newest = list[0];
+      const isOldestNow = state.svSelectedPano?.panoid === oldest.panoid;
+      el.btnSvCompareYear.textContent = isOldestNow ? `⇄ ${newest.year || "Mới"}` : `⇄ ${oldest.year || "Cũ"}`;
+      el.btnSvCompareYear.title = isOldestNow
+        ? `Quay lại năm mới nhất (${newest.label})`
+        : `So sánh nhanh với năm cũ nhất (${oldest.label})`;
+    }
+  }
 }
 
-function openStreetViewAt(lat, lng, label = "") {
+function selectStreetViewEntry(entry, userInitiated = false) {
+  if (!entry || !el.streetViewFrame) return;
+  state.svSelectedPano = entry;
+  if (userInitiated) {
+    state.svPreferredYear = entry.isNewest ? null : (entry.year || null);
+  }
+  const unit = findMergedUnitAt(entry.lat, entry.lng);
+  const addrPart = state.svStreetAddress ? ` · ${state.svStreetAddress}` : (unit ? ` · ${unit.name}` : "");
+  el.svPlaceCoord.textContent = `📅 ${entry.label}${addrPart} · ${entry.lat.toFixed(4)}°N, ${entry.lng.toFixed(4)}°E`;
+  el.btnSvOpenGmap.href = buildStreetViewExternalUrl(entry);
+  el.svLoadingMask?.classList.remove("hidden");
+  el.streetViewFrame.src = buildGoogleStreetViewEmbedUrl(entry.lat, entry.lng, entry.panoid, entry.heading);
+  renderStreetViewTimelineChips();
+  if (userInitiated) {
+    showToast(entry.isNewest ? `✨ Đang xem ảnh mới nhất (${entry.label})` : `🕰️ Đang xem lại phố thời điểm ${entry.label}`, 2400);
+  }
+}
+
+function openStreetViewAt(lat, lng, label = "", preferredYear = null) {
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || !el.streetViewPanel || !el.streetViewFrame) return;
   closePanels();
   closeMapActionSheet();
@@ -3405,24 +3447,62 @@ function openStreetViewAt(lat, lng, label = "") {
 
   const unit = findMergedUnitAt(lat, lng);
   const titleText = label || (unit ? unit.name : "Tỉnh Cà Mau");
+  const reqId = ++state.svReqId;
+  const targetYear = preferredYear !== null ? preferredYear : state.svPreferredYear;
+  if (preferredYear !== null) state.svPreferredYear = preferredYear;
+
   state.svActive = true;
   state.svTarget = { lat, lng, name: titleText };
+  state.svTimeline = [];
+  state.svSelectedPano = null;
+  state.svStreetAddress = "";
   trackFeatureUse("streetview");
 
   el.btnStreetView?.classList.add("active");
   el.streetViewPanel.classList.remove("hidden");
   el.svPlaceTitle.textContent = `🚶 ${titleText}`;
   el.svPlaceCoord.textContent = `${lat.toFixed(5)}°N, ${lng.toFixed(5)}°E${unit && label && !label.includes(unit.name) ? ` · ${unit.name}` : ""}`;
-  el.btnSvOpenGmap.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lng.toFixed(6)}`;
+  el.btnSvOpenGmap.href = buildStreetViewExternalUrl({ lat, lng });
   el.svLoadingMask?.classList.remove("hidden");
+  if (el.svYearChips) el.svYearChips.innerHTML = `<span class="sv-yr-status">⏳ Đang dò ảnh các năm…</span>`;
+  el.btnSvCompareYear?.classList.add("hidden");
 
   setStreetViewSplit(state.svSplit);
-  el.streetViewFrame.src = buildGoogleStreetViewEmbedUrl(lat, lng);
+  if (!targetYear) {
+    el.streetViewFrame.src = buildGoogleStreetViewEmbedUrl(lat, lng);
+  }
 
   renderStreetViewPegman(lat, lng, titleText);
   if (!state.is3D) {
     map.panTo([lat, lng], { animate: true, duration: 0.45 });
   }
+
+  // Tra cứu danh sách các năm chụp Google Street View thực tế tại góc phố này
+  fetchStreetViewTimeline(lat, lng).then((info) => {
+    if (reqId !== state.svReqId || !state.svActive) return;
+    state.svStreetAddress = info?.address || "";
+    state.svTimeline = info?.entries || [];
+    if (!state.svTimeline.length) {
+      if (targetYear) el.streetViewFrame.src = buildGoogleStreetViewEmbedUrl(lat, lng);
+      renderStreetViewTimelineChips();
+      return;
+    }
+    const chosen = targetYear ? pickEntryForYear(state.svTimeline, targetYear) : state.svTimeline[0];
+    if (targetYear || !chosen.isNewest) {
+      selectStreetViewEntry(chosen, false);
+    } else {
+      // Đã nạp sẵn bản mới nhất ở trên -> chỉ cập nhật metadata, link GMap & thanh chọn năm (tránh load lại iframe 2 lần)
+      state.svSelectedPano = chosen;
+      const addrPart = state.svStreetAddress ? ` · ${state.svStreetAddress}` : (unit ? ` · ${unit.name}` : "");
+      el.svPlaceCoord.textContent = `📅 ${chosen.label}${addrPart} · ${chosen.lat.toFixed(4)}°N, ${chosen.lng.toFixed(4)}°E`;
+      el.btnSvOpenGmap.href = buildStreetViewExternalUrl(chosen);
+      renderStreetViewTimelineChips();
+    }
+  }).catch(() => {
+    if (reqId !== state.svReqId || !state.svActive) return;
+    if (targetYear) el.streetViewFrame.src = buildGoogleStreetViewEmbedUrl(lat, lng);
+    renderStreetViewTimelineChips();
+  });
 }
 
 const FLIGHT_ALT_MIN = 80;
@@ -4834,7 +4914,7 @@ async function handleVoiceTranscript(transcript, mode = "global") {
   if (cmd.action === "streetview") {
     if (cmd.value) {
       const c = currentDetailPlace || getCurrentCenter();
-      openStreetViewAt(c.lat, c.lng, currentDetailPlace?.name || "");
+      openStreetViewAt(c.lat, c.lng, currentDetailPlace?.name || "", cmd.year || null);
     } else {
       closeStreetView();
     }
@@ -5966,6 +6046,14 @@ function bindEvents() {
     navigateDirectlyTo(t);
   });
   el.btnCloseSv?.addEventListener("click", closeStreetView);
+  el.btnSvCompareYear?.addEventListener("click", () => {
+    const list = state.svTimeline || [];
+    if (list.length < 2) return;
+    const newest = list[0];
+    const oldest = list[list.length - 1];
+    const target = state.svSelectedPano?.panoid === oldest.panoid ? newest : oldest;
+    selectStreetViewEntry(target, true);
+  });
   el.streetViewFrame?.addEventListener("load", () => {
     if (state.svActive) el.svLoadingMask?.classList.add("hidden");
   });

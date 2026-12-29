@@ -1605,6 +1605,88 @@ html, body {
   gap: 5px;
   flex-shrink: 0;
 }
+.sv-timeline-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: rgba(12, 20, 36, 0.94);
+  border-bottom: 1px solid rgba(250, 204, 21, 0.22);
+  flex-shrink: 0;
+}
+.sv-yr-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fde68a;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sv-yr-chips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+.sv-yr-chips::-webkit-scrollbar { display: none; }
+.sv-yr-chip {
+  flex: 0 0 auto;
+  min-height: 27px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 197, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sv-yr-chip.active {
+  background: linear-gradient(135deg, #f59e0b, #facc15);
+  border-color: #fef08a;
+  color: #1c1917;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+}
+.sv-yr-cmp {
+  flex: 0 0 auto;
+  min-height: 27px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 165, 233, 0.16);
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sv-yr-status {
+  font-size: 11px;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+.app-shell.theme-light .sv-timeline-bar {
+  background: rgba(248, 250, 252, 0.96);
+  border-bottom-color: rgba(15, 23, 42, 0.12);
+}
+.app-shell.theme-light .sv-yr-label { color: #b45309; }
+.app-shell.theme-light .sv-yr-chip {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+.app-shell.theme-light .sv-yr-chip.active { color: #1c1917; }
+.app-shell.theme-light .sv-yr-cmp {
+  background: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.38);
+  color: #0369a1;
+}
 .sv-split-hint {
   padding: 4px 10px;
   font-size: 10.5px;
