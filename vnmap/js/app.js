@@ -6,15 +6,15 @@ import {
   getVnProvinceByQuery,
   normalizeVi,
   searchVnProvinces
-} from "./vn-provinces.js?v=260";
+} from "./vn-provinces.js?v=270";
 import {
   VN_SOVEREIGNTY_ISLANDS,
   getProvinceMeta,
   loadProvinceCommunes,
   searchByLicensePlate,
   searchSubUnitsInLoaded
-} from "./vn-province-meta.js?v=260";
-import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=260";
+} from "./vn-province-meta.js?v=270";
+import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=270";
 import {
   BASEMAPS,
   POI_CATS,
@@ -27,7 +27,7 @@ import {
   formatDurationVi,
   parseVoiceVi,
   searchVietnamOnline
-} from "./vn-services.js?v=260";
+} from "./vn-services.js?v=270";
 import {
   VN_FOOD_34,
   VN_FOOD_CATS,
@@ -44,7 +44,7 @@ import {
   saveCustomTourStops,
   saveVnPassport,
   toggleProvinceStamp
-} from "./vn-food-passport.js?v=260";
+} from "./vn-food-passport.js?v=270";
 import {
   CRM_TAGS,
   LOCKED_REGION_VOICES,
@@ -71,8 +71,8 @@ import {
   speakRegionalGuide,
   stopRegionalSpeech,
   unlockRegionalAudio
-} from "./vn-pro-tools.js?v=260";
-import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=260";
+} from "./vn-pro-tools.js?v=270";
+import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=270";
 
 const THEME_KEY = "vn_sat_theme_v1";
 const $ = (id) => document.getElementById(id);

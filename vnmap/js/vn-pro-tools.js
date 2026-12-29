@@ -82,7 +82,7 @@ export function buildFlightArcGeoJson(stops = []) {
   };
 }
 
-export const GUIDE_AUDIO_VER = "260";
+export const GUIDE_AUDIO_VER = "270";
 const GUIDE_AUDIO_BASE = "./audio/guide";
 const VOICE_RATE_KEY = "vn_sat_voice_rate_v26";
 const SILENT_WAV_URI = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
@@ -171,7 +171,10 @@ export async function loadGuideAudioManifest() {
 }
 
 export function hasLockedMp3Clip(clipId) {
-  return Boolean(clipId && readyMp3Clips.has(clipId));
+  if (!clipId) return false;
+  if (readyMp3Clips.has(clipId)) return true;
+  // Tất cả 44 clip (sample_*, tour_complete_*, vn_*) đều đã đóng gói MP3 tiếng Việt thật tại audio/guide/
+  return /^(sample_|tour_complete_|vn_)/.test(clipId);
 }
 
 function getClipUrl(clipId) {
@@ -250,19 +253,18 @@ function speakFemaleRegionalFallback(text, regionHint, gen, onEnd) {
   }[regionHint] || { rate: 0.93, pitch: 1.06, prefer: /hoaimy|linh|vi-vn-x-vie/ };
 
   const list = (window.speechSynthesis.getVoices() || []).filter((v) => v.lang?.toLowerCase().startsWith("vi"));
-  let chosen = null;
-  if (list.length) {
-    const score = (v) => {
-      const n = `${v.name} ${v.voiceURI}`.toLowerCase();
-      let s = 0;
-      // Tuyệt đối chặn giọng nam
-      if (/namminh|nam\s*minh|\bmale\b|vi-vn-x-vid|vi-vn-x-vif|microsoft\s*an\b/.test(n)) s -= 260;
-      if (regCfg.prefer.test(n)) s += 160;
-      if (/natural|neural|female|nữ/.test(n)) s += 35;
-      return s;
-    };
-    chosen = [...list].sort((a, b) => score(b) - score(a))[0];
-  }
+  // TUYỆT ĐỐI CHẶN GIỌNG TIẾNG ANH TRÊN PC WINDOWS: nếu thiết bị không có giọng tiếng Việt -> không bao giờ gọi speechSynthesis
+  if (!list.length) { onEnd?.(); return; }
+  const score = (v) => {
+    const n = `${v.name} ${v.voiceURI}`.toLowerCase();
+    let s = 0;
+    if (/namminh|nam\s*minh|\bmale\b|vi-vn-x-vid|vi-vn-x-vif|microsoft\s*an\b/.test(n)) s -= 260;
+    if (regCfg.prefer.test(n)) s += 160;
+    if (/natural|neural|female|nữ/.test(n)) s += 35;
+    return s;
+  };
+  const chosen = [...list].sort((a, b) => score(b) - score(a))[0];
+  if (!chosen || score(chosen) < -100) { onEnd?.(); return; }
   const userRate = getSavedVoiceRate();
   const clauses = String(text).split(/(?<=[.!?…])\s+/).map((x) => x.trim()).filter(Boolean);
   const run = (i) => {

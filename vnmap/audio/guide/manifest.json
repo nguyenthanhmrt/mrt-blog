@@ -1,5 +1,5 @@
 {
-  "version": "2.6",
+  "version": "2.7",
   "engine": "VieNeu-TTS v3 48kHz -> 24kHz 32kbps MP3",
   "locked": true,
   "voices": {
@@ -16,7 +16,7 @@
       "label": "Nữ Miền Nam (Khóa cứng)"
     }
   },
-  "count": 7,
+  "count": 44,
   "clips": {
     "sample_bac": {
       "region": "bac",
@@ -52,6 +52,228 @@
       "region": "nam",
       "voice": "Mỹ Duyên",
       "bytes": 58989
+    },
+    "vn_hanoi": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 39213,
+      "engine": "VieNeu-TTS v3"
+    },
+    "vn_hue": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 40749,
+      "engine": "VieNeu-TTS v3"
+    },
+    "vn_hcm": {
+      "region": "nam",
+      "voice": "Thùy Dung",
+      "bytes": 49677,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_danang": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 45261,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_halong": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 40269,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_cairang": {
+      "region": "nam",
+      "voice": "Thùy Dung",
+      "bytes": 44589,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_hoian": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 39885,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_phuquoc": {
+      "region": "nam",
+      "voice": "Thùy Dung",
+      "bytes": 49677,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_dalat": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 43149,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_sapa": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 50733,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_nhatrang": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 49101,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_trangan": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 43725,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_haiphong": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 41133,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_mapileng": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 42285,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_bangioc": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 38925,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_phongnha": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 38541,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_lyson": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 43053,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_quynhon": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 44781,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_buonmathuot": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 41613,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_muine": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 43245,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_nuibaden": {
+      "region": "nam",
+      "voice": "Thùy Dung",
+      "bytes": 56013,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_mythuan": {
+      "region": "nam",
+      "voice": "Thùy Dung",
+      "bytes": 41133,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_bacninh": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 58125,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_hungyen": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 56397,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_denhung": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 54285,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_babe": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 54093,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_lungcu": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 41901,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_mauson": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 50541,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_oquyho": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 47277,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_dienbien": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 51021,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_mocchau": {
+      "region": "bac",
+      "voice": "Ngọc Huyền",
+      "bytes": 43533,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_thanhnhaho": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 46893,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_kimlien": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 42957,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_dongloc": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 44685,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_muidoi": {
+      "region": "trung",
+      "voice": "Ngọc Trân",
+      "bytes": 44493,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_cattien": {
+      "region": "nam",
+      "voice": "Thùy Dung",
+      "bytes": 49773,
+      "engine": "VN-Female-MP3"
+    },
+    "vn_sadec": {
+      "region": "nam",
+      "voice": "Thùy Dung",
+      "bytes": 52557,
+      "engine": "VN-Female-MP3"
     }
   }
 }

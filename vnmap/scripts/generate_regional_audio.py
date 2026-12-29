@@ -99,9 +99,9 @@ def main():
     for idx, (cid, reg, text) in enumerate(jobs, 1):
         mp3_path = os.path.join(OUT_DIR, f"{cid}.mp3")
         voice_name = VOICE_BY_REGION[reg]
-        if os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 14000:
-            clips[cid] = {"region": reg, "voice": clips.get(cid, {}).get("voice", voice_name), "bytes": os.path.getsize(mp3_path)}
-            print(f"[{idx}/{len(jobs)}] SKIP {cid} ({reg})")
+        already_vieneu = clips.get(cid, {}).get("engine", "").startswith("VieNeu")
+        if os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 14000 and already_vieneu:
+            print(f"[{idx}/{len(jobs)}] SKIP {cid} ({reg} · VieNeu)")
             continue
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
             wav_path = tf.name
