@@ -542,6 +542,13 @@ const el = {
   btnTcReplay: document.getElementById("btnTcReplay"),
   btnTcPoster: document.getElementById("btnTcPoster"),
   btnTcLater: document.getElementById("btnTcLater"),
+  btnWelcomeInfo: document.getElementById("btnWelcomeInfo"),
+  welcomeModal: document.getElementById("welcomeModal"),
+  btnCloseWelcome: document.getElementById("btnCloseWelcome"),
+  btnWelcomeVoice: document.getElementById("btnWelcomeVoice"),
+  btnWelcomeTour: document.getElementById("btnWelcomeTour"),
+  btnWelcomeStart: document.getElementById("btnWelcomeStart"),
+  chkWelcomeSkip: document.getElementById("chkWelcomeSkip"),
   btnDetailAddToTour: document.getElementById("btnDetailAddToTour"),
   btnTrafficStats: document.getElementById("btnTrafficStats"),
   trafficBadge: document.getElementById("trafficBadge"),
@@ -1136,6 +1143,7 @@ function initMap() {
   fetchCaMauWeather();
   applyDeepLinkFromUrl();
   registerPwa();
+  maybeOpenWelcomeOnStart();
 }
 
 /* ---------- KHÓA PIN 4 SỐ BẢO MẬT CRM ---------- */
@@ -4614,6 +4622,64 @@ function closeTourCompleteModal() {
   el.tourCompleteModal?.classList.add("hidden");
 }
 
+const WELCOME_SKIP_KEY = "camau_welcome_skip_v166";
+
+function openWelcomeModal() {
+  if (!el.welcomeModal) return;
+  try {
+    if (el.chkWelcomeSkip) {
+      el.chkWelcomeSkip.checked = localStorage.getItem(WELCOME_SKIP_KEY) === "1";
+    }
+  } catch {}
+  el.welcomeModal.classList.remove("hidden");
+}
+
+function closeWelcomeModal(stopVoice = false) {
+  if (!el.welcomeModal) return;
+  try {
+    if (el.chkWelcomeSkip?.checked) localStorage.setItem(WELCOME_SKIP_KEY, "1");
+    else localStorage.removeItem(WELCOME_SKIP_KEY);
+  } catch {}
+  el.welcomeModal.classList.add("hidden");
+  el.btnWelcomeVoice?.classList.remove("is-speaking");
+  if (stopVoice) stopTourSpeech();
+}
+
+function maybeOpenWelcomeOnStart() {
+  const params = new URLSearchParams(window.location.search);
+  const forceWelcome = params.get("welcome") === "1";
+  const hasDeepLink = Boolean(params.get("tour") || (params.get("lat") && params.get("lng")));
+  if (!forceWelcome && hasDeepLink) return;
+  let skipped = false;
+  try {
+    skipped = localStorage.getItem(WELCOME_SKIP_KEY) === "1";
+  } catch {}
+  if (forceWelcome || !skipped) {
+    setTimeout(() => {
+      if (!state.tourActive && !state.navLiveActive) openWelcomeModal();
+    }, 260);
+  }
+}
+
+function handleWelcomeFeatureAction(action) {
+  unlockGuideAudio();
+  closeWelcomeModal(true);
+  if (action === "tour") {
+    openTourPanel("presets");
+  } else if (action === "wards") {
+    if (!state.showWardBounds) el.btnWardBounds?.click();
+    showToast("🗺️ Đã bật ranh giới 64 Xã/Phường Tỉnh Cà Mau mới — chạm vào bất kỳ khu vực nào để tra cứu!", 3400);
+  } else if (action === "streetview") {
+    el.btnStreetView?.click();
+  } else if (action === "flight3d") {
+    el.btnFlightSim?.click();
+  } else if (action === "nav") {
+    el.btnNav?.click();
+  } else if (action === "civic") {
+    el.btnCivic?.click();
+  }
+}
+
 function finishTourAndAskNext() {
   const finished = state.tourDraft;
   stopTour(false);
@@ -6156,6 +6222,32 @@ function bindEvents() {
   el.tourCompleteModal?.addEventListener("click", (ev) => {
     if (ev.target === el.tourCompleteModal) closeTourCompleteModal();
   });
+  el.btnWelcomeInfo?.addEventListener("click", openWelcomeModal);
+  el.btnCloseWelcome?.addEventListener("click", () => { unlockGuideAudio(); closeWelcomeModal(true); });
+  el.btnWelcomeStart?.addEventListener("click", () => { unlockGuideAudio(); closeWelcomeModal(true); });
+  el.btnWelcomeTour?.addEventListener("click", () => handleWelcomeFeatureAction("tour"));
+  el.btnWelcomeVoice?.addEventListener("click", () => {
+    unlockGuideAudio();
+    const isNowSpeaking = el.btnWelcomeVoice.classList.contains("is-speaking");
+    if (isNowSpeaking) {
+      stopTourSpeech();
+      el.btnWelcomeVoice.classList.remove("is-speaking");
+      return;
+    }
+    const sample = "Dạ em xin kính chào quý cô chú, anh chị và cả nhà mình nha! Em là hướng dẫn viên du lịch Cà Mau, rất vui được đồng hành cùng đoàn mình khám phá miền sông nước Đất Mũi hôm nay nè!";
+    el.btnWelcomeVoice.classList.add("is-speaking");
+    showToast("🎙️ HDV Nữ Miền Tây đang gửi lời chào mừng…");
+    speakTourGuide(sample, {
+      tourPhase: "sample",
+      onEnd: () => el.btnWelcomeVoice?.classList.remove("is-speaking")
+    });
+  });
+  el.welcomeModal?.addEventListener("click", (ev) => {
+    if (ev.target === el.welcomeModal) { unlockGuideAudio(); closeWelcomeModal(true); }
+  });
+  el.welcomeModal?.querySelectorAll("[data-welcome-action]")?.forEach((btn) => {
+    btn.addEventListener("click", () => handleWelcomeFeatureAction(btn.dataset.welcomeAction));
+  });
   el.btnTourPlayPause?.addEventListener("click", toggleTourPause);
   el.btnTourPlayVoice?.addEventListener("click", () => {
     unlockGuideAudio();
@@ -6485,7 +6577,7 @@ function bindEvents() {
   window.addEventListener("keydown", (ev) => {
     if (["INPUT", "TEXTAREA", "SELECT"].includes(ev.target.tagName)) return;
     if (ev.key === "Escape") {
-      closePanels(); closePinModal(); closeMapActionSheet(); stopPickOnMapForCrm(); stopZoneDrawing(); closeAreaHighlights(); closeStreetView(); closeGoogleMapsPlaces(); closeTrafficStatsModal(); closeTourCinema(); closeTourCompleteModal();
+      closePanels(); closePinModal(); closeMapActionSheet(); stopPickOnMapForCrm(); stopZoneDrawing(); closeAreaHighlights(); closeStreetView(); closeGoogleMapsPlaces(); closeTrafficStatsModal(); closeTourCinema(); closeTourCompleteModal(); closeWelcomeModal(true);
       if (state.flightHudOpen) closeFlightSimHud(false);
       el.shapeModal.classList.add("hidden"); el.checkinModal.classList.add("hidden");
       el.zoneModal.classList.add("hidden"); el.pinLockModal.classList.add("hidden"); el.photoViewerModal.classList.add("hidden");

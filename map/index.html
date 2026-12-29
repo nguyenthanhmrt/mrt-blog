@@ -21,7 +21,7 @@
   <title>Cà Mau Satellite Pro v16 — Tours Du Lịch, Xem Phố Theo Năm, Bay 3D & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=165" />
+  <link rel="stylesheet" href="css/style.css?v=166" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -179,6 +179,7 @@
         <button id="btnShare" class="tool-chip" type="button">🔗 Chia sẻ</button>
         <button id="btnTrafficStats" class="tool-chip stats-chip" type="button" title="Xem thống kê lượt truy cập trực tiếp">📊 Truy cập <span id="trafficBadge" class="traffic-badge">…</span></button>
         <button id="btnCustomize" class="tool-chip" type="button">⚙️ Bố cục</button>
+        <button id="btnWelcomeInfo" class="tool-chip" type="button" title="Mở Bảng chào mừng & Giới thiệu chức năng">ℹ️ Giới thiệu</button>
         <button id="btnInstallPwa" class="tool-chip pwa-chip hidden" type="button">📲 Cài App</button>
       </div>
     </header>
@@ -1307,11 +1308,89 @@
       </div>
     </div>
 
+    <!-- Modal Chào Mừng & Giới Thiệu Chức Năng (v16.6) -->
+    <div id="welcomeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <div class="modal-box welcome-modal-box">
+        <div class="welcome-hero">
+          <div class="welcome-hero-top">
+            <span class="badge-live welcome-badge">🛰️ CÀ MAU SATELLITE PRO · v16.6</span>
+            <div class="inline-links">
+              <button id="btnWelcomeVoice" type="button" class="mini-btn accent" title="Nghe Hướng dẫn viên Nữ Miền Tây chào mừng">🔊 Nghe chào</button>
+              <button id="btnCloseWelcome" type="button" class="ghost-icon sm" aria-label="Đóng bảng chào mừng">✕</button>
+            </div>
+          </div>
+          <h2 id="welcomeTitle" class="welcome-title">Chào mừng đến Bản đồ Vệ tinh &amp; Du lịch Tỉnh Cà Mau Mới</h2>
+          <p class="welcome-lead">Phủ trọn <strong>64 Xã/Phường</strong> sau sáp nhập 01/07/2025 · Tích hợp <strong>HDV Nữ Miền Tây chuẩn</strong> cho mọi thiết bị &amp; trình duyệt. Chạm vào tính năng bất kỳ để trải nghiệm ngay:</p>
+        </div>
+
+        <div class="welcome-grid" role="list">
+          <button type="button" class="welcome-card" data-welcome-action="tour" role="listitem">
+            <span class="welcome-ico">🧳</span>
+            <div class="welcome-card-body">
+              <strong>Tours Du lịch &amp; HDV Miền Tây</strong>
+              <span>6 Tour / 40 điểm dừng, giọng Nữ Miền Tây tích hợp sẵn, 37 ảnh thật &amp; xuất Poster HD.</span>
+            </div>
+          </button>
+
+          <button type="button" class="welcome-card" data-welcome-action="wards" role="listitem">
+            <span class="welcome-ico">🗺️</span>
+            <div class="welcome-card-body">
+              <strong>64 Xã/Phường Cà Mau Mới</strong>
+              <span>9 Phường &amp; 55 Xã sau sáp nhập, tra cứu ranh giới, ghép xã/ấp cũ &amp; 44+ điểm gần đây.</span>
+            </div>
+          </button>
+
+          <button type="button" class="welcome-card" data-welcome-action="streetview" role="listitem">
+            <span class="welcome-ico">🚶</span>
+            <div class="welcome-card-body">
+              <strong>Xem Phố 360° Theo Năm</strong>
+              <span>Ngắm phố 360° trực tiếp, du hành thời gian 2017–2025 &amp; so sánh ảnh Cũ / Mới.</span>
+            </div>
+          </button>
+
+          <button type="button" class="welcome-card" data-welcome-action="flight3d" role="listitem">
+            <span class="welcome-ico">🚁</span>
+            <div class="welcome-card-body">
+              <strong>Bản đồ 3D &amp; Bay Flycam</strong>
+              <span>Bản đồ 3D MapLibre mượt mà, bay giả lập độ cao 80m–15km &amp; xoay 360° quanh địa danh.</span>
+            </div>
+          </button>
+
+          <button type="button" class="welcome-card" data-welcome-action="nav" role="listitem">
+            <span class="welcome-ico">🧭</span>
+            <div class="welcome-card-body">
+              <strong>Chỉ Đường &amp; Dẫn Đường</strong>
+              <span>Xe máy, Ô tô, Đi bộ kèm dẫn đường GPS trực tiếp &amp; chạy thử giọng Nữ Miền Tây.</span>
+            </div>
+          </button>
+
+          <button type="button" class="welcome-card" data-welcome-action="civic" role="listitem">
+            <span class="welcome-ico">🏛️</span>
+            <div class="welcome-card-body">
+              <strong>57 Cơ Quan, Tìm Kiếm &amp; GIS</strong>
+              <span>Công an, UBND, Sở ngành, tìm kiếm giọng nói, đo đạc bản đồ &amp; CRM Check-in GPS.</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="welcome-foot">
+          <label class="welcome-skip-chk">
+            <input id="chkWelcomeSkip" type="checkbox" />
+            <span>Không hiện lại lần sau</span>
+          </label>
+          <div class="welcome-cta-group">
+            <button id="btnWelcomeTour" type="button" class="mini-btn accent">🧳 Xem 6 Tour</button>
+            <button id="btnWelcomeStart" type="button" class="mini-btn ok-btn">🚀 Bắt đầu khám phá</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=165"></script>
+  <script type="module" src="js/app.js?v=166"></script>
 </body>
 </html>
