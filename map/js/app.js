@@ -130,15 +130,17 @@ import {
 } from "./universal-search.js?v=142";
 import {
   DEFAULT_LAYOUT_PREFS,
+  LAYOUT_DENSITIES,
   LAYOUT_PRESETS,
   LAYOUT_THEMES,
   QUICK_TOOL_DEFS,
   VoiceSearchController,
+  detectDeviceProfile,
   isVoiceSupported,
   loadLayoutPrefs,
   parseVoiceCommandVi,
   saveLayoutPrefs
-} from "./voice-layout.js?v=154";
+} from "./voice-layout.js?v=172";
 import {
   buildStreetViewEmbedByPano,
   buildStreetViewExternalUrl,
@@ -582,6 +584,9 @@ const el = {
   btnDetailQr: document.getElementById("btnDetailQr"),
   swipeWaybackBar: document.getElementById("swipeWaybackBar"),
   btnFoodPanel: document.getElementById("btnFoodPanel"),
+  btnMobileHub: document.getElementById("btnMobileHub"),
+  mobileHubPanel: document.getElementById("mobileHubPanel"),
+  btnCloseMobileHub: document.getElementById("btnCloseMobileHub"),
   foodPanel: document.getElementById("foodPanel"),
   btnCloseFood: document.getElementById("btnCloseFood"),
   btnFoodPinAll: document.getElementById("btnFoodPinAll"),
@@ -644,6 +649,8 @@ const el = {
   voiceLiveTranscript: document.getElementById("voiceLiveTranscript"),
   btnStopVoice: document.getElementById("btnStopVoice"),
   layoutPanel: document.getElementById("layoutPanel"),
+  layoutDeviceBadge: document.getElementById("layoutDeviceBadge"),
+  layoutDensityGrid: document.getElementById("layoutDensityGrid"),
   btnCloseLayout: document.getElementById("btnCloseLayout"),
   btnResetLayoutPrefs: document.getElementById("btnResetLayoutPrefs"),
   layoutThemeGrid: document.getElementById("layoutThemeGrid"),
@@ -5160,6 +5167,38 @@ function resolveEffectiveTheme(themePref) {
   return themePref || "dark";
 }
 
+function syncDeviceAdaptiveLayout() {
+  const dev = detectDeviceProfile();
+  state.deviceProfile = dev;
+  el.app.classList.toggle("device-mobile", dev.isMobile);
+  el.app.classList.toggle("device-mobile-xs", dev.isXs);
+  el.app.classList.toggle("device-tablet", dev.isTablet);
+  el.app.classList.toggle("device-desktop", !dev.isMobile && !dev.isTablet);
+  el.app.classList.toggle("device-landscape-compact", dev.isLandscapeCompact);
+
+  const densityPref = state.layoutPrefs?.density || "auto";
+  const effectiveDensity = densityPref === "auto"
+    ? (dev.isMobile ? "compact" : "comfortable")
+    : densityPref;
+  el.app.classList.toggle("density-compact", effectiveDensity === "compact");
+  el.app.classList.toggle("density-spacious", effectiveDensity === "spacious");
+
+  if (el.layoutDeviceBadge) {
+    const modeLabel = densityPref === "auto"
+      ? (dev.isMobile ? "Tự động · Mobile Siêu Gọn" : dev.isTablet ? "Tự động · Tablet Cân Bằng" : "Tự động · Desktop Đầy Đủ")
+      : (LAYOUT_DENSITIES.find((d) => d.id === densityPref)?.label || "Tùy chọn");
+    el.layoutDeviceBadge.textContent = `${dev.label} · ${modeLabel}`;
+  }
+  document.querySelectorAll(".v17-panel[data-v17-resizable]").forEach((p) => {
+    if (dev.isMobile) {
+      p.style.width = "";
+      p.classList.remove("v17-wide-grid");
+    } else {
+      syncV17WideGridClass(p);
+    }
+  });
+}
+
 function applyLayoutPrefs() {
   const p = state.layoutPrefs;
   const eff = resolveEffectiveTheme(p.theme);
@@ -5182,6 +5221,7 @@ function applyLayoutPrefs() {
   el.app.classList.toggle("layout-driving", Boolean(p.largeControls));
   el.app.classList.toggle("hide-bottom-dock", !p.showBottomDock);
   el.app.classList.toggle("hide-telemetry", !p.showTelemetry);
+  syncDeviceAdaptiveLayout();
 
   // Sắp xếp thứ tự & ẩn/hiện chip trên thanh công cụ nhanh theo tùy biến
   const visibleSet = new Set(p.visibleTools || []);
@@ -5229,6 +5269,26 @@ function renderLayoutCustomizerUI() {
     });
   }
 
+  if (el.layoutDensityGrid) {
+    el.layoutDensityGrid.innerHTML = "";
+    const curDensity = p.density || "auto";
+    LAYOUT_DENSITIES.forEach((dn) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `filter-chip ${curDensity === dn.id ? "active" : ""}`;
+      b.textContent = dn.label;
+      b.title = dn.desc;
+      b.addEventListener("click", () => {
+        state.layoutPrefs.density = dn.id;
+        saveLayoutPrefs(state.layoutPrefs);
+        applyLayoutPrefs();
+        renderLayoutCustomizerUI();
+        showToast(`Mật độ giao diện: ${dn.label}`);
+      });
+      el.layoutDensityGrid.appendChild(b);
+    });
+  }
+
   if (el.layoutPresetGrid) {
     el.layoutPresetGrid.innerHTML = "";
     LAYOUT_PRESETS.forEach((pr) => {
@@ -5240,6 +5300,7 @@ function renderLayoutCustomizerUI() {
         state.layoutPrefs = {
           ...state.layoutPrefs,
           preset: pr.id,
+          density: pr.density || "auto",
           visibleTools: [...pr.visibleTools],
           showBottomDock: pr.showBottomDock,
           showTelemetry: pr.showTelemetry,
@@ -5411,11 +5472,20 @@ async function handleVoiceTranscript(transcript, mode = "global") {
 
 function closePanels() {
   el.searchPanel.classList.add("hidden"); el.layersPanel.classList.add("hidden"); el.layoutPanel.classList.add("hidden"); el.weatherPanel.classList.add("hidden"); el.crmPanel.classList.add("hidden"); el.civicPanel.classList.add("hidden"); el.units64Panel.classList.add("hidden"); el.navPanel.classList.add("hidden"); el.tourPanel?.classList.add("hidden");
-  el.foodPanel?.classList.add("hidden"); el.legacyPanel?.classList.add("hidden"); el.marinePanel?.classList.add("hidden"); el.sosPanel?.classList.add("hidden"); el.passportPanel?.classList.add("hidden");
+  el.foodPanel?.classList.add("hidden"); el.legacyPanel?.classList.add("hidden"); el.marinePanel?.classList.add("hidden"); el.sosPanel?.classList.add("hidden"); el.passportPanel?.classList.add("hidden"); el.mobileHubPanel?.classList.add("hidden");
   el.btnSearch.classList.remove("active"); el.btnLayers.classList.remove("active"); el.btnCustomize.classList.remove("active"); el.btnWeather.classList.remove("active"); el.btnCrm.classList.remove("active"); el.btnNav.classList.remove("active"); el.btnTourStudio?.classList.remove("active");
-  el.btnFoodPanel?.classList.remove("active"); el.btnLegacyPanel?.classList.remove("active"); el.btnMarinePanel?.classList.remove("active"); el.btnSosPanel?.classList.remove("active"); el.btnPassportPanel?.classList.remove("active");
+  el.btnFoodPanel?.classList.remove("active"); el.btnLegacyPanel?.classList.remove("active"); el.btnMarinePanel?.classList.remove("active"); el.btnSosPanel?.classList.remove("active"); el.btnPassportPanel?.classList.remove("active"); el.btnMobileHub?.classList.remove("active");
   el.btnCivic.classList.toggle("active", state.activeCivicGroups.length > 0);
   el.btnWardBounds.classList.toggle("active", state.showWardBounds);
+}
+
+function openMobileHubPanel() {
+  const wasOpen = el.mobileHubPanel && !el.mobileHubPanel.classList.contains("hidden");
+  closePanels();
+  if (!wasOpen) {
+    el.mobileHubPanel?.classList.remove("hidden");
+    el.btnMobileHub?.classList.add("active");
+  }
 }
 
 /* ============================================================================
@@ -6040,6 +6110,71 @@ function initV17ResizablePanels() {
     handle.addEventListener("pointerup", stopDrag);
     handle.addEventListener("pointercancel", stopDrag);
   });
+
+  // Thanh kéo đỉnh Bottom-Sheet trên Mobile (kéo ngón tay lên/xuống đổi chiều cao 36% -> 92%)
+  document.querySelectorAll(".v17-sheet-grabber[data-sheet-drag]").forEach((grabber) => {
+    let dragging = false;
+    let startY = 0, startH = 0;
+    const panelEl = document.getElementById(grabber.dataset.sheetDrag);
+    if (!panelEl) return;
+
+    grabber.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      dragging = true;
+      grabber.setPointerCapture(ev.pointerId);
+      startY = ev.clientY;
+      startH = panelEl.getBoundingClientRect().height;
+      panelEl.classList.remove("v17-size-wide", "v17-size-full");
+      panelEl.classList.add("is-resizing");
+    });
+
+    grabber.addEventListener("pointermove", (ev) => {
+      if (!dragging) return;
+      const maxH = Math.max(300, window.innerHeight - 66);
+      const minH = Math.round(window.innerHeight * 0.34);
+      const nextH = Math.round(Math.min(maxH, Math.max(minH, startH + (startY - ev.clientY))));
+      panelEl.style.height = `${nextH}px`;
+    });
+
+    const stopSheetDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      panelEl.classList.remove("is-resizing");
+      const curH = panelEl.getBoundingClientRect().height;
+      if (curH < window.innerHeight * 0.37) {
+        closePanels();
+        panelEl.style.height = "";
+      }
+    };
+    grabber.addEventListener("pointerup", stopSheetDrag);
+    grabber.addEventListener("pointercancel", stopSheetDrag);
+  });
+
+  // Sự kiện Ngăn Tiện Ích Nhanh 3 cột
+  el.btnMobileHub?.addEventListener("click", openMobileHubPanel);
+  el.btnCloseMobileHub?.addEventListener("click", closePanels);
+  el.mobileHubPanel?.querySelectorAll("[data-hub-act]")?.forEach((tile) => {
+    tile.addEventListener("click", () => {
+      const act = tile.dataset.hubAct;
+      closePanels();
+      if (act === "tour") openTourPanel("presets");
+      else if (act === "food") openFoodPanel();
+      else if (act === "legacy") openLegacyPanel();
+      else if (act === "marine") openMarinePanel();
+      else if (act === "sos") openSosPanel();
+      else if (act === "passport") openPassportPanel();
+      else if (act === "nav") el.btnNav?.click();
+      else if (act === "streetview") el.btnStreetView?.click();
+      else if (act === "wayback") openHistoricalWaybackCompare("wayback_2014", WAYBACK_HOTSPOTS[0]);
+      else if (act === "wards") { if (!state.showWardBounds) el.btnWardBounds?.click(); }
+      else if (act === "qr") openQrModalFor("center");
+      else if (act === "layout") el.btnCustomize?.click();
+    });
+  });
+
+  window.addEventListener("resize", syncDeviceAdaptiveLayout, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(syncDeviceAdaptiveLayout, 180), { passive: true });
 }
 
 /* ---------- HỆ THỐNG CHỈ ĐƯỜNG & DẪN ĐƯỜNG TRỰC TIẾP (GIỐNG GOOGLE MAPS) ---------- */

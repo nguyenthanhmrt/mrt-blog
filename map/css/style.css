@@ -3922,6 +3922,163 @@ button, input, select, textarea { font-family: inherit; }
   border-color: rgba(217, 119, 6, 0.35);
 }
 
+/* ============================================================================
+   v17.2 — TÙY BIẾN MOBILE GỌN GÀNG & THÍCH ỨNG ĐA THIẾT BỊ (MOBILE / TABLET / DESKTOP)
+   ============================================================================ */
+.tool-chip.hub-chip {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(16, 185, 129, 0.28));
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #f0f9ff;
+}
+.app-shell.theme-light .tool-chip.hub-chip {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.16), rgba(16, 185, 129, 0.16));
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.45);
+}
+
+.layout-device-badge {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  margin-bottom: 4px;
+}
+.app-shell.theme-light .layout-device-badge {
+  color: #0369a1;
+  background: rgba(2, 132, 199, 0.09);
+  border-color: rgba(2, 132, 199, 0.25);
+}
+
+/* Ngăn tiện ích 3 cột cho Mobile / Đa thiết bị */
+.floating-panel.v17-panel.mobile-hub-panel {
+  height: auto;
+  min-height: 0;
+  padding-bottom: 14px;
+}
+.mobile-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.hub-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 11px 6px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.56);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.hub-tile span { font-size: 21px; line-height: 1; }
+.hub-tile strong { font-size: 11.5px; font-weight: 600; line-height: 1.2; text-align: center; }
+.hub-tile:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); }
+.hub-tile:active { transform: scale(0.96); }
+.app-shell.theme-light .hub-tile {
+  background: rgba(248, 250, 252, 0.96);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+/* Thanh kéo đỉnh Bottom-Sheet (chỉ hiện trên Mobile) */
+.v17-sheet-grabber {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 2px 0 4px;
+  margin: -4px 0 -2px;
+  cursor: ns-resize;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.v17-sheet-grabber span {
+  width: 44px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* Chế độ Mobile thích ứng tự động (Bottom-Sheet chuẩn ứng dụng gốc + HUD siêu gọn) */
+.app-shell.device-mobile .v17-sheet-grabber {
+  display: flex;
+}
+.app-shell.device-mobile .v17-resize-handle {
+  display: none;
+}
+.app-shell.device-mobile .floating-panel.v17-panel {
+  top: auto;
+  bottom: max(8px, var(--safe-bottom));
+  left: max(8px, var(--safe-left));
+  right: max(8px, var(--safe-right));
+  width: auto !important;
+  max-width: none;
+  height: 62dvh;
+  max-height: calc(var(--app-h, 100dvh) - var(--safe-top) - var(--safe-bottom) - 56px);
+  min-height: 36dvh;
+  border-radius: 18px;
+  padding: 10px 11px 12px;
+  gap: 8px;
+  animation: sheetSlideUp 0.18s ease-out;
+}
+.app-shell.device-mobile .floating-panel.v17-panel.mobile-hub-panel {
+  height: auto !important;
+  min-height: 0;
+}
+.app-shell.device-mobile .floating-panel.v17-panel.v17-size-wide {
+  height: 74dvh;
+}
+.app-shell.device-mobile .floating-panel.v17-panel.v17-size-full {
+  height: calc(var(--app-h, 100dvh) - var(--safe-top) - var(--safe-bottom) - 58px);
+}
+@keyframes sheetSlideUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mật độ Siêu Gọn (tự bật trên Mobile / hoặc chọn thủ công trong Bố cục) */
+.app-shell.density-compact .top-hud { gap: 5px; }
+.app-shell.density-compact .omni-bar { min-height: 42px; padding: 3px 5px 3px 7px; }
+.app-shell.density-compact .omni-act-btn { width: 32px; height: 32px; font-size: 13px; }
+.app-shell.density-compact .tool-chip { min-height: 30px; padding: 0 9px; font-size: 11px; }
+.app-shell.density-compact .bottom-dock { gap: 4px; padding-bottom: max(6px, var(--safe-bottom)); }
+.app-shell.density-compact .landmark-chip { min-height: 32px; padding: 4px 9px; font-size: 11.5px; }
+.app-shell.density-compact .cat-pill { min-height: 28px; padding: 3px 9px; font-size: 11px; }
+.app-shell.density-compact .ctrl-btn { width: 36px; height: 36px; }
+.app-shell.density-compact .swipe-wayback-bar { bottom: 92px; padding: 4px 6px; }
+
+/* Điện thoại màn hình nhỏ (<= 390px) */
+.app-shell.device-mobile-xs .omni-weather-btn { padding: 3px 6px; }
+.app-shell.device-mobile-xs .omni-sub { display: none; }
+.app-shell.device-mobile-xs .v17-chip-row .mini-btn { padding: 4px 8px; font-size: 11px; min-height: 28px; }
+.app-shell.device-mobile-xs .v17-item-card { padding: 8px 9px; gap: 5px; }
+.app-shell.device-mobile-xs .mobile-hub-grid { gap: 6px; }
+.app-shell.device-mobile-xs .hub-tile { padding: 9px 4px; }
+
+/* Điện thoại xoay ngang / màn hình chia đôi (height <= 520px) */
+.app-shell.device-landscape-compact .floating-panel.v17-panel {
+  height: 82dvh;
+  max-height: calc(var(--app-h, 100dvh) - 48px);
+}
+.app-shell.device-landscape-compact .mobile-hub-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Mật độ Nút Lớn (Spacious — dễ bấm khi đi xe / ngoài trời) */
+.app-shell.density-spacious .tool-chip { min-height: 40px; padding: 0 13px; font-size: 12.5px; }
+.app-shell.density-spacious .v17-chip-row .mini-btn { min-height: 36px; padding: 7px 12px; font-size: 12.5px; }
+.app-shell.density-spacious .ctrl-btn { width: 46px; height: 46px; }
+
+/* Tablet (768px - 1023px): Bảng nổi rộng thoáng vừa phải */
+.app-shell.device-tablet .floating-panel.v17-panel {
+  width: min(520px, calc(100vw - 24px));
+}
+
 /* Thiết bị dùng chuột (Desktop / Tablet bàn phím): Hover mượt & Scrollbar mảnh */
 @media (hover: hover) {
   .tool-chip:hover,

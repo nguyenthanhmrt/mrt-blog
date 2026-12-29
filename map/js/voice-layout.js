@@ -9,39 +9,91 @@ export const LAYOUT_THEMES = [
   { id: "oled", label: "🖤 OLED Siêu Gọn", desc: "Đen tuyệt đối, tiết kiệm pin" }
 ];
 
+export const LAYOUT_DENSITIES = [
+  { id: "auto", label: "✨ Tự động theo máy", desc: "Mobile siêu gọn + Bottom-Sheet, Desktop mở rộng" },
+  { id: "compact", label: "📱 Siêu gọn", desc: "Thu mảnh thanh công cụ, dành >82% cho bản đồ" },
+  { id: "comfortable", label: "⚖️ Cân bằng", desc: "Kích thước tiêu chuẩn rõ ràng" },
+  { id: "spacious", label: "🖐️ Nút lớn", desc: "Nút to dễ bấm khi di chuyển / đi ngoài trời" }
+];
+
+export function detectDeviceProfile() {
+  if (typeof window === "undefined") {
+    return { kind: "desktop", isMobile: false, isXs: false, isTablet: false, isLandscapeCompact: false, width: 1280, height: 800, label: "🖥️ Desktop" };
+  }
+  const w = Math.round(window.innerWidth || 1280);
+  const h = Math.round(window.innerHeight || 800);
+  const coarse = Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+  const isLandscapeCompact = h <= 520 && w > h;
+  const isMobile = w <= 767 || (coarse && Math.min(w, h) <= 500);
+  const isXs = w <= 390;
+  const isTablet = !isMobile && w <= 1023;
+  const kind = isMobile ? (isXs ? "phone-xs" : "phone") : isTablet ? "tablet" : "desktop";
+  let label = `🖥️ Desktop (${w}×${h})`;
+  if (isMobile) {
+    label = isLandscapeCompact
+      ? `📱 Điện thoại ngang (${w}×${h}) · Siêu gọn`
+      : isXs
+        ? `📱 Điện thoại nhỏ (${w}×${h}) · Bottom-Sheet`
+        : `📱 Điện thoại (${w}×${h}) · Bottom-Sheet`;
+  } else if (isTablet) {
+    label = `📟 Máy tính bảng (${w}×${h}) · 2 cột thoáng`;
+  }
+  return { kind, isMobile, isXs, isTablet, isLandscapeCompact, width: w, height: h, label };
+}
+
 export const LAYOUT_PRESETS = [
   {
+    id: "mobile",
+    label: "📱 Mobile Siêu Gọn",
+    desc: "Ưu tiên nút hay dùng + ngăn Tiện ích, rộng bản đồ",
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnNav", "btnSosPanel", "btnThemeToggle", "btnCustomize"],
+    showBottomDock: true,
+    showTelemetry: false,
+    largeControls: false,
+    density: "compact"
+  },
+  {
     id: "smart",
-    label: "✨ Thông minh",
-    desc: "Cân bằng tìm kiếm, 21 hạng mục & chỉ đường",
-    visibleTools: ["btnQuickGps", "btnTourStudio", "btnThemeToggle", "btnFlightSim", "btnNav", "btnPoi", "btnCivic", "btnWardBounds", "btnCrm", "btnRadar", "btnSwipe", "btnCorridors", "btnPinCenter", "btnShare", "btnTrafficStats", "btnCustomize"],
+    label: "✨ Đầy đủ Thông minh",
+    desc: "Hiển thị đủ 21 công cụ, Ẩm thực, Biển & 64 Xã/Phường",
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnSosPanel", "btnPassportPanel", "btnQrShare", "btnThemeToggle", "btnFlightSim", "btnNav", "btnPoi", "btnCivic", "btnWardBounds", "btnCrm", "btnRadar", "btnSwipe", "btnCorridors", "btnPinCenter", "btnShare", "btnTrafficStats", "btnWelcomeInfo", "btnCustomize"],
     showBottomDock: true,
     showTelemetry: true,
-    largeControls: false
+    largeControls: false,
+    density: "auto"
   },
   {
     id: "driving",
     label: "🚗 Lái xe / Đi đường",
-    desc: "Nút to dễ bấm, gọn mắt khi di chuyển",
-    visibleTools: ["btnQuickGps", "btnThemeToggle", "btnNav", "btnPoi", "btnCivic", "btnRadar", "btnCustomize"],
+    desc: "Nút to dễ bấm, ưu tiên Chỉ đường & Khẩn cấp SOS",
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btnNav", "btnSosPanel", "btnThemeToggle", "btnPoi", "btnRadar", "btnCustomize"],
     showBottomDock: false,
     showTelemetry: false,
-    largeControls: true
+    largeControls: true,
+    density: "spacious"
   },
   {
     id: "sales",
     label: "💼 Thị trường CRM",
-    desc: "Ưu tiên Khách hàng, 64 Xã/Phường & Hạng mục",
-    visibleTools: ["btnQuickGps", "btnTourStudio", "btnThemeToggle", "btnCrm", "btnPoi", "btnWardBounds", "btnNav", "btnCivic", "btnPinCenter", "btnSwipe", "btnTrafficStats", "btnCustomize"],
+    desc: "Ưu tiên Khách hàng, Cũ→Mới 2025 & 64 Xã/Phường",
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btnLegacyPanel", "btnCrm", "btnWardBounds", "btnCivic", "btnNav", "btnPoi", "btnPinCenter", "btnSwipe", "btnTrafficStats", "btnCustomize"],
     showBottomDock: true,
     showTelemetry: true,
-    largeControls: false
+    largeControls: false,
+    density: "comfortable"
   }
 ];
 
 export const QUICK_TOOL_DEFS = [
+  { id: "btnMobileHub", label: "✨ Tiện ích nhanh" },
   { id: "btnQuickGps", label: "📍 Vị trí tôi" },
   { id: "btnTourStudio", label: "🧳 Tours Du lịch" },
+  { id: "btnFoodPanel", label: "🍽️ Ẩm thực Cà Mau" },
+  { id: "btnLegacyPanel", label: "🔄 Tra cứu Cũ → Mới" },
+  { id: "btnMarinePanel", label: "🌊 Biển & Giờ vàng" },
+  { id: "btnSosPanel", label: "🆘 Khẩn cấp SOS" },
+  { id: "btnPassportPanel", label: "🛂 Hộ chiếu Cực Nam" },
+  { id: "btnQrShare", label: "📲 Mã QR" },
   { id: "btnThemeToggle", label: "🌓 Sáng / Tối" },
   { id: "btnFlightSim", label: "🚁 Bay 3D" },
   { id: "btnNav", label: "🧭 Chỉ đường" },
@@ -54,27 +106,42 @@ export const QUICK_TOOL_DEFS = [
   { id: "btnCorridors", label: "🛣 Tuyến chính" },
   { id: "btnPinCenter", label: "📌 Ghim & GeoJSON" },
   { id: "btnShare", label: "🔗 Chia sẻ" },
-  { id: "btnTrafficStats", label: "📊 Thống kê truy cập" }
+  { id: "btnTrafficStats", label: "📊 Thống kê truy cập" },
+  { id: "btnWelcomeInfo", label: "ℹ️ Giới thiệu" }
 ];
 
 export const DEFAULT_LAYOUT_PREFS = {
   theme: "dark",
   preset: "smart",
+  density: "auto",
   autoNearbyOnStart: true,
   showBottomDock: true,
   showTelemetry: true,
   largeControls: false,
-  visibleTools: [...LAYOUT_PRESETS[0].visibleTools]
+  visibleTools: [...LAYOUT_PRESETS[1].visibleTools]
 };
 
 export function loadLayoutPrefs() {
+  const dev = detectDeviceProfile();
+  const baseDefaults = dev.isMobile
+    ? {
+        ...DEFAULT_LAYOUT_PREFS,
+        preset: "mobile",
+        density: "auto",
+        showTelemetry: false,
+        visibleTools: [...LAYOUT_PRESETS[0].visibleTools]
+      }
+    : {
+        ...DEFAULT_LAYOUT_PREFS,
+        visibleTools: [...DEFAULT_LAYOUT_PREFS.visibleTools]
+      };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    if (!raw) return { ...DEFAULT_LAYOUT_PREFS, visibleTools: [...DEFAULT_LAYOUT_PREFS.visibleTools] };
+    if (!raw) return baseDefaults;
     const parsed = JSON.parse(raw);
     let visibleTools = Array.isArray(parsed.visibleTools) && parsed.visibleTools.length
       ? [...parsed.visibleTools]
-      : [...DEFAULT_LAYOUT_PREFS.visibleTools];
+      : [...baseDefaults.visibleTools];
     if (!parsed.v133GpsReady && !visibleTools.includes("btnQuickGps")) {
       visibleTools.unshift("btnQuickGps");
     }
@@ -92,18 +159,28 @@ export function loadLayoutPrefs() {
     if (!parsed.v153ThemeReady && !visibleTools.includes("btnThemeToggle")) {
       visibleTools.splice(Math.min(2, visibleTools.length), 0, "btnThemeToggle");
     }
+    if (!parsed.v172AdaptiveReady) {
+      const newIds = dev.isMobile
+        ? ["btnMobileHub", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnSosPanel"]
+        : ["btnMobileHub", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnSosPanel", "btnPassportPanel", "btnQrShare", "btnWelcomeInfo"];
+      newIds.forEach((id, i) => {
+        if (!visibleTools.includes(id)) visibleTools.splice(Math.min(i, visibleTools.length), 0, id);
+      });
+    }
     return {
-      ...DEFAULT_LAYOUT_PREFS,
+      ...baseDefaults,
       ...parsed,
+      density: parsed.density || "auto",
       v133GpsReady: true,
       v140FlightReady: true,
       v143StatsReady: true,
       v150TourReady: true,
       v153ThemeReady: true,
+      v172AdaptiveReady: true,
       visibleTools
     };
   } catch {
-    return { ...DEFAULT_LAYOUT_PREFS, visibleTools: [...DEFAULT_LAYOUT_PREFS.visibleTools] };
+    return baseDefaults;
   }
 }
 

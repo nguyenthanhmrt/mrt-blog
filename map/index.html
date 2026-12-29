@@ -21,7 +21,7 @@
   <title>Cà Mau Satellite Pro v17 — Tours 3D HDV Miền Tây, Ẩm Thực, Biển, Tra Cứu Cũ→Mới & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=171" />
+  <link rel="stylesheet" href="css/style.css?v=172" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -171,6 +171,7 @@
       </div>
 
       <div class="quick-tools-row" id="quickToolsRow">
+        <button id="btnMobileHub" class="tool-chip hub-chip" type="button" title="Mở nhanh toàn bộ tiện ích Cà Mau Pro (gọn cho Mobile)">✨ Tiện ích</button>
         <button id="btnQuickGps" class="tool-chip gps-chip" type="button" title="Lấy vị trí hiện tại của bạn (GPS trực tiếp)">📍 Vị trí tôi</button>
         <button id="btnTourStudio" class="tool-chip tour-chip" type="button" title="Thiết lập lịch trình & trình chiếu Tours Du lịch Cà Mau">🧳 Tours Du lịch</button>
         <button id="btnFoodPanel" class="tool-chip food-chip" type="button" title="Bản đồ 26 đặc sản & ẩm thực Cà Mau gần đây">🍽️ Ẩm thực</button>
@@ -755,20 +756,25 @@
         </div>
       </div>
 
+      <div id="layoutDeviceBadge" class="layout-device-badge">📱 Đang nhận diện thiết bị…</div>
+
       <div class="panel-header sub"><h2>1. Giao Diện (Theme)</h2></div>
       <div id="layoutThemeGrid" class="chip-row"></div>
 
-      <div class="panel-header sub"><h2>2. Chế Độ Bố Cục Thông Minh</h2></div>
+      <div class="panel-header sub"><h2>2. Mật Độ &amp; Thích Ứng Thiết Bị</h2></div>
+      <div id="layoutDensityGrid" class="chip-row"></div>
+
+      <div class="panel-header sub"><h2>3. Chế Độ Bố Cục Thông Minh</h2></div>
       <div id="layoutPresetGrid" class="option-grid"></div>
 
-      <div class="panel-header sub"><h2>3. Tự Động Thông Minh & Hiển Thị</h2></div>
+      <div class="panel-header sub"><h2>4. Tự Động Thông Minh &amp; Hiển Thị</h2></div>
       <div class="panel-toggle-row" style="margin-top:0;padding-top:4px;border-top:none">
         <label class="toggle-item"><input type="checkbox" id="chkAutoNearbyStart" checked /><span>✨ Tự bật địa điểm gần đây khi mở bản đồ</span></label>
         <label class="toggle-item"><input type="checkbox" id="chkShowBottomDock" checked /><span>📍 Hiện thanh địa danh ở đáy</span></label>
         <label class="toggle-item"><input type="checkbox" id="chkShowTelemetry" checked /><span>📐 Hiện thanh tọa độ & cao độ</span></label>
       </div>
 
-      <div class="panel-header sub"><h2>4. Ẩn / Hiện Nút Trên Thanh Công Cụ Nhanh</h2></div>
+      <div class="panel-header sub"><h2>5. Ẩn / Hiện Nút Trên Thanh Công Cụ Nhanh</h2></div>
       <div id="layoutToolsToggleRow" class="chip-row"></div>
     </section>
 
@@ -1339,13 +1345,37 @@
       </div>
     </div>
 
-    <!-- Panel Ẩm Thực & Đặc Sản Cà Mau (v17.1 — hỗ trợ đổi kích thước) -->
+    <!-- Ngăn Tiện Ích Nhanh 3 Cột Gọn Cho Mobile & Đa Thiết Bị (v17.2) -->
+    <section id="mobileHubPanel" class="floating-panel v17-panel mobile-hub-panel hidden" data-v17-resizable="hub" aria-label="Ngăn tiện ích nhanh Cà Mau Satellite Pro">
+      <div class="v17-sheet-grabber" data-sheet-drag="mobileHubPanel" aria-hidden="true"><span></span></div>
+      <div class="panel-header">
+        <h2>✨ Tất Cả Tiện Ích Cà Mau Pro</h2>
+        <button id="btnCloseMobileHub" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+      </div>
+      <div class="mobile-hub-grid" role="list">
+        <button type="button" class="hub-tile" data-hub-act="tour"><span>🧳</span><strong>Tours 3D</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="food"><span>🍽️</span><strong>Ẩm thực</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="legacy"><span>🔄</span><strong>Cũ → Mới</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="marine"><span>🌊</span><strong>Biển &amp; Triều</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="sos"><span>🆘</span><strong>Khẩn cấp</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="passport"><span>🛂</span><strong>Hộ chiếu</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="nav"><span>🧭</span><strong>Chỉ đường</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="streetview"><span>🚶</span><strong>Xem Phố</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="wayback"><span>🕰️</span><strong>2014↔2025</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="wards"><span>🗺️</span><strong>64 Xã/Phường</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="qr"><span>📲</span><strong>Mã QR</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="layout"><span>⚙️</span><strong>Bố cục</strong></button>
+      </div>
+    </section>
+
+    <!-- Panel Ẩm Thực & Đặc Sản Cà Mau (v17.2 — Bottom-Sheet Mobile + Resize Desktop) -->
     <section id="foodPanel" class="floating-panel v17-panel hidden" data-v17-resizable="food" aria-label="Bản đồ Đặc sản và Ẩm thực Cà Mau">
+      <div class="v17-sheet-grabber" data-sheet-drag="foodPanel" aria-hidden="true"><span></span></div>
       <div class="panel-header">
         <h2>🍽️ Đặc Sản &amp; Ẩm Thực Cà Mau</h2>
         <div class="inline-links">
           <button id="btnFoodPinAll" type="button" class="mini-btn accent" title="Hiện/ẩn tất cả ghim đặc sản trên bản đồ">📌 Ghim</button>
-          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="foodPanel" title="Đổi kích thước bảng: Vừa / Rộng / Toàn màn hình" aria-label="Đổi kích thước">⤢</button>
+          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="foodPanel" title="Đổi kích thước bảng" aria-label="Đổi kích thước">⤢</button>
           <button id="btnCloseFood" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
         </div>
       </div>
@@ -1355,12 +1385,13 @@
       <div class="v17-resize-handle" data-drag-panel="foodPanel" title="Kéo để thay đổi kích thước rộng/cao" aria-hidden="true">↙</div>
     </section>
 
-    <!-- Panel Tra Cứu Chuyển Đổi Địa Chỉ Cũ -> Mới 2025 (v17.1) -->
+    <!-- Panel Tra Cứu Chuyển Đổi Địa Chỉ Cũ -> Mới 2025 (v17.2) -->
     <section id="legacyPanel" class="floating-panel v17-panel hidden" data-v17-resizable="legacy" aria-label="Tra cứu địa chỉ xã phường cũ sang mới 2025">
+      <div class="v17-sheet-grabber" data-sheet-drag="legacyPanel" aria-hidden="true"><span></span></div>
       <div class="panel-header">
         <h2>🔄 Tra Cứu Địa Chỉ Cũ → Mới 2025</h2>
         <div class="inline-links">
-          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="legacyPanel" title="Đổi kích thước bảng: Vừa / Rộng / Toàn màn hình" aria-label="Đổi kích thước">⤢</button>
+          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="legacyPanel" title="Đổi kích thước bảng" aria-label="Đổi kích thước">⤢</button>
           <button id="btnCloseLegacy" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
         </div>
       </div>
@@ -1378,12 +1409,13 @@
       <div class="v17-resize-handle" data-drag-panel="legacyPanel" title="Kéo để thay đổi kích thước rộng/cao" aria-hidden="true">↙</div>
     </section>
 
-    <!-- Panel Biển, Sóng Gió, Thủy Triều & Giờ Vàng Cà Mau (v17.1 — hỗ trợ đổi kích thước) -->
+    <!-- Panel Biển, Sóng Gió, Thủy Triều & Giờ Vàng Cà Mau (v17.2) -->
     <section id="marinePanel" class="floating-panel v17-panel hidden" data-v17-resizable="marine" aria-label="Thời tiết biển, thủy triều và giờ vàng Cà Mau">
+      <div class="v17-sheet-grabber" data-sheet-drag="marinePanel" aria-hidden="true"><span></span></div>
       <div class="panel-header">
         <h2>🌊 Biển, Thủy Triều &amp; Giờ Vàng</h2>
         <div class="inline-links">
-          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="marinePanel" title="Đổi kích thước bảng: Vừa / Rộng / Toàn màn hình" aria-label="Đổi kích thước">⤢</button>
+          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="marinePanel" title="Đổi kích thước bảng" aria-label="Đổi kích thước">⤢</button>
           <button id="btnCloseMarine" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
         </div>
       </div>
@@ -1392,12 +1424,13 @@
       <div class="v17-resize-handle" data-drag-panel="marinePanel" title="Kéo để thay đổi kích thước rộng/cao" aria-hidden="true">↙</div>
     </section>
 
-    <!-- Panel Khẩn Cấp SOS & Tiện Ích Đi Đường (v17.1) -->
+    <!-- Panel Khẩn Cấp SOS & Tiện Ích Đi Đường (v17.2) -->
     <section id="sosPanel" class="floating-panel v17-panel hidden" data-v17-resizable="sos" aria-label="Khẩn cấp SOS và tiện ích đi đường Cà Mau">
+      <div class="v17-sheet-grabber" data-sheet-drag="sosPanel" aria-hidden="true"><span></span></div>
       <div class="panel-header">
         <h2>🆘 Khẩn Cấp &amp; Tiện Ích Đi Đường</h2>
         <div class="inline-links">
-          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="sosPanel" title="Đổi kích thước bảng: Vừa / Rộng / Toàn màn hình" aria-label="Đổi kích thước">⤢</button>
+          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="sosPanel" title="Đổi kích thước bảng" aria-label="Đổi kích thước">⤢</button>
           <button id="btnCloseSos" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
         </div>
       </div>
@@ -1412,12 +1445,13 @@
       <div class="v17-resize-handle" data-drag-panel="sosPanel" title="Kéo để thay đổi kích thước rộng/cao" aria-hidden="true">↙</div>
     </section>
 
-    <!-- Panel Hộ Chiếu Du Lịch Cực Nam (v17.1) -->
+    <!-- Panel Hộ Chiếu Du Lịch Cực Nam (v17.2) -->
     <section id="passportPanel" class="floating-panel v17-panel hidden" data-v17-resizable="passport" aria-label="Hộ chiếu Du lịch Cực Nam Cà Mau">
+      <div class="v17-sheet-grabber" data-sheet-drag="passportPanel" aria-hidden="true"><span></span></div>
       <div class="panel-header">
         <h2>🛂 Hộ Chiếu Du Lịch Cực Nam</h2>
         <div class="inline-links">
-          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="passportPanel" title="Đổi kích thước bảng: Vừa / Rộng / Toàn màn hình" aria-label="Đổi kích thước">⤢</button>
+          <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="passportPanel" title="Đổi kích thước bảng" aria-label="Đổi kích thước">⤢</button>
           <button id="btnClosePassport" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
         </div>
       </div>
@@ -1534,6 +1568,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=171"></script>
+  <script type="module" src="js/app.js?v=172"></script>
 </body>
 </html>
