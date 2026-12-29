@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="disabled-adaptations" content="watch">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="WatchBridge">
+<meta name="robots" content="noindex,nofollow">
+<title>WatchBridge • nguyenthanhazt.tech/apple</title>
+<style>
+  :root {
+    --bg: #000000;
+    --card: #121620;
+    --card2: #1C2333;
+    --border: rgba(255,255,255,0.14);
+    --orange: #FF6B00;
+    --green: #30D158;
+    --blue: #0A84FF;
+    --red: #FF453A;
+    --text: #F5F7FA;
+    --sub: #9AA6BC;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    min-height: 100vh;
+  }
+  body {
+    padding: 8px 6px 24px 6px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .wrap { width: 100%; max-width: 390px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 2px 4px 8px 4px;
+  }
+  .brand { font-size: 12px; font-weight: 900; color: var(--orange); letter-spacing: 0.4px; }
+  .pill {
+    font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+    background: var(--card2); color: var(--sub);
+  }
+  .pill.ok { background: rgba(48,209,88,0.22); color: var(--green); }
+  .pill.wait { background: rgba(255,107,0,0.22); color: var(--orange); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 12px 10px; margin-bottom: 8px;
+  }
+  .card.live { border-color: rgba(48,209,88,0.55); }
+  .title { font-size: 15px; font-weight: 900; margin: 0 0 4px 0; text-align: center; }
+  .sub { font-size: 11px; color: var(--sub); text-align: center; line-height: 1.4; }
+  .ip-box {
+    margin: 8px 0 10px 0; padding: 8px; border-radius: 12px;
+    background: #080B10; border: 1px solid rgba(255,255,255,0.09);
+    text-align: center; font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px; font-weight: 800; color: var(--orange); word-break: break-all;
+  }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-height: 44px; border: none; border-radius: 14px;
+    padding: 10px 10px; font-size: 13.5px; font-weight: 900; text-decoration: none;
+    cursor: pointer; margin-bottom: 7px; text-align: center;
+  }
+  .btn:active { opacity: 0.85; transform: scale(0.985); }
+  .btn-green { background: var(--green); color: #000; }
+  .btn-orange { background: var(--orange); color: #000; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-dark { background: var(--card2); color: var(--text); border: 1px solid var(--border); font-size: 12px; min-height: 36px; }
+  .row { display: flex; gap: 6px; }
+  .countdown {
+    font-size: 11.5px; font-weight: 800; color: var(--green);
+    text-align: center; margin-bottom: 8px; display: none;
+  }
+  .phone-only { display: block; }
+  @media (max-width: 260px) {
+    .phone-only { display: none; }
+    .title { font-size: 13.5px; }
+    .btn { min-height: 40px; font-size: 12.5px; }
+  }
+  details { margin-top: 4px; }
+  summary {
+    font-size: 11px; color: var(--sub); font-weight: 700; text-align: center;
+    cursor: pointer; list-style: none; padding: 4px;
+  }
+  input {
+    width: 100%; min-height: 36px; border-radius: 10px; border: 1px solid var(--border);
+    background: #080B10; color: var(--text); padding: 6px 9px; font-size: 12px;
+    margin-top: 6px; outline: none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">WATCHBRIDGE /APPLE</div>
+    <div id="statusPill" class="pill wait">Đang tìm...</div>
+  </div>
+
+  <div id="mainCard" class="card">
+    <div id="mainTitle" class="title">Đang nhận link từ Android...</div>
+    <div id="mainSub" class="sub">Mở app WatchBridge trên Android ➔ bấm nút "Bắn lên /apple" (hoặc khởi động cầu nối).</div>
+    <div id="ipBox" class="ip-box" style="display:none;"></div>
+    <div id="countdownBox" class="countdown"></div>
+
+    <a id="openWatchBtn" class="btn btn-green" href="#" style="display:none;">⌚ MỞ WATCHBRIDGE NGAY</a>
+    <a id="openIphoneBtn" class="btn btn-orange phone-only" href="#" style="display:none;">📱 Mở iPhone Hub (Zalo)</a>
+    <a id="smsWatchBtn" class="btn btn-blue phone-only" href="#" style="display:none;">💬 Gửi sang Apple Watch</a>
+
+    <div class="row">
+      <button class="btn btn-dark" style="flex:1;margin:0;" onclick="fetchLiveBeacon(false)">🔄 Quét lại</button>
+      <button id="cancelAutoBtn" class="btn btn-dark" style="flex:1;margin:0;display:none;" onclick="cancelAutoJump()">⏹ Dừng tự mở</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:8px 10px;">
+    <details>
+      <summary>⚙️ Nhập IP thủ công (dự phòng)</summary>
+      <input id="manIp" type="text" placeholder="Ví dụ: 192.168.1.235" inputmode="decimal">
+      <input id="manPin" type="tel" placeholder="Mã PIN 6 số (vd: 248690)" value="248690" inputmode="numeric">
+      <button class="btn btn-orange" style="margin-top:7px;margin-bottom:0;min-height:36px;font-size:12px;" onclick="openManual()">Mở ngay</button>
+    </details>
+  </div>
+</div>
+
+<script>
+  const BEACON_URL = 'https://ntfy.sh/wb-nguyenthanhazt-apple-s7-live/json?poll=1&since=all';
+  const LS_KEY = 'wb_apple_portal_last_v1';
+  let autoTimer = null;
+  let countdownSec = 2;
+  let currentData = null;
+
+  function setStatus(text, cls) {
+    const p = document.getElementById('statusPill');
+    p.textContent = text;
+    p.className = 'pill ' + cls;
+  }
+
+  function fmtAgo(tsMs) {
+    if (!tsMs) return '';
+    const diff = Math.max(0, Math.floor((Date.now() - tsMs) / 1000));
+    if (diff < 60) return 'vừa bắn ' + diff + ' giây trước';
+    if (diff < 3600) return 'bắn ' + Math.floor(diff / 60) + ' phút trước';
+    return 'bắn ' + Math.floor(diff / 3600) + ' giờ trước';
+  }
+
+  function cancelAutoJump() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    document.getElementById('countdownBox').style.display = 'none';
+    document.getElementById('cancelAutoBtn').style.display = 'none';
+  }
+
+  function renderFound(data, allowAutoJump) {
+    currentData = data;
+    const watchUrl = data.watchUrl || ('http://' + data.ip + ':' + (data.port || 8765) + '/?pin=' + (data.pin || ''));
+    const iphoneUrl = data.iphoneUrl || ('http://' + data.ip + ':' + (data.port || 8765) + '/iphone?pin=' + (data.pin || ''));
+
+    document.getElementById('mainCard').className = 'card live';
+    setStatus('Sẵn sàng', 'ok');
+    document.getElementById('mainTitle').textContent = 'Đã nhận cầu nối Android!';
+    document.getElementById('mainSub').textContent = (data.ts ? ('Cập nhật ' + fmtAgo(data.ts) + ' • ') : '') + 'Chạm nút xanh để mở ngay';
+
+    const ipBox = document.getElementById('ipBox');
+    ipBox.textContent = data.ip + ':' + (data.port || 8765) + ' • PIN ' + (data.pin || '----');
+    ipBox.style.display = 'block';
+
+    const wBtn = document.getElementById('openWatchBtn');
+    wBtn.href = watchUrl;
+    wBtn.style.display = 'flex';
+
+    const iBtn = document.getElementById('openIphoneBtn');
+    iBtn.href = iphoneUrl;
+    iBtn.style.display = 'flex';
+
+    const sBtn = document.getElementById('smsWatchBtn');
+    sBtn.href = 'sms:&body=' + encodeURIComponent(watchUrl);
+    sBtn.style.display = 'flex';
+
+    // Tự động chuyển thẳng vào giao diện Watch nếu đang mở trên Apple Watch & link mới bắn (< 30 phút)
+    const isFresh = !data.ts || (Date.now() - data.ts) < 30 * 60 * 1000;
+    const isWatchScreen = window.innerWidth <= 280;
+    if (allowAutoJump && isWatchScreen && isFresh) {
+      cancelAutoJump();
+      countdownSec = 2;
+      const cd = document.getElementById('countdownBox');
+      const stopBtn = document.getElementById('cancelAutoBtn');
+      cd.style.display = 'block';
+      stopBtn.style.display = 'flex';
+      cd.textContent = '⚡ Tự mở trên Watch sau ' + countdownSec + 's...';
+      autoTimer = setInterval(() => {
+        countdownSec -= 1;
+        if (countdownSec <= 0) {
+          cancelAutoJump();
+          window.location.href = watchUrl;
+        } else {
+          cd.textContent = '⚡ Tự mở trên Watch sau ' + countdownSec + 's...';
+        }
+      }, 1000);
+    }
+  }
+
+  function openManual() {
+    const ip = (document.getElementById('manIp').value || '').trim();
+    const pin = (document.getElementById('manPin').value || '').trim();
+    if (!ip) return;
+    const url = 'http://' + ip + ':8765/?pin=' + encodeURIComponent(pin);
+    window.location.href = url;
+  }
+
+  async function fetchLiveBeacon(allowAuto) {
+    cancelAutoJump();
+    setStatus('Đang quét...', 'wait');
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 5500) : null;
+      const res = await fetch(BEACON_URL + '&_t=' + Date.now(), {
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (tid) clearTimeout(tid);
+      if (res.ok) {
+        const text = await res.text();
+        const lines = text.trim().split('\n').filter(Boolean);
+        let latest = null;
+        for (let i = lines.length - 1; i >= 0; i--) {
+          try {
+            const env = JSON.parse(lines[i]);
+            if (env && env.event === 'message' && env.message) {
+              const payload = JSON.parse(env.message);
+              if (payload && payload.ip && payload.watchUrl) {
+                if (!payload.ts && env.time) payload.ts = env.time * 1000;
+                latest = payload;
+                break;
+              }
+            }
+          } catch (e) {}
+        }
+        if (latest) {
+          try { localStorage.setItem(LS_KEY, JSON.stringify(latest)); } catch (e) {}
+          renderFound(latest, allowAuto);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    // Dự phòng: đọc lại link gần nhất đã lưu trên thiết bị
+    try {
+      const saved = localStorage.getItem(LS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.watchUrl) {
+          renderFound(parsed, false);
+          setStatus('Link cũ', 'wait');
+          return;
+        }
+      }
+    } catch (e) {}
+
+    setStatus('Chờ Android', 'wait');
+    document.getElementById('mainTitle').textContent = 'Chưa có link mới từ Android';
+    document.getElementById('mainSub').textContent = 'Trên Android, mở WatchBridge Ultra ➔ bấm "Bắn lên /apple" rồi chạm Quét lại.';
+  }
+
+  fetchLiveBeacon(true);
+</script>
+</body>
+</html>
