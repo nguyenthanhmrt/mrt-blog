@@ -1,5 +1,6 @@
-/* Hệ thống Thống kê Lượt Truy Cập Thời Gian Thực — Cà Mau Satellite Pro v14.3
- * - Bộ đếm thời gian thực Abacus Counter (không cookie, tôn trọng quyền riêng tư, chống spam F5 theo phiên)
+/* Hệ thống Thống kê Lượt Truy Cập Thời Gian Thực & Theo Tỉnh/Thành — Cà Mau Satellite Pro v15.2
+ * - Bộ đếm thời gian thực Abacus Counter (không cookie, không lưu địa chỉ IP, chống spam F5 theo phiên)
+ * - Nhận diện Tỉnh / Thành phố theo IP (chuẩn hóa theo 34 tỉnh/thành sau sáp nhập 2025, VD: Bạc Liêu -> Cà Mau)
  * - Đồng bộ ngầm về Cloudflare Worker D1 (mrt-analytics.nguyenthanhblu.workers.dev) khi chạy trên nguyenthanhazt.tech
  * - Chế độ chỉ đọc (read-only) trên localhost/preview & trang stats.html để không làm sai lệch số liệu thật
  */
@@ -11,6 +12,8 @@ export const CF_ANALYTICS_ENDPOINT = "https://mrt-analytics.nguyenthanhblu.worke
 export const CF_REPORT_URL = "https://mrt-analytics.tiktoknguyenthanh952.workers.dev/report";
 
 const SESSION_VISIT_KEY = "camau_map_visit_v143";
+const SESSION_GEO_HIT_KEY = "camau_map_geo_hit_v152";
+const SESSION_GEO_CACHE_KEY = "camau_map_geo_cache_v152";
 const LOCAL_UNIQUE_KEY = "camau_map_uv_v1";
 const KEY_CACHE_TTL_MS = 25000;
 
@@ -24,6 +27,181 @@ export const FEATURE_DEFS = [
   { id: "gmap", key: "feat-gmap", icon: "🗺️", label: "Google Maps Địa điểm" },
   { id: "tour", key: "feat-tour", icon: "🧳", label: "Tours Du lịch" }
 ];
+
+/* 10 nhóm Tỉnh/Thành chuẩn hóa sau sáp nhập 2025 (tối ưu nằm gọn dưới giới hạn 30 req/10s của Abacus) */
+export const PROVINCE_BUCKETS = [
+  {
+    id: "ca-mau",
+    key: "prov-ca-mau",
+    icon: "📍",
+    label: "Cà Mau",
+    note: "Gồm Cà Mau & Bạc Liêu cũ",
+    matchers: ["ca mau", "camau", "bac lieu", "baclieu", "nam can", "gia rai", "song doc", "dam doi", "cai nuoc", "u minh", "phuoc long"]
+  },
+  {
+    id: "can-tho",
+    key: "prov-can-tho",
+    icon: "🌊",
+    label: "TP. Cần Thơ",
+    note: "Cần Thơ, Sóc Trăng & Hậu Giang",
+    matchers: ["can tho", "cantho", "soc trang", "soctrang", "hau giang", "haugiang", "vi thanh", "nga bay", "ninh kieu"]
+  },
+  {
+    id: "an-giang",
+    key: "prov-an-giang",
+    icon: "⛰️",
+    label: "An Giang",
+    note: "An Giang & Kiên Giang",
+    matchers: ["an giang", "angiang", "kien giang", "kiengiang", "rach gia", "long xuyen", "chau doc", "phu quoc", "ha tien"]
+  },
+  {
+    id: "vinh-long",
+    key: "prov-vinh-long",
+    icon: "🌴",
+    label: "Vĩnh Long",
+    note: "Vĩnh Long, Bến Tre & Trà Vinh",
+    matchers: ["vinh long", "vinhlong", "ben tre", "bentre", "tra vinh", "travinh"]
+  },
+  {
+    id: "dong-thap",
+    key: "prov-dong-thap",
+    icon: "🪷",
+    label: "Đồng Tháp",
+    note: "Đồng Tháp & Tiền Giang",
+    matchers: ["dong thap", "dongthap", "tien giang", "tiengiang", "my tho", "cao lanh", "sa dec"]
+  },
+  {
+    id: "tp-hcm",
+    key: "prov-tp-hcm",
+    icon: "🏙️",
+    label: "TP. Hồ Chí Minh",
+    note: "TP.HCM, Bình Dương & BR-VT",
+    matchers: ["ho chi minh", "hochiminh", "hcm", "saigon", "sai gon", "binh duong", "binhduong", "ba ria", "vung tau", "vungtau", "thu duc", "thu dau mot", "di an"]
+  },
+  {
+    id: "dong-nam-bo",
+    key: "prov-dong-nam-bo",
+    icon: "🏭",
+    label: "Đông Nam Bộ",
+    note: "Đồng Nai, Tây Ninh & Long An",
+    matchers: ["dong nai", "dongnai", "bien hoa", "binh phuoc", "binhphuoc", "tay ninh", "tayninh", "long an", "longan", "tan an"]
+  },
+  {
+    id: "ha-noi",
+    key: "prov-ha-noi",
+    icon: "🏛️",
+    label: "TP. Hà Nội",
+    note: "Thủ đô Hà Nội",
+    matchers: ["ha noi", "hanoi"]
+  },
+  {
+    id: "other-vn",
+    key: "prov-other-vn",
+    icon: "🇻🇳",
+    label: "Miền Trung & Bắc khác",
+    note: "Đà Nẵng, Huế, Hải Phòng, Nghệ An…",
+    matchers: []
+  },
+  {
+    id: "intl",
+    key: "prov-intl",
+    icon: "🌍",
+    label: "Nước ngoài / VPN",
+    note: "IP ngoài Việt Nam",
+    matchers: []
+  }
+];
+
+function stripDiacritics(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function mapGeoToProvinceBucket(geo) {
+  if (!geo || typeof geo !== "object") return null;
+  const cc = String(geo.country_code || geo.countryCode || "").toUpperCase();
+  const hay = stripDiacritics(`${geo.region || ""} ${geo.city || ""}`);
+
+  if (cc && cc !== "VN") {
+    const intl = PROVINCE_BUCKETS.find((b) => b.id === "intl");
+    const rawName = [geo.city, geo.region, geo.country || cc].filter(Boolean).join(", ");
+    return { bucket: intl, rawLabel: rawName || cc, countryCode: cc };
+  }
+
+  for (const b of PROVINCE_BUCKETS) {
+    if (!b.matchers.length) continue;
+    if (b.matchers.some((m) => hay.includes(m))) {
+      const rawPlace = [geo.city, geo.region].filter(Boolean).join(" · ") || b.label;
+      return { bucket: b, rawLabel: rawPlace, countryCode: cc || "VN" };
+    }
+  }
+
+  if (cc === "VN" || hay.includes("vietnam") || hay.includes("viet nam")) {
+    const otherVn = PROVINCE_BUCKETS.find((b) => b.id === "other-vn");
+    const rawPlace = [geo.region, geo.city].filter(Boolean).join(" · ") || "Việt Nam";
+    return { bucket: otherVn, rawLabel: rawPlace, countryCode: "VN" };
+  }
+  return null;
+}
+
+export async function detectVisitorProvince() {
+  if (typeof window === "undefined") return null;
+  try {
+    const cached = sessionStorage.getItem(SESSION_GEO_CACHE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && parsed.bucketId) {
+        const bucket = PROVINCE_BUCKETS.find((b) => b.id === parsed.bucketId);
+        if (bucket) return { bucket, rawLabel: parsed.rawLabel || bucket.label, countryCode: parsed.countryCode || "VN" };
+      }
+    }
+  } catch {}
+
+  const fetchWithTimeout = async (url, ms = 4200) => {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+    try {
+      const res = await fetch(url, { signal: ctrl?.signal, cache: "no-store" });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+
+  let mapped = null;
+  // Nguồn 1: ipwho.is (miễn phí, HTTPS, trả rõ Tỉnh/Thành phố VN)
+  const d1 = await fetchWithTimeout("https://ipwho.is/?fields=success,country,country_code,region,city");
+  if (d1 && d1.success !== false) {
+    mapped = mapGeoToProvinceBucket(d1);
+  }
+  // Nguồn dự phòng 2: geojs.io
+  if (!mapped) {
+    const d2 = await fetchWithTimeout("https://get.geojs.io/v1/ip/geo.json");
+    if (d2 && d2.country_code) {
+      mapped = mapGeoToProvinceBucket(d2);
+    }
+  }
+
+  if (mapped) {
+    try {
+      sessionStorage.setItem(
+        SESSION_GEO_CACHE_KEY,
+        JSON.stringify({ bucketId: mapped.bucket.id, rawLabel: mapped.rawLabel, countryCode: mapped.countryCode })
+      );
+    } catch {}
+  }
+  return mapped;
+}
 
 export function isProductionHost() {
   if (typeof window === "undefined") return false;
@@ -122,7 +300,7 @@ export async function abacusHit(ns, key) {
   }
 }
 
-function pingCloudflareAnalytics() {
+function pingCloudflareAnalytics(regionId = "") {
   try {
     if (!isCustomDomainHost()) return;
     if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl) return;
@@ -138,13 +316,15 @@ function pingCloudflareAnalytics() {
       ref = document.referrer ? new URL(document.referrer).hostname : "";
       if (ref === location.hostname) ref = "";
     } catch {}
-    const body = JSON.stringify({
+    const payload = {
       p: location.pathname || "/map/",
       l: document.documentElement.lang || "vi",
       r: ref,
       v: vid,
       w: window.screen?.width || 0
-    });
+    };
+    if (regionId) payload.reg = regionId;
+    const body = JSON.stringify(payload);
     if (navigator.sendBeacon) {
       navigator.sendBeacon(`${CF_ANALYTICS_ENDPOINT}/hit`, body);
     } else {
@@ -171,6 +351,20 @@ function pingSiteWideCounters(todayKey) {
   hitOnceSite(todayKey);
 }
 
+async function trackProvinceOnce() {
+  if (!isProductionHost()) return null;
+  const path = (typeof window !== "undefined" ? window.location.pathname || "" : "").toLowerCase();
+  if (path.includes("stats.html")) return null;
+
+  let already = false;
+  try { already = sessionStorage.getItem(SESSION_GEO_HIT_KEY) === "1"; } catch {}
+  const geo = await detectVisitorProvince();
+  if (!geo || already) return geo;
+  try { sessionStorage.setItem(SESSION_GEO_HIT_KEY, "1"); } catch {}
+  abacusHit(MAP_COUNTER_NS, geo.bucket.key).catch(() => {});
+  return geo;
+}
+
 /**
  * Ghi nhận 1 lượt truy cập khi mở bản đồ (chống trùng trong cùng phiên).
  * Trên localhost/preview hoặc trang stats.html: chỉ đọc số liệu thật, không tăng bộ đếm.
@@ -193,6 +387,9 @@ export async function trackVisit() {
     if (!alreadyCounted) sessionStorage.setItem(SESSION_VISIT_KEY, "1");
   } catch {}
 
+  // Luôn đảm bảo tỉnh/thành được ghi nhận 1 lần/phiên (kể cả khi người dùng nâng cấp từ v14.3 lên v15.2 trong cùng phiên)
+  const geoPromise = trackProvinceOnce().catch(() => null);
+
   if (alreadyCounted) {
     const [total, todayVal] = await Promise.all([
       abacusGet(MAP_COUNTER_NS, "total-visits"),
@@ -201,7 +398,6 @@ export async function trackVisit() {
     return { total, today: todayVal, counted: false, isPreview: false };
   }
 
-  // Ghi nhận lượt mới: Tổng + Hôm nay + Thiết bị + Người dùng duy nhất (nếu lần đầu)
   const devKey = isMobileDevice() ? "dev-mobile" : "dev-desktop";
   let isNewUnique = false;
   try {
@@ -218,9 +414,8 @@ export async function trackVisit() {
   ];
   if (isNewUnique) tasks.push(abacusHit(MAP_COUNTER_NS, "unique-visitors"));
 
-  // Đồng bộ ngầm về bộ đếm toàn website & Cloudflare Worker (nếu trên nguyenthanhazt.tech)
   pingSiteWideCounters(today.key);
-  pingCloudflareAnalytics();
+  geoPromise.then((g) => pingCloudflareAnalytics(g?.bucket?.id || ""));
 
   const [totalHit, todayHit] = await Promise.all(tasks);
   return {
@@ -247,18 +442,20 @@ export function trackFeatureUse(featureId) {
 }
 
 /**
- * Tải báo cáo thống kê đầy đủ (read-only, có cache ngắn hạn tránh vượt rate-limit)
+ * Tải báo cáo thống kê đầy đủ (read-only, gồm 7/14 ngày, 6 tính năng & 10 nhóm Tỉnh/Thành theo IP)
  */
 export async function fetchTrafficReport(daysCount = 7, force = false) {
   if (force) keyCache.clear();
   const days = buildLastDaysKeys(daysCount);
-  const [total, unique, mobile, desktop, dayVals, featVals] = await Promise.all([
+  const [total, unique, mobile, desktop, dayVals, featVals, provVals, myGeo] = await Promise.all([
     abacusGet(MAP_COUNTER_NS, "total-visits", force),
     abacusGet(MAP_COUNTER_NS, "unique-visitors", force),
     abacusGet(MAP_COUNTER_NS, "dev-mobile", force),
     abacusGet(MAP_COUNTER_NS, "dev-desktop", force),
     Promise.all(days.map((d) => abacusGet(MAP_COUNTER_NS, d.key, force))),
-    Promise.all(FEATURE_DEFS.map((f) => abacusGet(MAP_COUNTER_NS, f.key, force)))
+    Promise.all(FEATURE_DEFS.map((f) => abacusGet(MAP_COUNTER_NS, f.key, force))),
+    Promise.all(PROVINCE_BUCKETS.map((p) => abacusGet(MAP_COUNTER_NS, p.key, force))),
+    detectVisitorProvince().catch(() => null)
   ]);
 
   const series = days.map((d, idx) => ({ ...d, value: dayVals[idx] || 0 }));
@@ -275,6 +472,16 @@ export async function fetchTrafficReport(daysCount = 7, force = false) {
     value: featVals[idx] || 0
   })).sort((a, b) => b.value - a.value);
 
+  const provSum = provVals.reduce((a, b) => a + b, 0);
+  const provinces = PROVINCE_BUCKETS.map((p, idx) => {
+    const val = provVals[idx] || 0;
+    return {
+      ...p,
+      value: val,
+      pct: provSum > 0 ? Math.round((val / provSum) * 100) : 0
+    };
+  }).sort((a, b) => b.value - a.value);
+
   const periodTotal = series.reduce((acc, item) => acc + item.value, 0);
 
   return {
@@ -290,6 +497,9 @@ export async function fetchTrafficReport(daysCount = 7, force = false) {
     periodTotal,
     days: series,
     features,
+    provinces,
+    provinceTotal: provSum,
+    myRegion: myGeo ? { id: myGeo.bucket.id, label: myGeo.bucket.label, rawLabel: myGeo.rawLabel } : null,
     isPreview: !isProductionHost(),
     updatedAt: new Date()
   };

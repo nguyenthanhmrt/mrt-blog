@@ -109,7 +109,7 @@ import {
   formatCompactCount,
   trackFeatureUse,
   trackVisit
-} from "./analytics.js?v=150";
+} from "./analytics.js?v=152";
 import {
   TOUR_PRESETS,
   TOUR_VEHICLES,
@@ -460,6 +460,8 @@ const el = {
   trKpiMobile: document.getElementById("trKpiMobile"),
   trPeriodSum: document.getElementById("trPeriodSum"),
   trafficBars7d: document.getElementById("trafficBars7d"),
+  trMyRegion: document.getElementById("trMyRegion"),
+  trafficProvList: document.getElementById("trafficProvList"),
   trafficFeatList: document.getElementById("trafficFeatList"),
   quickToolsRow: document.getElementById("quickToolsRow"),
   voiceOverlay: document.getElementById("voiceOverlay"),
@@ -6003,6 +6005,28 @@ async function loadTrafficModalData(force = false) {
           <span class="tr-bar-num">${d.value}</span>
           <div class="tr-bar-fill" style="height:${pct}%"></div>
           <span class="tr-bar-day">${d.label}</span>
+        </div>`;
+      }).join("");
+    }
+
+    if (el.trMyRegion) {
+      el.trMyRegion.textContent = r.myRegion
+        ? `Bạn: ${r.myRegion.label}`
+        : "Ẩn / Chưa xác định";
+    }
+    if (el.trafficProvList) {
+      const nonZero = r.provinces.filter((p) => p.value > 0);
+      const showList = nonZero.length ? nonZero.slice(0, 6) : r.provinces.slice(0, 5);
+      const maxProv = Math.max(1, ...showList.map((p) => p.value));
+      el.trafficProvList.innerHTML = showList.map((p) => {
+        const pctBar = p.value > 0 ? Math.max(8, Math.round((p.value / maxProv) * 100)) : 0;
+        const isMe = r.myRegion && r.myRegion.id === p.id;
+        return `<div class="tr-feat-row${isMe ? " is-me" : ""}">
+          <div class="tr-feat-top">
+            <span>${p.icon} ${escHtml(p.label)}${isMe ? ' <em class="tr-me-tag">Bạn</em>' : ""}</span>
+            <strong>${p.value.toLocaleString("vi-VN")}${p.pct > 0 ? ` (${p.pct}%)` : ""}</strong>
+          </div>
+          <div class="tr-feat-track"><div class="tr-feat-bar tr-prov-bar" style="width:${pctBar}%"></div></div>
         </div>`;
       }).join("");
     }
