@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Việt Nam Satellite Pro 2026 — Bản đồ vệ tinh 2D/3D toàn quốc 34 Tỉnh/Thành sau sáp nhập (NQ 202/2025/QH15): ranh giới OSM thật, tra cứu 63→34 tỉnh cũ/mới, 6 Tour 3 miền + ảnh thật, Xem Phố 360° theo năm, Bay 3D & Chỉ đường." />
+  <meta property="og:title" content="Việt Nam Satellite Pro 2026 — Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D" />
+  <meta property="og:description" content="Khám phá trọn vẹn 34 Tỉnh/Thành Việt Nam sau sáp nhập 2025–2026: tra cứu 63→34 tỉnh cũ/mới, 6 Tour 3 miền kèm ảnh thực tế & thuyết minh, Xem Phố theo năm, Bay giả lập 3D & Chỉ đường toàn quốc." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nguyenthanhazt.tech/vnmap/" />
+  <link rel="canonical" href="https://nguyenthanhazt.tech/vnmap/" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
+  <title>Việt Nam Satellite Pro 2026 — Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="css/style.css?v=100" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="map" class="map-canvas" role="application" aria-label="Bản đồ vệ tinh 2D Việt Nam 34 tỉnh thành"></div>
+    <div id="map3d" class="map-canvas map-3d hidden" role="application" aria-label="Bản đồ vệ tinh 3D Việt Nam"></div>
+
+    <!-- Top Omni-Bar & Quick Tools -->
+    <header class="top-hud" id="topHud">
+      <div class="omni-bar">
+        <button id="btnOverview" class="brand-btn" type="button" title="Toàn cảnh Việt Nam 34 Tỉnh/Thành">
+          <div class="brand-col">
+            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">2026</span></span>
+            <span id="weatherLine" class="brand-sub">34 Tỉnh/Thành…</span>
+          </div>
+        </button>
+
+        <button id="btnSearchOpen" class="search-trigger" type="button" aria-label="Tìm kiếm toàn quốc">
+          <span>🔍</span>
+          <span class="search-ph">Tìm 34 tỉnh, 63 tỉnh cũ, địa điểm…</span>
+        </button>
+
+        <div class="omni-btns">
+          <button id="btnVoice" class="omni-act" type="button" title="Tìm kiếm bằng giọng nói tiếng Việt">🎙️</button>
+          <button id="btnSvOpen" class="omni-act sv-act" type="button" title="Xem Phố 360° theo năm">🚶</button>
+          <button id="btn3D" class="omni-act" type="button" title="Chuyển chế độ 3D MapLibre">3D</button>
+          <button id="btnLayersOpen" class="omni-act" type="button" title="Chọn nền vệ tinh & lớp bản đồ">🗺️</button>
+        </div>
+      </div>
+
+      <div class="quick-tools" id="quickTools">
+        <button id="btnProvinces" class="tool-chip vn-chip" type="button">🇻🇳 34 Tỉnh/Thành</button>
+        <button id="btnLegacy" class="tool-chip" type="button">🔄 63 → 34 Cũ/Mới</button>
+        <button id="btnTours" class="tool-chip tour-chip" type="button">🧳 6 Tour 3 Miền</button>
+        <button id="btnPoiOpen" class="tool-chip" type="button">🏪 12 Hạng mục</button>
+        <button id="btnNavOpen" class="tool-chip nav-chip" type="button">🧭 Chỉ đường</button>
+        <button id="btnFlight" class="tool-chip flight-chip" type="button">🚁 Bay 3D</button>
+        <button id="btnGps" class="tool-chip" type="button">📍 Vị trí tôi</button>
+        <button id="btnTheme" class="tool-chip" type="button">☀️ Sáng</button>
+        <button id="btnShare" class="tool-chip" type="button">🔗 Chia sẻ</button>
+        <a id="btnOpenCaMauApp" class="tool-chip camau-chip" href="../map/" title="Mở ứng dụng chuyên sâu Tỉnh Cà Mau (64 xã/phường)">🧭 Bản Cà Mau Pro ↗</a>
+      </div>
+    </header>
+
+    <!-- Side Zoom Controls -->
+    <div class="side-controls">
+      <button id="btnZoomIn" class="ctrl-btn" type="button" aria-label="Phóng to">+</button>
+      <button id="btnZoomOut" class="ctrl-btn" type="button" aria-label="Thu nhỏ">−</button>
+      <button id="btnToggleBounds" class="ctrl-btn active" type="button" title="Bật/tắt ranh giới 34 tỉnh">🗺</button>
+      <button id="btnResetVn" class="ctrl-btn" type="button" title="Toàn cảnh Việt Nam">🇻🇳</button>
+    </div>
+
+    <!-- Panel 1: 34 Tỉnh/Thành Mới 2026 -->
+    <section id="provincesPanel" class="floating-panel hidden" aria-label="Danh sách 34 Tỉnh Thành Việt Nam 2026">
+      <div class="panel-head">
+        <h2>🇻🇳 34 Tỉnh / Thành Phố Mới (2026)</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <p class="hint-txt">Theo <strong>NQ 202/2025/QH15</strong> (áp dụng từ 01/07/2025 – vận hành 2026): <strong>06 TP trực thuộc TW</strong> &amp; <strong>28 tỉnh</strong>, bỏ cấp huyện. Gõ tên tỉnh mới hoặc tỉnh cũ đều ra ngay.</p>
+      <input id="provSearchInput" class="inp" type="search" placeholder="Gõ tên tỉnh mới hoặc cũ (VD: Bình Định, Bạc Liêu, Hà Giang…)" autocomplete="off" />
+      <div id="provRegionTabs" class="seg-tabs">
+        <button type="button" class="seg-btn active" data-region="all">Tất cả (34)</button>
+        <button type="button" class="seg-btn" data-region="bac">Bắc (15)</button>
+        <button type="button" class="seg-btn" data-region="trung">Trung (11)</button>
+        <button type="button" class="seg-btn" data-region="nam">Nam (8)</button>
+      </div>
+      <div id="provincesList" class="list-col"></div>
+    </section>
+
+    <!-- Panel 2: Tra cứu chuyển đổi 63 → 34 Tỉnh Cũ/Mới -->
+    <section id="legacyPanel" class="floating-panel hidden" aria-label="Tra cứu chuyển đổi 63 tỉnh cũ sang 34 tỉnh mới">
+      <div class="panel-head">
+        <h2>🔄 Tra Cứu 63 Tỉnh Cũ → 34 Tỉnh Mới</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <p class="hint-txt">Nhập tên bất kỳ tỉnh/thành cũ nào (VD: <em>Quảng Nam, Bình Dương, Kiên Giang, Nam Định, Đắk Nông, Bến Tre…</em>) để xem thuộc tỉnh mới nào &amp; bay tới ngay.</p>
+      <input id="legacyInput" class="inp" type="search" placeholder="Nhập tên tỉnh cũ trước sáp nhập…" autocomplete="off" />
+      <div id="legacyList" class="list-col"></div>
+    </section>
+
+    <!-- Panel 3: 6 Tour Du Lịch 3 Miền & Xuyên Việt -->
+    <section id="toursPanel" class="floating-panel hidden" aria-label="6 Tour du lịch 3 miền Việt Nam">
+      <div class="panel-head">
+        <h2>🧳 6 Tour Du Lịch 3 Miền &amp; Xuyên Việt</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <p class="hint-txt">Phủ trọn 23 danh thắng nổi tiếng Bắc – Trung – Nam kèm <strong>100% ảnh thật Wikimedia Commons</strong> &amp; <strong>HDV Nữ thuyết minh</strong>.</p>
+      <div id="toursList" class="list-col"></div>
+    </section>
+
+    <!-- Panel 4: Tìm kiếm Toàn Quốc -->
+    <section id="searchPanel" class="floating-panel hidden" aria-label="Tìm kiếm địa điểm toàn quốc">
+      <div class="panel-head">
+        <h2>🔍 Tìm Kiếm Toàn Quốc Việt Nam</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <form id="searchForm" class="input-row">
+        <input id="searchInput" class="inp" type="search" placeholder="Tỉnh cũ/mới, danh thắng, đường, quán ăn…" autocomplete="off" />
+        <button type="submit" class="mini-btn accent">Tìm</button>
+      </form>
+      <div id="searchResults" class="list-col"></div>
+    </section>
+
+    <!-- Panel 5: 12 Hạng mục quanh vị trí đang xem -->
+    <section id="poiPanel" class="floating-panel hidden" aria-label="12 hạng mục tiện ích toàn quốc">
+      <div class="panel-head">
+        <h2>🏪 12 Hạng Mục Quanh Vị Trí Đang Xem</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <p class="hint-txt">Zoom tới bất kỳ tỉnh/thành nào trên cả nước rồi chọn hạng mục để quét địa điểm thật (OSM) xếp từ Gần → Xa.</p>
+      <div id="poiCatGrid" class="btn-row"></div>
+      <div id="poiStatus" class="hint-txt"></div>
+      <div id="poiList" class="list-col"></div>
+    </section>
+
+    <!-- Panel 6: Chỉ đường Toàn Quốc (OSRM) -->
+    <section id="navPanel" class="floating-panel hidden" aria-label="Chỉ đường toàn quốc Việt Nam">
+      <div class="panel-head">
+        <h2>🧭 Chỉ Đường Toàn Quốc (OSRM)</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div class="seg-tabs cols-3" id="navModeTabs">
+        <button type="button" class="seg-btn active" data-nav-mode="car">🚗 Ô tô</button>
+        <button type="button" class="seg-btn" data-nav-mode="moto">🛵 Xe máy</button>
+        <button type="button" class="seg-btn" data-nav-mode="foot">🚶 Đi bộ</button>
+      </div>
+      <input id="navFromInput" class="inp" type="text" placeholder="Điểm đi (VD: Hà Nội, TP.HCM, hoặc để trống = Vị trí tôi)" />
+      <input id="navToInput" class="inp" type="text" placeholder="Điểm đến (VD: Đà Nẵng, Vịnh Hạ Long, Cà Mau…)" />
+      <div class="btn-row">
+        <button id="btnNavGo" type="button" class="mini-btn ok">🧭 Tìm đường ngay</button>
+        <button id="btnNavClear" type="button" class="mini-btn danger">Xóa tuyến</button>
+        <a id="btnNavGmap" class="mini-btn hidden" href="#" target="_blank" rel="noopener noreferrer">↗ Google Maps</a>
+      </div>
+      <div id="navSummary" class="merge-box hidden"></div>
+    </section>
+
+    <!-- Panel 7: Lớp Bản Đồ Vệ Tinh -->
+    <section id="layersPanel" class="floating-panel hidden" aria-label="Chọn nền bản đồ vệ tinh">
+      <div class="panel-head">
+        <h2>🗺️ Nguồn Ảnh Vệ Tinh &amp; Lớp Bản Đồ</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div id="basemapGrid" class="btn-row"></div>
+      <div class="btn-row">
+        <button id="btnToggle34Layer" type="button" class="mini-btn accent">🗺 Ranh giới 34 Tỉnh: BẬT</button>
+        <button id="btnToggleRadar" type="button" class="mini-btn">🌦 Radar mưa: TẮT</button>
+      </div>
+    </section>
+
+    <!-- Tour Playback Floating Bar -->
+    <section id="tourPlayBar" class="floating-strip hidden" aria-live="polite">
+      <div class="strip-top">
+        <span id="tourPlayBadge" class="badge-live">TOUR 1/6</span>
+        <strong id="tourPlayTitle" style="font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Hà Nội</strong>
+        <button id="btnTourStop" type="button" class="ghost-icon">✕</button>
+      </div>
+      <div id="tourPlayScript" class="guide-script">🎙️ HDV đang thuyết minh…</div>
+      <div class="btn-row">
+        <button id="btnTourPrev" type="button" class="mini-btn">⏮</button>
+        <button id="btnTourPause" type="button" class="mini-btn ok">⏸ Dừng</button>
+        <button id="btnTourNext" type="button" class="mini-btn">⏭</button>
+        <button id="btnTourVoice" type="button" class="mini-btn accent">🎙️ Thuyết minh</button>
+        <button id="btnTourSv" type="button" class="mini-btn warn">🚶 Xem Phố</button>
+      </div>
+    </section>
+
+    <!-- Street View 360° Time Machine Panel -->
+    <section id="svPanel" class="sv-panel hidden" aria-label="Xem Phố 360 độ theo năm">
+      <div class="sv-head">
+        <strong id="svTitle">🚶 Xem Phố 360°</strong>
+        <div class="btn-row">
+          <button id="btnSvFull" type="button" class="mini-btn accent">⛶ Toàn màn</button>
+          <a id="btnSvGmap" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer">↗ GMap</a>
+          <button id="btnSvClose" type="button" class="ghost-icon">✕</button>
+        </div>
+      </div>
+      <div id="svYears" class="sv-years"></div>
+      <iframe id="svFrame" class="sv-frame" title="Google Street View 360" src="about:blank" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </section>
+
+    <!-- 3D Altitude Flight Cockpit -->
+    <section id="flightHud" class="flight-hud hidden" aria-label="Buồng lái bay giả lập 3D">
+      <div class="strip-top">
+        <strong style="font-size:12.5px;color:#e9d5ff">🚁 Bay Giả Lập 3D Toàn Quốc</strong>
+        <button id="btnFlightClose" type="button" class="ghost-icon">✕</button>
+      </div>
+      <div class="fl-metrics">
+        <div class="fl-box"><span>ĐỘ CAO</span><strong id="flAltVal">2.5 km</strong></div>
+        <div class="fl-box"><span>GÓC NHÌN</span><strong id="flPitchVal">35°</strong></div>
+        <div class="fl-box"><span>ĐANG BAY QUA</span><strong id="flProvVal">TP. Hà Nội</strong></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="mini-btn" data-fl-alt="350">350m</button>
+        <button type="button" class="mini-btn" data-fl-alt="1200">1.2km</button>
+        <button type="button" class="mini-btn accent" data-fl-alt="3000">3km</button>
+        <button type="button" class="mini-btn" data-fl-alt="15000">15km</button>
+        <button type="button" class="mini-btn" data-fl-alt="60000">60km</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnFlToggle" type="button" class="mini-btn ok">▶ Bắt đầu bay</button>
+        <button type="button" class="mini-btn" data-fl-pitch="0">⬇ 0°</button>
+        <button type="button" class="mini-btn accent" data-fl-pitch="35">🚁 35°</button>
+        <button type="button" class="mini-btn" data-fl-pitch="60">🦅 60°</button>
+      </div>
+    </section>
+
+    <!-- Detail Card -->
+    <article id="detailCard" class="detail-card hidden" aria-live="polite">
+      <div class="detail-head">
+        <div>
+          <span id="detailTag" class="detail-tag">TỈNH/THÀNH VIỆT NAM</span>
+          <h3 id="detailTitle">TP. Hà Nội</h3>
+        </div>
+        <button id="btnCloseDetail" type="button" class="ghost-icon">✕</button>
+      </div>
+      <img id="detailCover" class="detail-cover hidden" alt="Ảnh địa danh Việt Nam" />
+      <p id="detailDesc" class="detail-desc"></p>
+      <div id="detailMerge" class="merge-box hidden"></div>
+      <div class="btn-row">
+        <button id="btnDetailNarrate" type="button" class="mini-btn accent">🎙️ Thuyết minh</button>
+        <button id="btnDetailNav" type="button" class="mini-btn ok">🧭 Chỉ đường</button>
+        <button id="btnDetailSv" type="button" class="mini-btn warn">🚶 Xem Phố</button>
+        <button id="btnDetail3D" type="button" class="mini-btn">🛸 3D</button>
+        <a id="btnDetailCaMauDeep" class="mini-btn ok hidden" href="../map/">🧭 Mở Bản Cà Mau 64 Xã/Phường ↗</a>
+        <a id="btnDetailGmap" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer">↗ GMap</a>
+      </div>
+    </article>
+
+    <!-- Bottom Landmarks & Region Dock -->
+    <footer class="bottom-dock" id="bottomDock">
+      <div class="telemetry-bar">
+        <span id="coordReadout" class="mono-meta">16.0500°N, 106.2000°E · Z6</span>
+        <span id="provReadout" class="mono-meta">🇻🇳 Việt Nam · 34 Tỉnh/Thành</span>
+      </div>
+      <div id="regionDockRow" class="dock-strip">
+        <button type="button" class="reg-pill active" data-dock-reg="all">🇻🇳 3 Miền</button>
+        <button type="button" class="reg-pill" data-dock-reg="bac">🏔️ Miền Bắc</button>
+        <button type="button" class="reg-pill" data-dock-reg="trung">🌊 Trung &amp; Tây Nguyên</button>
+        <button type="button" class="reg-pill" data-dock-reg="nam">🌾 Miền Nam</button>
+      </div>
+      <div id="landmarkDockRow" class="dock-strip"></div>
+    </footer>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="module" src="js/app.js?v=100"></script>
+</body>
+</html>

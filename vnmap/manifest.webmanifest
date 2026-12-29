@@ -1,0 +1,20 @@
+{
+  "name": "Việt Nam Satellite Pro 2026 — Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D",
+  "short_name": "VN Map 2026",
+  "description": "Bản đồ vệ tinh 2D/3D toàn quốc Việt Nam sau sáp nhập 34 Tỉnh/Thành (NQ 202/2025/QH15): ranh giới OSM thật, tra cứu 63→34 tỉnh cũ/mới, 6 Tour 3 miền + ảnh thật, Xem Phố 360° theo năm, Bay 3D & Chỉ đường.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070d17",
+  "theme_color": "#070d17",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
