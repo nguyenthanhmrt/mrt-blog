@@ -5922,6 +5922,126 @@ function renderPassportPanel() {
   el.passportZoneList.appendChild(frag);
 }
 
+/* --- Thay đổi kích thước linh hoạt cho các bảng v17 (Ẩm thực, Biển & Giờ vàng, Cũ->Mới, SOS, Hộ chiếu) --- */
+const V17_SIZE_STORAGE_KEY = "camau_v17_panel_sizes_v171";
+
+function loadV17PanelSizes() {
+  try { return JSON.parse(localStorage.getItem(V17_SIZE_STORAGE_KEY) || "{}"); } catch { return {}; }
+}
+
+function saveV17PanelSizes(mapObj) {
+  try { localStorage.setItem(V17_SIZE_STORAGE_KEY, JSON.stringify(mapObj)); } catch {}
+}
+
+function syncV17WideGridClass(panelEl) {
+  if (!panelEl) return;
+  const w = panelEl.getBoundingClientRect().width || parseFloat(panelEl.style.width) || 0;
+  const isWide = w >= 580 || panelEl.classList.contains("v17-size-wide") || panelEl.classList.contains("v17-size-full");
+  panelEl.classList.toggle("v17-wide-grid", isWide);
+}
+
+function applyV17PanelPreset(panelEl, preset = "normal", notify = false) {
+  if (!panelEl) return;
+  panelEl.style.width = "";
+  panelEl.style.height = "";
+  panelEl.classList.remove("v17-size-wide", "v17-size-full");
+  if (preset === "wide") panelEl.classList.add("v17-size-wide");
+  else if (preset === "full") panelEl.classList.add("v17-size-full");
+  const btn = panelEl.querySelector(".v17-size-cycle");
+  if (btn) btn.textContent = preset === "full" ? "⤡" : "⤢";
+  requestAnimationFrame(() => syncV17WideGridClass(panelEl));
+
+  const key = panelEl.dataset.v17Resizable;
+  if (key) {
+    const saved = loadV17PanelSizes();
+    saved[key] = { preset };
+    saveV17PanelSizes(saved);
+  }
+  if (notify) {
+    const labels = { normal: "Cỡ vừa", wide: "Cỡ rộng (2 cột)", full: "Mở rộng toàn màn hình" };
+    showToast(`⤢ Kích thước bảng: ${labels[preset] || "Cỡ vừa"}`);
+  }
+}
+
+function initV17ResizablePanels() {
+  const saved = loadV17PanelSizes();
+  document.querySelectorAll(".v17-panel[data-v17-resizable]").forEach((panelEl) => {
+    const key = panelEl.dataset.v17Resizable;
+    const cfg = saved[key];
+    if (cfg?.customW && cfg?.customH) {
+      panelEl.style.width = `${Math.min(window.innerWidth - 16, Math.max(310, cfg.customW))}px`;
+      panelEl.style.height = `${Math.min(window.innerHeight - 76, Math.max(290, cfg.customH))}px`;
+      syncV17WideGridClass(panelEl);
+    } else if (cfg?.preset) {
+      applyV17PanelPreset(panelEl, cfg.preset, false);
+    }
+  });
+
+  // Nút xoay vòng 3 kích thước: Vừa -> Rộng -> Toàn màn hình
+  document.querySelectorAll(".v17-size-cycle[data-resize-panel]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const panelEl = document.getElementById(btn.dataset.resizePanel);
+      if (!panelEl) return;
+      const cur = panelEl.classList.contains("v17-size-full")
+        ? "full"
+        : panelEl.classList.contains("v17-size-wide")
+          ? "wide"
+          : "normal";
+      const next = cur === "normal" ? "wide" : cur === "wide" ? "full" : "normal";
+      applyV17PanelPreset(panelEl, next, true);
+    });
+  });
+
+  // Tay nắm kéo góc dưới-trái để tùy chỉnh kích thước tự do bằng chuột / cảm ứng
+  document.querySelectorAll(".v17-resize-handle[data-drag-panel]").forEach((handle) => {
+    let dragging = false;
+    let startX = 0, startY = 0, startW = 0, startH = 0;
+    const panelEl = document.getElementById(handle.dataset.dragPanel);
+    if (!panelEl) return;
+
+    handle.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      dragging = true;
+      handle.setPointerCapture(ev.pointerId);
+      const rect = panelEl.getBoundingClientRect();
+      startX = ev.clientX;
+      startY = ev.clientY;
+      startW = rect.width;
+      startH = rect.height;
+      panelEl.classList.remove("v17-size-wide", "v17-size-full");
+      panelEl.classList.add("is-resizing");
+    });
+
+    handle.addEventListener("pointermove", (ev) => {
+      if (!dragging) return;
+      // Panel neo mép phải -> kéo sang trái (clientX giảm) sẽ tăng chiều rộng
+      const maxW = Math.max(320, window.innerWidth - 16);
+      const maxH = Math.max(300, window.innerHeight - 76);
+      const newW = Math.round(Math.min(maxW, Math.max(310, startW + (startX - ev.clientX))));
+      const newH = Math.round(Math.min(maxH, Math.max(290, startH + (ev.clientY - startY))));
+      panelEl.style.width = `${newW}px`;
+      panelEl.style.height = `${newH}px`;
+      syncV17WideGridClass(panelEl);
+    });
+
+    const stopDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      panelEl.classList.remove("is-resizing");
+      const key = panelEl.dataset.v17Resizable;
+      if (key) {
+        const rect = panelEl.getBoundingClientRect();
+        const all = loadV17PanelSizes();
+        all[key] = { customW: Math.round(rect.width), customH: Math.round(rect.height) };
+        saveV17PanelSizes(all);
+      }
+    };
+    handle.addEventListener("pointerup", stopDrag);
+    handle.addEventListener("pointercancel", stopDrag);
+  });
+}
+
 /* ---------- HỆ THỐNG CHỈ ĐƯỜNG & DẪN ĐƯỜNG TRỰC TIẾP (GIỐNG GOOGLE MAPS) ---------- */
 function openNavPanel() {
   closePanels();
@@ -7025,6 +7145,8 @@ function bindEvents() {
       if (spot) openHistoricalWaybackCompare(spot.compareId, spot);
     });
   });
+
+  initV17ResizablePanels();
   el.btnDetailAddToTour?.addEventListener("click", () => {
     if (!currentDetailPlace) return;
     addPlaceToTourDraft(currentDetailPlace, false);

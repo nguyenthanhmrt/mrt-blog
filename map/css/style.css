@@ -3604,26 +3604,64 @@ button, input, select, textarea { font-family: inherit; }
 }
 .wb-sep { color: rgba(148, 163, 184, 0.45); font-size: 11px; }
 
-/* Panels v17 chung */
-.v17-panel {
-  width: min(440px, calc(100vw - 20px));
-  max-height: min(78vh, 660px);
+/* Panels v17 chung (v17.1: chống bóp chip + hỗ trợ thay đổi kích thước linh hoạt) */
+.floating-panel.v17-panel {
+  width: min(460px, calc(100vw - 20px));
+  max-width: calc(100vw - 16px);
+  height: min(76vh, 640px);
+  max-height: calc(var(--app-h, 100dvh) - var(--safe-top) - var(--safe-bottom) - 66px);
+  min-width: min(310px, calc(100vw - 20px));
+  min-height: 290px;
   display: flex;
   flex-direction: column;
   gap: 9px;
+  overflow: hidden;
+  padding-bottom: 18px;
+}
+.floating-panel.v17-panel.v17-size-wide {
+  width: min(700px, calc(100vw - 20px));
+  height: min(84vh, 760px);
+}
+.floating-panel.v17-panel.v17-size-full {
+  width: min(980px, calc(100vw - 16px));
+  height: calc(var(--app-h, 100dvh) - var(--safe-top) - var(--safe-bottom) - 68px);
+}
+.floating-panel.v17-panel.is-resizing {
+  transition: none !important;
+  user-select: none;
+}
+.v17-panel > .panel-header,
+.v17-panel > .crm-input,
+.v17-panel > .v17-sub-note,
+.v17-panel > .v17-chip-row,
+.v17-panel > .sos-hotline-row,
+.v17-panel > .passport-head-card {
+  flex-shrink: 0;
+}
+.v17-panel > .panel-header {
+  margin-bottom: 0;
 }
 .v17-sub-note {
   margin: 0;
   font-size: 12px;
-  line-height: 1.42;
+  line-height: 1.44;
   color: var(--text-sub);
 }
 .v17-chip-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
+  overflow: visible;
+  padding: 2px 0;
+}
+.v17-chip-row .mini-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 30px;
+  padding: 5px 10px;
+  line-height: 1.25;
+  font-size: 11.5px;
 }
 .v17-chip-row .mini-btn.active {
   border-color: var(--accent);
@@ -3631,13 +3669,48 @@ button, input, select, textarea { font-family: inherit; }
   color: #fff;
 }
 .v17-scroll-list {
-  flex: 1;
-  min-height: 120px;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-right: 2px;
+  padding-right: 4px;
+}
+.v17-panel.v17-wide-grid .v17-scroll-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 9px;
+}
+.v17-panel.v17-wide-grid .marine-kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.v17-resize-handle {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-sub);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  cursor: nesw-resize;
+  touch-action: none;
+  z-index: 5;
+  opacity: 0.85;
+}
+.v17-resize-handle:hover,
+.v17-panel.is-resizing .v17-resize-handle {
+  opacity: 1;
+  color: #fff;
+  background: rgba(14, 165, 233, 0.42);
+  border-color: var(--accent);
 }
 .v17-item-card {
   display: flex;
@@ -3695,10 +3768,13 @@ button, input, select, textarea { font-family: inherit; }
 
 /* Biển, Sóng gió & Thủy triều */
 .marine-body {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 9px;
   overflow-y: auto;
+  padding-right: 4px;
 }
 .marine-state-banner {
   padding: 8px 11px;
