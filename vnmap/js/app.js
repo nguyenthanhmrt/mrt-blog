@@ -6,15 +6,15 @@ import {
   getVnProvinceByQuery,
   normalizeVi,
   searchVnProvinces
-} from "./vn-provinces.js?v=300";
+} from "./vn-provinces.js?v=400";
 import {
   VN_SOVEREIGNTY_ISLANDS,
   getProvinceMeta,
   loadProvinceCommunes,
   searchByLicensePlate,
   searchSubUnitsInLoaded
-} from "./vn-province-meta.js?v=300";
-import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=300";
+} from "./vn-province-meta.js?v=400";
+import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=400";
 import {
   BASEMAPS,
   POI_CATS,
@@ -26,7 +26,7 @@ import {
   formatDurationVi,
   parseVoiceVi,
   searchVietnamOnline
-} from "./vn-services.js?v=300";
+} from "./vn-services.js?v=400";
 import {
   VN_FOOD_34,
   VN_FOOD_CATS,
@@ -43,7 +43,7 @@ import {
   saveCustomTourStops,
   saveVnPassport,
   toggleProvinceStamp
-} from "./vn-food-passport.js?v=300";
+} from "./vn-food-passport.js?v=400";
 import {
   CRM_TAGS,
   LOCKED_REGION_VOICES,
@@ -70,7 +70,7 @@ import {
   speakRegionalGuide,
   stopRegionalSpeech,
   unlockRegionalAudio
-} from "./vn-pro-tools.js?v=300";
+} from "./vn-pro-tools.js?v=400";
 import {
   VN_AIRPORTS,
   VN_EXPRESSWAYS,
@@ -83,8 +83,29 @@ import {
   getOfflinePackStatus,
   renderTravelPostcardPng,
   searchCommunesNationwide
-} from "./vn-ultra-v3.js?v=300";
-import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=300";
+} from "./vn-ultra-v3.js?v=400";
+import {
+  PC_SHORTCUTS,
+  TERRARIUM_DEM_TILES,
+  WindFlowOverlay,
+  compressImageFile,
+  deleteJournalEntry,
+  exportFullVnBackup,
+  fetchClimateCenter,
+  fetchElevationProfile,
+  formatVnd,
+  generateSmartTripPlan,
+  getCentralMeridianForProvince,
+  importFullVnBackup,
+  listJournalEntries,
+  renderElevationSvg,
+  renderHourlyTempSvg,
+  renderTripPlanPng,
+  saveJournalEntry,
+  vn2000ToWgs84,
+  wgs84ToVn2000
+} from "./vn-flagship-v4.js?v=400";
+import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=400";
 
 const THEME_KEY = "vn_sat_theme_v1";
 const $ = (id) => document.getElementById(id);
@@ -140,7 +161,53 @@ const el = {
   proTabGis: $("proTabGis"),
   proTabMarine: $("proTabMarine"),
   proTabCrm: $("proTabCrm"),
+  proTabVn2000: $("proTabVn2000"),
   gisReadout: $("gisReadout"),
+  gisElevChart: $("gisElevChart"),
+  navElevChart: $("navElevChart"),
+  plannerPanel: $("plannerPanel"),
+  planOrigin: $("planOrigin"),
+  planDays: $("planDays"),
+  planBudget: $("planBudget"),
+  planTransport: $("planTransport"),
+  planStyle: $("planStyle"),
+  planResult: $("planResult"),
+  btnPlanFly3D: $("btnPlanFly3D"),
+  btnPlanPng: $("btnPlanPng"),
+  btnPlanPrint: $("btnPlanPrint"),
+  journalPanel: $("journalPanel"),
+  jnProvSelect: $("jnProvSelect"),
+  jnDateInput: $("jnDateInput"),
+  jnTitleInput: $("jnTitleInput"),
+  jnRatingSelect: $("jnRatingSelect"),
+  jnNoteInput: $("jnNoteInput"),
+  jnPhotoInput: $("jnPhotoInput"),
+  jnPhotoPreview: $("jnPhotoPreview"),
+  jnBackupImport: $("jnBackupImport"),
+  journalList: $("journalList"),
+  climatePanel: $("climatePanel"),
+  climateSummary: $("climateSummary"),
+  climateChart: $("climateChart"),
+  climateDays: $("climateDays"),
+  btnWindFlowToggle: $("btnWindFlowToggle"),
+  windCanvas: $("windCanvas"),
+  vn2kProvSelect: $("vn2kProvSelect"),
+  vn2kZoneSelect: $("vn2kZoneSelect"),
+  vn2kLatInput: $("vn2kLatInput"),
+  vn2kLngInput: $("vn2kLngInput"),
+  vn2kXInput: $("vn2kXInput"),
+  vn2kYInput: $("vn2kYInput"),
+  vn2kResult: $("vn2kResult"),
+  loupeGlass: $("loupeGlass"),
+  loupeMapEl: $("loupeMap"),
+  cinemaOverlay: $("cinemaOverlay"),
+  cinemaTitle: $("cinemaTitle"),
+  cinemaCaption: $("cinemaCaption"),
+  btnCinemaPause: $("btnCinemaPause"),
+  btnToggleTerrain3D: $("btnToggleTerrain3D"),
+  btnLayerWind: $("btnLayerWind"),
+  btnLayerLoupe: $("btnLayerLoupe"),
+  btnFlDemScale: $("btnFlDemScale"),
   marineSpotsRow: $("marineSpotsRow"),
   marineResult: $("marineResult"),
   crmNameInput: $("crmNameInput"),
@@ -261,11 +328,28 @@ const state = {
   flightBearing: 0,
   infra: { express: false, airports: false, seaports: false, hsr: false },
   liveGpsWatchId: null,
-  lastRouteCenter: null
+  lastRouteCenter: null,
+  // v4.0 Flagship state
+  terrain3dOn: true,
+  terrainExag: 1.8,
+  windOn: false,
+  loupeOn: false,
+  loupeMode: "zoom",
+  loupePos: { x: 0, y: 0, init: false },
+  cinemaOn: false,
+  cinemaPaused: false,
+  cinemaIdx: 0,
+  cinemaTimer: null,
+  lastTripPlan: null,
+  pendingJnPhoto: "",
+  replayTimer: null
 };
 
-let map, tileLayer, waybackLayer, radarLayer, boundsLayer, subUnitLayer, sovLayer, landmarkLayer, foodLayer, crmLayer, poiLayer, navLayer, gisLayer, gpsLayer, infraExpressLayer, infraAirportsLayer, infraSeaportsLayer, infraHsrLayer;
+let map, tileLayer, waybackLayer, radarLayer, boundsLayer, subUnitLayer, sovLayer, landmarkLayer, foodLayer, crmLayer, poiLayer, navLayer, gisLayer, gpsLayer, infraExpressLayer, infraAirportsLayer, infraSeaportsLayer, infraHsrLayer, planLayer;
 let map3d = null;
+let loupeMap = null;
+let loupeTileLayer = null;
+let windOverlay = null;
 let toastTimer = null;
 
 function esc(s) {
@@ -293,7 +377,7 @@ function flyTo(lat, lng, zoom = 11, pitchOverride = null) {
   }
 }
 
-const ALL_PANELS = ["hubPanel", "comparePanel", "provincesPanel", "legacyPanel", "toursPanel", "foodPanel", "passportPanel", "proStudioPanel", "searchPanel", "poiPanel", "navPanel", "layersPanel"];
+const ALL_PANELS = ["hubPanel", "comparePanel", "plannerPanel", "journalPanel", "climatePanel", "provincesPanel", "legacyPanel", "toursPanel", "foodPanel", "passportPanel", "proStudioPanel", "searchPanel", "poiPanel", "navPanel", "layersPanel"];
 function closePanels() {
   ALL_PANELS.forEach((k) => el[k]?.classList.add("hidden"));
   document.querySelectorAll(".tool-chip.active").forEach((b) => {
@@ -351,6 +435,7 @@ function initMap2D() {
   navLayer = L.layerGroup().addTo(map);
   gisLayer = L.layerGroup().addTo(map);
   gpsLayer = L.layerGroup().addTo(map);
+  planLayer = L.layerGroup().addTo(map);
   infraExpressLayer = L.layerGroup();
   infraAirportsLayer = L.layerGroup();
   infraSeaportsLayer = L.layerGroup();
@@ -363,7 +448,11 @@ function initMap2D() {
   drawLandmarks();
   drawCrmPinsOnMap();
 
-  map.on("moveend zoomend", updateTelemetry);
+  map.on("moveend zoomend", () => {
+    updateTelemetry();
+    if (state.loupeOn) syncLoupeMap();
+  });
+  map.on("move", () => { if (state.loupeOn) syncLoupeMap(); });
   map.on("click", (ev) => {
     if (state.gisMode) {
       addGisPoint(ev.latlng.lat, ev.latlng.lng);
@@ -659,6 +748,26 @@ function ensureMap3D() {
     bearing: -12
   });
   map3d.on("style.load", () => {
+    // Địa hình Núi 3D DEM thật (AWS Terrarium — v4.0 Pack 1)
+    map3d.addSource("dem", {
+      type: "raster-dem",
+      tiles: TERRARIUM_DEM_TILES,
+      tileSize: 256,
+      encoding: "terrarium",
+      maxzoom: 14
+    });
+    map3d.addLayer({
+      id: "dem-hillshade",
+      type: "hillshade",
+      source: "dem",
+      paint: {
+        "hillshade-exaggeration": 0.42,
+        "hillshade-shadow-color": "#020617",
+        "hillshade-highlight-color": "#fef3c7"
+      }
+    });
+    apply3DTerrain();
+
     map3d.addSource("vn34", { type: "geojson", data: buildVn34GeoJson() });
     map3d.addLayer({ id: "vn34-fill", type: "fill", source: "vn34", paint: { "fill-color": ["get", "color"], "fill-opacity": 0.14 } });
     map3d.addLayer({ id: "vn34-line", type: "line", source: "vn34", paint: { "line-color": ["get", "color"], "line-width": 2 } });
@@ -670,6 +779,30 @@ function ensureMap3D() {
   });
   map3d.on("moveend", updateTelemetry);
   return true;
+}
+
+function apply3DTerrain() {
+  if (!map3d || !map3d.getSource("dem")) return;
+  try {
+    if (state.terrain3dOn) {
+      map3d.setTerrain({ source: "dem", exaggeration: state.terrainExag });
+      if (map3d.getLayer("dem-hillshade")) map3d.setLayoutProperty("dem-hillshade", "visibility", "visible");
+    } else {
+      map3d.setTerrain(null);
+      if (map3d.getLayer("dem-hillshade")) map3d.setLayoutProperty("dem-hillshade", "visibility", "none");
+    }
+  } catch {}
+}
+
+function toggleTerrain3D(force) {
+  state.terrain3dOn = typeof force === "boolean" ? force : !state.terrain3dOn;
+  apply3DTerrain();
+  if (el.btnToggleTerrain3D) {
+    el.btnToggleTerrain3D.textContent = `⛰️ Núi 3D DEM: ${state.terrain3dOn ? "BẬT" : "TẮT"}`;
+    el.btnToggleTerrain3D.classList.toggle("ok", state.terrain3dOn);
+  }
+  if (state.terrain3dOn && !state.is3D) toggle3D(true);
+  showToast(state.terrain3dOn ? `⛰️ Đã bật Địa hình Núi 3D DEM (${state.terrainExag}x)` : "Đã tắt địa hình nổi 3D DEM");
 }
 
 function update3DFlightArc(stops = []) {
@@ -701,6 +834,8 @@ function toggle3D(force) {
   const next = typeof force === "boolean" ? force : !state.is3D;
   if (next) {
     if (state.waybackOn) toggleWaybackMode(false);
+    if (state.loupeOn) toggleLoupe(false);
+    if (state.windOn) toggleWindFlow(false);
     if (!ensureMap3D()) { showToast("Trình duyệt không hỗ trợ WebGL 3D"); return; }
     trackVnFeature("3d");
     const c = map.getCenter();
@@ -1615,6 +1750,15 @@ async function runRouting() {
     el.btnNavGmap.href = `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}`;
     el.btnNavGmap.classList.remove("hidden");
 
+    // Biểu đồ Mặt Cắt Độ Cao Tuyến Đường (v4.0 Pack 1)
+    if (el.navElevChart) {
+      el.navElevChart.classList.remove("hidden");
+      el.navElevChart.innerHTML = `<div class="hint-txt">⛰️ Đang dựng biểu đồ độ cao tuyến đường…</div>`;
+      fetchElevationProfile(rt.coordsLatLng, 24)
+        .then((prof) => { el.navElevChart.innerHTML = prof ? renderElevationSvg(prof) : ""; })
+        .catch(() => { el.navElevChart.classList.add("hidden"); });
+    }
+
     if (rt.steps.length) {
       el.navStepsList.innerHTML = rt.steps.slice(0, 35).map((st, idx) =>
         `<button type="button" class="nav-step-row" data-st-lat="${st.lat ?? ""}" data-st-lng="${st.lng ?? ""}"><span><strong>${idx + 1}.</strong> ${esc(st.instruction)}</span><span style="color:var(--accent);white-space:nowrap">${st.distanceM > 0 ? formatDist(st.distanceM) : ""}</span></button>`
@@ -1784,6 +1928,419 @@ function maybeShowWelcomeOnboarding() {
     if (localStorage.getItem("vn_sat_welcome_v3") === "1") return;
   } catch {}
   el.welcomeOverlay.classList.remove("hidden");
+}
+
+/* ============================================================================
+   GÓI v4.0 FLAGSHIP — KHÍ TƯỢNG & GIÓ LIVE · LẬP LỊCH TRÌNH · NHẬT KÝ ẢNH ·
+   KÍNH LÚP X-RAY · VN-2000 · CINEMA TV MODE · PHÍM TẮT PC PRO
+   ============================================================================ */
+async function loadClimateCenter() {
+  const c = getCenter();
+  const prov = findVnProvinceAt(c.lat, c.lng);
+  const label = prov ? prov.name : `${c.lat.toFixed(2)}°N, ${c.lng.toFixed(2)}°E`;
+  el.climateSummary.innerHTML = `⏳ Đang tải AQI/PM2.5, nhiệt độ 24h &amp; dự báo 7 ngày tại <strong>${esc(label)}</strong>…`;
+  el.climateChart.innerHTML = "";
+  el.climateDays.innerHTML = "";
+  try {
+    const d = await fetchClimateCenter(c.lat, c.lng);
+    if (windOverlay) windOverlay.setWind(d.windDeg, d.windKmh);
+    el.climateSummary.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">
+        <strong>${d.weatherEmoji} ${esc(label)} · ${d.temp ?? "—"}°C (${esc(d.weatherText)})</strong>
+        <span class="aqi-pill" style="background:${d.aqiMeta.color}">AQI ${d.aqi ?? "—"} · ${esc(d.aqiMeta.label)}</span>
+      </div>
+      <div>🫁 Bụi mịn PM2.5: <strong>${d.pm25} µg/m³</strong> · PM10: <strong>${d.pm10} µg/m³</strong> · ☀️ UV: <strong>${d.uvMax}</strong></div>
+      <div>💨 Gió: <strong>${d.windKmh} km/h</strong> (${d.windDeg}°) · 💧 Ẩm: ${d.humidity ?? "—"}% · 🌅 ${d.sunrise} / 🌇 ${d.sunset}</div>
+      <div style="margin-top:4px;color:var(--text-sub)">💡 ${esc(d.aqiMeta.advice)}</div>
+    `;
+    el.climateChart.innerHTML = renderHourlyTempSvg(d.hourlyTemps, d.hourlyRain);
+    el.climateDays.innerHTML = d.days.map((day) => `
+      <div class="day-row">
+        <strong>${esc(day.dayLabel)}</strong>
+        <span>${day.emoji} ${esc(day.text)}</span>
+        <span style="color:#38bdf8">💧${day.rainPct}%</span>
+        <strong>${day.tMin}° / ${day.tMax}°C</strong>
+      </div>
+    `).join("");
+  } catch {
+    el.climateSummary.textContent = "Không tải được dữ liệu khí tượng lúc này (kiểm tra kết nối mạng).";
+  }
+}
+
+function toggleWindFlow(force) {
+  const next = typeof force === "boolean" ? force : !state.windOn;
+  if (next && state.is3D) toggle3D(false);
+  state.windOn = next;
+  if (!windOverlay) windOverlay = new WindFlowOverlay(el.windCanvas);
+  if (state.windOn) {
+    const c = getCenter();
+    fetchClimateCenter(c.lat, c.lng).then((d) => windOverlay.setWind(d.windDeg, d.windKmh)).catch(() => {});
+    windOverlay.start();
+    showToast("💨 Đã bật Lớp Gió Động Live trên bản đồ 2D!");
+  } else {
+    windOverlay.stop();
+    showToast("Đã tắt Lớp Gió Động");
+  }
+  el.btnWindFlowToggle.textContent = `💨 Lớp Gió Động: ${state.windOn ? "BẬT" : "TẮT"}`;
+  el.btnWindFlowToggle.classList.toggle("accent", state.windOn);
+  el.btnLayerWind?.classList.toggle("accent", state.windOn);
+}
+
+/* ---------- GÓI 3: TRỢ LÝ LẬP KẾ HOẠCH XUYÊN VIỆT ---------- */
+function initPlannerAndSelectors() {
+  const opts = VN_PROVINCES_34.map((p) => `<option value="${p.id}">${p.icon} ${esc(p.name)}</option>`).join("");
+  el.planOrigin.innerHTML = opts;
+  el.planOrigin.value = "tp-hcm";
+  el.jnProvSelect.innerHTML = opts;
+  el.jnProvSelect.value = "ca-mau";
+  el.jnDateInput.value = new Date().toISOString().slice(0, 10);
+  el.vn2kProvSelect.innerHTML = VN_PROVINCES_34.map((p) => {
+    const m = getCentralMeridianForProvince(p.id);
+    return `<option value="${p.id}">${p.icon} ${esc(p.shortName)} (KTT ${m}°)</option>`;
+  }).join("");
+  el.vn2kProvSelect.value = "tp-hcm";
+}
+
+function runTripPlanner() {
+  const plan = generateSmartTripPlan({
+    originId: el.planOrigin.value,
+    days: Number(el.planDays.value),
+    budget: el.planBudget.value,
+    transport: el.planTransport.value,
+    style: el.planStyle.value
+  });
+  state.lastTripPlan = plan;
+  el.btnPlanFly3D.classList.remove("hidden");
+  el.btnPlanPng.classList.remove("hidden");
+  el.btnPlanPrint.classList.remove("hidden");
+
+  planLayer.clearLayers();
+  const pts = plan.itinerary.map((s) => [s.landmark.lat, s.landmark.lng]);
+  if (pts.length >= 2) {
+    const poly = L.polyline(pts, { color: "#f59e0b", weight: 4, dashArray: "8 6", opacity: 0.94 }).addTo(planLayer);
+    if (!state.is3D) map.fitBounds(poly.getBounds(), { padding: [46, 46] });
+  }
+  plan.itinerary.forEach((step) => {
+    L.circleMarker([step.landmark.lat, step.landmark.lng], { radius: 8, color: "#fff", weight: 2, fillColor: "#f59e0b", fillOpacity: 0.96 })
+      .bindTooltip(`Ngày ${step.day}: ${esc(step.province.shortName)} — ${esc(step.landmark.shortName || step.landmark.name)}`, { direction: "top", className: "vn-prov-tip" })
+      .addTo(planLayer);
+  });
+
+  el.planResult.innerHTML = `
+    <div class="plan-cost-box">
+      <strong>💰 Tổng dự toán ${plan.days} ngày (${plan.provinces.length} tỉnh · ~${plan.totalKm.toLocaleString("vi-VN")} km): ${formatVnd(plan.costs.total)}</strong><br/>
+      🚗 Di chuyển: <strong>${formatVnd(plan.costs.transport)}</strong> · 🏨 Lưu trú: <strong>${formatVnd(plan.costs.hotel)}</strong><br/>
+      🍜 Ẩm thực: <strong>${formatVnd(plan.costs.food)}</strong> · 🎟️ Vé tham quan: <strong>${formatVnd(plan.costs.ticket)}</strong>
+    </div>
+    ${plan.itinerary.map((s) => `
+      <div class="itin-step">
+        <strong>Ngày ${s.day} · ${s.province.icon} ${esc(s.province.name)}</strong><br/>
+        <span>${esc(s.summary)}</span>
+        ${s.food ? `<div class="prov-meta">🍽️ Gợi ý: ${esc(s.food.dish)} — ${esc(s.food.place)} (${esc(s.food.price)})</div>` : ""}
+      </div>
+    `).join("")}
+  `;
+  trackVnFeature("planner");
+  showToast(`✨ Đã tạo hành trình ${plan.days} ngày qua ${plan.provinces.length} tỉnh!`);
+}
+
+/* ---------- GÓI 4: NHẬT KÝ HÀNH TRÌNH ẢNH THẬT & TRAVEL REPLAY ---------- */
+async function renderJournalList() {
+  const entries = await listJournalEntries();
+  el.journalList.innerHTML = "";
+  if (!entries.length) {
+    el.journalList.innerHTML = `<p class="hint-txt">Chưa có nhật ký nào. Hãy chọn tỉnh, ảnh kỷ niệm &amp; bấm <strong>💾 Lưu Nhật Ký</strong> (dữ liệu lưu riêng tư trên máy qua IndexedDB).</p>`;
+    return;
+  }
+  entries.forEach((item) => {
+    const card = document.createElement("div");
+    card.className = "jn-card";
+    card.innerHTML = `
+      <div class="prov-card-top">
+        <strong>${esc(item.title)}</strong>
+        <button type="button" class="mini-btn danger" data-del-jn="${item.id}">✕</button>
+      </div>
+      <div class="prov-meta">📍 ${esc(item.provinceName)} · 📅 ${esc(item.date)} · ${"⭐".repeat(item.rating)}</div>
+      ${item.photoDataUrl ? `<img class="jn-photo" src="${item.photoDataUrl}" alt="${esc(item.title)}" />` : ""}
+      ${item.note ? `<div class="prov-meta" style="color:var(--text-main)">${esc(item.note)}</div>` : ""}
+    `;
+    card.querySelector(".jn-photo")?.addEventListener("click", () => openLightbox(item.photoDataUrl, `${item.title} (${item.provinceName})`, item.note || item.date));
+    card.querySelector("[data-del-jn]").addEventListener("click", async () => {
+      await deleteJournalEntry(item.id);
+      await renderJournalList();
+      showToast("🗑️ Đã xóa mục nhật ký");
+    });
+    card.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-del-jn]") || ev.target.closest(".jn-photo")) return;
+      closePanels();
+      flyTo(item.lat, item.lng, 12);
+    });
+    el.journalList.appendChild(card);
+  });
+}
+
+async function runTravelReplay() {
+  clearTimeout(state.replayTimer);
+  const entries = await listJournalEntries();
+  let stops = entries
+    .slice()
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""))
+    .map((e) => ({ name: `${e.date} · ${e.title}`, provName: e.provinceName, lat: e.lat, lng: e.lng, note: e.note, photo: e.photoDataUrl }));
+
+  if (!stops.length) {
+    const pass = loadVnPassport();
+    const stampedIds = Object.keys(pass.stamps || {});
+    stops = stampedIds
+      .map((id) => VN_PROVINCES_34.find((p) => p.id === id))
+      .filter(Boolean)
+      .map((p) => ({ name: `${p.icon} ${p.name}`, provName: p.name, lat: p.lat, lng: p.lng, note: p.highlight, photo: "" }));
+  }
+  if (!stops.length) {
+    showToast("Hãy lưu ít nhất 1 Nhật ký hoặc đóng dấu 1 Tỉnh trong Hộ chiếu để chạy Travel Replay!", 3400);
+    return;
+  }
+
+  closePanels();
+  if (state.is3D) toggle3D(false);
+  planLayer.clearLayers();
+  const pathPts = [];
+  let idx = 0;
+  const playNext = () => {
+    if (idx >= stops.length) {
+      showToast(`🎉 Hoàn tất Travel Replay qua ${stops.length} điểm kỷ niệm!`, 3200);
+      return;
+    }
+    const st = stops[idx];
+    pathPts.push([st.lat, st.lng]);
+    planLayer.clearLayers();
+    if (pathPts.length >= 2) L.polyline(pathPts, { color: "#10b981", weight: 4.5, opacity: 0.95 }).addTo(planLayer);
+    pathPts.forEach((pt, i) => {
+      L.circleMarker(pt, { radius: i === pathPts.length - 1 ? 9 : 6, color: "#fff", weight: 2, fillColor: i === pathPts.length - 1 ? "#f59e0b" : "#10b981", fillOpacity: 1 }).addTo(planLayer);
+    });
+    flyTo(st.lat, st.lng, 10);
+    showToast(`🎬 Replay ${idx + 1}/${stops.length}: ${st.name}`, 2800);
+    idx++;
+    state.replayTimer = setTimeout(playNext, 3000);
+  };
+  playNext();
+}
+
+/* ---------- GÓI 5A: KÍNH LÚP SOI VỆ TINH KÉP (X-RAY LOUPE) ---------- */
+function ensureLoupeMap() {
+  if (loupeMap) return;
+  loupeMap = L.map("loupeMap", {
+    center: map.getCenter(),
+    zoom: Math.min(20, map.getZoom() + 3),
+    zoomControl: false,
+    attributionControl: false,
+    dragging: false,
+    scrollWheelZoom: false,
+    doubleClickZoom: false,
+    boxZoom: false,
+    keyboard: false,
+    tap: false
+  });
+  setLoupeMode("zoom");
+}
+
+function setLoupeMode(mode = "zoom") {
+  state.loupeMode = mode;
+  document.querySelectorAll("[data-loupe-mode]").forEach((b) => b.classList.toggle("active", b.dataset.loupeMode === mode));
+  if (!loupeMap) return;
+  if (loupeTileLayer) loupeMap.removeLayer(loupeTileLayer);
+  if (mode === "wayback") {
+    const wb = VN_WAYBACK_EPOCHS[0];
+    loupeTileLayer = L.tileLayer(wb.url, { maxZoom: 19 }).addTo(loupeMap);
+  } else if (mode === "road") {
+    loupeTileLayer = L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=vi", { maxZoom: 20 }).addTo(loupeMap);
+  } else {
+    loupeTileLayer = L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}&hl=vi", { maxZoom: 20 }).addTo(loupeMap);
+  }
+  syncLoupeMap();
+}
+
+function syncLoupeMap() {
+  if (!state.loupeOn || !loupeMap || !map) return;
+  const rect = el.loupeGlass.getBoundingClientRect();
+  const mapRect = el.mapEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2 - mapRect.left;
+  const cy = rect.top + rect.height / 2 - mapRect.top;
+  const ll = map.containerPointToLatLng([cx, cy]);
+  const zOffset = state.loupeMode === "zoom" ? 3 : state.loupeMode === "road" ? 1 : 0;
+  const targetZ = Math.min(state.loupeMode === "wayback" ? 18 : 20, map.getZoom() + zOffset);
+  loupeMap.setView(ll, targetZ, { animate: false });
+}
+
+function toggleLoupe(force) {
+  const next = typeof force === "boolean" ? force : !state.loupeOn;
+  if (next && state.is3D) toggle3D(false);
+  state.loupeOn = next;
+  el.loupeGlass.classList.toggle("hidden", !state.loupeOn);
+  el.btnLayerLoupe?.classList.toggle("accent", state.loupeOn);
+  if (state.loupeOn) {
+    ensureLoupeMap();
+    setTimeout(() => { loupeMap.invalidateSize(); syncLoupeMap(); }, 60);
+    showToast("🔎 Kéo vòng Kính Lúp tới bất kỳ điểm nào để soi X-Ray!");
+  }
+}
+
+function initLoupeDrag() {
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let origL = 0;
+  let origT = 0;
+  el.loupeGlass.addEventListener("pointerdown", (ev) => {
+    if (ev.target.closest(".loupe-bar")) return;
+    dragging = true;
+    const r = el.loupeGlass.getBoundingClientRect();
+    const pr = el.app.getBoundingClientRect();
+    el.loupeGlass.style.transform = "none";
+    origL = r.left - pr.left;
+    origT = r.top - pr.top;
+    el.loupeGlass.style.left = `${origL}px`;
+    el.loupeGlass.style.top = `${origT}px`;
+    startX = ev.clientX;
+    startY = ev.clientY;
+    el.loupeGlass.setPointerCapture?.(ev.pointerId);
+  });
+  window.addEventListener("pointermove", (ev) => {
+    if (!dragging) return;
+    const nx = origL + (ev.clientX - startX);
+    const ny = origT + (ev.clientY - startY);
+    el.loupeGlass.style.left = `${nx}px`;
+    el.loupeGlass.style.top = `${ny}px`;
+    syncLoupeMap();
+  });
+  window.addEventListener("pointerup", () => { dragging = false; });
+}
+
+/* ---------- GÓI 5B: CHUYỂN ĐỔI TỌA ĐỘ QUỐC GIA WGS-84 ↔ VN-2000 ---------- */
+function convertWgsToVn2000Ui() {
+  const lat = parseFloat(el.vn2kLatInput.value);
+  const lng = parseFloat(el.vn2kLngInput.value);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) { showToast("Nhập Vĩ độ & Kinh độ WGS-84 hợp lệ!"); return; }
+  const cm = getCentralMeridianForProvince(el.vn2kProvSelect.value);
+  const zone = Number(el.vn2kZoneSelect.value) || 3;
+  const res = wgs84ToVn2000(lat, lng, cm, zone);
+  el.vn2kXInput.value = res.x.toFixed(3);
+  el.vn2kYInput.value = res.y.toFixed(3);
+  el.vn2kResult.innerHTML = `<strong>VN-2000 (KTT ${cm}° · Múi ${zone}°):</strong><br/>X (Bắc): <strong>${res.x.toFixed(3)} m</strong> · Y (Đông): <strong>${res.y.toFixed(3)} m</strong>`;
+}
+
+function convertVn2000ToWgsUi() {
+  const x = parseFloat(el.vn2kXInput.value);
+  const y = parseFloat(el.vn2kYInput.value);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) { showToast("Nhập tọa độ X (Bắc) & Y (Đông) VN-2000 hợp lệ!"); return; }
+  const cm = getCentralMeridianForProvince(el.vn2kProvSelect.value);
+  const zone = Number(el.vn2kZoneSelect.value) || 3;
+  const res = vn2000ToWgs84(x, y, cm, zone);
+  el.vn2kLatInput.value = res.lat.toFixed(6);
+  el.vn2kLngInput.value = res.lng.toFixed(6);
+  el.vn2kResult.innerHTML = `<strong>WGS-84 quy đổi:</strong> ${res.lat.toFixed(6)}°N, ${res.lng.toFixed(6)}°E`;
+  closePanels();
+  flyTo(res.lat, res.lng, 16);
+  L.circleMarker([res.lat, res.lng], { radius: 8, color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
+    .bindTooltip(`VN-2000 (${x.toFixed(1)}, ${y.toFixed(1)})`, { direction: "top", className: "vn-prov-tip" })
+    .addTo(gisLayer);
+  showToast(`🎯 Đã bay tới điểm VN-2000 (${res.lat.toFixed(5)}, ${res.lng.toFixed(5)})`);
+}
+
+/* ---------- GÓI 6: CINEMA / TV MODE & PHÍM TẮT PC PRO ---------- */
+function startCinemaMode() {
+  unlockRegionalAudio();
+  closePanels();
+  stopVnTour();
+  state.cinemaOn = true;
+  state.cinemaPaused = false;
+  state.cinemaIdx = 0;
+  el.app.classList.add("cinema-mode");
+  el.cinemaOverlay.classList.remove("hidden");
+  el.btnCinemaPause.textContent = "⏸ Dừng";
+  if (!state.is3D) toggle3D(true);
+  state.terrain3dOn = true;
+  apply3DTerrain();
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  runCinemaStep(0);
+}
+
+function runCinemaStep(idx) {
+  clearTimeout(state.cinemaTimer);
+  if (!state.cinemaOn) return;
+  const list = VN_LANDMARKS;
+  const safeIdx = ((idx % list.length) + list.length) % list.length;
+  state.cinemaIdx = safeIdx;
+  const lm = list[safeIdx];
+  const v = getLockedVoiceForRegion(lm.region);
+  el.cinemaTitle.textContent = `${lm.icon} ${lm.name} (${safeIdx + 1}/${list.length})`;
+  el.cinemaCaption.textContent = `${v.shortLabel}: ${lm.story}`;
+  if (map3d) {
+    map3d.flyTo({ center: [lm.lng, lm.lat], zoom: Math.max(11.5, (lm.zoom || 13) - 1), pitch: 64, bearing: (safeIdx * 37) % 360, duration: 2200 });
+  }
+  const nextLm = list[(safeIdx + 1) % list.length];
+  if (nextLm) preloadGuideClip(nextLm.id);
+  speakRegionalGuide(lm.story, {
+    clipId: lm.id,
+    regionHint: lm.region,
+    onEnd: () => {
+      if (!state.cinemaOn || state.cinemaPaused) return;
+      state.cinemaTimer = setTimeout(() => runCinemaStep(safeIdx + 1), 2200);
+    }
+  });
+}
+
+function stopCinemaMode() {
+  if (!state.cinemaOn) return;
+  state.cinemaOn = false;
+  state.cinemaPaused = false;
+  clearTimeout(state.cinemaTimer);
+  stopRegionalSpeech();
+  el.app.classList.remove("cinema-mode");
+  el.cinemaOverlay.classList.add("hidden");
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  setTimeout(() => { map?.invalidateSize(); map3d?.resize(); }, 80);
+}
+
+function openShortcutsModal() {
+  openModal("⌨️ Phím Tắt PC Pro · Việt Nam Satellite v4.0", `
+    <div class="list-col" style="width:100%">
+      ${PC_SHORTCUTS.map((s) => `<div class="shortcut-row"><span class="kbd-key">${esc(s.key)}</span><span style="flex:1">${esc(s.desc)}</span></div>`).join("")}
+    </div>
+  `);
+}
+
+function initKeyboardShortcuts() {
+  window.addEventListener("keydown", (ev) => {
+    const tag = (ev.target?.tagName || "").toLowerCase();
+    const typing = tag === "input" || tag === "textarea" || tag === "select" || ev.target?.isContentEditable;
+    if (ev.key === "Escape") {
+      if (state.cinemaOn) { stopCinemaMode(); return; }
+      if (!el.lightboxOverlay.classList.contains("hidden")) { el.lightboxOverlay.classList.add("hidden"); return; }
+      if (!el.modalOverlay.classList.contains("hidden")) { closeModal(); return; }
+      if (state.loupeOn) { toggleLoupe(false); return; }
+      closePanels();
+      el.detailCard.classList.add("hidden");
+      return;
+    }
+    if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const k = ev.key.toLowerCase();
+    if (ev.key === "/") { ev.preventDefault(); togglePanel("searchPanel"); setTimeout(() => el.searchInput.focus(), 50); }
+    else if (ev.key === "?") { ev.preventDefault(); openShortcutsModal(); }
+    else if (k === "3") { ev.preventDefault(); toggle3D(); }
+    else if (k === "t") { ev.preventDefault(); toggleTerrain3D(); }
+    else if (k === "w") { ev.preventDefault(); toggleWaybackMode(); }
+    else if (k === "l") { ev.preventDefault(); toggleLoupe(); }
+    else if (k === "c") { ev.preventDefault(); state.cinemaOn ? stopCinemaMode() : startCinemaMode(); }
+    else if (k === "f") {
+      ev.preventDefault();
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      else document.documentElement.requestFullscreen?.().catch(() => {});
+    } else if (ev.code === "Space") {
+      if (state.cinemaOn) { ev.preventDefault(); el.btnCinemaPause.click(); }
+      else if (state.tourActive) { ev.preventDefault(); el.btnTourPause.click(); }
+      else if (state.flightOpen) { ev.preventDefault(); el.btnFlToggle.click(); }
+    }
+  });
 }
 
 function renderLandmarkDock() {
@@ -2109,7 +2666,16 @@ function bindEvents() {
     el.proTabGis.classList.toggle("hidden", tab !== "gis");
     el.proTabMarine.classList.toggle("hidden", tab !== "marine");
     el.proTabCrm.classList.toggle("hidden", tab !== "crm");
+    el.proTabVn2000.classList.toggle("hidden", tab !== "vn2000");
     if (tab === "crm") trackVnFeature("crm");
+    if (tab === "vn2000" && !el.vn2kLatInput.value) {
+      const c = getCenter();
+      el.vn2kLatInput.value = c.lat.toFixed(6);
+      el.vn2kLngInput.value = c.lng.toFixed(6);
+      const p = findVnProvinceAt(c.lat, c.lng);
+      if (p) el.vn2kProvSelect.value = p.id;
+      convertWgsToVn2000Ui();
+    }
   }));
   document.querySelectorAll("[data-nav-mode]").forEach((b) => b.addEventListener("click", () => {
     state.navMode = b.dataset.navMode;
@@ -2187,8 +2753,162 @@ function bindEvents() {
     closePanels();
     showToast("⬟ Chạm ≥ 3 điểm bao quanh khu đất để đo diện tích (m² / ha / km²)", 3400);
   });
+  $("btnGisElev").addEventListener("click", async () => {
+    if (state.gisPts.length < 2) { showToast("Hãy chấm ít nhất 2 điểm đo GIS trên bản đồ trước!"); return; }
+    el.gisElevChart.innerHTML = `<div class="hint-txt">⛰️ Đang lấy độ cao địa hình tuyến đo…</div>`;
+    try {
+      const prof = await fetchElevationProfile(state.gisPts, 24);
+      el.gisElevChart.innerHTML = prof ? renderElevationSvg(prof) : "";
+    } catch {
+      el.gisElevChart.innerHTML = `<div class="hint-txt">Không lấy được độ cao lúc này.</div>`;
+    }
+  });
   $("btnGisUndo").addEventListener("click", () => { state.gisPts.pop(); renderGisOverlay(); });
-  $("btnGisClear").addEventListener("click", () => { state.gisMode = null; state.gisPts = []; renderGisOverlay(); showToast("Đã tắt & xóa đường đo GIS"); });
+  $("btnGisClear").addEventListener("click", () => { state.gisMode = null; state.gisPts = []; el.gisElevChart.innerHTML = ""; renderGisOverlay(); showToast("Đã tắt & xóa đường đo GIS"); });
+
+  // v4.0 Flagship Hub, Layers, Planner, Journal, Climate, Loupe, VN-2000, Cinema
+  $("btnPlannerOpen").addEventListener("click", () => togglePanel("plannerPanel"));
+  $("btnJournalOpen").addEventListener("click", () => { togglePanel("journalPanel"); renderJournalList(); });
+  $("btnClimateOpen").addEventListener("click", () => { togglePanel("climatePanel"); loadClimateCenter(); });
+  $("btnLoupeToggle").addEventListener("click", () => { closePanels(); toggleLoupe(); });
+  $("btnCinemaOpen").addEventListener("click", startCinemaMode);
+  $("btnVn2000Open").addEventListener("click", () => {
+    togglePanel("proStudioPanel");
+    document.querySelector('[data-pro-tab="vn2000"]')?.click();
+  });
+  $("btnShortcutsOpen").addEventListener("click", () => { closePanels(); openShortcutsModal(); });
+
+  el.btnToggleTerrain3D.addEventListener("click", () => toggleTerrain3D());
+  el.btnLayerWind.addEventListener("click", () => toggleWindFlow());
+  el.btnLayerLoupe.addEventListener("click", () => { closePanels(); toggleLoupe(); });
+  el.btnFlDemScale.addEventListener("click", () => {
+    const scales = [1.0, 1.8, 2.6];
+    state.terrainExag = scales[(scales.indexOf(state.terrainExag) + 1) % scales.length];
+    state.terrain3dOn = true;
+    apply3DTerrain();
+    el.btnFlDemScale.textContent = `⛰️ DEM ${state.terrainExag}x`;
+    showToast(`⛰️ Độ nổi Địa hình 3D DEM: ${state.terrainExag}x`);
+  });
+
+  // Climate controls
+  $("btnClimateHere").addEventListener("click", loadClimateCenter);
+  el.btnWindFlowToggle.addEventListener("click", () => toggleWindFlow());
+  $("btnClimateRadar").addEventListener("click", toggleRadar);
+
+  // Planner controls
+  $("btnPlanGenerate").addEventListener("click", runTripPlanner);
+  el.btnPlanFly3D.addEventListener("click", () => {
+    const plan = state.lastTripPlan;
+    if (!plan) return;
+    const stops = plan.customStopIds.length ? plan.customStopIds : plan.provinces.map((p) => VN_LANDMARKS.find((l) => l.provinceId === p.id)?.id).filter(Boolean);
+    if (!stops.length) { showToast("Chưa có điểm bay 3D trong kế hoạch"); return; }
+    startVnTour({ id: "planned", icon: "🧠", name: `Hành trình ${plan.days} ngày từ ${plan.origin.shortName}`, stops }, true);
+  });
+  el.btnPlanPng.addEventListener("click", async () => {
+    if (!state.lastTripPlan) return;
+    const base = window.location.href.split("?")[0];
+    const url = state.lastTripPlan.customStopIds.length ? `${base}?ctour=${encodeCustomTourParam(state.lastTripPlan.customStopIds)}` : base;
+    const png = await renderTripPlanPng(state.lastTripPlan, url);
+    openModal("🖼️ Lịch Trình Du Lịch Xuyên Việt HD", `
+      <img class="pass-preview-img" src="${png}" alt="Lịch trình Xuyên Việt HD" />
+      <div class="btn-row">
+        <a class="mini-btn ok" href="${png}" download="Lich-Trinh-Xuyen-Viet-2026.png">⬇ Tải Ảnh HD (1080×1440)</a>
+      </div>
+    `);
+  });
+  el.btnPlanPrint.addEventListener("click", () => {
+    if (!state.lastTripPlan) return;
+    window.print?.();
+    showToast("🖨️ Đang mở hộp thoại In / Lưu PDF của trình duyệt…");
+  });
+
+  // Journal & Travel Replay controls
+  el.jnPhotoInput.addEventListener("change", async (ev) => {
+    const f = ev.target.files?.[0];
+    if (!f) return;
+    el.jnPhotoPreview.textContent = "⏳ Đang nén ảnh tối ưu…";
+    try {
+      state.pendingJnPhoto = await compressImageFile(f, 900, 0.78);
+      el.jnPhotoPreview.innerHTML = `✅ Đã chọn ảnh (${Math.round(state.pendingJnPhoto.length / 1024)} KB) — sẵn sàng lưu!`;
+    } catch {
+      el.jnPhotoPreview.textContent = "Không đọc được ảnh này.";
+    }
+  });
+  $("btnJnSave").addEventListener("click", async () => {
+    const prov = VN_PROVINCES_34.find((p) => p.id === el.jnProvSelect.value) || VN_PROVINCES_34[0];
+    const title = el.jnTitleInput.value.trim() || `Kỷ niệm tại ${prov.shortName}`;
+    await saveJournalEntry({
+      provinceId: prov.id,
+      provinceName: prov.name,
+      date: el.jnDateInput.value,
+      title,
+      note: el.jnNoteInput.value.trim(),
+      rating: Number(el.jnRatingSelect.value) || 5,
+      lat: prov.lat,
+      lng: prov.lng,
+      photoDataUrl: state.pendingJnPhoto
+    });
+    toggleProvinceStamp(prov.id, "manual", true);
+    el.jnTitleInput.value = "";
+    el.jnNoteInput.value = "";
+    el.jnPhotoInput.value = "";
+    state.pendingJnPhoto = "";
+    el.jnPhotoPreview.textContent = "Chưa chọn ảnh (tự nén nhẹ lưu IndexedDB trên máy).";
+    await renderJournalList();
+    showToast(`📔 Đã lưu Nhật ký "${title}" & đóng dấu ${prov.shortName}!`);
+  });
+  $("btnJnReplay").addEventListener("click", runTravelReplay);
+  $("btnJnBackupExport").addEventListener("click", async () => {
+    const json = await exportFullVnBackup();
+    downloadBlob(`Vietnam-Satellite-Backup-${new Date().toISOString().slice(0, 10)}.vnmap-backup`, json, "application/json;charset=utf-8");
+    showToast("⬇ Đã tải tệp sao lưu .vnmap-backup (Nhật ký + Hộ chiếu + CRM)!");
+  });
+  el.jnBackupImport.addEventListener("change", async (ev) => {
+    const f = ev.target.files?.[0];
+    if (!f) return;
+    try {
+      const text = await f.text();
+      const r = await importFullVnBackup(text);
+      await renderJournalList();
+      drawCrmPinsOnMap();
+      renderCrmList();
+      showToast(`✅ Đã khôi phục ${r.journalCount} nhật ký · ${r.stampsCount} dấu hộ chiếu · ${r.crmCount} điểm CRM!`, 3600);
+    } catch (err) {
+      showToast(`❌ Lỗi khôi phục: ${err.message || "Tệp không hợp lệ"}`);
+    }
+    ev.target.value = "";
+  });
+
+  // Loupe controls
+  document.querySelectorAll("[data-loupe-mode]").forEach((b) => b.addEventListener("click", () => setLoupeMode(b.dataset.loupeMode)));
+  $("btnLoupeClose").addEventListener("click", () => toggleLoupe(false));
+
+  // VN-2000 controls
+  $("btnVn2kFromCenter").addEventListener("click", () => {
+    const c = getCenter();
+    el.vn2kLatInput.value = c.lat.toFixed(6);
+    el.vn2kLngInput.value = c.lng.toFixed(6);
+    const p = findVnProvinceAt(c.lat, c.lng);
+    if (p) el.vn2kProvSelect.value = p.id;
+    convertWgsToVn2000Ui();
+  });
+  $("btnVn2kToVn").addEventListener("click", convertWgsToVn2000Ui);
+  $("btnVn2kToWgs").addEventListener("click", convertVn2000ToWgsUi);
+  $("btnVn2kCopy").addEventListener("click", () => {
+    const txt = `WGS84(${el.vn2kLatInput.value}, ${el.vn2kLngInput.value}) | VN2000(X=${el.vn2kXInput.value}, Y=${el.vn2kYInput.value}, KTT=${getCentralMeridianForProvince(el.vn2kProvSelect.value)}°)`;
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    showToast("📋 Đã sao chép tọa độ WGS-84 & VN-2000!");
+  });
+
+  // Cinema controls
+  $("btnCinemaExit").addEventListener("click", stopCinemaMode);
+  $("btnCinemaNext").addEventListener("click", () => runCinemaStep(state.cinemaIdx + 1));
+  el.btnCinemaPause.addEventListener("click", () => {
+    state.cinemaPaused = !state.cinemaPaused;
+    if (state.cinemaPaused) { clearTimeout(state.cinemaTimer); stopRegionalSpeech(); }
+    else runCinemaStep(state.cinemaIdx + 1);
+    el.btnCinemaPause.textContent = state.cinemaPaused ? "▶ Tiếp" : "⏸ Dừng";
+  });
 
   // Marine actions
   $("btnMarineHere").addEventListener("click", () => {
@@ -2231,7 +2951,7 @@ function bindEvents() {
 
   // Nav & Detail Card actions
   $("btnNavGo").addEventListener("click", runRouting);
-  $("btnNavClear").addEventListener("click", () => { navLayer.clearLayers(); el.navSummary.classList.add("hidden"); el.navStepsList.classList.add("hidden"); el.btnNavGmap.classList.add("hidden"); });
+  $("btnNavClear").addEventListener("click", () => { navLayer.clearLayers(); planLayer.clearLayers(); el.navSummary.classList.add("hidden"); el.navElevChart?.classList.add("hidden"); el.navStepsList.classList.add("hidden"); el.btnNavGmap.classList.add("hidden"); });
 
   $("btnCloseDetail").addEventListener("click", () => el.detailCard.classList.add("hidden"));
   el.btnDetailSubUnits.addEventListener("click", () => {
@@ -2314,10 +3034,14 @@ function initAdaptiveHeights() {
 initMap2D();
 initWaybackDrag();
 initComparePanel();
+initPlannerAndSelectors();
+initLoupeDrag();
+initKeyboardShortcuts();
 renderLandmarkDock();
 renderPoiButtons();
 applyTheme(state.theme);
 bindEvents();
+window.addEventListener("resize", () => { if (windOverlay && state.windOn) windOverlay.resize(); });
 document.addEventListener("pointerdown", unlockRegionalAudio, { once: true, passive: true });
 document.addEventListener("touchstart", unlockRegionalAudio, { once: true, passive: true });
 initAdaptiveHeights();

@@ -6,24 +6,53 @@
   <meta name="theme-color" content="#070d17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Việt Nam Satellite Pro 2026 v2.0 — Bản đồ vệ tinh 2D/3D toàn quốc 34 Tỉnh/Thành mới (NQ 202/2025/QH15): Esri Wayback 2014-2026 kéo rèm A/B, Lazy-Load Xã/Phường, Hộ Chiếu 34 Tỉnh, 68 Đặc sản, Bay 3D Điện Ảnh & Giọng 3 Miền, GIS Pro, Hải Văn & CRM." />
-  <meta property="og:title" content="Việt Nam Satellite Pro 2026 v2.0 — Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D" />
-  <meta property="og:description" content="Trọn bộ 6 gói chuyên sâu toàn quốc: So sánh vệ tinh 2014-2026, tra cứu 63→34 & biển số xe, Lazy-Load Xã/Phường, Hộ chiếu 34 tỉnh, 68 Đặc sản, Bay 3D Điện ảnh giọng 3 miền, GIS đo đạc & CRM." />
+  <meta name="description" content="Việt Nam Satellite Pro 2026 v4.0 Flagship — Bản đồ vệ tinh 2D/3D địa hình DEM toàn quốc 34 Tỉnh/Thành mới (3.320 xã/phường), AQI & Gió động, Lập lịch trình Xuyên Việt, Nhật ký ảnh, Kính lúp X-Ray, VN-2000 & Cinema TV." />
+  <meta property="og:title" content="Việt Nam Satellite Pro 2026 v4.0 Flagship — Bản Đồ Vệ Tinh 34 Tỉnh/Thành 2D/3D DEM" />
+  <meta property="og:description" content="Trọn bộ v4.0 Flagship: Địa hình núi 3D DEM & Biểu đồ độ cao, AQI/PM2.5 & Lớp Gió động, Trợ lý Lập Lịch Trình, Nhật ký Ảnh & Travel Replay, Kính lúp X-Ray & VN-2000, Cinema TV Mode." />
   <meta property="og:type" content="website" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-  <title>Việt Nam Satellite Pro 2026 v3.0 Ultra — Bản Đồ Vệ Tinh, Hạ Tầng, Du Lịch &amp; Đặc Sản 34 Tỉnh</title>
+  <title>Việt Nam Satellite Pro 2026 v4.0 Flagship — Bản Đồ Vệ Tinh 3D DEM, Khí Tượng, Du Lịch &amp; VN-2000</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=300" />
+  <link rel="stylesheet" href="css/style.css?v=400" />
 </head>
 <body>
   <div id="app" class="app-shell">
     <div id="map" class="map-canvas" role="application" aria-label="Bản đồ vệ tinh 2D Việt Nam 34 tỉnh thành"></div>
+    <canvas id="windCanvas" class="wind-canvas hidden" aria-hidden="true"></canvas>
     <div id="map3d" class="map-canvas map-3d hidden" role="application" aria-label="Bản đồ vệ tinh 3D Việt Nam"></div>
+
+    <!-- Kính Lúp Soi Vệ Tinh Kép (X-Ray Loupe — v4.0 Pack 5) -->
+    <div id="loupeGlass" class="loupe-glass hidden" aria-label="Kính lúp soi vệ tinh kép">
+      <div id="loupeMap" class="loupe-map"></div>
+      <div class="loupe-crosshair" aria-hidden="true"></div>
+      <div class="loupe-bar">
+        <button type="button" class="loupe-chip active" data-loupe-mode="zoom">🛰️+3x</button>
+        <button type="button" class="loupe-chip" data-loupe-mode="wayback">🕰️2014</button>
+        <button type="button" class="loupe-chip" data-loupe-mode="road">🗺️Phố</button>
+        <button id="btnLoupeClose" type="button" class="loupe-chip danger">✕</button>
+      </div>
+    </div>
+
+    <!-- Cinema / TV Mode Overlay (v4.0 Pack 6) -->
+    <div id="cinemaOverlay" class="cinema-overlay hidden" aria-live="polite">
+      <div class="cinema-top">
+        <span class="cinema-badge">🎬 CINEMA 3D DEM · VIỆT NAM 2026</span>
+        <div class="btn-row">
+          <button id="btnCinemaPause" type="button" class="mini-btn ok">⏸ Dừng</button>
+          <button id="btnCinemaNext" type="button" class="mini-btn accent">⏭ Tiếp</button>
+          <button id="btnCinemaExit" type="button" class="mini-btn danger">✕ Thoát (Esc)</button>
+        </div>
+      </div>
+      <div class="cinema-sub">
+        <strong id="cinemaTitle">🇻🇳 Việt Nam 34 Tỉnh/Thành</strong>
+        <p id="cinemaCaption">Đang khởi động trình chiếu điện ảnh 3D địa hình DEM kèm thuyết minh 3 miền…</p>
+      </div>
+    </div>
 
     <!-- Wayback Split-Screen Curtain Divider -->
     <div id="wbCurtain" class="wb-curtain hidden" aria-hidden="true">
@@ -39,7 +68,7 @@
       <div class="omni-bar">
         <button id="btnOverview" class="brand-btn" type="button" title="Toàn cảnh Việt Nam 34 Tỉnh/Thành">
           <div class="brand-col">
-            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v3.0</span></span>
+            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v4.0</span></span>
             <span id="weatherLine" class="brand-sub">34 Tỉnh/Thành…</span>
           </div>
         </button>
@@ -76,6 +105,12 @@
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
       <div class="hub-grid">
+        <button id="btnPlannerOpen" class="hub-tile" type="button"><span>🧠</span><strong>Lập Lịch Trình</strong></button>
+        <button id="btnJournalOpen" class="hub-tile" type="button"><span>📔</span><strong>Nhật Ký &amp; Replay</strong></button>
+        <button id="btnClimateOpen" class="hub-tile" type="button"><span>🌤️</span><strong>AQI &amp; Gió Live</strong></button>
+        <button id="btnLoupeToggle" class="hub-tile" type="button"><span>🔎</span><strong>Kính Lúp X-Ray</strong></button>
+        <button id="btnCinemaOpen" class="hub-tile" type="button"><span>🎬</span><strong>Cinema TV 3D</strong></button>
+        <button id="btnVn2000Open" class="hub-tile" type="button"><span>🧭</span><strong>Đổi VN-2000</strong></button>
         <button id="btnLegacy" class="hub-tile" type="button"><span>🔄</span><strong>63→34 &amp; Biển số</strong></button>
         <button id="btnCompareOpen" class="hub-tile" type="button"><span>⚖️</span><strong>So sánh 2 Tỉnh</strong></button>
         <button id="btnHubInfra" class="hub-tile" type="button"><span>📡</span><strong>Hạ tầng 2030</strong></button>
@@ -86,6 +121,7 @@
         <button id="btnOfflinePack" class="hub-tile" type="button"><span>📥</span><strong>Tải Offline MP3</strong></button>
         <button id="btnTheme" class="hub-tile" type="button"><span>☀️</span><strong>Sáng / Tối</strong></button>
         <a id="btnStatsLink" class="hub-tile" href="stats.html"><span>📊</span><strong>Thống kê 34 Tỉnh</strong></a>
+        <button id="btnShortcutsOpen" class="hub-tile" type="button"><span>⌨️</span><strong>Phím tắt PC</strong></button>
         <button id="btnShare" class="hub-tile" type="button"><span>🔗</span><strong>Chia sẻ &amp; QR</strong></button>
         <a class="hub-tile camau-tile" href="../map/"><span>🧭</span><strong>Cà Mau Pro ↗</strong></a>
       </div>
@@ -244,28 +280,132 @@
       <div id="passportGrid" class="pass-grid"></div>
     </section>
 
-    <!-- Panel 6: Studio Chuyên Nghiệp (GIS Đo Đạc · Hải Văn & Giờ Vàng · Sổ Điểm CRM) (Pack 5) -->
+    <!-- Panel 11: Trợ Lý Lập Kế Hoạch Xuyên Việt Thông Minh (v4.0 Pack 3) -->
+    <section id="plannerPanel" class="floating-panel hidden" aria-label="Trợ lý lập kế hoạch du lịch xuyên Việt">
+      <div class="panel-head">
+        <h2>🧠 Lập Kế Hoạch Xuyên Việt Thông Minh</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div class="input-row">
+        <select id="planOrigin" class="inp"></select>
+        <select id="planDays" class="inp" style="max-width:105px">
+          <option value="2">2 ngày</option>
+          <option value="3">3 ngày</option>
+          <option value="4">4 ngày</option>
+          <option value="5" selected>5 ngày</option>
+          <option value="7">7 ngày</option>
+          <option value="10">10 ngày</option>
+        </select>
+      </div>
+      <div class="input-row">
+        <select id="planBudget" class="inp">
+          <option value="economy">💵 Tiết kiệm</option>
+          <option value="standard" selected>💳 Tiêu chuẩn</option>
+          <option value="luxury">👑 Cao cấp</option>
+        </select>
+        <select id="planTransport" class="inp">
+          <option value="car" selected>🚗 Ô tô tự lái</option>
+          <option value="moto">🛵 Xe máy phượt</option>
+          <option value="flight">✈️ Máy bay + Xe</option>
+        </select>
+        <select id="planStyle" class="inp">
+          <option value="all" selected>✨ Tổng hợp</option>
+          <option value="sea">🏖️ Biển đảo</option>
+          <option value="mountain">⛰️ Núi săn mây</option>
+          <option value="heritage">🏛️ Di sản</option>
+          <option value="food">🍜 Ẩm thực</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button id="btnPlanGenerate" type="button" class="mini-btn ok">✨ Tạo lịch trình</button>
+        <button id="btnPlanFly3D" type="button" class="mini-btn accent hidden">🎬 Bay 3D tuyến</button>
+        <button id="btnPlanPng" type="button" class="mini-btn warn hidden">🖼️ Xuất Ảnh HD</button>
+        <button id="btnPlanPrint" type="button" class="mini-btn hidden">🖨️ In / PDF</button>
+      </div>
+      <div id="planResult" class="list-col">
+        <p class="hint-txt">Chọn điểm xuất phát, số ngày, ngân sách &amp; sở thích — hệ thống tự ghép tuyến tỉnh tối ưu, địa danh thật, đặc sản địa phương &amp; dự toán chi phí chi tiết.</p>
+      </div>
+    </section>
+
+    <!-- Panel 12: Nhật Ký Hành Trình Ảnh Thật & Travel Replay (v4.0 Pack 4) -->
+    <section id="journalPanel" class="floating-panel hidden" aria-label="Nhật ký hành trình ảnh thật và Travel Replay">
+      <div class="panel-head">
+        <h2>📔 Nhật Ký Ảnh &amp; Travel Replay</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div class="input-row">
+        <select id="jnProvSelect" class="inp"></select>
+        <input id="jnDateInput" class="inp" type="date" style="max-width:138px" />
+      </div>
+      <div class="input-row">
+        <input id="jnTitleInput" class="inp" type="text" placeholder="Tiêu đề kỷ niệm (VD: Bình minh Đất Mũi)…" />
+        <select id="jnRatingSelect" class="inp" style="max-width:86px">
+          <option value="5">⭐ 5</option>
+          <option value="4">⭐ 4</option>
+          <option value="3">⭐ 3</option>
+        </select>
+      </div>
+      <input id="jnNoteInput" class="inp" type="text" placeholder="Cảm nhận, món ngon đã ăn, lời nhắn…" />
+      <div class="btn-row">
+        <label class="mini-btn" style="cursor:pointer">
+          📷 Chọn ảnh thật
+          <input id="jnPhotoInput" type="file" accept="image/*" style="display:none" />
+        </label>
+        <button id="btnJnSave" type="button" class="mini-btn ok">💾 Lưu Nhật Ký</button>
+        <button id="btnJnReplay" type="button" class="mini-btn accent">🎬 Travel Replay</button>
+      </div>
+      <div id="jnPhotoPreview" class="hint-txt">Chưa chọn ảnh (tự nén nhẹ lưu IndexedDB trên máy).</div>
+      <div class="btn-row">
+        <button id="btnJnBackupExport" type="button" class="mini-btn warn">⬇ Sao lưu .vnmap-backup</button>
+        <label class="mini-btn" style="cursor:pointer">
+          ⬆ Khôi phục Backup
+          <input id="jnBackupImport" type="file" accept=".json,.vnmap-backup" style="display:none" />
+        </label>
+      </div>
+      <div id="journalList" class="list-col"></div>
+    </section>
+
+    <!-- Panel 13: Trung Tâm Khí Tượng, AQI/PM2.5 & Lớp Gió Động (v4.0 Pack 2) -->
+    <section id="climatePanel" class="floating-panel hidden" aria-label="Trung tâm khí tượng AQI PM2.5 và lớp gió động">
+      <div class="panel-head">
+        <h2>🌤️ Khí Tượng · AQI/PM2.5 · Gió Live</h2>
+        <button type="button" class="ghost-icon" data-close-panel>✕</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnClimateHere" type="button" class="mini-btn accent">📍 Cập nhật vị trí đang xem</button>
+        <button id="btnWindFlowToggle" type="button" class="mini-btn ok">💨 Lớp Gió Động: TẮT</button>
+        <button id="btnClimateRadar" type="button" class="mini-btn">🌦 Radar mưa</button>
+      </div>
+      <div id="climateSummary" class="merge-box">Đang tải dữ liệu không khí AQI, bụi mịn PM2.5, nhiệt độ 24h &amp; dự báo 7 ngày…</div>
+      <div id="climateChart"></div>
+      <div id="climateDays" class="list-col"></div>
+    </section>
+
+    <!-- Panel 6: Studio Chuyên Nghiệp (GIS · Biển · CRM · VN-2000) -->
     <section id="proStudioPanel" class="floating-panel hidden" aria-label="Công cụ GIS đo đạc, Hải văn và Sổ điểm CRM">
       <div class="panel-head">
         <h2>📐 Studio Pro: GIS · Biển · CRM</h2>
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
-      <div class="seg-tabs cols-3" id="proStudioTabs">
-        <button type="button" class="seg-btn active" data-pro-tab="gis">📐 Đo GIS</button>
-        <button type="button" class="seg-btn" data-pro-tab="marine">🌊 Biển &amp; Nắng</button>
-        <button type="button" class="seg-btn" data-pro-tab="crm">📌 Sổ CRM</button>
+      <div class="seg-tabs" id="proStudioTabs">
+        <button type="button" class="seg-btn active" data-pro-tab="gis">📐 GIS</button>
+        <button type="button" class="seg-btn" data-pro-tab="marine">🌊 Biển</button>
+        <button type="button" class="seg-btn" data-pro-tab="crm">📌 CRM</button>
+        <button type="button" class="seg-btn" data-pro-tab="vn2000">🧭 VN-2000</button>
       </div>
 
       <!-- Tab GIS -->
       <div id="proTabGis" class="list-col">
-        <p class="hint-txt">Bật chế độ đo rồi <strong>chạm lần lượt trên bản đồ 2D</strong> để tính khoảng cách (m/km) hoặc diện tích khu đất (m²/ha/km²).</p>
+        <p class="hint-txt">Bật chế độ đo rồi <strong>chạm lần lượt trên bản đồ 2D</strong> để tính khoảng cách (m/km), diện tích (m²/ha/km²) &amp; <strong>Biểu đồ Độ cao địa hình</strong>.</p>
         <div class="btn-row">
           <button id="btnGisDist" type="button" class="mini-btn accent">📏 Đo Khoảng Cách</button>
           <button id="btnGisArea" type="button" class="mini-btn ok">⬟ Đo Diện Tích</button>
-          <button id="btnGisUndo" type="button" class="mini-btn">↩ Hoàn tác</button>
-          <button id="btnGisClear" type="button" class="mini-btn danger">Xóa đo</button>
+          <button id="btnGisElev" type="button" class="mini-btn warn">⛰️ Độ cao tuyến</button>
+          <button id="btnGisUndo" type="button" class="mini-btn">↩</button>
+          <button id="btnGisClear" type="button" class="mini-btn danger">Xóa</button>
         </div>
         <div id="gisReadout" class="merge-box">Chưa có điểm đo — hãy chọn 📏 Đo Khoảng Cách hoặc ⬟ Đo Diện Tích rồi chạm trên bản đồ.</div>
+        <div id="gisElevChart"></div>
       </div>
 
       <!-- Tab Hải văn & Giờ Vàng -->
@@ -299,6 +439,35 @@
         </div>
         <input id="crmFilterInput" class="inp" type="search" placeholder="Lọc theo tên, SĐT, ghi chú hoặc 34 tỉnh mới…" />
         <div id="crmList" class="list-col"></div>
+      </div>
+
+      <!-- Tab Chuyển Đổi Tọa Độ Quốc Gia WGS-84 ↔ VN-2000 (v4.0 Pack 5) -->
+      <div id="proTabVn2000" class="list-col hidden">
+        <p class="hint-txt">Chuyển đổi chuẩn <strong>WGS-84 ↔ VN-2000</strong> theo Kinh tuyến trục 34 Tỉnh/Thành mới 2026 (QĐ 05/2007/QĐ-BTNMT).</p>
+        <div class="input-row">
+          <select id="vn2kProvSelect" class="inp"></select>
+          <select id="vn2kZoneSelect" class="inp" style="max-width:96px">
+            <option value="3" selected>Múi 3°</option>
+            <option value="6">Múi 6°</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <input id="vn2kLatInput" class="inp" type="number" step="0.000001" placeholder="Vĩ độ WGS-84 (Lat)" />
+          <input id="vn2kLngInput" class="inp" type="number" step="0.000001" placeholder="Kinh độ WGS-84 (Lng)" />
+        </div>
+        <div class="btn-row">
+          <button id="btnVn2kFromCenter" type="button" class="mini-btn">🎯 Tâm bản đồ</button>
+          <button id="btnVn2kToVn" type="button" class="mini-btn accent">⬇ Đổi sang VN-2000</button>
+        </div>
+        <div class="input-row">
+          <input id="vn2kXInput" class="inp" type="number" step="0.001" placeholder="X (Bắc - Northing)" />
+          <input id="vn2kYInput" class="inp" type="number" step="0.001" placeholder="Y (Đông - Easting)" />
+        </div>
+        <div class="btn-row">
+          <button id="btnVn2kToWgs" type="button" class="mini-btn ok">⬆ Đổi sang WGS-84 &amp; Bay tới</button>
+          <button id="btnVn2kCopy" type="button" class="mini-btn warn">📋 Copy</button>
+        </div>
+        <div id="vn2kResult" class="merge-box">Chọn tỉnh hoặc bấm <strong>🎯 Tâm bản đồ</strong> để quy đổi ngay tọa độ trắc địa VN-2000.</div>
       </div>
     </section>
 
@@ -349,6 +518,7 @@
         <a id="btnNavGmap" class="mini-btn hidden" href="#" target="_blank" rel="noopener noreferrer">↗ GMap</a>
       </div>
       <div id="navSummary" class="merge-box hidden"></div>
+      <div id="navElevChart" class="hidden"></div>
       <div id="navStepsList" class="list-col hidden"></div>
     </section>
 
@@ -362,6 +532,12 @@
       <div class="btn-row">
         <button id="btnToggle34Layer" type="button" class="mini-btn accent">🗺 Ranh giới 34 Tỉnh: BẬT</button>
         <button id="btnToggleRadar" type="button" class="mini-btn">🌦 Radar mưa: TẮT</button>
+      </div>
+      <div class="panel-sub-head">⛰️ Địa Hình 3D DEM &amp; Lớp Nâng Cao v4.0</div>
+      <div class="btn-row">
+        <button id="btnToggleTerrain3D" type="button" class="mini-btn ok">⛰️ Núi 3D DEM: BẬT</button>
+        <button id="btnLayerWind" type="button" class="mini-btn">💨 Lớp Gió Động</button>
+        <button id="btnLayerLoupe" type="button" class="mini-btn">🔎 Kính Lúp X-Ray</button>
       </div>
       <div class="panel-sub-head">📡 Hạ Tầng Chiến Lược Việt Nam 2026–2030</div>
       <div class="btn-row">
@@ -427,6 +603,7 @@
         <button type="button" class="mini-btn" data-fl-pitch="0">⬇ 0°</button>
         <button type="button" class="mini-btn accent" data-fl-pitch="35">🚁 35°</button>
         <button type="button" class="mini-btn" data-fl-pitch="60">🦅 60°</button>
+        <button id="btnFlDemScale" type="button" class="mini-btn warn">⛰️ DEM 1.8x</button>
       </div>
     </section>
 
@@ -475,9 +652,9 @@
     <!-- Liquid Glass Welcome Onboarding Modal (Pack 3) -->
     <div id="welcomeOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="modal-box glass-welcome">
-        <div class="welcome-badge">🇻🇳 VIỆT NAM SATELLITE PRO 2026 · v3.0 ULTRA</div>
-        <h2 class="welcome-title">Bản Đồ Vệ Tinh 34 Tỉnh/Thành Mới 2D/3D</h2>
-        <p class="hint-txt">Khám phá trọn vẹn Việt Nam sau sáp nhập (NQ 202/2025/QH15): <strong>34/34 tỉnh có ảnh thật</strong>, <strong>12 Tour Du lịch &amp; Ẩm thực</strong>, <strong>44/44 MP3 thuyết minh tiếng Việt</strong>, <strong>Hạ tầng 2030</strong>, <strong>Wayback 2014–2026</strong> &amp; <strong>Hộ chiếu Xuyên Việt</strong>.</p>
+        <div class="welcome-badge">🇻🇳 VIỆT NAM SATELLITE PRO 2026 · v4.0 FLAGSHIP</div>
+        <h2 class="welcome-title">Bản Đồ Vệ Tinh 3D DEM · 34 Tỉnh/Thành Mới</h2>
+        <p class="hint-txt">Khám phá trọn vẹn Việt Nam sau sáp nhập: <strong>Địa hình Núi 3D DEM</strong>, <strong>3.320 Xã/Phường</strong>, <strong>AQI &amp; Gió Động Live</strong>, <strong>Lập Lịch Trình Thông Minh</strong>, <strong>Nhật Ký Ảnh</strong>, <strong>Kính Lúp X-Ray &amp; VN-2000</strong> và <strong>44/44 MP3 Thuyết Minh 3 Miền</strong>.</p>
         <div class="btn-row" style="justify-content:center;width:100%">
           <button id="btnWelGps" type="button" class="mini-btn ok">📍 Định vị Tỉnh tôi</button>
           <button id="btnWelVoice" type="button" class="mini-btn warn">🎧 Nghe 3 Miền</button>
@@ -517,6 +694,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=300"></script>
+  <script type="module" src="js/app.js?v=400"></script>
 </body>
 </html>

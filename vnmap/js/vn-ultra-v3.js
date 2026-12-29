@@ -229,7 +229,7 @@ let communeIndexPromise = null;
 export async function loadNationwideCommuneIndex() {
   if (communeIndexCache) return communeIndexCache;
   if (!communeIndexPromise) {
-    communeIndexPromise = fetch("./data/commune-index.json?v=300", { cache: "force-cache" })
+    communeIndexPromise = fetch("./data/commune-index.json?v=400", { cache: "force-cache" })
       .then((r) => (r.ok ? r.json() : []))
       .then((arr) => {
         communeIndexCache = Array.isArray(arr)
@@ -388,14 +388,14 @@ export async function renderTravelPostcardPng({ title = "Việt Nam 2026", subti
 }
 
 /* ---------- GÓI 6B: TẢI GÓI OFFLINE 1 CHẠM (44 MP3 + DỮ LIỆU VÀO CACHE PWA) ---------- */
-export const OFFLINE_CACHE_NAME = "vn-sat-v300";
+export const OFFLINE_CACHE_NAME = "vn-sat-v400";
 
 export async function getOfflinePackStatus() {
   if (typeof caches === "undefined") return { supported: false, cached: 0 };
   try {
     const cache = await caches.open(OFFLINE_CACHE_NAME);
     const keys = await cache.keys();
-    const mp3s = keys.filter((r) => r.url.includes("/audio/guide/") && r.url.endsWith(".mp3")).length;
+    const mp3s = keys.filter((r) => r.url.includes("/audio/guide/") && r.url.includes(".mp3")).length;
     return { supported: true, cached: mp3s, totalEntries: keys.length };
   } catch {
     return { supported: false, cached: 0 };
@@ -405,12 +405,12 @@ export async function getOfflinePackStatus() {
 export async function downloadOfflinePack(onProgress) {
   if (typeof caches === "undefined") throw new Error("Trình duyệt không hỗ trợ Cache Offline");
   const cache = await caches.open(OFFLINE_CACHE_NAME);
-  const manRes = await fetch("./audio/guide/manifest.json?v=300");
+  const manRes = await fetch("./audio/guide/manifest.json?v=400");
   const man = manRes.ok ? await manRes.json() : { clips: {} };
   const urls = [
-    "./data/commune-index.json?v=300",
-    "./audio/guide/manifest.json?v=300",
-    ...Object.keys(man.clips || {}).map((cid) => `./audio/guide/${encodeURIComponent(cid)}.mp3?v=300`)
+    "./data/commune-index.json?v=400",
+    "./audio/guide/manifest.json?v=400",
+    ...Object.keys(man.clips || {}).map((cid) => `./audio/guide/${encodeURIComponent(cid)}.mp3?v=400`)
   ];
   let done = 0;
   for (const u of urls) {
