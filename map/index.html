@@ -18,7 +18,7 @@
   <title>Cà Mau Satellite Pro v16 — Kho Ảnh Tour, Xem Phố Theo Năm, Bay 3D & 64 Xã/Phường</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=160" />
+  <link rel="stylesheet" href="css/style.css?v=162" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -250,7 +250,7 @@
             </select>
           </label>
           <label class="tour-field tour-chk-field">
-            <span>🔊 Thuyết minh</span>
+            <span>🔊 Giọng Miền Nam</span>
             <input id="chkTourVoice" type="checkbox" checked />
           </label>
         </div>
@@ -1273,11 +1273,30 @@
       </div>
     </div>
 
+    <!-- Modal Hỏi Tham Quan Tour Khác Khi Kết Thúc Tour (v16.2) -->
+    <div id="tourCompleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tourCompleteTitle">
+      <div class="modal-box tour-complete-box">
+        <div class="panel-header">
+          <h3 id="tourCompleteTitle">🎉 Hoàn Thành Hành Trình Tour!</h3>
+          <button id="btnCloseTourComplete" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+        </div>
+        <p id="tourCompleteSummary" class="tour-complete-sub">Bạn đã đi hết các điểm trong Tour.</p>
+        <p class="tour-complete-ask"><strong>Bạn có muốn tham quan tour khác không?</strong></p>
+        <div id="tourCompleteSuggestions" class="tour-complete-list"></div>
+        <div class="modal-actions tour-complete-actions">
+          <button id="btnTcBrowseAll" type="button" class="mini-btn accent">🗺️ Chọn trong 6 Tour</button>
+          <button id="btnTcReplay" type="button" class="mini-btn ok-btn">🔁 Xem lại</button>
+          <button id="btnTcPoster" type="button" class="mini-btn tour-add-btn">🃏 Xuất Poster</button>
+          <button id="btnTcLater" type="button" class="mini-btn">Để sau</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=161"></script>
+  <script type="module" src="js/app.js?v=162"></script>
 </body>
 </html>

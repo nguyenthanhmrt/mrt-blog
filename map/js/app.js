@@ -64,6 +64,7 @@ import {
   getCivicGroup
 } from "./civic-layers.js";
 import {
+  buildSouthernTourNarration,
   computeEtaString,
   computeHeadingDeg,
   fetchTurnByTurnRoutes,
@@ -73,7 +74,7 @@ import {
   releaseNavWakeLock,
   requestNavWakeLock,
   speakVi
-} from "./navigation.js";
+} from "./navigation.js?v=162";
 import {
   MERGED_UNITS_64,
   MERGED_WARDS,
@@ -519,6 +520,14 @@ const el = {
   btnTourPlaySv: document.getElementById("btnTourPlaySv"),
   btnTourPlay3D: document.getElementById("btnTourPlay3D"),
   btnTourPlayStop: document.getElementById("btnTourPlayStop"),
+  tourCompleteModal: document.getElementById("tourCompleteModal"),
+  tourCompleteSummary: document.getElementById("tourCompleteSummary"),
+  tourCompleteSuggestions: document.getElementById("tourCompleteSuggestions"),
+  btnCloseTourComplete: document.getElementById("btnCloseTourComplete"),
+  btnTcBrowseAll: document.getElementById("btnTcBrowseAll"),
+  btnTcReplay: document.getElementById("btnTcReplay"),
+  btnTcPoster: document.getElementById("btnTcPoster"),
+  btnTcLater: document.getElementById("btnTcLater"),
   btnDetailAddToTour: document.getElementById("btnDetailAddToTour"),
   btnTrafficStats: document.getElementById("btnTrafficStats"),
   trafficBadge: document.getElementById("trafficBadge"),
@@ -4512,9 +4521,63 @@ function updateTourPlayHud(stop, idx, total, slot) {
     el.btnTourPlayPause.textContent = state.tourPaused ? "▶ Tiếp" : "⏸ Dừng";
   }
   if (el.btnTourPlayVoice) {
-    el.btnTourPlayVoice.textContent = state.tourVoiceEnabled ? "🔊 Thuyết minh" : "🔇 Tắt tiếng";
+    el.btnTourPlayVoice.textContent = state.tourVoiceEnabled ? "🔊 Giọng Nam" : "🔇 Tắt tiếng";
     el.btnTourPlayVoice.classList.toggle("accent", state.tourVoiceEnabled);
   }
+}
+
+function openTourCompleteModal(finishedTour) {
+  if (!el.tourCompleteModal) return;
+  const tour = finishedTour || ensureTourDraft();
+  const stopCnt = tour.stops?.length || 0;
+  if (el.tourCompleteSummary) {
+    el.tourCompleteSummary.textContent = `Bạn vừa tham quan xong ${stopCnt} điểm trong "${tour.name}".`;
+  }
+  if (el.tourCompleteSuggestions) {
+    const others = TOUR_PRESETS.filter((p) => p.id !== tour.id && p.name !== tour.name).slice(0, 3);
+    el.tourCompleteSuggestions.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    others.forEach((preset) => {
+      const resolved = resolvePresetTour(preset.id);
+      const sched = computeTourSchedule(resolved);
+      const cov = getPlaceCoverPhoto(resolved.stops[0], state.tourPhotos);
+      const row = document.createElement("div");
+      row.className = "tour-next-card";
+      row.innerHTML = `
+        <img class="tour-next-thumb" src="${cov.url}" alt="${escHtml(preset.name)}" loading="lazy" />
+        <div class="tour-next-info">
+          <strong>${preset.icon} ${escHtml(preset.name)}</strong>
+          <span>📍 ${resolved.stops.length} điểm · ~${sched.totalDistKm} km · ${escHtml(preset.durationLabel)}</span>
+        </div>
+        <button type="button" class="mini-btn ok-btn">▶ Đi ngay</button>
+      `;
+      row.querySelector("button").addEventListener("click", () => {
+        closeTourCompleteModal();
+        loadPresetIntoTour(preset.id, { autoPlay: true });
+      });
+      frag.appendChild(row);
+    });
+    el.tourCompleteSuggestions.appendChild(frag);
+  }
+  el.tourCompleteModal.classList.remove("hidden");
+  if (state.tourVoiceEnabled) {
+    speakVi(
+      `Vậy là mình vừa tham quan xong ${stopCnt} điểm trong ${tour.name} rồi đó! Bạn có muốn tham quan thêm một tua khác ở Cà Mau không nè?`,
+      true,
+      0,
+      { southern: true }
+    );
+  }
+}
+
+function closeTourCompleteModal() {
+  el.tourCompleteModal?.classList.add("hidden");
+}
+
+function finishTourAndAskNext() {
+  const finished = state.tourDraft;
+  stopTour(false);
+  openTourCompleteModal(finished);
 }
 
 function startTour(customTour = null) {
@@ -4562,14 +4625,18 @@ function runTourStep(explicitIdx = null) {
   updateTourPlayHud(stop, idx, stops.length, slot);
 
   if (state.tourVoiceEnabled) {
-    const speech = `Điểm thứ ${idx + 1}: ${stop.shortName || stop.name}${stop.ward ? `, thuộc ${stop.ward}` : ""}. ${stop.note || ""}`;
-    speakVi(speech);
+    const speech = buildSouthernTourNarration(stop, idx, stops.length, state.tourDraft?.name || "");
+    speakVi(speech, true, 0, { southern: true });
   }
 
   if (!state.tourPaused) {
     state.tourTimer = setTimeout(() => {
       if (!state.tourActive || state.tourPaused) return;
-      runTourStep((state.tourIndex + 1) % stops.length);
+      if (state.tourIndex >= stops.length - 1) {
+        finishTourAndAskNext();
+      } else {
+        runTourStep(state.tourIndex + 1);
+      }
     }, Math.max(3500, (state.tourDwellSec || 6) * 1000));
   }
 }
@@ -5984,7 +6051,25 @@ function bindEvents() {
   });
   el.btnTourPlayNext?.addEventListener("click", () => {
     const n = state.tourPlayingStops?.length || 1;
-    runTourStep((state.tourIndex + 1) % n);
+    if (state.tourIndex >= n - 1) finishTourAndAskNext();
+    else runTourStep(state.tourIndex + 1);
+  });
+  el.btnCloseTourComplete?.addEventListener("click", closeTourCompleteModal);
+  el.btnTcLater?.addEventListener("click", closeTourCompleteModal);
+  el.btnTcBrowseAll?.addEventListener("click", () => {
+    closeTourCompleteModal();
+    openTourPanel("presets");
+  });
+  el.btnTcReplay?.addEventListener("click", () => {
+    closeTourCompleteModal();
+    startTour(state.tourDraft);
+  });
+  el.btnTcPoster?.addEventListener("click", () => {
+    closeTourCompleteModal();
+    exportCurrentTourPoster();
+  });
+  el.tourCompleteModal?.addEventListener("click", (ev) => {
+    if (ev.target === el.tourCompleteModal) closeTourCompleteModal();
   });
   el.btnTourPlayPause?.addEventListener("click", toggleTourPause);
   el.btnTourPlayVoice?.addEventListener("click", () => {
@@ -6265,7 +6350,7 @@ function bindEvents() {
   window.addEventListener("keydown", (ev) => {
     if (["INPUT", "TEXTAREA", "SELECT"].includes(ev.target.tagName)) return;
     if (ev.key === "Escape") {
-      closePanels(); closePinModal(); closeMapActionSheet(); stopPickOnMapForCrm(); stopZoneDrawing(); closeAreaHighlights(); closeStreetView(); closeGoogleMapsPlaces(); closeTrafficStatsModal(); closeTourCinema();
+      closePanels(); closePinModal(); closeMapActionSheet(); stopPickOnMapForCrm(); stopZoneDrawing(); closeAreaHighlights(); closeStreetView(); closeGoogleMapsPlaces(); closeTrafficStatsModal(); closeTourCinema(); closeTourCompleteModal();
       if (state.flightHudOpen) closeFlightSimHud(false);
       el.shapeModal.classList.add("hidden"); el.checkinModal.classList.add("hidden");
       el.zoneModal.classList.add("hidden"); el.pinLockModal.classList.add("hidden"); el.photoViewerModal.classList.add("hidden");

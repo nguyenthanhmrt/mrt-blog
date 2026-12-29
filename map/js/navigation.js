@@ -153,21 +153,99 @@ export async function fetchTurnByTurnRoutes(origin, destination, modeId = "moto"
 
 let lastSpokenText = "";
 let lastSpokenAt = 0;
+let cachedVoices = [];
 
-export function speakVi(text, enabled = true, minGapMs = 2600) {
+function refreshVoicesList() {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return [];
+  const v = window.speechSynthesis.getVoices() || [];
+  if (v.length) cachedVoices = v;
+  return cachedVoices;
+}
+
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  refreshVoicesList();
+  try {
+    window.speechSynthesis.addEventListener?.("voiceschanged", refreshVoicesList);
+  } catch {}
+}
+
+/**
+ * Ưu tiên chọn giọng Tiếng Việt Miền Nam (Linh iOS/macOS, HoaiMy, Google vi-vn-x-gft/vid/vic…)
+ */
+export function pickSouthernVietnameseVoice(voices = refreshVoicesList()) {
+  const viVoices = (voices || []).filter((v) => v.lang && v.lang.toLowerCase().startsWith("vi"));
+  if (!viVoices.length) return null;
+
+  const scoreVoice = (v) => {
+    const name = `${v.name || ""} ${v.voiceURI || ""}`.toLowerCase();
+    let score = 0;
+    // Ưu tiên cao nhất: giọng Miền Nam chuẩn (Apple Linh, giọng Nam Bộ / Sài Gòn)
+    if (/\blinh\b|mien\s*nam|nam\s*bo|southern|sai\s*gon|saigon/.test(name)) score += 140;
+    if (/hoaimy|hoai\s*my|banmai|ngoc\s*lan|lan\s*nhi|my\s*an/.test(name)) score += 85;
+    // Google TTS Android: các biến thể nữ/ấm gần chất giọng Miền Nam
+    if (/vi-vn-x-gft|vi-vn-x-vid|vi-vn-x-vie/.test(name)) score += 70;
+    if (/vi-vn-x-vic|vi-vn-x-vif/.test(name)) score += 55;
+    if (/natural|neural|enhanced|premium/.test(name)) score += 25;
+    if (/female|nu\b|nữ/.test(name)) score += 15;
+    if (/google/.test(name)) score += 10;
+    if (v.localService) score += 5;
+    return score;
+  };
+
+  return [...viVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+}
+
+export function getVietnameseVoices() {
+  return refreshVoicesList().filter((v) => v.lang && v.lang.toLowerCase().startsWith("vi"));
+}
+
+/**
+ * Chuẩn hóa câu thuyết minh theo phong cách thân thiện, gần gũi Miền Nam (Miền Tây / Cà Mau)
+ */
+export function buildSouthernTourNarration(stop, idx, total, tourName = "") {
+  const name = stop?.shortName || stop?.name || "điểm tham quan";
+  const wardPart = stop?.ward ? `, nằm ở ${stop.ward}` : "";
+  const rawNote = String(stop?.note || "")
+    .replace(/(^|[\s,.;!?])nhé(?=$|[\s,.;!?])/gi, "$1nha")
+    .replace(/(^|[\s,.;!?])vào(?=$|[\s,.;!?])/gi, "$1vô")
+    .replace(/(^|[\s,.;!?])đến(?=$|[\s,.;!?])/gi, "$1tới")
+    .trim();
+  const notePart = rawNote ? ` ${rawNote}.` : "";
+
+  if (idx === 0) {
+    return `Xin chào bà con và các bạn đến với hành trình ${tourName || "du lịch Cà Mau"} nghen! Điểm dừng đầu tiên của tụi mình là ${name}${wardPart}.${notePart}`;
+  }
+  if (idx === total - 1 && total > 1) {
+    return `Mình tới điểm cuối cùng của chuyến đi rồi nè: ${name}${wardPart}.${notePart}`;
+  }
+  return `Tiếp theo mình ghé qua điểm số ${idx + 1}, ${name}${wardPart} nha.${notePart}`;
+}
+
+export function speakVi(text, enabled = true, minGapMs = 2600, options = {}) {
   if (!enabled || !text || typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const now = Date.now();
-  if (text === lastSpokenText && now - lastSpokenAt < minGapMs) return;
+  if (minGapMs > 0 && text === lastSpokenText && now - lastSpokenAt < minGapMs) return;
   lastSpokenText = text;
   lastSpokenAt = now;
   try {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = "vi-VN";
-    utter.rate = 1.05;
-    const voices = window.speechSynthesis.getVoices() || [];
-    const viVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("vi"));
-    if (viVoice) utter.voice = viVoice;
+    const southern = options.southern !== false;
+    // Ngữ điệu Miền Nam ấm áp, thong thả, dễ nghe hơn khi thuyết minh du lịch
+    utter.rate = Number.isFinite(options.rate) ? options.rate : (southern ? 0.96 : 1.04);
+    utter.pitch = Number.isFinite(options.pitch) ? options.pitch : (southern ? 1.06 : 1.0);
+    const voices = refreshVoicesList();
+    let chosen = null;
+    if (options.voiceName) {
+      chosen = voices.find((v) => v.name === options.voiceName);
+    }
+    if (!chosen) {
+      chosen = southern
+        ? pickSouthernVietnameseVoice(voices)
+        : voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("vi"));
+    }
+    if (chosen) utter.voice = chosen;
     window.speechSynthesis.speak(utter);
   } catch {}
 }
