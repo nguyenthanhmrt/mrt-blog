@@ -293,16 +293,17 @@
     <div id="otpVal" class="otp-val"></div>
   </div>
 
-  <!-- Lưới 8 chức năng lớn chuẩn Apple Watch 44mm -->
+  <!-- Lưới 10 chức năng lớn chuẩn Apple Watch 44mm (thêm Lịch sử Clipboard & Kết nối) -->
   <div class="app-grid">
     <div class="app-tile" onclick="openApp('notif')">
       <span id="notifBadge" class="tile-badge">0</span>
       <div class="tile-ico" style="background:rgba(10,132,255,0.22);">💬</div>
       <div class="tile-lbl">Zalo & Tin</div>
     </div>
-    <div class="app-tile" onclick="openApp('map')">
-      <div class="tile-ico" style="background:rgba(48,209,88,0.22);">🗺</div>
-      <div class="tile-lbl">Chỉ đường</div>
+    <div class="app-tile" onclick="openApp('clip')">
+      <span id="clipBadge" class="tile-badge" style="background:var(--green);color:#000;">0</span>
+      <div class="tile-ico" style="background:rgba(48,209,88,0.22);">📋</div>
+      <div class="tile-lbl">Clipboard</div>
     </div>
     <div class="app-tile" onclick="openApp('tiktok')">
       <div class="tile-ico" style="background:rgba(255,45,85,0.24);">🎵</div>
@@ -311,6 +312,10 @@
     <div class="app-tile" onclick="openApp('youtube')">
       <div class="tile-ico" style="background:rgba(255,69,58,0.25);">▶</div>
       <div class="tile-lbl">YouTube</div>
+    </div>
+    <div class="app-tile" onclick="openApp('map')">
+      <div class="tile-ico" style="background:rgba(48,209,88,0.22);">🗺</div>
+      <div class="tile-lbl">Chỉ đường</div>
     </div>
     <div class="app-tile" onclick="openApp('clock')">
       <div class="tile-ico" style="background:rgba(255,107,0,0.22);">⌚</div>
@@ -327,6 +332,10 @@
     <div class="app-tile" onclick="openApp('notes')">
       <div class="tile-ico" style="background:rgba(100,210,255,0.22);">📝</div>
       <div class="tile-lbl">Ghi chú</div>
+    </div>
+    <div class="app-tile" onclick="openApp('clock');openPinEditor()">
+      <div class="tile-ico" style="background:rgba(255,159,10,0.22);">⚙️</div>
+      <div class="tile-lbl">Kết nối</div>
     </div>
   </div>
 
@@ -412,7 +421,28 @@
     <button class="back-pill" onclick="manualSync()">↻</button>
   </div>
   <div id="notifList">
-    <div class="card"><div class="title">Chưa có thông báo</div><div class="sub">Mở WatchBridge v5.3.0 trên Android và bấm Khởi động cầu nối.</div></div>
+    <div class="card"><div class="title">Chưa có thông báo</div><div class="sub">Mở WatchBridge v5.5.0 trên Android và bấm Khởi động cầu nối.</div></div>
+  </div>
+</div>
+
+<!-- ==================== 2B. FULL-SCREEN: LỊCH SỬ CLIPBOARD 2 CHIỀU ==================== -->
+<div id="screen-clip" class="screen">
+  <div class="app-nav">
+    <button class="back-pill" onclick="goHome()">‹ Menu</button>
+    <div class="app-title">📋 Lịch sử Clipboard</div>
+    <button class="back-pill" onclick="sendCmd({type:'CLEAR_CLIPBOARD'});toast('Đã dọn mục chưa ghim')">Dọn</button>
+  </div>
+
+  <div class="card" style="padding:8px;">
+    <div class="sub" style="font-weight:800;color:var(--green);margin-bottom:4px;">Gửi chữ / link sang Clipboard Android</div>
+    <div class="row">
+      <input id="clipSendInput" type="text" placeholder="Nhập link / nội dung..." style="margin:0;">
+      <button class="btn btn-sm btn-green" onclick="sendWatchClip()">Gửi</button>
+    </div>
+  </div>
+
+  <div id="clipHistoryBox">
+    <div class="card"><div class="title">Chưa có lịch sử Clipboard</div><div class="sub">Mọi văn bản, OTP, link sao chép trên Android sẽ đồng bộ tự động tại đây.</div></div>
   </div>
 </div>
 
@@ -479,12 +509,20 @@
     <button class="back-pill" onclick="loadTikTok('')">🔥 Hot</button>
   </div>
 
-  <!-- Khung điều khiển TikTok sạch gọn 44mm (không có khung video lỗi) -->
+  <!-- Khung điều khiển TikTok sạch gọn 44mm: gửi link xem được vào Tin nhắn / Mail / Clipboard / Mở ĐT (0 lỗi luồng) -->
   <div id="ttStage" class="vid-stage">
     <img id="ttPoster" class="vid-thumb" src="" alt="" referrerpolicy="no-referrer">
     <div class="vid-meta">
       <div id="ttTitle" class="title" style="font-size:11.5px;margin-bottom:6px;">Đang chọn video...</div>
-      <button class="btn btn-green" style="margin-bottom:5px;" onclick="openCurTtOnPhone()">📱 PHÁT NGAY TRÊN ANDROID</button>
+      <div class="grid2" style="margin-top:0;margin-bottom:5px;">
+        <button class="btn btn-xs btn-green" onclick="sendCurTtVia('sms')">💬 Gửi Tin nhắn</button>
+        <button class="btn btn-xs btn-blue" onclick="sendCurTtVia('mail')">📧 Gửi Mail</button>
+      </div>
+      <div class="grid3" style="margin-top:0;margin-bottom:5px;">
+        <a id="ttDirectLink" class="btn btn-xs btn-orange" href="#">🔗 Mở link</a>
+        <button class="btn btn-xs" onclick="openCurTtOnPhone()">📱 Phát ĐT</button>
+        <button class="btn btn-xs" onclick="saveCurTtClip()">📋 Clip</button>
+      </div>
       <div class="grid3" style="margin-top:0;">
         <button class="btn btn-xs" onclick="stepTikTok(-1)">⏮ Trước</button>
         <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'});toast('⏯ Phát / Tạm dừng')">⏯</button>
@@ -522,16 +560,28 @@
   </div>
 
   <div id="ytPushedCard" class="card" style="display:none;border-color:var(--green);padding:7px;">
-    <div class="sub" style="color:var(--green);font-weight:900;">📲 VIDEO ĐANG CHIA SẺ</div>
+    <div class="sub" style="color:var(--green);font-weight:900;">📲 LINK ĐANG CHIA SẺ TỪ ANDROID</div>
     <div id="ytPushedTitle" class="title" style="margin:2px 0 5px 0;"></div>
-    <button class="btn btn-xs btn-green" onclick="openSharedYtOnPhone()">📱 Mở lại trên Android</button>
+    <div class="grid3" style="margin-top:0;">
+      <button class="btn btn-xs btn-green" onclick="sendSharedYtVia('sms')">💬 SMS</button>
+      <button class="btn btn-xs btn-blue" onclick="sendSharedYtVia('mail')">📧 Mail</button>
+      <button class="btn btn-xs btn-orange" onclick="openSharedYtOnPhone()">📱 ĐT</button>
+    </div>
   </div>
 
   <div id="ytStage" class="vid-stage">
     <img id="ytPoster" class="vid-thumb" src="" alt="" referrerpolicy="no-referrer">
     <div class="vid-meta">
       <div id="ytTitle" class="title" style="font-size:11.5px;margin-bottom:6px;">Chọn bài hát / video bên dưới</div>
-      <button class="btn btn-green" style="margin-bottom:5px;" onclick="openCurYtOnPhone()">📱 PHÁT NGAY TRÊN ANDROID</button>
+      <div class="grid2" style="margin-top:0;margin-bottom:5px;">
+        <button class="btn btn-xs btn-green" onclick="sendCurYtVia('sms')">💬 Gửi Tin nhắn</button>
+        <button class="btn btn-xs btn-blue" onclick="sendCurYtVia('mail')">📧 Gửi Mail</button>
+      </div>
+      <div class="grid3" style="margin-top:0;margin-bottom:5px;">
+        <a id="ytDirectLink" class="btn btn-xs btn-orange" href="#">🔗 Mở link</a>
+        <button class="btn btn-xs" onclick="openCurYtOnPhone()">📱 Phát ĐT</button>
+        <button class="btn btn-xs" onclick="saveCurYtClip()">📋 Clip</button>
+      </div>
       <div class="grid3" style="margin-top:0;">
         <button class="btn btn-xs" onclick="sendCmd({type:'MEDIA_CMD',action:'PREV'})">⏮</button>
         <button class="btn btn-xs btn-orange" onclick="sendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'});toast('⏯ Phát / Tạm dừng')">⏯</button>
@@ -1237,9 +1287,77 @@
     }
 
     renderNotifs(notifs);
+    renderClipHistory(st.clipH || [], st.clip || null);
     renderChecklist(st.chk || []);
     renderNotes(st.notes || []);
     if (activeScreen === 'map') { renderQuickPois(); renderMap(); }
+  }
+
+  function extractUrl(txt) {
+    const m = String(txt || '').match(/https?:\/\/[^\s<>"'\)\]]+/i);
+    return m ? m[0].replace(/[.,;!?]+$/, '') : '';
+  }
+
+  function sendLinkVia(mode, url, title) {
+    if (!url) { toast('Chưa có link hợp lệ'); return; }
+    if (mode === 'sms') {
+      sendCmd({ type: 'SEND_LINK_SMS', url: url, title: title || 'Link WatchBridge' });
+      toast('💬 Đã gửi link vào Tin nhắn!');
+    } else {
+      sendCmd({ type: 'SEND_LINK_EMAIL', url: url, title: title || 'Link WatchBridge' });
+      toast('📧 Đã gửi lệnh Mail link!');
+    }
+  }
+
+  function sendWatchClip() {
+    const i = document.getElementById('clipSendInput');
+    if (!i || !i.value.trim()) return;
+    sendCmd({ type: 'CLIPBOARD_SYNC', text: i.value.trim() });
+    i.value = '';
+    toast('📋 Đã lưu & chép sang Android!');
+  }
+
+  function renderClipHistory(list, latestClip) {
+    const items = (list && list.length) ? list : (latestClip && latestClip.t ? [{ i: 'cur', t: latestClip.t, o: latestClip.o || '', u: latestClip.u || extractUrl(latestClip.t), s: 'Gần nhất', ts: Date.now(), p: false }] : []);
+    const cb = document.getElementById('clipBadge');
+    if (cb) {
+      if (items.length > 0) { cb.style.display = 'flex'; cb.textContent = items.length > 9 ? '9+' : String(items.length); }
+      else cb.style.display = 'none';
+    }
+    const box = document.getElementById('clipHistoryBox');
+    if (!box) return;
+    if (!items.length) {
+      box.innerHTML = '<div class="card"><div class="title">Chưa có lịch sử Clipboard</div><div class="sub">Mọi văn bản, OTP, link sao chép trên Android sẽ đồng bộ tự động tại đây.</div></div>';
+      return;
+    }
+    box.innerHTML = items.map(it => {
+      const url = it.u || extractUrl(it.t || '');
+      const encUrl = encodeURIComponent(url);
+      const t = it.ts ? new Date(it.ts).toTimeString().slice(0, 5) : '';
+      const id = esc(it.i || '');
+      return '<div class="card" style="' + (it.p ? 'border-color:var(--orange);' : '') + '">' +
+        '<div class="row" style="justify-content:space-between;">' +
+          '<span class="sub" style="color:' + (it.o ? 'var(--green)' : 'var(--orange)') + ';font-weight:900;">' +
+            (it.p ? '📌 ' : '') + esc(it.s || 'Clip') + (t ? (' • ' + t) : '') + (it.o ? (' • OTP ' + esc(it.o)) : '') +
+          '</span>' +
+          (it.i && it.i !== 'cur' ? (
+            '<div class="row" style="gap:3px;">' +
+              '<button class="btn btn-sm" onclick="sendCmd({type:\'CLIPBOARD_PIN\',id:\'' + id + '\'})">📌</button>' +
+              '<button class="btn btn-sm" onclick="sendCmd({type:\'CLIPBOARD_DELETE\',id:\'' + id + '\'})">✕</button>' +
+            '</div>'
+          ) : '') +
+        '</div>' +
+        '<div class="sub" style="color:var(--text);word-break:break-word;margin:3px 0 6px 0;font-size:11px;">' + esc(it.t || '') + '</div>' +
+        '<div class="row" style="gap:4px;">' +
+          (it.i && it.i !== 'cur' ? ('<button class="btn btn-xs btn-green" onclick="sendCmd({type:\'CLIPBOARD_SELECT\',id:\'' + id + '\'});toast(\'📱 Đã chép lại vào Android!\')">📱 Chép ĐT</button>') : '') +
+          (url ? (
+            '<a class="btn btn-xs btn-blue" href="' + esc(url) + '">🔗 Mở</a>' +
+            '<button class="btn btn-xs btn-orange" onclick="sendLinkVia(\'sms\',decodeURIComponent(\'' + encUrl + '\'),\'Link Clipboard\')">💬</button>' +
+            '<button class="btn btn-xs" onclick="sendLinkVia(\'mail\',decodeURIComponent(\'' + encUrl + '\'),\'Link Clipboard\')">📧</button>'
+          ) : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
   }
 
   function renderNotifs(list) {
@@ -1250,6 +1368,13 @@
     }
     box.innerHTML = list.map((n, idx) => {
       const ek = encodeURIComponent(n.k || '');
+      const foundUrl = extractUrl(n.m || '');
+      const linkActions = foundUrl ? (
+        '<div class="row" style="margin-top:5px;">' +
+          '<a class="btn btn-xs btn-blue" href="' + esc(foundUrl) + '">🔗 Mở link</a>' +
+          '<button class="btn btn-xs btn-green" onclick="sendCmd({type:\'CLIPBOARD_SYNC\',text:decodeURIComponent(\'' + encodeURIComponent(foundUrl) + '\')});toast(\'📋 Đã lưu vào Clipboard!\')">📋 Clip</button>' +
+        '</div>'
+      ) : '';
       const chips = (n.rp || []).map(r =>
         '<button class="chip" onclick="replyQuick(\'' + ek + '\',\'' + encodeURIComponent(r) + '\')">' + esc(r) + '</button>'
       ).join('');
@@ -1260,7 +1385,8 @@
         '</div>' +
         '<div class="title">' + esc(n.t) + '</div>' +
         (n.hl ? ('<div class="badge-hl">' + esc(n.hl) + '</div>') : '') +
-        '<div class="sub" style="color:var(--text);">' + esc(n.m) + '</div>' +
+        '<div class="sub" style="color:var(--text);word-break:break-word;">' + esc(n.m) + '</div>' +
+        linkActions +
         (n.r ? ('<div class="chips">' + chips + '</div><div class="row" style="margin-top:5px;"><input id="rp_' + idx + '" placeholder="Trả lời..." style="margin:0;"><button class="btn btn-sm btn-green" onclick="replyCustom(\'' + ek + '\',' + idx + ')">Gửi</button></div>') : '') +
       '</div>';
     }).join('');
@@ -1321,6 +1447,8 @@
     poster.src = it.cover || '';
     poster.style.display = it.cover ? 'block' : 'none';
     document.getElementById('ttTitle').textContent = '🎵 ' + it.t;
+    const dl = document.getElementById('ttDirectLink');
+    if (dl) dl.href = it.u || '#';
     const aud = document.getElementById('ttAudioLink');
     if (it.audio) { aud.href = it.audio; aud.style.display = 'inline-flex'; }
     else { aud.style.display = 'none'; }
@@ -1333,6 +1461,15 @@
     const it = ttItems[ttIdx]; if (!it) return;
     sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: it.u });
     toast('📱 Đang phát TikTok trên Android!');
+  }
+  function sendCurTtVia(mode) {
+    const it = ttItems[ttIdx]; if (!it) return;
+    sendLinkVia(mode, it.u, 'TikTok: ' + it.t);
+  }
+  function saveCurTtClip() {
+    const it = ttItems[ttIdx]; if (!it) return;
+    sendCmd({ type: 'CLIPBOARD_SYNC', text: it.u });
+    toast('📋 Đã lưu link TikTok vào Clipboard!');
   }
 
   /* ===== YOUTUBE 44mm: TÌM TRÊN WATCH ➔ PHÁT NGAY TRÊN ANDROID + ĐIỀU KHIỂN ===== */
@@ -1398,18 +1535,22 @@
       ).join('');
       selectYouTube(0, false);
     } else {
-      st.textContent = '⚠ Chưa thấy kết quả — hãy mở WatchBridge v5.3.0 trên Android và bấm Khởi động cầu nối!';
+      st.textContent = '⚠ Chưa thấy kết quả — hãy mở WatchBridge v5.5.0 trên Android và bấm Khởi động cầu nối!';
     }
   }
 
+  let ytCurTitle = '';
   function selectYouTube(idx, autoCast) {
     const it = ytItems[idx]; if (!it) return;
-    ytCurUrl = it.u || (it.id ? ('https://www.youtube.com/watch?v=' + it.id) : '');
+    ytCurUrl = it.id ? ('https://youtu.be/' + it.id) : (it.u || '');
+    ytCurTitle = it.t || 'Video YouTube';
     document.getElementById('ytStage').style.display = 'block';
     const poster = document.getElementById('ytPoster');
     poster.src = it.id ? ('https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg') : '';
     poster.style.display = it.id ? 'block' : 'none';
-    document.getElementById('ytTitle').textContent = '▶ ' + it.t;
+    document.getElementById('ytTitle').textContent = '▶ ' + ytCurTitle;
+    const dl = document.getElementById('ytDirectLink');
+    if (dl) dl.href = ytCurUrl || '#';
     window.scrollTo(0, 0);
     if (autoCast) openCurYtOnPhone();
   }
@@ -1419,10 +1560,23 @@
     sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: lastState.vid.u });
     toast('📱 Đang mở video trên Android!');
   }
+  function sendSharedYtVia(mode) {
+    if (!lastState || !lastState.vid || !lastState.vid.u) return;
+    sendLinkVia(mode, lastState.vid.u, lastState.vid.t || 'Video YouTube');
+  }
   function openCurYtOnPhone() {
     if (!ytCurUrl) return;
     sendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: ytCurUrl });
     toast('📱 Đang phát YouTube trên Android!');
+  }
+  function sendCurYtVia(mode) {
+    if (!ytCurUrl) return;
+    sendLinkVia(mode, ytCurUrl, 'YouTube: ' + ytCurTitle);
+  }
+  function saveCurYtClip() {
+    if (!ytCurUrl) return;
+    sendCmd({ type: 'CLIPBOARD_SYNC', text: ytCurUrl });
+    toast('📋 Đã lưu link YouTube vào Clipboard!');
   }
 
   /* ===== ĐIỀU KHIỂN CHUNG ===== */
