@@ -2,9 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <meta name="disabled-adaptations" content="watch">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>One UI Watch • WatchBridge</title>
 <style>
   :root {
@@ -24,6 +25,7 @@
     --yellow: #FFD426;
     --purple: #9B5CFF;
     --pink: #FF3366;
+    --gold: #E5C169;
     --input-bg: #0C0F16;
   }
   body.light {
@@ -44,6 +46,7 @@
   html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, 'SamsungOne', 'Segoe UI', Roboto, Helvetica, sans-serif;
@@ -52,41 +55,106 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    max-width: 248px;
+    max-width: 420px;
     margin: 0 auto;
     min-height: 100vh;
+    min-height: 100dvh;
   }
 
-  /* ===== ONE UI WATCH SCREEN SYSTEM (TỐI ƯU APPLE WATCH 44mm) ===== */
+  /* ===== ONE UI WATCH SCREEN SYSTEM (EDGE-TO-EDGE 44mm + CHẾ ĐỘ FULL SCREEN) ===== */
   .screen {
     display: none;
-    padding: 5px 7px 36px 7px;
+    padding: 4px 5px 34px 5px;
     min-height: 100vh;
-    animation: ouiIn 0.16s ease-out;
+    min-height: 100dvh;
+    animation: ouiIn 0.15s ease-out;
   }
   .screen.active { display: block; }
   @keyframes ouiIn {
-    from { opacity: 0.35; transform: scale(0.97); }
+    from { opacity: 0.4; transform: scale(0.98); }
     to { opacity: 1; transform: scale(1); }
   }
 
-  /* Thanh đầu màn hình chuẩn One UI Watch */
+  /* CHẾ ĐỘ FULL-SCREEN THỰC THỤ CHO TỪNG ỨNG DỤNG & MẶT ĐỒNG HỒ */
+  body.fs-mode .oui-top,
+  body.fs-mode .home-chrome {
+    display: none !important;
+  }
+  body.fs-mode .screen {
+    padding: 3px 3px 26px 3px;
+  }
+  body.fs-mode #screen-home.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2px;
+  }
+  body.fs-mode #wfShell {
+    min-height: calc(100dvh - 8px);
+    margin: 0;
+    border-radius: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 8px;
+  }
+  body.fs-mode #wfShell .wf-time { font-size: 54px; }
+  body.fs-mode #wfShell .wf-stacked-h,
+  body.fs-mode #wfShell .wf-stacked-m { font-size: 62px; }
+  body.fs-mode #wfShell .wf-analog { width: min(86vw, 210px); height: min(86vw, 210px); }
+  body.fs-mode .map-canvas { height: calc(100dvh - 76px) !important; }
+  body.fs-mode #screen-music .card,
+  body.fs-mode #screen-health .card { border-radius: 26px; }
+
+  /* Nút nổi siêu gọn thoát / quay lại khi đang ở chế độ Full Screen */
+  .fs-float {
+    position: fixed;
+    top: 5px;
+    right: 6px;
+    z-index: 950;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    opacity: 0.72;
+    transition: opacity 0.2s;
+  }
+  .fs-float.dim { opacity: 0.34; }
+  .fs-float:active { opacity: 1; }
+  body.fs-mode .fs-float { display: flex; }
+  .fs-mini-btn {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(12, 16, 24, 0.82);
+    color: #fff;
+    border-radius: 999px;
+    height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .fs-mini-btn.exit { border-color: rgba(77,154,255,0.55); color: var(--blue-hi); }
+
+  /* Thanh đầu màn hình chuẩn One UI Watch (tích hợp nút ⛶ Full Screen cho từng ứng dụng) */
   .oui-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
-    margin-bottom: 7px;
+    gap: 4px;
+    margin-bottom: 6px;
     padding: 2px 1px;
   }
   .oui-back {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     border: 1px solid var(--border);
     background: var(--surface2);
     color: var(--text);
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
@@ -98,29 +166,36 @@
   .oui-hdr-title {
     flex: 1;
     text-align: center;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--blue-hi);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    letter-spacing: 0.1px;
   }
-  .oui-hdr-time {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--sub);
-    font-variant-numeric: tabular-nums;
-    min-width: 32px;
-    text-align: right;
+  .oui-fs-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(77, 154, 255, 0.35);
+    background: rgba(27, 118, 255, 0.16);
+    color: var(--blue-hi);
+    font-size: 13px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
   }
+  .oui-fs-btn:active { transform: scale(0.9); background: var(--blue); color: #fff; }
   .oui-action-btn {
     border: 1px solid var(--border);
     background: var(--surface2);
     color: var(--text);
     border-radius: 999px;
-    padding: 5px 9px;
-    font-size: 10.5px;
+    padding: 4px 8px;
+    font-size: 10px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
@@ -132,8 +207,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
-    margin-bottom: 6px;
+    gap: 3px;
+    margin-bottom: 5px;
   }
   .status-pill {
     display: inline-flex;
@@ -142,8 +217,8 @@
     background: var(--surface-pill);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 4px 8px;
-    font-size: 10px;
+    padding: 4px 7px;
+    font-size: 9.8px;
     font-weight: 800;
     color: var(--text);
     cursor: pointer;
@@ -153,39 +228,53 @@
   .status-pill.wait { color: var(--orange); border-color: rgba(255, 106, 0, 0.35); }
   .status-pill.qp { color: var(--blue-hi); border-color: rgba(27, 118, 255, 0.4); }
 
-  /* ===== SAMSUNG ONE UI WATCH FACE (5 MẶT ĐỒNG HỒ) ===== */
+  /* ===== 10 MẶT ĐỒNG HỒ SAMSUNG ONE UI WATCH ===== */
   .wf-shell {
     position: relative;
+    width: 100%;
     background:
       radial-gradient(circle at 50% 15%, rgba(27, 118, 255, 0.24), transparent 62%),
       radial-gradient(circle at 50% 95%, rgba(0, 210, 160, 0.14), transparent 55%),
-      linear-gradient(180deg, #101522 0%, #06080E 100%);
+      linear-gradient(180deg, #101522 0%, #05070C 100%);
     border: 1.5px solid rgba(77, 154, 255, 0.32);
-    border-radius: 34px;
-    padding: 12px 10px 10px 10px;
-    margin-bottom: 8px;
+    border-radius: 32px;
+    padding: 11px 9px 9px 9px;
+    margin-bottom: 7px;
     text-align: center;
     cursor: pointer;
     overflow: hidden;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.55);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 22px rgba(0,0,0,0.55);
   }
   body.light .wf-shell {
     background: linear-gradient(180deg, #FFFFFF 0%, #E7EFFB 100%);
     border-color: rgba(27, 118, 255, 0.35);
     box-shadow: 0 6px 18px rgba(15,23,42,0.08);
   }
-  .wf-shell.night {
-    background: #020503;
-    border-color: rgba(46, 230, 107, 0.4);
+  .wf-shell.face-neon {
+    background: radial-gradient(circle at 30% 20%, rgba(0,210,160,0.28), transparent 55%),
+                radial-gradient(circle at 80% 80%, rgba(155,92,255,0.32), transparent 55%), #04050A;
+    border-color: rgba(155, 92, 255, 0.45);
   }
-  .wf-shell.night .wf-time,
-  .wf-shell.night .wf-stacked-h,
-  .wf-shell.night .wf-stacked-m { color: #2EE66B !important; }
-  .wf-shell.ultra-red {
-    background: #090202;
-    border-color: rgba(255, 69, 87, 0.45);
+  .wf-shell.face-cyber {
+    background: linear-gradient(180deg, #020C06 0%, #000402 100%);
+    border-color: rgba(46, 230, 107, 0.45);
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
   }
-  .wf-shell.ultra-red .wf-time { color: #FF4557 !important; }
+  .wf-shell.face-gold {
+    background: radial-gradient(circle at 50% 25%, rgba(229,193,105,0.16), transparent 60%), #060608;
+    border-color: rgba(229, 193, 105, 0.45);
+  }
+  .wf-shell.face-bold {
+    background: #000000;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+  .wf-shell.face-night {
+    background: #090102;
+    border-color: rgba(255, 69, 87, 0.5);
+  }
+  .wf-shell.face-night .wf-time,
+  .wf-shell.face-night .wf-date { color: #FF4557 !important; }
+  .wf-shell.face-cyber .wf-time { color: #2EE66B !important; }
 
   .wf-date {
     font-size: 10.5px;
@@ -204,9 +293,20 @@
   .wf-time {
     font-size: 46px;
     font-weight: 900;
-    letter-spacing: -1.8px;
+    letter-spacing: -1.6px;
     font-variant-numeric: tabular-nums;
     color: var(--text);
+  }
+  .wf-time.neon-grad {
+    background: linear-gradient(135deg, #00F0C8 0%, #4D9AFF 52%, #C07CFF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 50px;
+  }
+  .wf-time.jumbo {
+    font-size: 58px;
+    letter-spacing: -2.2px;
   }
   .wf-sec {
     font-size: 15px;
@@ -214,37 +314,50 @@
     color: var(--orange);
     font-variant-numeric: tabular-nums;
   }
-  /* Mặt đồng hồ Stretched Two-Tone chuẩn One UI Watch */
   .wf-stacked {
     display: none;
-    line-height: 0.88;
+    line-height: 0.86;
     padding: 2px 0;
   }
   .wf-stacked-h {
-    font-size: 50px;
+    font-size: 52px;
     font-weight: 900;
     color: var(--blue-hi);
-    letter-spacing: -1px;
+    letter-spacing: -1.5px;
     font-variant-numeric: tabular-nums;
   }
   .wf-stacked-m {
-    font-size: 50px;
+    font-size: 52px;
     font-weight: 900;
     color: var(--text);
-    letter-spacing: -1px;
+    letter-spacing: -1.5px;
     font-variant-numeric: tabular-nums;
   }
-  /* Mặt đồng hồ Galaxy Classic Analog */
+  .wf-cyber-sub {
+    display: none;
+    margin-top: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #2EE66B;
+    background: rgba(46, 230, 107, 0.1);
+    border: 1px solid rgba(46, 230, 107, 0.3);
+    border-radius: 12px;
+    padding: 5px 8px;
+    line-height: 1.4;
+    width: 100%;
+  }
   .wf-analog {
     display: none;
+    width: min(76vw, 158px);
+    height: min(76vw, 158px);
     margin: 0 auto 2px auto;
   }
-  /* 3 vòng Complication tròn chuẩn Samsung Info Board */
   .wf-comps {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 5px;
-    margin-top: 9px;
+    margin-top: 8px;
+    width: 100%;
   }
   .comp-ring {
     background: rgba(255, 255, 255, 0.06);
@@ -267,21 +380,18 @@
   .comp-v { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
   .comp-l { font-size: 8.5px; font-weight: 700; color: var(--sub); }
 
-  .wf-dots {
-    display: flex;
-    justify-content: center;
-    gap: 4px;
+  .wf-face-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     margin-top: 7px;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--sub);
+    background: rgba(255,255,255,0.06);
+    border-radius: 99px;
+    padding: 2px 8px;
   }
-  .wf-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.22);
-    transition: width 0.15s, background 0.15s;
-  }
-  body.light .wf-dot { background: rgba(15,23,42,0.2); }
-  .wf-dot.on { width: 13px; border-radius: 99px; background: var(--blue-hi); }
 
   /* Nút kết nối nhanh One UI Capsule */
   .oui-sync-btn {
@@ -289,7 +399,7 @@
     border: none;
     border-radius: 999px;
     padding: 9px 12px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
     background: linear-gradient(90deg, #1B76FF 0%, #00C896 100%);
     color: #FFFFFF;
     font-size: 12px;
@@ -307,19 +417,19 @@
   }
   .oui-sync-btn:active { transform: scale(0.96); }
 
-  /* Thanh điều hướng hệ điều hành Samsung Wear OS dưới Watch Face */
+  /* Thanh điều hướng hệ điều hành Samsung Wear OS */
   .os-dock {
     display: grid;
     grid-template-columns: 1fr 1.15fr 1fr;
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
   }
   .dock-btn {
     position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 9px 4px;
+    padding: 8px 4px;
     color: var(--text);
     font-size: 10.5px;
     font-weight: 800;
@@ -338,7 +448,6 @@
   .dock-btn:active { transform: scale(0.94); }
   .dock-ico { font-size: 17px; line-height: 1; }
 
-  /* Badge đỏ chuẩn One UI Watch */
   .badge {
     position: absolute;
     top: 4px;
@@ -357,7 +466,40 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.45);
   }
 
-  /* ===== ONE UI WATCH QUICK PANEL (BẢNG NHANH) ===== */
+  /* ===== KHO 10 MẶT ĐỒNG HỒ SAMSUNG ONE UI ===== */
+  .face-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .face-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 10px 7px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .face-card:active { transform: scale(0.94); }
+  .face-card.selected {
+    border-color: var(--blue-hi);
+    background: rgba(27, 118, 255, 0.16);
+  }
+  .face-ico {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    margin: 0 auto 6px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 900;
+    border: 1.5px solid rgba(255,255,255,0.2);
+  }
+
+  /* ===== ONE UI WATCH QUICK PANEL ===== */
   .qp-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -385,41 +527,18 @@
     transition: transform 0.1s, background 0.15s;
   }
   .qp-item:active .qp-circle { transform: scale(0.9); }
-  .qp-circle.on {
-    background: var(--blue);
-    border-color: var(--blue-hi);
-    color: #fff;
-    box-shadow: 0 0 12px rgba(27, 118, 255, 0.45);
-  }
-  .qp-circle.on-green {
-    background: var(--green);
-    color: #000;
-    border-color: var(--green);
-  }
-  .qp-circle.on-orange {
-    background: var(--orange);
-    color: #000;
-    border-color: var(--orange);
-  }
-  .qp-circle.on-red {
-    background: var(--red);
-    color: #fff;
-    border-color: var(--red);
-  }
-  .qp-lbl {
-    font-size: 9.5px;
-    font-weight: 700;
-    color: var(--sub);
-    text-align: center;
-    line-height: 1.1;
-  }
+  .qp-circle.on { background: var(--blue); border-color: var(--blue-hi); color: #fff; box-shadow: 0 0 12px rgba(27,118,255,0.45); }
+  .qp-circle.on-green { background: var(--green); color: #000; border-color: var(--green); }
+  .qp-circle.on-orange { background: var(--orange); color: #000; border-color: var(--orange); }
+  .qp-circle.on-red { background: var(--red); color: #fff; border-color: var(--red); }
+  .qp-lbl { font-size: 9.5px; font-weight: 700; color: var(--sub); text-align: center; line-height: 1.1; }
 
-  /* ===== ONE UI WATCH APP DRAWER (BIỂU TƯỢNG TRÒN 3 CỘT CHUẨN GALAXY WATCH) ===== */
+  /* ===== ONE UI WATCH APP DRAWER (BIỂU TƯỢNG TRÒN 3 CỘT) ===== */
   .recent-strip {
     display: flex;
     gap: 5px;
     overflow-x: auto;
-    margin-bottom: 9px;
+    margin-bottom: 8px;
     padding-bottom: 2px;
   }
   .recent-pill {
@@ -460,13 +579,7 @@
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.28), 0 4px 12px rgba(0,0,0,0.4);
     transition: transform 0.1s;
   }
-  .app-name {
-    font-size: 10px;
-    font-weight: 800;
-    color: var(--text);
-    text-align: center;
-    line-height: 1.1;
-  }
+  .app-name { font-size: 10px; font-weight: 800; color: var(--text); text-align: center; line-height: 1.1; }
   .orb-blue { background: linear-gradient(145deg, #2D8CFF, #0F5CE0); }
   .orb-teal { background: linear-gradient(145deg, #00E0AE, #009E7A); }
   .orb-pink { background: linear-gradient(145deg, #FF3B6E, #C91448); }
@@ -479,49 +592,20 @@
   .orb-cyan { background: linear-gradient(145deg, #4CC4FF, #0082D1); }
   .orb-indigo { background: linear-gradient(145deg, #7575FF, #4242D6); }
   .orb-gray { background: linear-gradient(145deg, #6E7A91, #3D4657); }
+  .orb-gold { background: linear-gradient(145deg, #F0CE74, #B58724); color: #000; }
 
-  /* ===== ONE UI WATCH TILES CAROUSEL ===== */
-  .tile-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-  .tile-dots {
-    display: flex;
-    gap: 5px;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-  }
-  .t-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.22);
-    cursor: pointer;
-  }
+  /* ===== ONE UI TILES ===== */
+  .tile-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  .tile-dots { display: flex; gap: 5px; align-items: center; justify-content: center; flex: 1; }
+  .t-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.22); cursor: pointer; }
   body.light .t-dot { background: rgba(15,23,42,0.2); }
   .t-dot.on { width: 16px; border-radius: 99px; background: var(--blue-hi); }
   .tile-pane { display: none; }
   .tile-pane.active { display: block; animation: ouiIn 0.14s ease-out; }
-  .tile-hero {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 26px;
-    padding: 12px 10px;
-    margin-bottom: 8px;
-  }
+  .tile-hero { background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 12px 10px; margin-bottom: 8px; }
 
-  /* ===== CARD, BUTTONS, INPUTS CHUẨN ONE UI WATCH (CAPSULE & SQUIRCLE) ===== */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 10px 10px;
-    margin-bottom: 8px;
-  }
+  /* ===== CARDS, BUTTONS, INPUTS ===== */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 10px; margin-bottom: 8px; }
   .title { font-size: 12.5px; font-weight: 800; line-height: 1.25; margin-bottom: 2px; }
   .sub { font-size: 10.5px; color: var(--sub); line-height: 1.3; }
   .row { display: flex; gap: 5px; align-items: center; }
@@ -580,190 +664,35 @@
   }
   .chip:active { background: var(--blue); color: #fff; }
 
-  /* Heads-up Call & OTP Alerts */
-  .alert-call {
-    display: none;
-    background: rgba(255, 69, 87, 0.2);
-    border: 1.5px solid var(--red);
-    border-radius: 22px;
-    padding: 9px 10px;
-    margin-bottom: 8px;
-  }
-  .alert-otp {
-    display: none;
-    background: rgba(0, 210, 160, 0.14);
-    border: 1.5px solid var(--teal);
-    border-radius: 22px;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    text-align: center;
-  }
-  .otp-val {
-    font-size: 24px;
-    font-weight: 900;
-    color: var(--teal);
-    letter-spacing: 3px;
-    font-family: monospace;
-  }
+  .alert-call { display: none; background: rgba(255,69,87,0.2); border: 1.5px solid var(--red); border-radius: 22px; padding: 9px 10px; margin-bottom: 8px; }
+  .alert-otp { display: none; background: rgba(0,210,160,0.14); border: 1.5px solid var(--teal); border-radius: 22px; padding: 8px 10px; margin-bottom: 8px; text-align: center; }
+  .otp-val { font-size: 24px; font-weight: 900; color: var(--teal); letter-spacing: 3px; font-family: monospace; }
 
-  /* Video Cards */
-  .vid-stage {
-    display: none;
-    background: var(--surface);
-    border: 1.5px solid var(--blue);
-    border-radius: 22px;
-    overflow: hidden;
-    margin-bottom: 8px;
-  }
-  .vid-thumb {
-    width: 100%;
-    height: 98px;
-    object-fit: cover;
-    display: block;
-    background: #0B0E14;
-  }
+  .vid-stage { display: none; background: var(--surface); border: 1.5px solid var(--blue); border-radius: 22px; overflow: hidden; margin-bottom: 8px; }
+  .vid-thumb { width: 100%; height: 98px; object-fit: cover; display: block; background: #0B0E14; }
   .vid-meta { padding: 8px; }
-  .vid-item {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    padding: 7px 0;
-    border-top: 1px solid var(--border);
-    cursor: pointer;
-  }
-  .vid-mini-img {
-    width: 50px;
-    height: 38px;
-    border-radius: 10px;
-    object-fit: cover;
-    flex-shrink: 0;
-    background: #141922;
-  }
+  .vid-item { display: flex; gap: 7px; align-items: center; padding: 7px 0; border-top: 1px solid var(--border); cursor: pointer; }
+  .vid-mini-img { width: 50px; height: 38px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #141922; }
 
-  /* Map & Turn-by-Turn Navigation */
-  .nav-banner {
-    background: linear-gradient(135deg, #0D2D1E, #0B1929);
-    border: 1.5px solid var(--green);
-    border-radius: 22px;
-    padding: 9px;
-    margin-bottom: 7px;
-  }
+  .nav-banner { background: linear-gradient(135deg, #0D2D1E, #0B1929); border: 1.5px solid var(--green); border-radius: 22px; padding: 9px; margin-bottom: 7px; }
   .nav-top { display: flex; align-items: center; gap: 8px; }
-  .nav-arrow {
-    width: 40px;
-    height: 40px;
-    border-radius: 14px;
-    background: rgba(46, 230, 107, 0.2);
-    border: 1px solid rgba(46, 230, 107, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-    flex-shrink: 0;
-  }
+  .nav-arrow { width: 40px; height: 40px; border-radius: 14px; background: rgba(46,230,107,0.2); border: 1px solid rgba(46,230,107,0.5); display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0; }
   .nav-dist { font-size: 16px; font-weight: 900; color: var(--green); line-height: 1.1; }
   .nav-instr { font-size: 11px; font-weight: 800; color: #fff; line-height: 1.25; }
-  .nav-meta {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 5px;
-    padding-top: 4px;
-    border-top: 1px solid rgba(255,255,255,0.12);
-    font-size: 10px;
-    font-weight: 800;
-  }
-  .map-box {
-    position: relative;
-    border-radius: 20px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    background: #0B121B;
-  }
+  .nav-meta { display: flex; justify-content: space-between; margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 10px; font-weight: 800; }
+  .map-box { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: #0B121B; }
   .map-canvas { width: 100%; height: 186px; display: block; }
-  .map-fab-col {
-    position: absolute;
-    right: 6px;
-    bottom: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .map-fab {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.22);
-    background: rgba(12, 16, 24, 0.88);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
+  .map-fab-col { position: absolute; right: 6px; bottom: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .map-fab { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: rgba(12,16,24,0.88); color: #fff; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-  .poi-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 0;
-    border-top: 1px solid var(--border);
-    cursor: pointer;
-  }
+  .poi-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 0; border-top: 1px solid var(--border); cursor: pointer; }
   .poi-item:first-child { border-top: none; }
-  .chk-row {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 0;
-    border-top: 1px solid var(--border);
-    font-size: 11.5px;
-    cursor: pointer;
-  }
+  .chk-row { display: flex; align-items: center; gap: 7px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 11.5px; cursor: pointer; }
   .chk-done { text-decoration: line-through; opacity: 0.5; }
-  .badge-hl {
-    display: inline-block;
-    background: rgba(0, 210, 160, 0.16);
-    color: var(--teal);
-    border: 1px solid rgba(0, 210, 160, 0.35);
-    border-radius: 999px;
-    padding: 2px 8px;
-    font-size: 10px;
-    font-weight: 800;
-    margin: 3px 0;
-  }
-  /* Media Round Controls kiểu Galaxy Watch */
-  .media-round-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin: 10px 0;
-  }
-  .m-round {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: 1px solid var(--border);
-    background: var(--surface2);
-    color: var(--text);
-    font-size: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .m-round.big {
-    width: 58px;
-    height: 58px;
-    background: var(--blue);
-    border-color: var(--blue-hi);
-    color: #fff;
-    font-size: 22px;
-    box-shadow: 0 4px 16px rgba(27, 118, 255, 0.45);
-  }
+  .badge-hl { display: inline-block; background: rgba(0,210,160,0.16); color: var(--teal); border: 1px solid rgba(0,210,160,0.35); border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 800; margin: 3px 0; }
+  .media-round-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0; }
+  .m-round { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .m-round.big { width: 58px; height: 58px; background: var(--blue); border-color: var(--blue-hi); color: #fff; font-size: 22px; box-shadow: 0 4px 16px rgba(27,118,255,0.45); }
   .m-round:active { transform: scale(0.92); }
 
   .toast {
@@ -788,16 +717,22 @@
 <body>
 <div id="toast" class="toast"></div>
 
-<!-- ==================== 0. MÀN HÌNH CHÍNH: SAMSUNG ONE UI WATCH FACE (44mm) ==================== -->
+<!-- Thanh nổi siêu gọn chỉ hiện khi đang bật Chế độ Toàn màn hình (Full Screen) -->
+<div id="fsFloat" class="fs-float">
+  <button id="fsHomeBtn" class="fs-mini-btn" onclick="goHomeFromFs()">‹ Menu</button>
+  <button class="fs-mini-btn exit" onclick="setFullScreen(false)">⤢ Thu gọn</button>
+</div>
+
+<!-- ==================== 0. MÀN HÌNH CHÍNH: SAMSUNG ONE UI WATCH FACE (10 MẶT ĐỒNG HỒ) ==================== -->
 <div id="screen-home" class="screen active">
-  <div class="wf-bar">
+  <div class="wf-bar home-chrome">
     <button class="status-pill qp" onclick="openApp('quick')">⌄ Nhanh</button>
     <div id="connPill" class="status-pill wait" onclick="quickConnectNow()">● Đang nối</div>
-    <span id="homeBatt" class="status-pill" onclick="openApp('settings')">🔋 --%</span>
+    <button class="status-pill" onclick="toggleFullScreen()" title="Toàn màn hình">⛶</button>
   </div>
 
-  <!-- Heads-up Call & OTP (Samsung One UI Watch Floating Alerts) -->
-  <div id="callCard" class="alert-call">
+  <!-- Heads-up Call & OTP -->
+  <div id="callCard" class="alert-call home-chrome">
     <div class="title" style="color:var(--red);">📞 CUỘC GỌI ĐẾN</div>
     <div id="callerName" class="sub" style="color:var(--text);font-weight:800;margin-bottom:6px;">Đang đổ chuông...</div>
     <div class="grid2">
@@ -806,12 +741,12 @@
     </div>
   </div>
 
-  <div id="otpCard" class="alert-otp" onclick="openApp('clip')">
+  <div id="otpCard" class="alert-otp home-chrome" onclick="openApp('clip')">
     <div class="sub" style="color:var(--teal);font-weight:900;">🔑 MÃ OTP ANDROID</div>
     <div id="otpVal" class="otp-val"></div>
   </div>
 
-  <!-- Mặt đồng hồ Samsung Galaxy Watch (Chạm đổi 5 mặt đồng hồ One UI) -->
+  <!-- Mặt đồng hồ Samsung Galaxy Watch (Chạm đổi 10 mặt đồng hồ chuẩn One UI Watch) -->
   <div id="wfShell" class="wf-shell" onclick="cycleFace()">
     <div id="wfDate" class="wf-date">One UI Watch • Series 7</div>
 
@@ -825,7 +760,9 @@
       <div id="wfStackM" class="wf-stacked-m">30</div>
     </div>
 
-    <canvas id="analogCanvas" class="wf-analog" width="142" height="142"></canvas>
+    <canvas id="analogCanvas" class="wf-analog" width="240" height="240"></canvas>
+
+    <div id="wfCyberSub" class="wf-cyber-sub">SYS OK • PING --ms • ĐT --%</div>
 
     <div id="wfComps" class="wf-comps">
       <div class="comp-ring batt">
@@ -842,19 +779,13 @@
       </div>
     </div>
 
-    <div class="wf-dots">
-      <span id="fd0" class="wf-dot on"></span>
-      <span id="fd1" class="wf-dot"></span>
-      <span id="fd2" class="wf-dot"></span>
-      <span id="fd3" class="wf-dot"></span>
-      <span id="fd4" class="wf-dot"></span>
-    </div>
+    <div id="wfFaceTag" class="wf-face-tag">⌚ 1/10 • Ultra Info Board</div>
   </div>
 
-  <button id="quickConnBtn" class="oui-sync-btn" onclick="quickConnectNow()">⚡ Kết nối nhanh & Đồng bộ</button>
+  <button id="quickConnBtn" class="oui-sync-btn home-chrome" onclick="quickConnectNow()">⚡ Kết nối nhanh & Đồng bộ</button>
 
-  <!-- Điều hướng hệ điều hành Samsung Wear OS (Trái: Thông báo | Giữa: App Drawer | Phải: Tiles) -->
-  <div class="os-dock">
+  <!-- Điều hướng hệ điều hành Samsung Wear OS -->
+  <div class="os-dock home-chrome">
     <button class="dock-btn" onclick="openApp('notif')">
       <span id="dockNotifBadge" class="badge">0</span>
       <span class="dock-ico">💬</span>
@@ -870,15 +801,24 @@
     </button>
   </div>
 
-  <!-- Lối tắt 2 chạm tức thì trên 44mm: Clipboard & TikTok/YouTube -->
-  <div class="grid2" style="margin-bottom:6px;">
-    <button class="btn btn-xs" style="position:relative;" onclick="openApp('clip')">
-      📋 Clipboard <span id="homeClipCount" style="color:var(--teal);"></span>
-    </button>
-    <button class="btn btn-xs" onclick="openApp('map')">🗺 Chỉ đường</button>
+  <!-- Lối tắt tức thì: Kho 10 Mặt ĐH & Clipboard -->
+  <div class="grid2 home-chrome" style="margin-bottom:6px;">
+    <button class="btn btn-xs" onclick="openApp('faces')">🎨 10 Mặt ĐH</button>
+    <button class="btn btn-xs" onclick="openApp('clip')">📋 Clip <span id="homeClipCount" style="color:var(--teal);"></span></button>
   </div>
 
-  <div id="syncInfo" class="sub" style="text-align:center;">Vuốt hoặc chạm mặt đồng hồ để đổi 5 mặt One UI</div>
+  <div id="syncInfo" class="sub home-chrome" style="text-align:center;">Chạm mặt đồng hồ đổi 10 kiểu • Bấm ⛶ Full Screen</div>
+</div>
+
+<!-- ==================== 0B. KHO 10 MẶT ĐỒNG HỒ SAMSUNG ONE UI WATCH ==================== -->
+<div id="screen-faces" class="screen">
+  <div class="oui-top">
+    <button class="oui-back" onclick="goHome()">‹</button>
+    <div class="oui-hdr-title" style="color:var(--gold);">🎨 10 Mặt đồng hồ</div>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()" title="Full Screen">⛶</button>
+  </div>
+  <div class="sub" style="text-align:center;margin-bottom:7px;">Chạm mặt đồng hồ để áp dụng ngay • Có nút ⛶ xem Full Screen</div>
+  <div id="facePickerGrid" class="face-grid"></div>
 </div>
 
 <!-- ==================== 1. BẢNG ĐIỀU KHIỂN NHANH (SAMSUNG ONE UI QUICK PANEL) ==================== -->
@@ -886,7 +826,7 @@
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
     <div class="oui-hdr-title">Bảng nhanh One UI</div>
-    <span class="oui-hdr-time js-clock">--:--</span>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div class="card" style="padding:8px 10px;">
@@ -942,11 +882,11 @@
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
     <div class="oui-hdr-title">Ứng dụng One UI</div>
-    <span class="oui-hdr-time js-clock">--:--</span>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div class="recent-strip">
-    <button class="recent-pill" onclick="openApp('notif')">💬 Zalo</button>
+    <button class="recent-pill" onclick="openApp('faces')">🎨 10 Mặt ĐH</button>
     <button class="recent-pill" onclick="openApp('clip')">📋 Clipboard</button>
     <button class="recent-pill" onclick="openApp('tiktok')">🎵 TikTok</button>
     <button class="recent-pill" onclick="openApp('youtube')">▶ YouTube</button>
@@ -962,6 +902,10 @@
       <span id="clipBadge" class="badge" style="background:var(--teal);color:#000;">0</span>
       <div class="app-orb orb-teal">📋</div>
       <div class="app-name">Clipboard</div>
+    </div>
+    <div class="app-bubble" onclick="openApp('faces')">
+      <div class="app-orb orb-gold">🎨</div>
+      <div class="app-name">Mặt ĐH</div>
     </div>
     <div class="app-bubble" onclick="openApp('tiktok')">
       <div class="app-orb orb-pink">🎵</div>
@@ -991,10 +935,6 @@
       <div class="app-orb orb-health">⏱</div>
       <div class="app-name">Thể thao</div>
     </div>
-    <div class="app-bubble" onclick="openApp('quick')">
-      <div class="app-orb orb-cyan">⚡</div>
-      <div class="app-name">Nhanh</div>
-    </div>
     <div class="app-bubble" onclick="openApp('tiles')">
       <div class="app-orb orb-indigo">🧩</div>
       <div class="app-name">Tiles</div>
@@ -1011,7 +951,7 @@
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
     <div id="tileTitle" class="oui-hdr-title">Tile 1 • Kết nối & Pin</div>
-    <span class="oui-hdr-time js-clock">--:--</span>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div class="tile-nav">
@@ -1026,7 +966,6 @@
     <button class="oui-action-btn" onclick="stepTile(1)">▶</button>
   </div>
 
-  <!-- Tile 0: Kết nối & Pin Đôi -->
   <div id="tile-0" class="tile-pane active">
     <div class="tile-hero" style="text-align:center;">
       <div class="grid2" style="margin-bottom:10px;">
@@ -1046,7 +985,6 @@
     </div>
   </div>
 
-  <!-- Tile 1: Clipboard 2 chiều -->
   <div id="tile-1" class="tile-pane">
     <div class="tile-hero">
       <div class="row" style="justify-content:space-between;margin-bottom:6px;">
@@ -1057,7 +995,6 @@
     </div>
   </div>
 
-  <!-- Tile 2: Media Controller -->
   <div id="tile-2" class="tile-pane">
     <div class="tile-hero" style="text-align:center;">
       <div id="tMediaTitle" class="title" style="font-size:13px;">Chưa có nhạc</div>
@@ -1074,7 +1011,6 @@
     </div>
   </div>
 
-  <!-- Tile 3: Bản đồ nhanh -->
   <div id="tile-3" class="tile-pane">
     <div class="tile-hero">
       <div class="title" style="color:var(--green);margin-bottom:6px;">🗺 Chỉ đường nhanh Cà Mau</div>
@@ -1088,7 +1024,6 @@
     </div>
   </div>
 
-  <!-- Tile 4: Thể thao & Hẹn giờ -->
   <div id="tile-4" class="tile-pane">
     <div class="tile-hero" style="text-align:center;">
       <div class="sub" style="color:var(--teal);font-weight:800;">⏱ SAMSUNG HEALTH • BẤM GIỜ</div>
@@ -1113,6 +1048,7 @@
     <button class="oui-back" onclick="goHome()">‹</button>
     <div class="oui-hdr-title">💬 Tin nhắn & Zalo</div>
     <button class="oui-action-btn" onclick="manualSync()">↻</button>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
   <div id="notifList">
     <div class="card"><div class="title">Chưa có thông báo</div><div class="sub">Mở WatchBridge v5.5.0 trên Android và bấm Khởi động cầu nối.</div></div>
@@ -1123,8 +1059,9 @@
 <div id="screen-clip" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
-    <div class="oui-hdr-title" style="color:var(--teal);">📋 Clipboard 2 chiều</div>
+    <div class="oui-hdr-title" style="color:var(--teal);">📋 Clipboard</div>
     <button class="oui-action-btn" onclick="sendCmd({type:'CLEAR_CLIPBOARD'});toast('Đã dọn mục chưa ghim')">Dọn</button>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div class="card" style="padding:8px;">
@@ -1140,12 +1077,13 @@
   </div>
 </div>
 
-<!-- ==================== 6. APP: TIKTOK 44mm (0 LỖI LUỒNG • TIN NHẮN / MAIL / CLIP / ĐT) ==================== -->
+<!-- ==================== 6. APP: TIKTOK 44mm ==================== -->
 <div id="screen-tiktok" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
-    <div class="oui-hdr-title" style="color:var(--pink);">🎵 TikTok 44mm</div>
+    <div class="oui-hdr-title" style="color:var(--pink);">🎵 TikTok</div>
     <button class="oui-action-btn" onclick="loadTikTok('')">🔥 Hot</button>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div id="ttStage" class="vid-stage" style="border-color:var(--pink);">
@@ -1190,12 +1128,12 @@
   </div>
 </div>
 
-<!-- ==================== 7. APP: YOUTUBE 44mm (0 LỖI LUỒNG • TIN NHẮN / MAIL / CLIP / ĐT) ==================== -->
+<!-- ==================== 7. APP: YOUTUBE 44mm ==================== -->
 <div id="screen-youtube" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
-    <div class="oui-hdr-title" style="color:var(--red);">▶ YouTube 44mm</div>
-    <span class="oui-hdr-time js-clock">--:--</span>
+    <div class="oui-hdr-title" style="color:var(--red);">▶ YouTube</div>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div id="ytPushedCard" class="card" style="display:none;border-color:var(--green);padding:8px;">
@@ -1254,7 +1192,7 @@
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
     <div class="oui-hdr-title" style="color:var(--green);">🗺 Chỉ đường</div>
-    <span class="oui-hdr-time js-clock">--:--</span>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div id="navBanner" class="nav-banner" style="display:none;">
@@ -1281,7 +1219,7 @@
 
   <div class="card" style="padding:5px;">
     <div class="map-box">
-      <canvas id="watchMapCanvas" class="map-canvas" width="220" height="186" onclick="onWatchMapTap(event)"></canvas>
+      <canvas id="watchMapCanvas" class="map-canvas" width="240" height="220" onclick="onWatchMapTap(event)"></canvas>
       <div class="map-fab-col">
         <button class="map-fab" onclick="zoomMap(1)">+</button>
         <button class="map-fab" onclick="zoomMap(-1)">−</button>
@@ -1305,12 +1243,12 @@
   </div>
 </div>
 
-<!-- ==================== 9. APP: NHẠC ANDROID (GALAXY MEDIA CONTROLLER) ==================== -->
+<!-- ==================== 9. APP: NHẠC ANDROID ==================== -->
 <div id="screen-music" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
     <div class="oui-hdr-title" style="color:var(--purple);">🎧 Nhạc Android</div>
-    <span class="oui-hdr-time js-clock">--:--</span>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
   <div class="card" style="text-align:center;padding:14px 10px;">
     <div id="mediaTitle" class="title" style="font-size:14px;">Chưa có nhạc</div>
@@ -1332,12 +1270,12 @@
   </div>
 </div>
 
-<!-- ==================== 10. APP: CAMERA & ĐIỀU KHIỂN ANDROID ==================== -->
+<!-- ==================== 10. APP: CAMERA & ĐIỀU KHIỂN ==================== -->
 <div id="screen-ctrl" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
     <div class="oui-hdr-title" style="color:var(--orange);">📸 Camera & ĐT</div>
-    <span class="oui-hdr-time js-clock">--:--</span>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div class="grid2" style="margin-bottom:8px;">
@@ -1378,8 +1316,8 @@
 <div id="screen-notes" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
-    <div class="oui-hdr-title" style="color:var(--yellow);">📝 Ghi chú & Việc</div>
-    <span class="oui-hdr-time js-clock">--:--</span>
+    <div class="oui-hdr-title" style="color:var(--yellow);">📝 Ghi chú</div>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div class="card">
@@ -1401,12 +1339,12 @@
   </div>
 </div>
 
-<!-- ==================== 12. APP: THỂ THAO & HẸN GIỜ (SAMSUNG HEALTH) ==================== -->
+<!-- ==================== 12. APP: THỂ THAO & HẸN GIỜ ==================== -->
 <div id="screen-health" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
-    <div class="oui-hdr-title" style="color:var(--teal);">⏱ Thể thao & Giờ</div>
-    <span class="oui-hdr-time js-clock">--:--</span>
+    <div class="oui-hdr-title" style="color:var(--teal);">⏱ Thể thao</div>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
   <div id="timerCard" class="card" style="display:none;text-align:center;border-color:var(--orange);">
@@ -1445,8 +1383,19 @@
 <div id="screen-settings" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
-    <div class="oui-hdr-title">⚙️ Cài đặt One UI</div>
+    <div class="oui-hdr-title">⚙️ Cài đặt</div>
     <button id="themeBtn" class="oui-action-btn" onclick="toggleTheme()">☀️</button>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
+  </div>
+
+  <div class="card" style="padding:9px;">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <div class="title" style="margin:0;">⛶ Tự mở Full Screen</div>
+        <div class="sub">Tự phóng toàn màn hình khi mở từng app</div>
+      </div>
+      <button id="autoFsBtn" class="btn btn-sm" onclick="toggleAutoFs()">Tắt</button>
+    </div>
   </div>
 
   <div class="grid2" style="margin-bottom:8px;">
@@ -1501,6 +1450,7 @@
   const LS_THEME = 'wb_https_theme';
   const LS_STATE = 'wb_https_state_cache';
   const LS_FACE = 'wb_oui_face_idx';
+  const LS_AUTO_FS = 'wb_oui_auto_fs';
 
   (function initFromQuery() {
     try {
@@ -1521,6 +1471,9 @@
   let activeScreen = 'home';
   let isLight = localStorage.getItem(LS_THEME) === 'light';
   let faceIdx = parseInt(localStorage.getItem(LS_FACE) || '0', 10) || 0;
+  let isFullScreen = false;
+  let autoAppFs = localStorage.getItem(LS_AUTO_FS) === '1';
+  let fsDimTimer = null;
   let tileIdx = 0;
   let toastTimer = null;
 
@@ -1598,7 +1551,7 @@
     const t = document.getElementById('toast');
     t.textContent = msg; t.style.display = 'block';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+    toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2000);
   }
 
   function applyTheme() {
@@ -1612,95 +1565,273 @@
     applyTheme();
   }
 
-  /* ===== 5 MẶT ĐỒNG HỒ SAMSUNG ONE UI WATCH ===== */
+  /* ===== CHẾ ĐỘ FULL-SCREEN THỰC THỤ CHO TỪNG ỨNG DỤNG & MẶT ĐỒNG HỒ ===== */
+  function setFullScreen(on) {
+    isFullScreen = !!on;
+    document.body.classList.toggle('fs-mode', isFullScreen);
+    const fHome = document.getElementById('fsHomeBtn');
+    if (fHome) fHome.style.display = (activeScreen === 'home') ? 'none' : 'inline-flex';
+    const fl = document.getElementById('fsFloat');
+    clearTimeout(fsDimTimer);
+    if (fl) {
+      fl.classList.remove('dim');
+      if (isFullScreen) {
+        fsDimTimer = setTimeout(() => { fl.classList.add('dim'); }, 2500);
+      }
+    }
+    try {
+      const el = document.documentElement;
+      if (isFullScreen && el.requestFullscreen && !document.fullscreenElement) {
+        el.requestFullscreen().catch(() => {});
+      } else if (!isFullScreen && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    } catch (e) {}
+    if (activeScreen === 'map') {
+      setTimeout(() => { resizeMapCanvas(); renderMap(); }, 60);
+    }
+    if (activeScreen === 'home') drawCurrentCanvasFace(new Date());
+  }
+  function toggleFullScreen() {
+    setFullScreen(!isFullScreen);
+    toast(isFullScreen ? '⛶ Toàn màn hình' : '⤢ Đã thu gọn');
+  }
+  function goHomeFromFs() {
+    setFullScreen(false);
+    openApp('home');
+  }
+  function applyAutoFsUi() {
+    const b = document.getElementById('autoFsBtn');
+    if (!b) return;
+    b.textContent = autoAppFs ? 'Đang bật' : 'Tắt';
+    b.className = 'btn btn-sm ' + (autoAppFs ? 'btn-blue' : '');
+  }
+  function toggleAutoFs() {
+    autoAppFs = !autoAppFs;
+    try { localStorage.setItem(LS_AUTO_FS, autoAppFs ? '1' : '0'); } catch (e) {}
+    applyAutoFsUi();
+    toast(autoAppFs ? 'Tự bật Full Screen khi mở app' : 'Tắt tự động Full Screen');
+  }
+
+  /* ===== BỘ SƯU TẬP 10 MẶT ĐỒNG HỒ SAMSUNG ONE UI WATCH ===== */
+  const WATCH_FACES = [
+    { name: 'Ultra Info Board', desc: 'Số đậm + 3 vòng', ico: '⌚', bg: 'linear-gradient(135deg,#1B76FF,#00C896)' },
+    { name: 'Galaxy Classic', desc: 'Kim dạ quang + ngày', ico: '🕛', bg: 'linear-gradient(135deg,#203354,#0A1120)' },
+    { name: 'Stretched 2-Tông', desc: 'Xanh-Trắng xếp tầng', ico: '09', bg: 'linear-gradient(135deg,#4D9AFF,#13429C)' },
+    { name: 'Chronograph Pro', desc: 'Kim thể thao 3 vòng', ico: '⏱', bg: 'linear-gradient(135deg,#FF6A00,#661F00)' },
+    { name: 'Health Rings', desc: '3 vòng sáng OLED', ico: '💚', bg: 'linear-gradient(135deg,#2EE66B,#008060)' },
+    { name: 'Neon Fluid', desc: 'Số Gradient phát sáng', ico: '✨', bg: 'linear-gradient(135deg,#00F0C8,#9B5CFF)' },
+    { name: 'Cyber Terminal', desc: 'HUD Ping & Nhiệt độ', ico: '>_', bg: 'linear-gradient(135deg,#083D1C,#020E06)' },
+    { name: 'Luxury Gold', desc: 'Kim vàng cổ điển', ico: '👑', bg: 'linear-gradient(135deg,#E5C169,#6E5212)' },
+    { name: 'Jumbo Sport', desc: 'Chữ siêu to đi xe', ico: '64', bg: 'linear-gradient(135deg,#2C3240,#0B0D12)' },
+    { name: 'Night Tactical', desc: 'Đỏ đêm bảo vệ mắt', ico: '🌙', bg: 'linear-gradient(135deg,#B81D2B,#2B0408)' }
+  ];
+
+  function renderFacePicker() {
+    const grid = document.getElementById('facePickerGrid');
+    if (!grid) return;
+    grid.innerHTML = WATCH_FACES.map((f, idx) =>
+      '<div class="face-card' + (idx === faceIdx ? ' selected' : '') + '" onclick="selectFace(' + idx + ')">' +
+        '<div class="face-ico" style="background:' + f.bg + ';">' + f.ico + '</div>' +
+        '<div class="title" style="font-size:11px;">' + esc(f.name) + '</div>' +
+        '<div class="sub" style="font-size:9.5px;">' + esc(f.desc) + '</div>' +
+      '</div>'
+    ).join('');
+  }
+
+  function selectFace(idx) {
+    faceIdx = ((idx % WATCH_FACES.length) + WATCH_FACES.length) % WATCH_FACES.length;
+    try { localStorage.setItem(LS_FACE, String(faceIdx)); } catch (e) {}
+    applyFaceMode();
+    renderFacePicker();
+    openApp('home');
+    toast('⌚ ' + WATCH_FACES[faceIdx].name);
+  }
+
+  function cycleFace() {
+    faceIdx = (faceIdx + 1) % WATCH_FACES.length;
+    try { localStorage.setItem(LS_FACE, String(faceIdx)); } catch (e) {}
+    applyFaceMode();
+    renderFacePicker();
+  }
+
   function applyFaceMode() {
     const shell = document.getElementById('wfShell');
     const dig = document.getElementById('wfDigitalRow');
+    const wfT = document.getElementById('wfTime');
+    const wfS = document.getElementById('wfSec');
     const stk = document.getElementById('wfStacked');
     const cv = document.getElementById('analogCanvas');
+    const cyb = document.getElementById('wfCyberSub');
     const comps = document.getElementById('wfComps');
+    const tag = document.getElementById('wfFaceTag');
+
     shell.className = 'wf-shell';
+    wfT.className = 'wf-time';
+    wfS.style.display = 'inline';
     dig.style.display = 'none';
     stk.style.display = 'none';
     cv.style.display = 'none';
-    comps.style.display = 'grid';
+    cyb.style.display = 'none';
+    comps.style.display = 'none';
 
     if (faceIdx === 0) {
       dig.style.display = 'flex';
-    } else if (faceIdx === 1) {
+      comps.style.display = 'grid';
+    } else if (faceIdx === 1 || faceIdx === 3 || faceIdx === 4 || faceIdx === 7) {
       cv.style.display = 'block';
-      comps.style.display = 'none';
-      drawAnalogClock(new Date());
+      drawCurrentCanvasFace(new Date());
     } else if (faceIdx === 2) {
       stk.style.display = 'block';
-      comps.style.display = 'none';
-    } else if (faceIdx === 3) {
-      shell.className = 'wf-shell night';
+    } else if (faceIdx === 5) {
+      shell.className = 'wf-shell face-neon';
+      wfT.className = 'wf-time neon-grad';
+      dig.style.display = 'flex';
+      comps.style.display = 'grid';
+    } else if (faceIdx === 6) {
+      shell.className = 'wf-shell face-cyber';
+      dig.style.display = 'flex';
+      cyb.style.display = 'block';
+    } else if (faceIdx === 8) {
+      shell.className = 'wf-shell face-bold';
+      wfT.className = 'wf-time jumbo';
+      wfS.style.display = 'none';
       dig.style.display = 'flex';
     } else {
-      shell.className = 'wf-shell ultra-red';
+      shell.className = 'wf-shell face-night';
       dig.style.display = 'flex';
+      comps.style.display = 'grid';
     }
-    for (let i = 0; i < 5; i++) {
-      const d = document.getElementById('fd' + i);
-      if (d) d.className = 'wf-dot' + (i === faceIdx ? ' on' : '');
-    }
-  }
-  function cycleFace() {
-    faceIdx = (faceIdx + 1) % 5;
-    try { localStorage.setItem(LS_FACE, String(faceIdx)); } catch (e) {}
-    applyFaceMode();
+    if (tag) tag.textContent = '⌚ ' + (faceIdx + 1) + '/' + WATCH_FACES.length + ' • ' + WATCH_FACES[faceIdx].name;
   }
 
-  function drawAnalogClock(now) {
+  function drawCurrentCanvasFace(now) {
     const cv = document.getElementById('analogCanvas');
     if (!cv || cv.style.display === 'none') return;
     const ctx = cv.getContext('2d');
-    const r = cv.width / 2;
-    ctx.clearRect(0, 0, cv.width, cv.height);
+    const W = cv.width, H = cv.height, r = W / 2;
+    ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.translate(r, r);
-    // Viền Bezel Galaxy Watch Classic
-    ctx.beginPath(); ctx.arc(0, 0, r - 3, 0, Math.PI * 2);
-    ctx.fillStyle = '#070B12'; ctx.fill();
-    ctx.strokeStyle = 'rgba(77,154,255,0.55)'; ctx.lineWidth = 2.2; ctx.stroke();
-    for (let i = 0; i < 60; i++) {
-      const ang = (i * Math.PI) / 30;
-      const major = i % 5 === 0;
-      const quad = i % 15 === 0;
-      const len = quad ? 11 : (major ? 7 : 3);
-      ctx.beginPath();
-      ctx.moveTo(Math.sin(ang) * (r - 6 - len), -Math.cos(ang) * (r - 6 - len));
-      ctx.lineTo(Math.sin(ang) * (r - 6), -Math.cos(ang) * (r - 6));
-      ctx.strokeStyle = quad ? '#4D9AFF' : (major ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.22)');
-      ctx.lineWidth = quad ? 2.6 : (major ? 1.8 : 1);
-      ctx.lineCap = 'round';
-      ctx.stroke();
-    }
-    // Ô ngày nhỏ tại vị trí 3 giờ chuẩn Galaxy Classic
-    ctx.fillStyle = 'rgba(27,118,255,0.24)';
-    ctx.fillRect(18, -9, 22, 18);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 10px -apple-system,sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(now.getDate()), 29, 0);
 
     const sec = now.getSeconds(), min = now.getMinutes() + sec / 60, hr = (now.getHours() % 12) + min / 60;
-    const hA = hr * Math.PI / 6;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(hA) * 33, -Math.cos(hA) * 33);
-    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4.4; ctx.lineCap = 'round'; ctx.stroke();
-    const mA = min * Math.PI / 30;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(mA) * 48, -Math.cos(mA) * 48);
-    ctx.strokeStyle = '#E8F0FF'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
-    const sA = sec * Math.PI / 30;
-    ctx.beginPath(); ctx.moveTo(-Math.sin(sA) * 11, Math.cos(sA) * 11); ctx.lineTo(Math.sin(sA) * 54, -Math.cos(sA) * 54);
-    ctx.strokeStyle = '#FF6A00'; ctx.lineWidth = 1.7; ctx.lineCap = 'round'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fillStyle = '#FF6A00'; ctx.fill();
+    const battA = (lastState && lastState.batt) ? lastState.batt.a : 80;
+    const battW = (lastState && lastState.batt && lastState.batt.w >= 0) ? lastState.batt.w : 75;
+    const notifC = (lastState && lastState.notifs) ? lastState.notifs.length : 0;
+
+    if (faceIdx === 4) {
+      // MẶT 5: SAMSUNG HEALTH 3 VÒNG GLOWING OLED RINGS
+      ctx.beginPath(); ctx.arc(0, 0, r - 4, 0, Math.PI * 2); ctx.fillStyle = '#04070D'; ctx.fill();
+      const rings = [
+        { rad: r - 15, pct: Math.max(8, battA) / 100, col: '#2EE66B', bg: 'rgba(46,230,107,0.16)' },
+        { rad: r - 31, pct: Math.max(8, battW) / 100, col: '#4D9AFF', bg: 'rgba(77,154,255,0.16)' },
+        { rad: r - 47, pct: Math.min(1, (Math.max(1, notifC) / 10)), col: '#FF6A00', bg: 'rgba(255,106,0,0.16)' }
+      ];
+      rings.forEach(rg => {
+        ctx.beginPath(); ctx.arc(0, 0, rg.rad, 0, Math.PI * 2);
+        ctx.strokeStyle = rg.bg; ctx.lineWidth = 11; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, rg.rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rg.pct);
+        ctx.strokeStyle = rg.col; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.stroke();
+      });
+      const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '900 34px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(hhmm, 0, -4);
+      ctx.fillStyle = '#00D2A0'; ctx.font = '800 13px -apple-system,sans-serif';
+      ctx.fillText('ĐT ' + battA + '% • AW ' + battW + '%', 0, 22);
+      ctx.restore();
+      return;
+    }
+
+    if (faceIdx === 3) {
+      // MẶT 4: GALAXY CHRONOGRAPH PRO (3 SUB-DIALS THỂ THAO)
+      ctx.beginPath(); ctx.arc(0, 0, r - 4, 0, Math.PI * 2); ctx.fillStyle = '#080B10'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,106,0,0.65)'; ctx.lineWidth = 3; ctx.stroke();
+      for (let i = 0; i < 60; i++) {
+        const a = i * Math.PI / 30, maj = i % 5 === 0;
+        ctx.beginPath();
+        ctx.moveTo(Math.sin(a) * (r - (maj ? 20 : 13)), -Math.cos(a) * (r - (maj ? 20 : 13)));
+        ctx.lineTo(Math.sin(a) * (r - 8), -Math.cos(a) * (r - 8));
+        ctx.strokeStyle = maj ? '#FFFFFF' : 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = maj ? 3 : 1.4; ctx.stroke();
+      }
+      // 3 mặt phụ (9h: Pin ĐT, 3h: 24H, 6h: Giây)
+      const subs = [
+        { x: -42, y: 0, lbl: battA + '%', ang: (battA / 100) * Math.PI * 2, col: '#2EE66B' },
+        { x: 42, y: 0, lbl: String(now.getHours()).padStart(2, '0') + 'H', ang: (now.getHours() / 24) * Math.PI * 2, col: '#4D9AFF' },
+        { x: 0, y: 42, lbl: String(sec).padStart(2, '0'), ang: (sec / 60) * Math.PI * 2, col: '#FFD426' }
+      ];
+      subs.forEach(sb => {
+        ctx.beginPath(); ctx.arc(sb.x, sb.y, 24, 0, Math.PI * 2);
+        ctx.fillStyle = '#121822'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sb.x, sb.y); ctx.lineTo(sb.x + Math.sin(sb.ang) * 16, sb.y - Math.cos(sb.ang) * 16);
+        ctx.strokeStyle = sb.col; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.fillStyle = '#AAB5C8'; ctx.font = 'bold 10px -apple-system,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(sb.lbl, sb.x, sb.y + 13);
+      });
+      drawHands(ctx, hr, min, sec, '#FFFFFF', '#FFFFFF', '#FF6A00', r);
+      ctx.restore();
+      return;
+    }
+
+    if (faceIdx === 7) {
+      // MẶT 8: LUXURY GOLD CLASSIC
+      ctx.beginPath(); ctx.arc(0, 0, r - 4, 0, Math.PI * 2); ctx.fillStyle = '#070709'; ctx.fill();
+      ctx.strokeStyle = 'rgba(229,193,105,0.75)'; ctx.lineWidth = 2.8; ctx.stroke();
+      const romans = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+      ctx.fillStyle = '#E5C169'; ctx.font = 'bold 14px Georgia,serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        if (i % 3 === 0) {
+          ctx.fillText(romans[i], Math.sin(a) * (r - 24), -Math.cos(a) * (r - 24));
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(Math.sin(a) * (r - 24), -Math.cos(a) * (r - 24));
+          ctx.lineTo(Math.sin(a) * (r - 12), -Math.cos(a) * (r - 12));
+          ctx.strokeStyle = 'rgba(229,193,105,0.65)'; ctx.lineWidth = 2.4; ctx.stroke();
+        }
+      }
+      ctx.fillStyle = 'rgba(229,193,105,0.7)'; ctx.font = 'bold 10px -apple-system,sans-serif';
+      ctx.fillText('GALAXY ULTRA', 0, -34);
+      drawHands(ctx, hr, min, sec, '#E5C169', '#F8E3A3', '#FFFFFF', r);
+      ctx.restore();
+      return;
+    }
+
+    // MẶT 2: GALAXY CLASSIC ANALOG
+    ctx.beginPath(); ctx.arc(0, 0, r - 4, 0, Math.PI * 2); ctx.fillStyle = '#070B12'; ctx.fill();
+    ctx.strokeStyle = 'rgba(77,154,255,0.58)'; ctx.lineWidth = 3; ctx.stroke();
+    for (let i = 0; i < 60; i++) {
+      const a = i * Math.PI / 30, maj = i % 5 === 0, quad = i % 15 === 0;
+      const len = quad ? 18 : (maj ? 12 : 5);
+      ctx.beginPath();
+      ctx.moveTo(Math.sin(a) * (r - 10 - len), -Math.cos(a) * (r - 10 - len));
+      ctx.lineTo(Math.sin(a) * (r - 10), -Math.cos(a) * (r - 10));
+      ctx.strokeStyle = quad ? '#4D9AFF' : (maj ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.22)');
+      ctx.lineWidth = quad ? 4 : (maj ? 2.6 : 1.3); ctx.lineCap = 'round'; ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(27,118,255,0.26)';
+    ctx.fillRect(32, -14, 34, 28);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 16px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(now.getDate()), 49, 1);
+    drawHands(ctx, hr, min, sec, '#FFFFFF', '#E8F0FF', '#FF6A00', r);
     ctx.restore();
   }
 
-  /* ===== ONE UI TILES CAROUSEL + HỖ TRỢ VUỐT NGANG ===== */
+  function drawHands(ctx, hr, min, sec, hCol, mCol, sCol, r) {
+    const hA = hr * Math.PI / 6;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(hA) * (r * 0.46), -Math.cos(hA) * (r * 0.46));
+    ctx.strokeStyle = hCol; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke();
+    const mA = min * Math.PI / 30;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(mA) * (r * 0.68), -Math.cos(mA) * (r * 0.68));
+    ctx.strokeStyle = mCol; ctx.lineWidth = 4.6; ctx.lineCap = 'round'; ctx.stroke();
+    const sA = sec * Math.PI / 30;
+    ctx.beginPath(); ctx.moveTo(-Math.sin(sA) * 18, Math.cos(sA) * 18); ctx.lineTo(Math.sin(sA) * (r * 0.78), -Math.cos(sA) * (r * 0.78));
+    ctx.strokeStyle = sCol; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fillStyle = sCol; ctx.fill();
+  }
+
+  /* ===== ONE UI TILES CAROUSEL + VUỐT NGANG ===== */
   const TILE_TITLES = [
     'Tile 1 • Kết nối & Pin',
     'Tile 2 • Clipboard',
@@ -1716,24 +1847,28 @@
       if (p) p.classList.toggle('active', k === tileIdx);
       if (d) d.classList.toggle('on', k === tileIdx);
     }
-    const tt = document.getElementById('tileTitle');
-    if (tt) tt.textContent = TILE_TITLES[tileIdx];
+    setText('tileTitle', TILE_TITLES[tileIdx]);
   }
   function stepTile(delta) { setTile(tileIdx + delta); }
 
-  // Vuốt ngang thông minh trên Home (Trái -> Tiles, Phải -> Thông báo) và trên Tiles
   let touchStartX = 0, touchStartY = 0;
   document.addEventListener('touchstart', (e) => {
     if (!e.touches || !e.touches.length) return;
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
+    const fl = document.getElementById('fsFloat');
+    if (isFullScreen && fl) {
+      fl.classList.remove('dim');
+      clearTimeout(fsDimTimer);
+      fsDimTimer = setTimeout(() => { fl.classList.add('dim'); }, 2500);
+    }
   }, { passive: true });
   document.addEventListener('touchend', (e) => {
     if (!e.changedTouches || !e.changedTouches.length) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) < 52 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    if (activeScreen === 'home') {
+    if (activeScreen === 'home' && !isFullScreen) {
       if (dx < 0) openApp('tiles');
       else openApp('notif');
     } else if (activeScreen === 'tiles') {
@@ -1747,12 +1882,22 @@
     const target = document.getElementById('screen-' + name);
     if (target) target.classList.add('active');
     window.scrollTo(0, 0);
-    if (name === 'settings') updateDiagCard();
-    if (name === 'map') { renderQuickPois(); renderMap(); }
+    const isContentApp = !['home', 'apps', 'quick', 'faces'].includes(name);
+    if (autoAppFs && isContentApp) setFullScreen(true);
+    else if (name === 'home' && isFullScreen) {
+      const fHome = document.getElementById('fsHomeBtn');
+      if (fHome) fHome.style.display = 'none';
+    } else if (!autoAppFs && isFullScreen && name !== 'home') {
+      setFullScreen(false);
+    }
+    if (name === 'faces') renderFacePicker();
+    if (name === 'settings') { updateDiagCard(); applyAutoFsUi(); }
+    if (name === 'map') { resizeMapCanvas(); renderQuickPois(); renderMap(); }
     if (name === 'tiktok' && !ttItems.length) loadTikTok('');
     if (name === 'youtube' && !ytItems.length) searchYouTube('');
+    if (name === 'home') drawCurrentCanvasFace(new Date());
   }
-  function goHome() { openApp('home'); }
+  function goHome() { setFullScreen(false); openApp('home'); }
 
   function openPinEditor() {
     const el = document.getElementById('pinCard');
@@ -1800,13 +1945,11 @@
 
   function updateDiagCard() {
     const mode = wsConnected ? '● WSS Cloudflare' : (relayUrl ? '● CF REST' : '● HTTPS ntfy (chống 429)');
-    const elM = document.getElementById('diagMode');
-    if (elM) elM.textContent = mode + (lastPingMs > 0 ? (' • ' + lastPingMs + 'ms') : '');
-    const elR = document.getElementById('diagRoom');
-    if (elR) elR.textContent = 'Phòng bảo mật: ' + getRoomId();
+    setText('diagMode', mode + (lastPingMs > 0 ? (' • ' + lastPingMs + 'ms') : ''));
+    setText('diagRoom', 'Phòng bảo mật: ' + getRoomId());
   }
 
-  /* ===== HYBRID TRANSPORT: CLOUDFLARE WEBSOCKET + ANTI-429 NTFY FALLBACK ===== */
+  /* ===== HYBRID TRANSPORT: CLOUDFLARE WEBSOCKET + ANTI-429 NTFY ===== */
   function closeWebSocket() {
     clearTimeout(wsReconnectTimer);
     wsConnected = false;
@@ -1815,7 +1958,6 @@
       cfWs = null;
     }
   }
-
   function connectCloudflareWs() {
     closeWebSocket();
     if (!relayUrl || typeof WebSocket === 'undefined') return;
@@ -1839,8 +1981,7 @@
             lastPingMs = Math.max(1, Date.now() - (msg.t || wsPingSentAt));
             setConn('● WS ' + lastPingMs + 'ms', true);
             updateDiagCard();
-            const dm = document.getElementById('diagMsg');
-            if (dm) dm.textContent = '✓ WebSocket thông suốt (' + lastPingMs + 'ms)';
+            setText('diagMsg', '✓ WebSocket thông suốt (' + lastPingMs + 'ms)');
           } else if (msg.type === 'STATE' && msg.data) {
             const st = msg.data;
             try { localStorage.setItem(LS_STATE, JSON.stringify(st)); } catch (e) {}
@@ -1895,8 +2036,7 @@
   }
 
   async function runPingTest() {
-    const dm = document.getElementById('diagMsg');
-    if (dm) dm.textContent = '⏳ Đang đo Ping...';
+    setText('diagMsg', '⏳ Đang đo Ping...');
     const t0 = Date.now();
     if (cfWs && wsConnected && cfWs.readyState === 1) {
       wsPingSentAt = t0;
@@ -1911,16 +2051,16 @@
       const ms = Math.max(1, Date.now() - t0);
       lastPingMs = ms;
       if (res.ok) {
-        if (dm) dm.textContent = '✓ Thông suốt (' + ms + 'ms • ' + (relayUrl ? 'Cloudflare' : 'ntfy') + ')';
+        setText('diagMsg', '✓ Thông suốt (' + ms + 'ms • ' + (relayUrl ? 'Cloudflare' : 'ntfy') + ')');
         toast('Ping: ' + ms + 'ms ✓');
       } else if (res.status === 429) {
         ntfyBackoffUntil = Date.now() + 30000;
-        if (dm) dm.textContent = '⚠ ntfy giới hạn 429 — nên gắn Cloudflare Worker!';
+        setText('diagMsg', '⚠ ntfy giới hạn 429 — nên gắn Cloudflare Worker!');
       } else {
-        if (dm) dm.textContent = '⚠ Lỗi HTTP ' + res.status;
+        setText('diagMsg', '⚠ Lỗi HTTP ' + res.status);
       }
       updateDiagCard();
-    } catch (e) { if (dm) dm.textContent = '⚠ Không nối được mạng!'; }
+    } catch (e) { setText('diagMsg', '⚠ Không nối được mạng!'); }
   }
 
   function scheduleNextPoll(customMs) {
@@ -2000,7 +2140,7 @@
         updateSyncMeta(lastState.ts);
       } else {
         setConn('● Chờ ĐT', false);
-        document.getElementById('syncInfo').textContent = 'Mở WatchBridge v5.5.0 trên Android (' + getRoomId() + ')';
+        setText('syncInfo', 'Mở WatchBridge v5.5.0 trên Android (' + getRoomId() + ')');
       }
       updateDiagCard();
     } catch (e) { setConn('● Chờ mạng', false); }
@@ -2020,7 +2160,7 @@
     const tag = wsConnected ? 'WS' : (relayUrl ? 'CF' : 'HTTPS');
     setConn(sec < 180 ? ('● ' + tag + (lastPingMs > 0 ? (' ' + lastPingMs + 'ms') : '')) : '● Lưu', sec < 180);
     const ago = sec < 60 ? (sec + 's trước') : (Math.floor(sec / 60) + 'p trước');
-    document.getElementById('syncInfo').textContent = 'One UI Watch • ' + tag + ' • ' + ago;
+    setText('syncInfo', 'One UI Watch • ' + tag + ' • ' + ago);
   }
 
   function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
@@ -2031,12 +2171,12 @@
     const aStr = st.batt.a + '%' + (st.batt.ac ? '⚡' : '');
     const wStr = (st.batt.w >= 0) ? (st.batt.w + '%' + (st.batt.wc ? '⚡' : '')) : '--%';
     const tStr = (st.batt.t || '--') + '°C';
-    setText('homeBatt', '🔋 ' + aStr);
     setText('ringA', st.batt.a + '%');
     setText('ringW', (st.batt.w >= 0) ? (st.batt.w + '%') : '--');
     setText('battA', aStr); setText('tBattA', aStr); setText('qpBattA', aStr);
     setText('tempA', tStr); setText('tTempA', tStr); setText('qpTempA', tStr);
     setText('battW', wStr); setText('tBattW', wStr); setText('qpBattW', wStr);
+    setText('wfCyberSub', 'PING ' + (lastPingMs > 0 ? lastPingMs + 'ms' : '--') + ' • ĐT ' + aStr + ' • ' + tStr);
 
     const cCard = document.getElementById('callCard');
     if (st.call && st.call.r) {
@@ -2073,7 +2213,6 @@
     document.getElementById('rmV').className = 'btn btn-xs' + (ctrl.rm === 'VIBRATE' ? ' btn-orange' : '');
     document.getElementById('rmS').className = 'btn btn-xs' + (ctrl.rm === 'SILENT' ? ' btn-red' : '');
 
-    // Cập nhật vòng tròn Quick Panel One UI
     document.getElementById('qpTorch').className = 'qp-circle' + (ctrl.th ? ' on-orange' : '');
     document.getElementById('qpFind').className = 'qp-circle' + (ctrl.f ? ' on-red' : '');
     const qpRing = document.getElementById('qpRing');
@@ -2114,6 +2253,7 @@
     renderChecklist(st.chk || []);
     renderNotes(st.notes || []);
     if (activeScreen === 'map') { renderQuickPois(); renderMap(); }
+    if (activeScreen === 'home') drawCurrentCanvasFace(new Date());
   }
 
   function cycleRinger() {
@@ -2156,7 +2296,6 @@
     }
     setText('homeClipCount', items.length > 0 ? ('(' + items.length + ')') : '');
 
-    // Render cả App Clipboard đầy đủ lẫn Tile Clipboard rút gọn
     const box = document.getElementById('clipHistoryBox');
     const tBox = document.getElementById('tileClipList');
     if (!items.length) {
@@ -2461,6 +2600,15 @@
   let navCoords = [], navSteps = [], navTotalM = 0, navTotalSec = 0;
   const tileCache = {};
 
+  function resizeMapCanvas() {
+    const c = document.getElementById('watchMapCanvas');
+    if (!c) return;
+    const rect = c.getBoundingClientRect();
+    if (rect.width > 40 && rect.height > 40) {
+      c.width = Math.round(rect.width);
+      c.height = Math.round(rect.height);
+    }
+  }
   function latLngToTile(lat, lng, z) { const n = Math.pow(2, z), r = lat * Math.PI / 180; return { x: (lng + 180) / 360 * n, y: (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n }; }
   function tileToLatLng(x, y, z) { const n = Math.pow(2, z); return { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, lng: x / n * 360 - 180 }; }
   function havKm(a1, o1, a2, o2) { const R = 6371, dA = (a2 - a1) * Math.PI / 180, dO = (o2 - o1) * Math.PI / 180; const x = Math.sin(dA / 2) ** 2 + Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) * Math.sin(dO / 2) ** 2; return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); }
@@ -2632,9 +2780,8 @@
     setText('wfStackH', hh);
     setText('wfStackM', mm);
     setText('wfDate', dateVi + ' • One UI Watch');
-    document.querySelectorAll('.js-clock').forEach(el => { el.textContent = hhmm; });
 
-    if (activeScreen === 'home' && faceIdx === 1) drawAnalogClock(d);
+    if (activeScreen === 'home' && [1, 3, 4, 7].includes(faceIdx)) drawCurrentCanvasFace(d);
 
     const tc = document.getElementById('timerCard');
     if (lastState && lastState.tm && lastState.tm.e > Date.now()) {
@@ -2655,7 +2802,7 @@
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
   try { const cached = localStorage.getItem(LS_STATE); if (cached) { lastState = JSON.parse(cached); applyState(lastState); } } catch (e) {}
-  applyTheme(); applyFaceMode(); tick(); setInterval(tick, 500);
+  applyTheme(); applyFaceMode(); applyAutoFsUi(); renderFacePicker(); tick(); setInterval(tick, 500);
   restartTransport();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearTimeout(pollTimer);
