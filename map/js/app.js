@@ -134,7 +134,7 @@ import {
   parseNearbyQuery,
   scoreSearchCandidate,
   searchUniversalOnline
-} from "./universal-search.js?v=177";
+} from "./universal-search.js?v=178";
 import {
   DEFAULT_LAYOUT_PREFS,
   LAYOUT_DENSITIES,

@@ -618,18 +618,57 @@ export async function searchUniversalOnline(rawQuery, center) {
   const hasProvinceHint = /\b(ca mau|bac lieu)\b/.test(expandViQueryNorm(q));
   const qWithCaMau = hasProvinceHint ? q : `${q}, Cà Mau`;
 
+  // Nguồn 1: ArcGIS World Geocoder (miễn phí, CORS chuẩn, tìm cực chính xác số nhà, nhà nghỉ, quán xá & địa danh VN)
+  const arcgisPromise = (async () => {
+    try {
+      const url = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&singleLine=${encodeURIComponent(qWithCaMau)}&countryCode=VNM&searchExtent=104.55,8.45,105.98,9.70&location=${center.lng.toFixed(4)},${center.lat.toFixed(4)}&maxLocations=10`;
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 5500);
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(tid);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.candidates || [])
+        .map((c, idx) => {
+          const lat = c.location?.y;
+          const lng = c.location?.x;
+          if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inCaMauBounds(lat, lng)) return null;
+          if ((c.score ?? 100) < 62) return null;
+          const dist = haversineM(center.lat, center.lng, lat, lng);
+          const addr = String(c.address || "").trim();
+          const name = addr.split(",")[0].trim() || q;
+          return {
+            id: `arc_${idx}_${lat.toFixed(4)}_${lng.toFixed(4)}`,
+            layerId: intentLayer?.id || null,
+            icon: intentLayer ? intentLayer.icon : "🎯",
+            name,
+            address: addr,
+            tag: `CHÍNH XÁC · CÁCH ${formatDistShort(dist).toUpperCase()}`,
+            lat,
+            lng,
+            zoom: 18,
+            closeZoom: 19,
+            dist,
+            desc: `${addr} · Cách tâm ${formatDistShort(dist)}`
+          };
+        })
+        .filter(Boolean);
+    } catch {
+      return [];
+    }
+  })();
+
+  // Nguồn 2: Photon (1 request không dùng bbox= để tránh lỗi CORS/400, lọc chặt trong khung Tỉnh Cà Mau)
   const photonPromise = (async () => {
     try {
-      const urls = [
-        `https://photon.komoot.io/api/?q=${encodeURIComponent(qWithCaMau)}&lat=${center.lat.toFixed(4)}&lon=${center.lng.toFixed(4)}&limit=14&bbox=104.55,8.45,105.98,9.70`,
-        ...(hasProvinceHint ? [] : [`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${center.lat.toFixed(4)}&lon=${center.lng.toFixed(4)}&limit=10&bbox=104.55,8.45,105.98,9.70`])
-      ];
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(qWithCaMau)}&lat=${center.lat.toFixed(4)}&lon=${center.lng.toFixed(4)}&limit=12`;
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 5800);
-      const responses = await Promise.allSettled(urls.map((u) => fetch(u, { signal: ctrl.signal }).then((r) => (r.ok ? r.json() : null))));
+      const tid = setTimeout(() => ctrl.abort(), 5200);
+      const res = await fetch(url, { signal: ctrl.signal });
       clearTimeout(tid);
-      const feats = responses.flatMap((r) => (r.status === "fulfilled" && r.value?.features ? r.value.features : []));
-      return feats
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.features || [])
         .map((f, idx) => {
           const [lng, lat] = f.geometry?.coordinates || [];
           if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inCaMauBounds(lat, lng)) return null;
@@ -708,8 +747,8 @@ export async function searchUniversalOnline(rawQuery, center) {
           .then((els) => (els ? normalizeOverpassItems(els, center, null).items.slice(0, 18) : []))
       : Promise.resolve([]);
 
-  const [photonHits, nomHits, ovpHits] = await Promise.all([photonPromise, nomPromise, overpassPromise]);
-  const merged = [...ovpHits, ...photonHits, ...nomHits];
+  const [arcHits, photonHits, nomHits, ovpHits] = await Promise.all([arcgisPromise, photonPromise, nomPromise, overpassPromise]);
+  const merged = [...arcHits, ...ovpHits, ...photonHits, ...nomHits];
 
   const out = [];
   const seen = [];
