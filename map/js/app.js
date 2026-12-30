@@ -611,6 +611,9 @@ const el = {
   foodCatRow: document.getElementById("foodCatRow"),
   foodList: document.getElementById("foodList"),
   btnLodgingPanel: document.getElementById("btnLodgingPanel"),
+  chkLodgingLayer: document.getElementById("chkLodgingLayer"),
+  btnLayersOpenLodging: document.getElementById("btnLayersOpenLodging"),
+  btnLayersGmapsKey: document.getElementById("btnLayersGmapsKey"),
   lodgingPanel: document.getElementById("lodgingPanel"),
   btnCloseLodging: document.getElementById("btnCloseLodging"),
   btnLodgingPinAll: document.getElementById("btnLodgingPinAll"),
@@ -6089,6 +6092,7 @@ function toggleLodgingMapPins(force = null) {
   if (!lodgingPinLayer) lodgingPinLayer = L.layerGroup().addTo(map);
   lodgingPinLayer.clearLayers();
   el.btnLodgingPinAll?.classList.toggle("ok-btn", lodgingPinsVisible);
+  if (el.chkLodgingLayer) el.chkLodgingLayer.checked = lodgingPinsVisible;
   if (!lodgingPinsVisible) {
     showToast("Đã ẩn ghim nhà nghỉ & khách sạn trên bản đồ");
     return;
@@ -7367,6 +7371,8 @@ function bindEvents() {
     if (state.showCorridors) toggleCorridors(false);
     if (state.radarActive) toggleRadar(false);
     if (state.showHeatmap) toggleHeatmap(false);
+    if (lodgingPinsVisible) toggleLodgingMapPins(false);
+    if (gmapsPlacesPinLayer) gmapsPlacesPinLayer.clearLayers();
     showToast("Đã tắt nhanh tất cả các lớp phụ!");
   });
   el.btnRadar.addEventListener("click", () => toggleRadar());
@@ -7678,6 +7684,9 @@ function bindEvents() {
   el.foodSearchInput?.addEventListener("input", renderFoodList);
 
   el.btnLodgingPanel?.addEventListener("click", openLodgingPanel);
+  el.btnLayersOpenLodging?.addEventListener("click", openLodgingPanel);
+  el.btnLayersGmapsKey?.addEventListener("click", () => { closePanels(); openGmapsKeyModal(); });
+  el.chkLodgingLayer?.addEventListener("change", () => toggleLodgingMapPins(el.chkLodgingLayer.checked));
   el.btnCloseLodging?.addEventListener("click", closePanels);
   el.btnLodgingPinAll?.addEventListener("click", () => toggleLodgingMapPins());
   el.btnLodgingGmap?.addEventListener("click", () => {

@@ -173,7 +173,6 @@
         <button id="btnQuickGps" class="tool-chip gps-chip" type="button" title="Lấy vị trí hiện tại của bạn (GPS trực tiếp)">📍 Vị trí tôi</button>
         <button id="btnTourStudio" class="tool-chip tour-chip" type="button" title="Thiết lập lịch trình & trình chiếu Tours Du lịch Cà Mau">🧳 Tours Du lịch</button>
         <button id="btnFoodPanel" class="tool-chip food-chip" type="button" title="Bản đồ 26 đặc sản & ẩm thực Cà Mau gần đây">🍽️ Ẩm thực</button>
-        <button id="btnLodgingPanel" class="tool-chip lodging-chip" type="button" title="Nhà nghỉ, Khách sạn & Homestay Cà Mau (xếp Gần → Xa + Google Maps)">🛏️ Nhà nghỉ</button>
         <button id="btnLegacyPanel" class="tool-chip legacy-chip" type="button" title="Tra cứu chuyển đổi địa chỉ xã/phường Cũ sang 64 Xã/Phường Mới 2025">🔄 Cũ → Mới</button>
         <button id="btnMarinePanel" class="tool-chip marine-chip" type="button" title="Sóng gió biển, thủy triều & giờ vàng Bình minh / Hoàng hôn Cà Mau">🌊 Biển &amp; Giờ vàng</button>
         <button id="btnSosPanel" class="tool-chip sos-chip" type="button" title="Khẩn cấp SOS 113/114/115 & tìm cây xăng, trạm sạc EV, bệnh viện, công an gần nhất">🆘 Khẩn cấp</button>
@@ -817,6 +816,7 @@
       </div>
       <div class="panel-toggle-row">
         <label class="toggle-item"><input type="checkbox" id="chkMarkers" checked /><span>📍 Mốc địa danh</span></label>
+        <label class="toggle-item"><input type="checkbox" id="chkLodgingLayer" /><span>🛏️ Nhà nghỉ &amp; KS (32)</span></label>
         <label class="toggle-item"><input type="checkbox" id="chkWardBounds" /><span>🗺 64 Xã/Phường</span></label>
         <label class="toggle-item"><input type="checkbox" id="chkCorridors" /><span>🛣 Tuyến chính</span></label>
         <label class="toggle-item"><input type="checkbox" id="chkRadarLayer" /><span>🌦 Radar mưa live</span></label>
@@ -825,6 +825,10 @@
         <label class="toggle-item"><input type="checkbox" id="chkHeatmap" /><span>🔥 Bản đồ nhiệt</span></label>
         <label class="toggle-item"><input type="checkbox" id="chkSavedShapes" checked /><span>📏 Vùng/Tuyến đã đo</span></label>
         <label class="toggle-item"><input type="checkbox" id="chkCrosshair" checked /><span>🎯 Tâm tọa độ</span></label>
+      </div>
+      <div class="inline-links" style="margin-top:8px;flex-wrap:wrap">
+        <button type="button" id="btnLayersOpenLodging" class="mini-btn accent">🛏️ Nhà nghỉ &amp; KS (Google Maps 100%)</button>
+        <button type="button" id="btnLayersGmapsKey" class="mini-btn">🔑 Google API Key</button>
       </div>
     </section>
 
@@ -1651,6 +1655,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=179"></script>
+  <script type="module" src="js/app.js?v=180"></script>
 </body>
 </html>
