@@ -696,6 +696,47 @@
   .map-fab { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.24); background: rgba(8,12,20,0.88); color: #fff; font-size: 12.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .map-fab.on { background: var(--blue); border-color: var(--blue-hi); color: #fff; box-shadow: 0 0 8px rgba(27,118,255,0.65); }
   .pin-card { display: none; background: rgba(27,118,255,0.12); border: 1.5px solid var(--blue-hi); border-radius: 16px; padding: 7px; margin-bottom: 6px; }
+  .map-loc-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px; background: rgba(46,230,107,0.11); border: 1px solid rgba(46,230,107,0.38); border-radius: 14px; padding: 5px 7px; margin-bottom: 5px; }
+
+  /* ===== LỊCH ÂM 44mm, BÁO AI & NHẠC MINI ===== */
+  .cal-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 8.5px; font-weight: 800; color: var(--sub); margin-bottom: 3px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-cell { background: var(--surface2); border: 1px solid transparent; border-radius: 8px; padding: 3px 1px; text-align: center; cursor: pointer; line-height: 1.05; }
+  .cal-cell.empty { background: transparent; cursor: default; }
+  .cal-cell.today { border-color: var(--blue-hi); background: rgba(27,118,255,0.24); }
+  .cal-cell.sel { border-color: var(--orange); background: rgba(255,110,26,0.22); }
+  .cal-s { font-size: 10px; font-weight: 900; color: var(--text); }
+  .cal-l { font-size: 7.5px; font-weight: 700; color: var(--sub); }
+  .cal-l.spec { color: var(--orange); }
+
+  .ai-sent { padding: 4px 6px; border-radius: 10px; font-size: 10.5px; line-height: 1.32; color: var(--text); margin-bottom: 3px; background: rgba(255,255,255,0.03); transition: background 0.18s; }
+  .ai-sent.on { background: rgba(0,214,163,0.22); border: 1px solid rgba(0,214,163,0.55); font-weight: 800; }
+
+  .media-round-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 7px 0; }
+  .m-round { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .m-round.big { width: 52px; height: 52px; background: var(--blue); border-color: var(--blue-hi); color: #fff; font-size: 20px; box-shadow: 0 3px 14px rgba(27,118,255,0.48); }
+  .m-round:active { transform: scale(0.9); }
+
+  .mini-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 4px;
+    transform: translateX(-50%);
+    width: calc(100% - 10px);
+    max-width: 376px;
+    z-index: 940;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    background: rgba(16, 22, 34, 0.96);
+    border: 1px solid rgba(77, 154, 255, 0.55);
+    border-radius: 999px;
+    padding: 4px 6px 4px 9px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+  }
+  .mini-bar.show { display: flex; }
+  .mini-bar-txt { flex: 1; min-width: 0; font-size: 10px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .mini-bar-btn { width: 24px; height: 24px; border-radius: 50%; border: none; background: var(--blue); color: #fff; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 
   .poi-item { display: flex; justify-content: space-between; align-items: center; gap: 5px; padding: 6px 0; border-top: 1px solid var(--border); cursor: pointer; }
   .poi-item:first-child { border-top: none; }
@@ -760,6 +801,14 @@
 <body>
 <div id="dimOverlay" class="dim-overlay"></div>
 <div id="toast" class="toast"></div>
+<audio id="miniAudio" playsinline preload="none"></audio>
+
+<!-- THANH NGHE NHẠC MINI NỔI KHI ĐANG PHÁT Ở MÀN KHÁC -->
+<div id="miniMusicBar" class="mini-bar">
+  <div id="miniBarTitle" class="mini-bar-txt" onclick="openApp('music')">🎵 Đang phát nhạc...</div>
+  <button id="miniBarPlay" class="mini-bar-btn" onclick="musicToggle()">⏸</button>
+  <button class="mini-bar-btn" style="background:var(--surface2);" onclick="musicNext()">⏭</button>
+</div>
 
 <!-- ĐÈN PIN TOÀN MÀN HÌNH WATCH (100% ĐỘ SÁNG THẬT) -->
 <div id="torchStage" class="torch-stage" onclick="cycleTorchMode()">
@@ -913,7 +962,7 @@
   </div>
 </div>
 
-<!-- ==================== 2. NGĂN KÉO 15 ỨNG DỤNG ĐỘC LẬP 44mm ==================== -->
+<!-- ==================== 2. NGĂN KÉO 18 ỨNG DỤNG ĐỘC LẬP 44mm ==================== -->
 <div id="screen-apps" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
@@ -926,17 +975,29 @@
       <div class="app-orb orb-zalo">💬</div>
       <div class="app-name">Zalo</div>
     </div>
-    <div class="app-bubble" onclick="openApp('faces')">
-      <div class="app-orb orb-gold">🎨</div>
-      <div class="app-name">Mặt ĐH</div>
+    <div class="app-bubble" onclick="openApp('map')">
+      <div class="app-orb orb-green">🗺</div>
+      <div class="app-name">Bản đồ</div>
+    </div>
+    <div class="app-bubble" onclick="openApp('calendar')">
+      <div class="app-orb orb-red">📅</div>
+      <div class="app-name">Lịch Âm</div>
+    </div>
+    <div class="app-bubble" onclick="openApp('news')">
+      <div class="app-orb orb-cyan">📰</div>
+      <div class="app-name">Báo AI</div>
+    </div>
+    <div class="app-bubble" onclick="openApp('music')">
+      <div class="app-orb orb-purple">🎧</div>
+      <div class="app-name">Nhạc Mini</div>
     </div>
     <div class="app-bubble" onclick="openApp('weather')">
       <div class="app-orb orb-sky">⛅</div>
       <div class="app-name">Thời tiết</div>
     </div>
-    <div class="app-bubble" onclick="openApp('map')">
-      <div class="app-orb orb-green">🗺</div>
-      <div class="app-name">Bản đồ</div>
+    <div class="app-bubble" onclick="openApp('faces')">
+      <div class="app-orb orb-gold">🎨</div>
+      <div class="app-name">Mặt ĐH</div>
     </div>
     <div class="app-bubble" onclick="openApp('stopwatch')">
       <div class="app-orb orb-teal">⏱</div>
@@ -959,7 +1020,7 @@
       <div class="app-name">Ghi chú</div>
     </div>
     <div class="app-bubble" onclick="openApp('workout')">
-      <div class="app-orb orb-purple">💪</div>
+      <div class="app-orb orb-green">💪</div>
       <div class="app-name">Thể thao</div>
     </div>
     <div class="app-bubble" onclick="openApp('tiktok')">
@@ -1233,13 +1294,22 @@
     </div>
   </div>
 
+  <!-- Thanh Lấy Vị Trí Hiện Tại 3 tầng (GPS thật -> Wi-Fi -> IP mạng) -->
+  <div id="mapLocBar" class="map-loc-bar">
+    <div style="flex:1;min-width:0;">
+      <div id="mapMyLocTitle" style="font-size:10px;font-weight:900;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📍 Chưa định vị</div>
+      <div id="mapMyLocSub" class="sub" style="font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Bấm Vị trí để lấy tọa độ hiện tại</div>
+    </div>
+    <button id="mapLocBtn" class="btn btn-sm btn-green" onclick="locateMeNow(false)">📍 Vị trí</button>
+  </div>
+
   <!-- Khung bản đồ kéo thả 3 lớp nền (Đêm OLED / Đường phố / Vệ tinh) -->
   <div class="card" style="padding:3px;margin-bottom:5px;">
     <div class="map-box">
       <canvas id="watchMapCanvas" class="map-canvas" width="220" height="174"></canvas>
       <div class="map-hud-tl">
         <button id="mapLayerTag" class="map-pill" onclick="cycleMapLayer()">🌙 Tối</button>
-        <button id="mapSpeedTag" class="map-pill" onclick="toggleGpsFollow()">📍 Định vị</button>
+        <button id="mapSpeedTag" class="map-pill" onclick="locateMeNow(false)">📍 Định vị</button>
       </div>
       <div class="map-hud-bl">
         <span id="mapScaleTag" class="map-pill" style="pointer-events:none;">Z15</span>
@@ -1248,7 +1318,7 @@
         <button class="map-fab" onclick="zoomMap(1)">+</button>
         <button class="map-fab" onclick="zoomMap(-1)">−</button>
         <button class="map-fab" onclick="cycleMapLayer()" title="Đổi lớp bản đồ">🛰</button>
-        <button id="gpsFabBtn" class="map-fab" style="color:var(--green);" onclick="toggleGpsFollow()" title="GPS thời gian thực">🎯</button>
+        <button id="gpsFabBtn" class="map-fab" style="color:var(--green);" onclick="locateMeNow(false)" title="Lấy vị trí hiện tại">🎯</button>
       </div>
     </div>
 
@@ -1273,10 +1343,11 @@
       </div>
       <button class="oui-action-btn" onclick="clearMapPin()">✕</button>
     </div>
-    <div class="grid2">
+    <div class="grid2" style="margin-bottom:4px;">
       <button class="btn btn-xs btn-green" onclick="routeToPin()">🧭 Dẫn đường</button>
       <button class="btn btn-xs btn-yellow" onclick="saveCurrentPin()">⭐ Lưu điểm</button>
     </div>
+    <button class="btn btn-xs btn-blue" onclick="setPinAsMyLocation()">📌 Đặt làm vị trí hiện tại</button>
   </div>
 
   <!-- Tìm vị trí & Lọc nhanh quanh đây -->
@@ -1502,7 +1573,7 @@
 
   <div class="card" style="padding:8px;">
     <div class="title" style="color:var(--teal);">⌚ One UI Watch 44mm Web OS</div>
-    <div class="sub" style="margin-bottom:6px;">Phiên bản v6.2 Độc lập • Apple Watch 44mm + Bản đồ GPS 3 lớp & Zalo Web.</div>
+    <div class="sub" style="margin-bottom:6px;">Phiên bản v6.3 Độc lập • Apple Watch 44mm + GPS 3 tầng, Lịch Âm VN, Báo AI & Nhạc Mini.</div>
     <button class="btn btn-xs btn-red" onclick="clearWatchData()">🗑 Xóa dữ liệu đã lưu</button>
   </div>
 </div>
@@ -1560,6 +1631,122 @@
       <a class="btn btn-xs" href="https://vnexpress.net/">📰 VnExpress</a>
       <a class="btn btn-xs btn-green" href="https://nguyenthanhazt.tech/map/">🛰 Cà Mau Map</a>
     </div>
+  </div>
+</div>
+
+<!-- ==================== 16. APP: NGÀY GIỜ & LỊCH ÂM VIỆT NAM 44mm ==================== -->
+<div id="screen-calendar" class="screen">
+  <div class="oui-top">
+    <button class="oui-back" onclick="goHome()">‹</button>
+    <div class="oui-hdr-title" style="color:var(--red);">📅 Ngày giờ & Lịch Âm</div>
+    <button class="oui-action-btn" onclick="calGoToday()">Hôm nay</button>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
+  </div>
+
+  <div class="card" style="text-align:center;padding:8px;border-color:rgba(255,69,87,0.45);">
+    <div id="calLiveClock" style="font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--text);line-height:1;">--:--:--</div>
+    <div id="calSolarBig" class="title" style="color:var(--blue-hi);margin:3px 0 2px 0;">Thứ Tư, 30/12/2026</div>
+    <div id="calLunarBig" style="font-size:13px;font-weight:900;color:var(--orange);">Âm lịch: 22/11 • Bính Ngọ</div>
+    <div id="calCanChi" class="sub" style="margin-top:2px;">Ngày -- • Tháng --</div>
+    <div id="calHoliday" class="sub" style="color:var(--teal);font-weight:800;margin-top:2px;"></div>
+    <div id="calGoodHours" class="sub" style="margin-top:4px;font-size:9.5px;color:var(--yellow);">Giờ Hoàng Đạo: ...</div>
+  </div>
+
+  <div class="card" style="padding:6px;">
+    <div class="row" style="justify-content:space-between;margin-bottom:5px;">
+      <button class="oui-action-btn" onclick="calStepMonth(-1)">◀</button>
+      <div id="calMonthTitle" class="title" style="margin:0;color:var(--text);">Tháng 12 / 2026</div>
+      <button class="oui-action-btn" onclick="calStepMonth(1)">▶</button>
+    </div>
+    <div class="cal-head"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span style="color:var(--red);">CN</span></div>
+    <div id="calGrid" class="cal-grid"></div>
+  </div>
+</div>
+
+<!-- ==================== 17. APP: ĐỌC BÁO BẰNG AI 44mm (VNEXPRESS LIVE + TÓM TẮT + GIỌNG ĐỌC) ==================== -->
+<div id="screen-news" class="screen">
+  <div class="oui-top">
+    <button class="oui-back" onclick="goHome()">‹</button>
+    <div class="oui-hdr-title" style="color:var(--teal);">📰 Đọc báo AI</div>
+    <button class="oui-action-btn" onclick="loadNews(newsCat, true)">↻</button>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
+  </div>
+
+  <div class="chips" style="margin-top:0;margin-bottom:6px;">
+    <button id="nc_new" class="chip on" onclick="loadNews('new',false)">🔥 Mới</button>
+    <button id="nc_ts" class="chip" onclick="loadNews('ts',false)">🏛 Thời sự</button>
+    <button id="nc_tech" class="chip" onclick="loadNews('tech',false)">📱 Số hóa</button>
+    <button id="nc_world" class="chip" onclick="loadNews('world',false)">🌍 Thế giới</button>
+    <button id="nc_biz" class="chip" onclick="loadNews('biz',false)">💼 Kinh doanh</button>
+    <button id="nc_sport" class="chip" onclick="loadNews('sport',false)">⚽ Thể thao</button>
+  </div>
+
+  <!-- Trình đọc & Tóm tắt AI -->
+  <div id="newsAiCard" class="card" style="display:none;border-color:var(--teal);padding:8px;">
+    <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+      <span class="sub" style="color:var(--teal);font-weight:900;">🤖 AI TÓM TẮT & ĐỌC BÁO</span>
+      <button id="aiRateBtn" class="oui-action-btn" onclick="cycleAiRate()">1.0x</button>
+    </div>
+    <div id="newsAiTitle" class="title" style="margin-bottom:5px;">Đang chọn bài báo...</div>
+    <div id="newsAiSummary" style="margin-bottom:6px;"></div>
+    <div class="grid3" style="margin-bottom:5px;">
+      <button id="aiSpeakBtn" class="btn btn-xs btn-teal" onclick="toggleAiReadArticle()">🔊 Đọc bài</button>
+      <button class="btn btn-xs btn-blue" onclick="readAllNewsBriefing()">📻 Bản tin</button>
+      <button class="btn btn-xs btn-red" onclick="stopAiRead()">⏹ Dừng</button>
+    </div>
+    <a id="newsOriginLink" class="btn btn-xs" href="#">🔗 Xem bài gốc VnExpress</a>
+  </div>
+
+  <div class="card" style="padding:7px;">
+    <div id="newsStatus" class="sub" style="margin-bottom:4px;">⏳ Đang tải bản tin VnExpress...</div>
+    <div id="newsList"></div>
+  </div>
+</div>
+
+<!-- ==================== 18. APP: NGHE NHẠC MINI 44mm (MP3 RADIO + TÌM NHẠC VN) ==================== -->
+<div id="screen-music" class="screen">
+  <div class="oui-top">
+    <button class="oui-back" onclick="goHome()">‹</button>
+    <div class="oui-hdr-title" style="color:var(--purple);">🎧 Nhạc Mini</div>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
+  </div>
+
+  <div class="card" style="text-align:center;padding:9px 8px;border-color:rgba(160,102,255,0.45);">
+    <div id="muBadge" class="sub" style="color:var(--teal);font-weight:900;">🎧 Sẵn sàng phát</div>
+    <div id="muTitle" class="title" style="font-size:12.5px;margin:2px 0;">Chọn bài hoặc kênh bên dưới</div>
+    <div id="muArtist" class="sub">Hỗ trợ phát nền khi xem đồng hồ</div>
+    <div class="prog-track" style="margin:6px 0 3px 0;"><div id="muProg" class="prog-fill"></div></div>
+    <div class="row" style="justify-content:space-between;font-size:9px;color:var(--sub);margin-bottom:2px;">
+      <span id="muCurTime">0:00</span>
+      <span id="muDurTime">LIVE</span>
+    </div>
+    <div class="media-round-row">
+      <button class="m-round" onclick="musicPrev()">⏮</button>
+      <button id="muPlayBtn" class="m-round big" onclick="musicToggle()">▶</button>
+      <button class="m-round" onclick="musicNext()">⏭</button>
+    </div>
+    <div class="grid3">
+      <button class="btn btn-xs" onclick="musicVol(-0.15)">🔉 -</button>
+      <button id="muVolLbl" class="btn btn-xs" onclick="musicVol(0.15)">🔊 85%</button>
+      <button id="muSleepBtn" class="btn btn-xs btn-orange" onclick="cycleMusicSleep()">🌙 Tắt</button>
+    </div>
+  </div>
+
+  <!-- Tìm bài hát VN & Quốc tế (iTunes VN .m4a chuẩn watchOS) -->
+  <div class="card" style="padding:7px;">
+    <div class="row">
+      <input id="muSearchInput" type="text" placeholder="Tìm bài hát, ca sĩ VN..." onkeydown="if(event.key==='Enter')searchMusicTracks()">
+      <button class="btn btn-sm btn-blue" onclick="searchMusicTracks()">Tìm</button>
+    </div>
+    <div class="chips">
+      <button class="chip" onclick="searchMusicTracks('Sơn Tùng M-TP')">🔥 Sơn Tùng</button>
+      <button class="chip" onclick="searchMusicTracks('Đen Vâu')">🎤 Đen Vâu</button>
+      <button class="chip" onclick="searchMusicTracks('Bolero Việt Nam')">🎶 Bolero</button>
+      <button class="chip" onclick="searchMusicTracks('Nhạc Trẻ Remix')">💃 Remix</button>
+      <button class="chip" onclick="loadVnRadio()">📻 Radio VN</button>
+    </div>
+    <div id="muListStatus" class="sub" style="margin-top:4px;">Danh sách phát nhanh (1 chạm nghe ngay):</div>
+    <div id="muTrackList" style="margin-top:3px;"></div>
   </div>
 </div>
 
@@ -1689,13 +1876,17 @@
     else if (!autoAppFs && isFullScreen && name !== 'home') setFullScreen(false);
     if (name === 'faces') renderFacePicker();
     if (name === 'weather') { renderWeatherUi(); if (Date.now() - (wxData.ts || 0) > 600000) fetchWeather(false); }
-    if (name === 'map') { resizeMapCanvas(); renderSavedPlaces(); renderQuickPois(); updateMapHud(); renderMap(); }
+    if (name === 'map') { resizeMapCanvas(); renderSavedPlaces(); renderQuickPois(); updateMapHud(); renderMap(); if (!userGps) locateMeNow(true); }
+    if (name === 'calendar') renderCalendar();
+    if (name === 'news' && !newsItems.length) loadNews('new', false);
+    if (name === 'music') renderMusicList();
     if (name === 'tiktok' && !ttItems.length) loadTikTok('');
     if (name === 'youtube') renderBookmarks();
     if (name === 'zalo') renderZaloContacts();
     if (name === 'notes') { renderChecklist(); renderNotes(); }
     if (name === 'workout') renderWorkout();
     if (name === 'home') drawCurrentCanvasFace(new Date());
+    updateMiniMusicBar();
   }
   function goHome() { setFullScreen(false); openApp('home'); }
 
@@ -2626,40 +2817,98 @@
     if (navActive) startRoute(navDestLat, navDestLng, navDestName);
     else toast(navMode === 'driving' ? '🚗 Chế độ Xe máy/Ô tô' : '🚶 Chế độ Đi bộ');
   }
-  function toggleGpsFollow() {
-    if (!navigator.geolocation) { toast('Trình duyệt không hỗ trợ GPS'); return; }
-    if (gpsFollow && userGps) {
-      mapLat = userGps.lat; mapLng = userGps.lng; mapZoom = Math.max(16, mapZoom);
-      renderMap(); toast('🎯 Đã về tâm GPS'); return;
+  function applyMyLocation(lat, lng, sourceLabel, acc, spd, silent) {
+    userGps = { lat: Number(lat), lng: Number(lng), acc: Math.round(acc || 0), spd: spd || 0, src: sourceLabel };
+    mapLat = userGps.lat; mapLng = userGps.lng;
+    mapZoom = sourceLabel === 'GPS' ? Math.max(16, mapZoom) : 14;
+    setText('mapMyLocTitle', (sourceLabel === 'GPS' ? '📍 GPS thật' : (sourceLabel === 'PIN' ? '📌 Vị trí đã đặt' : '🌐 Vị trí mạng')) + (acc ? (' (±' + Math.round(acc) + 'm)') : ''));
+    setText('mapMyLocSub', userGps.lat.toFixed(4) + ', ' + userGps.lng.toFixed(4) + ' • Đang lấy tên đường...');
+    updateMapHud();
+    renderQuickPois();
+    renderSavedPlaces();
+    if (navActive) updateLiveNavProgress();
+    if (activeScreen === 'map') renderMap();
+    if (!silent) toast('✓ Đã lấy vị trí hiện tại!');
+    fetch('https://nominatim.openstreetmap.org/reverse?format=json&accept-language=vi&lat=' + userGps.lat + '&lon=' + userGps.lng)
+      .then(r => r.json())
+      .then(j => {
+        if (j && j.display_name) {
+          const shortAddr = String(j.display_name).split(',').slice(0, 3).join(', ');
+          setText('mapMyLocSub', shortAddr);
+        }
+      }).catch(() => {});
+  }
+  async function fallbackIpLocation(silent) {
+    try {
+      const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
+      const j = await res.json();
+      if (j && j.latitude && j.longitude) {
+        applyMyLocation(Number(j.latitude), Number(j.longitude), 'IP', 0, 0, silent);
+        const cityTxt = [j.city, j.region].filter(Boolean).join(', ');
+        if (cityTxt) setText('mapMyLocSub', cityTxt + ' (chạm bản đồ để chỉnh chính xác)');
+        return true;
+      }
+    } catch (e) {}
+    if (!silent) toast('Không lấy được vị trí — hãy chạm lên bản đồ rồi bấm Đặt vị trí!');
+    return false;
+  }
+  function locateMeNow(silent) {
+    const btn = document.getElementById('mapLocBtn');
+    if (btn) btn.textContent = '⏳...';
+    if (!silent) toast('📍 Đang lấy vị trí hiện tại...');
+    const doneBtn = () => { if (btn) btn.textContent = '📍 Vị trí'; };
+    if (!navigator.geolocation) {
+      fallbackIpLocation(silent).finally(doneBtn);
+      return;
     }
     gpsFollow = true;
     updateMapHud();
-    toast('📍 Đang bật định vị GPS...');
-    if (gpsWatchId !== null) {
-      try { navigator.geolocation.clearWatch(gpsWatchId); } catch (e) {}
-    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      doneBtn();
+      applyMyLocation(pos.coords.latitude, pos.coords.longitude, 'GPS', pos.coords.accuracy, pos.coords.speed, silent);
+      startGpsWatcher();
+    }, () => {
+      // Tầng 2: thử GPS nhanh (Wi-Fi/Di động)
+      navigator.geolocation.getCurrentPosition(pos2 => {
+        doneBtn();
+        applyMyLocation(pos2.coords.latitude, pos2.coords.longitude, 'GPS', pos2.coords.accuracy, pos2.coords.speed, silent);
+        startGpsWatcher();
+      }, () => {
+        // Tầng 3: tự động lấy vị trí theo mạng IP (luôn chạy kể cả khi trình duyệt chặn GPS!)
+        gpsFollow = false;
+        updateMapHud();
+        fallbackIpLocation(silent).finally(doneBtn);
+      }, { enableHighAccuracy: false, maximumAge: 60000, timeout: 4500 });
+    }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 5500 });
+  }
+  function startGpsWatcher() {
+    if (!navigator.geolocation) return;
+    if (gpsWatchId !== null) { try { navigator.geolocation.clearWatch(gpsWatchId); } catch (e) {} }
     gpsWatchId = navigator.geolocation.watchPosition(pos => {
       userGps = {
         lat: pos.coords.latitude,
         lng: pos.coords.longitude,
         acc: Math.round(pos.coords.accuracy || 0),
-        spd: pos.coords.speed || 0
+        spd: pos.coords.speed || 0,
+        src: 'GPS'
       };
-      if (gpsFollow) {
-        mapLat = userGps.lat; mapLng = userGps.lng;
-        if (mapZoom < 15) mapZoom = 16;
-      }
+      if (gpsFollow) { mapLat = userGps.lat; mapLng = userGps.lng; }
       updateMapHud();
       renderQuickPois();
       renderSavedPlaces();
       if (navActive) updateLiveNavProgress();
       if (activeScreen === 'map') renderMap();
-    }, () => {
-      gpsFollow = false;
-      updateMapHud();
-      toast('Chưa cấp quyền GPS cho trình duyệt');
-    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 });
+    }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 });
   }
+  function setPinAsMyLocation() {
+    if (!mapPin) return;
+    const p = { ...mapPin };
+    clearMapPin();
+    gpsFollow = false;
+    applyMyLocation(p.lat, p.lng, 'PIN', 0, 0, false);
+    if (p.name && p.name !== 'Điểm đã chọn') setText('mapMyLocSub', p.name);
+  }
+  function toggleGpsFollow() { locateMeNow(false); }
   function updateLiveNavProgress() {
     if (!navActive || !userGps || !navSteps.length) return;
     const remKm = havKm(userGps.lat, userGps.lng, navDestLat, navDestLng);
@@ -3087,6 +3336,443 @@
     else window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(raw);
   }
 
+  /* ===== LỊCH ÂM VIỆT NAM CHUẨN HỒ NGỌC ĐỨC (GMT+7) ===== */
+  const CAN = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+  const CHI = ['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+  const GOOD_HRS_BY_CHI = [
+    'Tý, Sửu, Mão, Ngọ, Thân, Dậu',
+    'Dần, Mão, Tỵ, Thân, Tuất, Hợi',
+    'Tý, Sửu, Thìn, Tỵ, Mùi, Tuất',
+    'Tý, Dần, Mão, Ngọ, Mùi, Dậu',
+    'Dần, Thìn, Tỵ, Thân, Dậu, Hợi',
+    'Sửu, Thìn, Ngọ, Mùi, Tuất, Hợi'
+  ];
+  function jdFromDate(dd, mm, yy) {
+    const a = Math.floor((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3;
+    let jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+    if (jd < 2299161) jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
+    return jd;
+  }
+  function getNewMoonDay(k, tz) {
+    const PI = Math.PI, T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = PI / 180;
+    let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+    Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+    const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+    const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+    const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+    let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+    C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr) - 0.0004 * Math.sin(dr * 3 * Mpr);
+    C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr)) - 0.0074 * Math.sin(dr * (M - Mpr));
+    C1 = C1 + 0.0004 * Math.sin(dr * (2 * F + M)) - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+    C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+    const deltat = T < -11 ? (0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3) : (-0.000278 + 0.000265 * T + 0.000262 * T2);
+    return Math.floor(Jd1 + C1 - deltat + 0.5 + tz / 24);
+  }
+  function getSunLongitude(jdn, tz) {
+    const PI = Math.PI, T = (jdn - 2451545.5 - tz / 24) / 36525, T2 = T * T, dr = PI / 180;
+    const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+    const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+    DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+    let L = (L0 + DL) * dr;
+    L = L - PI * 2 * Math.floor(L / (PI * 2));
+    return Math.floor(L / PI * 6);
+  }
+  function getLunarMonth11(yy, tz) {
+    const off = jdFromDate(31, 12, yy) - 2415021;
+    const k = Math.floor(off / 29.530588853);
+    let nm = getNewMoonDay(k, tz);
+    if (getSunLongitude(nm, tz) >= 9) nm = getNewMoonDay(k - 1, tz);
+    return nm;
+  }
+  function getLeapMonthOffset(a11, tz) {
+    const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+    let last = 0, i = 1, arc = getSunLongitude(getNewMoonDay(k + i, tz), tz);
+    do { last = arc; i++; arc = getSunLongitude(getNewMoonDay(k + i, tz), tz); } while (arc !== last && i < 14);
+    return i - 1;
+  }
+  function solarToLunar(dd, mm, yy) {
+    const tz = 7, dayNumber = jdFromDate(dd, mm, yy);
+    const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+    let monthStart = getNewMoonDay(k + 1, tz);
+    if (monthStart > dayNumber) monthStart = getNewMoonDay(k, tz);
+    let a11 = getLunarMonth11(yy, tz), b11 = a11, lunarYear;
+    if (a11 >= monthStart) { lunarYear = yy; a11 = getLunarMonth11(yy - 1, tz); }
+    else { lunarYear = yy + 1; b11 = getLunarMonth11(yy + 1, tz); }
+    const lunarDay = dayNumber - monthStart + 1;
+    const diff = Math.floor((monthStart - a11) / 29);
+    let lunarLeap = 0, lunarMonth = diff + 11;
+    if (b11 - a11 > 365) {
+      const leapMonthDiff = getLeapMonthOffset(a11, tz);
+      if (diff >= leapMonthDiff) { lunarMonth = diff + 10; if (diff === leapMonthDiff) lunarLeap = 1; }
+    }
+    if (lunarMonth > 12) lunarMonth -= 12;
+    if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+    return { d: lunarDay, m: lunarMonth, y: lunarYear, leap: lunarLeap, jd: dayNumber };
+  }
+  function getCanChiInfo(l) {
+    const yCC = CAN[(l.y + 6) % 10] + ' ' + CHI[(l.y + 8) % 12];
+    const mCC = CAN[(l.y * 12 + l.m + 3) % 10] + ' ' + CHI[(l.m + 1) % 12];
+    const dChiIdx = (l.jd + 1) % 12;
+    const dCC = CAN[(l.jd + 9) % 10] + ' ' + CHI[dChiIdx];
+    const goodHrs = GOOD_HRS_BY_CHI[dChiIdx % 6];
+    return { yCC, mCC, dCC, goodHrs };
+  }
+  function getVnHoliday(sd, sm, ld, lm) {
+    const sKey = sd + '/' + sm, lKey = ld + '/' + lm;
+    const mapS = { '1/1': '🎉 Tết Dương lịch', '30/4': '🇻🇳 Giải phóng MN', '1/5': '🎉 Quốc tế LĐ', '2/9': '🇻🇳 Quốc khánh', '20/11': '💐 Nhà giáo VN', '25/12': '🎄 Giáng sinh' };
+    const mapL = { '1/1': '🧧 Mùng 1 Tết Nguyên Đán', '2/1': '🧧 Mùng 2 Tết', '3/1': '🧧 Mùng 3 Tết', '15/1': '🏮 Rằm tháng Giêng', '10/3': '🏛 Giỗ Tổ Hùng Vương', '15/4': '🪷 Lễ Phật Đản', '5/5': '🍃 Tết Đoan Ngọ', '15/7': '🪷 Lễ Vu Lan', '15/8': '🥮 Tết Trung Thu', '23/12': '🐟 Ông Công Ông Táo' };
+    if (mapL[lKey]) return mapL[lKey];
+    if (mapS[sKey]) return mapS[sKey];
+    if (ld === 1) return '🌑 Ngày Mùng 1 Âm lịch';
+    if (ld === 15) return '🌕 Ngày Rằm Âm lịch';
+    return '';
+  }
+
+  let calViewY = new Date().getFullYear(), calViewM = new Date().getMonth() + 1;
+  let calSelY = calViewY, calSelM = calViewM, calSelD = new Date().getDate();
+  function calGoToday() {
+    const n = new Date();
+    calViewY = calSelY = n.getFullYear(); calViewM = calSelM = n.getMonth() + 1; calSelD = n.getDate();
+    renderCalendar();
+  }
+  function calStepMonth(delta) {
+    calViewM += delta;
+    if (calViewM < 1) { calViewM = 12; calViewY--; }
+    else if (calViewM > 12) { calViewM = 1; calViewY++; }
+    renderCalendar();
+  }
+  function calSelectDay(d) { calSelY = calViewY; calSelM = calViewM; calSelD = d; renderCalendar(); }
+  function renderCalendar() {
+    const dowNames = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+    const selDate = new Date(calSelY, calSelM - 1, calSelD);
+    const l = solarToLunar(calSelD, calSelM, calSelY);
+    const cc = getCanChiInfo(l);
+    setText('calSolarBig', dowNames[selDate.getDay()] + ', ' + String(calSelD).padStart(2, '0') + '/' + String(calSelM).padStart(2, '0') + '/' + calSelY);
+    setText('calLunarBig', 'Âm lịch: ' + l.d + '/' + l.m + (l.leap ? ' (Nhuận)' : '') + ' • ' + cc.yCC);
+    setText('calCanChi', 'Ngày ' + cc.dCC + ' • Tháng ' + cc.mCC);
+    setText('calHoliday', getVnHoliday(calSelD, calSelM, l.d, l.m));
+    setText('calGoodHours', '✨ Hoàng Đạo: ' + cc.goodHrs);
+    setText('calMonthTitle', 'Tháng ' + calViewM + ' / ' + calViewY);
+
+    const grid = document.getElementById('calGrid');
+    if (!grid) return;
+    const now = new Date(), ty = now.getFullYear(), tm0 = now.getMonth() + 1, td = now.getDate();
+    const firstDow = (new Date(calViewY, calViewM - 1, 1).getDay() + 6) % 7;
+    const daysInM = new Date(calViewY, calViewM, 0).getDate();
+    let html = '';
+    for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
+    for (let d = 1; d <= daysInM; d++) {
+      const dl = solarToLunar(d, calViewM, calViewY);
+      const isT = (calViewY === ty && calViewM === tm0 && d === td);
+      const isS = (calViewY === calSelY && calViewM === calSelM && d === calSelD);
+      const spec = (dl.d === 1 || dl.d === 15);
+      const lTxt = dl.d === 1 ? ('1/' + dl.m) : String(dl.d);
+      html += '<div class="cal-cell' + (isT ? ' today' : '') + (isS ? ' sel' : '') + '" onclick="calSelectDay(' + d + ')">' +
+        '<div class="cal-s">' + d + '</div>' +
+        '<div class="cal-l' + (spec ? ' spec' : '') + '">' + lTxt + '</div>' +
+      '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  /* ===== ĐỌC BÁO BẰNG AI 44mm (VNEXPRESS RSS + TÓM TẮT AI + GIỌNG ĐỌC KARAOKE) ===== */
+  const NEWS_FEEDS = {
+    new: 'https://vnexpress.net/rss/tin-moi-nhat.rss',
+    ts: 'https://vnexpress.net/rss/thoi-su.rss',
+    tech: 'https://vnexpress.net/rss/so-hoa.rss',
+    world: 'https://vnexpress.net/rss/the-gioi.rss',
+    biz: 'https://vnexpress.net/rss/kinh-doanh.rss',
+    sport: 'https://vnexpress.net/rss/the-thao.rss'
+  };
+  let newsCat = 'new', newsItems = [], curNewsIdx = -1;
+  let aiRate = 1.0, aiSpeaking = false, aiQueue = [], aiQueueIdx = 0;
+
+  function cleanHtmlText(html) {
+    return String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  }
+  function aiSummarizeVi(title, desc) {
+    const clean = cleanHtmlText(desc);
+    const sents = clean.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.length > 12);
+    const out = ['📌 ' + cleanHtmlText(title)];
+    if (sents.length) {
+      sents.slice(0, 2).forEach(s => out.push('• ' + s));
+    } else if (clean) {
+      out.push('• ' + clean);
+    }
+    return out;
+  }
+  async function loadNews(cat, force) {
+    newsCat = cat || 'new';
+    Object.keys(NEWS_FEEDS).forEach(k => {
+      const b = document.getElementById('nc_' + k);
+      if (b) b.className = 'chip' + (k === newsCat ? ' on' : '');
+    });
+    const st = document.getElementById('newsStatus');
+    const lb = document.getElementById('newsList');
+    if (st) st.textContent = '⏳ Đang tải bản tin VnExpress...';
+    if (lb) lb.innerHTML = '';
+    try {
+      const url = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(NEWS_FEEDS[newsCat]) + (force ? ('&_t=' + Date.now()) : '');
+      const res = await fetch(url);
+      const data = await res.json();
+      const raw = (data && Array.isArray(data.items)) ? data.items : [];
+      newsItems = raw.slice(0, 12).map(it => ({
+        title: cleanHtmlText(it.title),
+        desc: cleanHtmlText(it.description || it.content || ''),
+        link: it.link || 'https://vnexpress.net/',
+        pub: it.pubDate ? String(it.pubDate).slice(11, 16) : ''
+      }));
+      if (!newsItems.length) { if (st) st.textContent = 'Chưa tải được tin — bấm ↻ thử lại.'; return; }
+      if (st) st.textContent = 'Chạm bài để AI tóm tắt & đọc thành tiếng:';
+      if (lb) {
+        lb.innerHTML = newsItems.map((it, idx) =>
+          '<div class="poi-item" onclick="selectNewsItem(' + idx + ', false)">' +
+            '<div style="flex:1;min-width:0;">' +
+              '<div style="font-size:10.5px;font-weight:800;line-height:1.22;">' + esc(it.title) + '</div>' +
+              '<div class="sub">' + (it.pub ? ('🕒 ' + it.pub + ' • ') : '') + 'VnExpress</div>' +
+            '</div>' +
+            '<span style="font-size:12px;color:var(--teal);">🤖</span>' +
+          '</div>'
+        ).join('');
+      }
+      selectNewsItem(0, false);
+    } catch (e) {
+      if (st) st.textContent = 'Lỗi mạng tải báo — bấm ↻ thử lại!';
+    }
+  }
+  function selectNewsItem(idx, autoRead) {
+    const it = newsItems[idx]; if (!it) return;
+    curNewsIdx = idx;
+    const card = document.getElementById('newsAiCard');
+    if (card) card.style.display = 'block';
+    setText('newsAiTitle', it.title);
+    const link = document.getElementById('newsOriginLink');
+    if (link) link.href = it.link;
+    const bullets = aiSummarizeVi(it.title, it.desc);
+    const box = document.getElementById('newsAiSummary');
+    if (box) {
+      box.innerHTML = bullets.map((b, i) => '<div id="aiSent_' + i + '" class="ai-sent">' + esc(b) + '</div>').join('');
+    }
+    window.scrollTo(0, 0);
+    if (autoRead) speakAiSentences(bullets);
+  }
+  function cycleAiRate() {
+    aiRate = aiRate === 1.0 ? 1.25 : (aiRate === 1.25 ? 0.85 : 1.0);
+    setText('aiRateBtn', aiRate + 'x');
+    toast('Tốc độ đọc AI: ' + aiRate + 'x');
+  }
+  function pickViVoice() {
+    if (typeof speechSynthesis === 'undefined') return null;
+    const vs = speechSynthesis.getVoices() || [];
+    return vs.find(v => /vi/i.test(v.lang)) || null;
+  }
+  function speakAiSentences(sents) {
+    stopAiRead();
+    if (!sents || !sents.length) return;
+    if (typeof speechSynthesis === 'undefined') {
+      toast('Trình duyệt không hỗ trợ giọng đọc — đã tóm tắt chữ!');
+      return;
+    }
+    if (musicPlaying) musicToggle();
+    aiQueue = sents.map(s => s.replace(/^[📌•]\s*/, ''));
+    aiQueueIdx = 0;
+    aiSpeaking = true;
+    setText('aiSpeakBtn', '⏸ Đang đọc');
+    runNextAiUtterance();
+  }
+  function runNextAiUtterance() {
+    if (!aiSpeaking || aiQueueIdx >= aiQueue.length) {
+      stopAiRead();
+      return;
+    }
+    document.querySelectorAll('.ai-sent').forEach(el => el.classList.remove('on'));
+    const curEl = document.getElementById('aiSent_' + aiQueueIdx);
+    if (curEl) curEl.classList.add('on');
+    try {
+      const u = new SpeechSynthesisUtterance(aiQueue[aiQueueIdx]);
+      u.lang = 'vi-VN';
+      u.rate = aiRate;
+      const v = pickViVoice();
+      if (v) u.voice = v;
+      u.onend = () => { if (aiSpeaking) { aiQueueIdx++; runNextAiUtterance(); } };
+      u.onerror = () => { if (aiSpeaking) { aiQueueIdx++; runNextAiUtterance(); } };
+      speechSynthesis.speak(u);
+    } catch (e) { stopAiRead(); }
+  }
+  function toggleAiReadArticle() {
+    if (aiSpeaking) { stopAiRead(); return; }
+    if (curNewsIdx < 0 || !newsItems[curNewsIdx]) { toast('Chọn 1 bài báo trước'); return; }
+    const it = newsItems[curNewsIdx];
+    speakAiSentences(aiSummarizeVi(it.title, it.desc));
+  }
+  function readAllNewsBriefing() {
+    if (!newsItems.length) { toast('Chưa có bản tin'); return; }
+    const lines = ['Bản tin nhanh hôm nay.'].concat(newsItems.slice(0, 5).map((it, i) => 'Tin số ' + (i + 1) + ': ' + it.title + '. ' + it.desc.slice(0, 120)));
+    const box = document.getElementById('newsAiSummary');
+    setText('newsAiTitle', '📻 Bản tin nhanh AI (5 tin nổi bật)');
+    const card = document.getElementById('newsAiCard');
+    if (card) card.style.display = 'block';
+    if (box) box.innerHTML = lines.map((b, i) => '<div id="aiSent_' + i + '" class="ai-sent">' + esc(b) + '</div>').join('');
+    speakAiSentences(lines);
+  }
+  function stopAiRead() {
+    aiSpeaking = false;
+    aiQueue = []; aiQueueIdx = 0;
+    try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) {}
+    document.querySelectorAll('.ai-sent').forEach(el => el.classList.remove('on'));
+    setText('aiSpeakBtn', '🔊 Đọc bài');
+  }
+
+  /* ===== NGHE NHẠC MINI 44mm (MP3 RADIO 24/7 + RADIO VN + TÌM NHẠC ITUNES VN) ===== */
+  const DEFAULT_TRACKS = [
+    { title: 'Groove Salad Chill', artist: 'SomaFM • 128k MP3', url: 'https://ice1.somafm.com/groovesalad-128-mp3', live: true },
+    { title: 'Lush Vocal Chill', artist: 'SomaFM • Nhạc nhẹ', url: 'https://ice1.somafm.com/lush-128-mp3', live: true },
+    { title: 'Drone Zone Ngủ ngon', artist: 'SomaFM • Ambient', url: 'https://ice1.somafm.com/dronezone-128-mp3', live: true },
+    { title: 'DEF CON Electronic', artist: 'SomaFM • Sôi động', url: 'https://ice1.somafm.com/defcon-128-mp3', live: true },
+    { title: 'RFI Tiếng Việt', artist: 'Radio Tin tức VN', url: 'https://rfienvietnamien64k.ice.infomaniak.ch/rfienvietnamien-64.mp3', live: true }
+  ];
+  let musicList = DEFAULT_TRACKS.slice();
+  let musicIdx = 0, musicPlaying = false, musicSleepMin = 0, musicSleepTimer = null;
+  const audioEl = document.getElementById('miniAudio');
+  if (audioEl) {
+    audioEl.volume = 0.85;
+    audioEl.addEventListener('playing', () => { musicPlaying = true; setText('muBadge', '▶ Đang phát'); syncMusicBtns(); });
+    audioEl.addEventListener('pause', () => { musicPlaying = false; setText('muBadge', '⏸ Tạm dừng'); syncMusicBtns(); });
+    audioEl.addEventListener('waiting', () => { setText('muBadge', '⏳ Đang nạp âm thanh...'); });
+    audioEl.addEventListener('error', () => { musicPlaying = false; setText('muBadge', '⚠ Không phát được nguồn này'); syncMusicBtns(); });
+    audioEl.addEventListener('ended', () => { musicNext(); });
+    audioEl.addEventListener('timeupdate', () => {
+      const cur = audioEl.currentTime || 0, dur = audioEl.duration;
+      const fmtT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+      setText('muCurTime', fmtT(cur));
+      const bar = document.getElementById('muProg');
+      if (isFinite(dur) && dur > 0) {
+        setText('muDurTime', fmtT(dur));
+        if (bar) bar.style.width = Math.min(100, (cur / dur) * 100).toFixed(1) + '%';
+      } else {
+        setText('muDurTime', 'LIVE');
+        if (bar) bar.style.width = musicPlaying ? '100%' : '0%';
+      }
+    });
+  }
+  function syncMusicBtns() {
+    setText('muPlayBtn', musicPlaying ? '⏸' : '▶');
+    setText('miniBarPlay', musicPlaying ? '⏸' : '▶');
+    updateMiniMusicBar();
+  }
+  function updateMiniMusicBar() {
+    const bar = document.getElementById('miniMusicBar');
+    if (!bar) return;
+    const show = musicPlaying && activeScreen !== 'music';
+    bar.classList.toggle('show', show);
+    const cur = musicList[musicIdx];
+    if (cur) setText('miniBarTitle', '🎵 ' + cur.title);
+  }
+  function playTrackAt(idx) {
+    if (!musicList.length || !audioEl) return;
+    musicIdx = (idx + musicList.length) % musicList.length;
+    const tr = musicList[musicIdx];
+    setText('muTitle', tr.title);
+    setText('muArtist', tr.artist || '');
+    setText('muBadge', '⏳ Đang tải...');
+    setText('muDurTime', tr.live ? 'LIVE' : '0:30');
+    audioEl.src = tr.url;
+    audioEl.play().catch(() => {
+      musicPlaying = false;
+      setText('muBadge', 'Chạm ▶ để phát nhạc');
+      syncMusicBtns();
+    });
+    renderMusicList();
+    updateMiniMusicBar();
+  }
+  function musicToggle() {
+    if (!audioEl) return;
+    if (!audioEl.src) { playTrackAt(musicIdx); return; }
+    if (audioEl.paused) audioEl.play().catch(() => toast('Chạm lại ▶ để phát'));
+    else audioEl.pause();
+  }
+  function musicNext() { playTrackAt(musicIdx + 1); }
+  function musicPrev() { playTrackAt(musicIdx - 1); }
+  function musicVol(delta) {
+    if (!audioEl) return;
+    audioEl.volume = Math.max(0.1, Math.min(1, audioEl.volume + delta));
+    setText('muVolLbl', '🔊 ' + Math.round(audioEl.volume * 100) + '%');
+  }
+  function cycleMusicSleep() {
+    clearTimeout(musicSleepTimer);
+    musicSleepMin = musicSleepMin === 0 ? 15 : (musicSleepMin === 15 ? 30 : 0);
+    setText('muSleepBtn', musicSleepMin ? ('🌙 ' + musicSleepMin + 'p') : '🌙 Tắt');
+    if (musicSleepMin > 0) {
+      musicSleepTimer = setTimeout(() => { if (audioEl) audioEl.pause(); musicSleepMin = 0; setText('muSleepBtn', '🌙 Tắt'); toast('🌙 Đã hẹn tắt nhạc'); }, musicSleepMin * 60000);
+      toast('🌙 Hẹn tắt nhạc sau ' + musicSleepMin + ' phút');
+    }
+  }
+  function renderMusicList() {
+    const box = document.getElementById('muTrackList');
+    if (!box) return;
+    box.innerHTML = musicList.map((t, i) =>
+      '<div class="poi-item" onclick="playTrackAt(' + i + ')">' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:10.5px;font-weight:' + (i === musicIdx ? '900;color:var(--purple)' : '800') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (i === musicIdx && musicPlaying ? '🔊 ' : '🎵 ') + esc(t.title) + '</div>' +
+          '<div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(t.artist || '') + '</div>' +
+        '</div>' +
+        '<span class="sub" style="color:var(--teal);font-weight:800;">' + (t.live ? 'LIVE' : '▶') + '</span>' +
+      '</div>'
+    ).join('');
+  }
+  async function loadVnRadio() {
+    setText('muListStatus', '⏳ Đang tải các đài Radio Việt Nam...');
+    try {
+      const res = await fetch('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/VN?limit=10&hidebroken=true&order=votes&reverse=true');
+      const arr = await res.json();
+      const stations = (arr || []).filter(s => s && (s.url_resolved || s.url) && /^https:/i.test(s.url_resolved || s.url)).map(s => ({
+        title: s.name || 'Radio VN',
+        artist: 'Radio VN • ' + (s.tags || 'Trực tuyến'),
+        url: s.url_resolved || s.url,
+        live: true
+      }));
+      if (stations.length) {
+        musicList = stations.concat(DEFAULT_TRACKS);
+        setText('muListStatus', '📻 Đã tải ' + stations.length + ' kênh Radio Việt Nam:');
+        renderMusicList();
+        return;
+      }
+    } catch (e) {}
+    setText('muListStatus', 'Dùng danh sách Radio Chill mặc định:');
+    musicList = DEFAULT_TRACKS.slice();
+    renderMusicList();
+  }
+  function searchMusicTracks(preset) {
+    const inp = document.getElementById('muSearchInput');
+    const q = (preset !== undefined ? preset : (inp ? inp.value : '')).trim();
+    if (!q) { toast('Nhập tên bài hát / ca sĩ'); return; }
+    if (inp && preset !== undefined) inp.value = q;
+    setText('muListStatus', '⏳ Đang tìm "' + q + '"...');
+    const cbName = 'wbItunesCb_' + Date.now();
+    window[cbName] = (data) => {
+      try { delete window[cbName]; } catch (e) {}
+      const list = ((data && data.results) || []).filter(x => x && x.previewUrl).map(x => ({
+        title: x.trackName || 'Bài hát',
+        artist: x.artistName || '',
+        url: x.previewUrl,
+        live: false
+      }));
+      if (list.length) {
+        musicList = list;
+        setText('muListStatus', '🎵 Tìm thấy ' + list.length + ' bài — chạm để nghe:');
+        renderMusicList();
+      } else {
+        setText('muListStatus', 'Không thấy bài nào — thử từ khóa khác!');
+      }
+    };
+    const sc = document.createElement('script');
+    sc.src = 'https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&country=VN&media=music&limit=10&callback=' + cbName;
+    sc.onerror = () => setText('muListStatus', 'Lỗi tìm nhạc — thử bấm 📻 Radio VN!');
+    document.body.appendChild(sc);
+    setTimeout(() => { if (sc.parentNode) sc.parentNode.removeChild(sc); }, 8000);
+  }
+
   /* ===== XÓA DỮ LIỆU & NHỊP ĐỒNG HỒ CHÍNH ===== */
   function clearWatchData() {
     Object.values(K).forEach(key => { try { localStorage.removeItem(key); } catch (e) {} });
@@ -3104,11 +3790,15 @@
     const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
     const dateVi = days[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
 
+    const lNow = solarToLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+    const lunarShort = 'ÂL ' + lNow.d + '/' + lNow.m + (lNow.leap ? 'N' : '');
+
     setText('wfTime', hh + ':' + mm);
     setText('wfSec', use12h ? (rawH >= 12 ? 'PM' : 'AM') : ss);
     setText('wfStackH', hh);
     setText('wfStackM', mm);
-    setText('wfDate', dateVi + ' • One UI');
+    setText('wfDate', dateVi + ' • ' + lunarShort);
+    if (activeScreen === 'calendar') setText('calLiveClock', hh + ':' + mm + ':' + ss);
 
     if (activeScreen === 'home' && [1, 3, 4, 7].includes(faceIdx)) drawCurrentCanvasFace(d);
     if (sw.r) {
@@ -3134,6 +3824,8 @@
   renderWorkout();
   renderBookmarks();
   renderZaloContacts();
+  renderCalendar();
+  renderMusicList();
   calcRender();
   tick();
   setInterval(tick, 250);
