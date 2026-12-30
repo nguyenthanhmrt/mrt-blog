@@ -469,6 +469,8 @@
     transition: transform 0.1s;
   }
   .app-name { font-size: 9.5px; font-weight: 800; color: var(--text); text-align: center; line-height: 1.08; }
+  .orb-zalo { background: linear-gradient(145deg, #1E90FF, #005CE6); }
+  .orb-cyan { background: linear-gradient(145deg, #22D3EE, #0284C7); }
   .orb-gold { background: linear-gradient(145deg, #F0CE74, #B58724); color: #000; }
   .orb-sky { background: linear-gradient(145deg, #3AC8FF, #0077E6); }
   .orb-teal { background: linear-gradient(145deg, #00E2AE, #009975); }
@@ -902,7 +904,7 @@
   </div>
 </div>
 
-<!-- ==================== 2. NGĂN KÉO 12 ỨNG DỤNG ĐỘC LẬP 44mm ==================== -->
+<!-- ==================== 2. NGĂN KÉO 15 ỨNG DỤNG ĐỘC LẬP 44mm ==================== -->
 <div id="screen-apps" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
@@ -911,6 +913,10 @@
   </div>
 
   <div class="drawer-grid">
+    <div class="app-bubble" onclick="openApp('zalo')">
+      <div class="app-orb orb-zalo">💬</div>
+      <div class="app-name">Zalo</div>
+    </div>
     <div class="app-bubble" onclick="openApp('faces')">
       <div class="app-orb orb-gold">🎨</div>
       <div class="app-name">Mặt ĐH</div>
@@ -954,6 +960,14 @@
     <div class="app-bubble" onclick="openApp('youtube')">
       <div class="app-orb orb-red">▶</div>
       <div class="app-name">YouTube</div>
+    </div>
+    <div class="app-bubble" onclick="openApp('web')">
+      <div class="app-orb orb-cyan">🌐</div>
+      <div class="app-name">Web</div>
+    </div>
+    <div class="app-bubble" onclick="openApp('tiles')">
+      <div class="app-orb orb-zalo">🧩</div>
+      <div class="app-name">Tiles</div>
     </div>
     <div class="app-bubble" onclick="openApp('settings')">
       <div class="app-orb orb-gray">⚙️</div>
@@ -1045,10 +1059,10 @@
     <div class="card" style="padding:8px;">
       <div class="title" style="color:var(--blue-hi);margin-bottom:6px;">⚡ Tiện ích 1 chạm</div>
       <div class="grid2" style="margin-bottom:5px;">
+        <button class="btn btn-xs btn-blue" onclick="openApp('zalo')">💬 Zalo Web</button>
         <button class="btn btn-xs btn-yellow" onclick="openTorch(0)">🔦 Đèn trắng</button>
         <button class="btn btn-xs btn-red" onclick="openTorch(1)">🔴 Đèn đỏ</button>
-        <button class="btn btn-xs btn-blue" onclick="openApp('calc')">🧮 Máy tính</button>
-        <button class="btn btn-xs btn-teal" onclick="openApp('workout')">🫁 Tập thở</button>
+        <button class="btn btn-xs btn-teal" onclick="openApp('calc')">🧮 Máy tính</button>
       </div>
       <button class="btn btn-xs" onclick="toggleFullScreen()">⛶ Bật / Tắt Full Screen</button>
     </div>
@@ -1423,8 +1437,64 @@
 
   <div class="card" style="padding:8px;">
     <div class="title" style="color:var(--teal);">⌚ One UI Watch 44mm Web OS</div>
-    <div class="sub" style="margin-bottom:6px;">Phiên bản v6.0 Độc lập • Tối ưu Apple Watch Series 7 44mm (184×224px). Không cần kết nối điện thoại.</div>
+    <div class="sub" style="margin-bottom:6px;">Phiên bản v6.1 Độc lập • Tối ưu Apple Watch 44mm + Zalo Web & Trình duyệt bên thứ 3.</div>
     <button class="btn btn-xs btn-red" onclick="clearWatchData()">🗑 Xóa dữ liệu đã lưu</button>
+  </div>
+</div>
+
+<!-- ==================== 14. APP: ZALO WEB & ĐĂNG NHẬP QR / SĐT 44mm ==================== -->
+<div id="screen-zalo" class="screen">
+  <div class="oui-top">
+    <button class="oui-back" onclick="goHome()">‹</button>
+    <div class="oui-hdr-title" style="color:#4DA3FF;">💬 Zalo Web</div>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
+  </div>
+
+  <div class="card" style="border-color:rgba(0,145,255,0.5);padding:9px 8px;text-align:center;">
+    <div style="font-size:24px;line-height:1;margin-bottom:3px;">💬</div>
+    <div class="title" style="color:#4DA3FF;margin-bottom:6px;">Zalo trên trình duyệt Watch</div>
+    <a class="btn btn-blue" style="margin-bottom:5px;" href="https://chat.zalo.me/">💬 Vào Chat Zalo</a>
+    <a class="btn btn-xs btn-teal" style="margin-bottom:5px;" href="https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F">🔑 Đăng nhập QR / SĐT</a>
+    <div class="sub" style="font-size:9.5px;">Bật chế độ Desktop / PC trong trình duyệt Watch để giữ đăng nhập Zalo Web ổn định.</div>
+  </div>
+
+  <div class="card" style="padding:7px;">
+    <div class="sub" style="font-weight:800;color:#4DA3FF;margin-bottom:4px;">📞 Nhắn nhanh Zalo theo SĐT</div>
+    <input id="zaloNameInput" type="text" placeholder="Tên (tùy chọn)..." style="margin-bottom:4px;">
+    <div class="row">
+      <input id="zaloPhoneInput" type="tel" placeholder="Nhập số điện thoại...">
+      <button class="btn btn-sm btn-blue" onclick="openZaloPhone()">Mở</button>
+      <button class="btn btn-sm btn-green" onclick="addZaloContact()">+</button>
+    </div>
+    <div id="zaloContactList" style="margin-top:5px;"></div>
+  </div>
+</div>
+
+<!-- ==================== 15. APP: TRÌNH DUYỆT & LỐI TẮT WEB 44mm ==================== -->
+<div id="screen-web" class="screen">
+  <div class="oui-top">
+    <button class="oui-back" onclick="goHome()">‹</button>
+    <div class="oui-hdr-title" style="color:var(--teal);">🌐 Web nhanh</div>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
+  </div>
+
+  <div class="card" style="padding:7px;">
+    <div class="row">
+      <input id="webUrlInput" type="text" placeholder="Nhập web hoặc từ khóa...">
+      <button class="btn btn-sm btn-blue" onclick="goWebUrl()">Đi</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:7px;">
+    <div class="sub" style="font-weight:800;color:var(--teal);margin-bottom:5px;">Lối tắt 1 chạm</div>
+    <div class="grid2">
+      <a class="btn btn-xs btn-blue" href="https://chat.zalo.me/">💬 Zalo Web</a>
+      <a class="btn btn-xs" href="https://www.google.com/">🔍 Google</a>
+      <a class="btn btn-xs" href="https://m.facebook.com/">📘 Facebook</a>
+      <a class="btn btn-xs" href="https://www.messenger.com/">⚡ Messenger</a>
+      <a class="btn btn-xs" href="https://vnexpress.net/">📰 VnExpress</a>
+      <a class="btn btn-xs btn-green" href="https://nguyenthanhazt.tech/map/">🛰 Cà Mau Map</a>
+    </div>
   </div>
 </div>
 
@@ -1443,7 +1513,8 @@
     chk: 'oui6_chk',
     notes: 'oui6_notes',
     work: 'oui6_work',
-    bmk: 'oui6_bmk'
+    bmk: 'oui6_bmk',
+    zalo: 'oui6_zalo'
   };
   function lsGet(k, def) {
     try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch (e) { return def; }
@@ -1553,6 +1624,7 @@
     if (name === 'map') { resizeMapCanvas(); renderQuickPois(); renderMap(); }
     if (name === 'tiktok' && !ttItems.length) loadTikTok('');
     if (name === 'youtube') renderBookmarks();
+    if (name === 'zalo') renderZaloContacts();
     if (name === 'notes') { renderChecklist(); renderNotes(); }
     if (name === 'workout') renderWorkout();
     if (name === 'home') drawCurrentCanvasFace(new Date());
@@ -2547,6 +2619,57 @@
     }).join('');
   }
 
+  /* ===== ZALO NHANH & LỐI TẮT WEB 44mm ===== */
+  let zaloContacts = lsGet(K.zalo, []);
+  function cleanPhone(p) { return String(p || '').replace(/[^0-9]/g, ''); }
+  function openZaloPhone() {
+    const p = cleanPhone(document.getElementById('zaloPhoneInput').value);
+    if (p.length < 8) { toast('Nhập đủ SĐT Zalo'); return; }
+    window.location.href = 'https://zalo.me/' + p;
+  }
+  function addZaloContact() {
+    const p = cleanPhone(document.getElementById('zaloPhoneInput').value);
+    const n = (document.getElementById('zaloNameInput').value || '').trim();
+    if (p.length < 8) { toast('Nhập đủ SĐT để lưu'); return; }
+    zaloContacts = zaloContacts.filter(c => c.p !== p);
+    zaloContacts.unshift({ id: String(Date.now()), n: n || p, p: p });
+    if (zaloContacts.length > 15) zaloContacts.pop();
+    lsSet(K.zalo, zaloContacts);
+    document.getElementById('zaloNameInput').value = '';
+    document.getElementById('zaloPhoneInput').value = '';
+    renderZaloContacts();
+    toast('✓ Đã lưu danh bạ Zalo');
+  }
+  function delZaloContact(id) {
+    zaloContacts = zaloContacts.filter(c => c.id !== id);
+    lsSet(K.zalo, zaloContacts);
+    renderZaloContacts();
+  }
+  function renderZaloContacts() {
+    const box = document.getElementById('zaloContactList');
+    if (!box) return;
+    if (!zaloContacts.length) {
+      box.innerHTML = '<div class="sub">Chưa lưu số Zalo nhanh nào.</div>';
+      return;
+    }
+    box.innerHTML = zaloContacts.map(c =>
+      '<div class="poi-item">' +
+        '<a href="https://zalo.me/' + esc(c.p) + '" style="flex:1;min-width:0;color:var(--text);text-decoration:none;">' +
+          '<div style="font-size:10.5px;font-weight:800;">💬 ' + esc(c.n) + '</div>' +
+          '<div class="sub">' + esc(c.p) + '</div>' +
+        '</a>' +
+        '<button class="oui-action-btn" onclick="delZaloContact(\'' + esc(c.id) + '\')">✕</button>' +
+      '</div>'
+    ).join('');
+  }
+  function goWebUrl() {
+    const raw = (document.getElementById('webUrlInput').value || '').trim();
+    if (!raw) { toast('Nhập địa chỉ web hoặc từ khóa'); return; }
+    if (/^https?:\/\//i.test(raw)) window.location.href = raw;
+    else if (raw.includes('.') && !raw.includes(' ')) window.location.href = 'https://' + raw;
+    else window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(raw);
+  }
+
   /* ===== XÓA DỮ LIỆU & NHỊP ĐỒNG HỒ CHÍNH ===== */
   function clearWatchData() {
     Object.values(K).forEach(key => { try { localStorage.removeItem(key); } catch (e) {} });
@@ -2593,6 +2716,7 @@
   renderNotes();
   renderWorkout();
   renderBookmarks();
+  renderZaloContacts();
   calcRender();
   tick();
   setInterval(tick, 250);
