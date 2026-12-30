@@ -1,0 +1,19 @@
+{
+  "name": "X200 Pro Audio & Karaoke Studio",
+  "short_name": "X200 Karaoke",
+  "description": "Phòng Karaoke Hi-Fi, Vang Cơ Jarguar, Vang Số VFD, Auto-Tune Live, Tập Hát & Phân Tích Thu Âm WAV trên Web.",
+  "start_url": "/karaoke/",
+  "scope": "/karaoke/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0D12",
+  "theme_color": "#0B0D12",
+  "icons": [
+    {
+      "src": "/karaoke/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

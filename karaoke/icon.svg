@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1324"/>
+      <stop offset="55%" stop-color="#0E1B33"/>
+      <stop offset="100%" stop-color="#070B14"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E4BF62"/>
+      <stop offset="50%" stop-color="#56D4E8"/>
+      <stop offset="100%" stop-color="#E4BF62"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="194" fill="#101A2E" stroke="url(#ring)" stroke-width="14"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
+  <text x="256" y="252" text-anchor="middle" fill="#F4F7FC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="116" letter-spacing="6">MRT</text>
+  <text x="256" y="318" text-anchor="middle" fill="#E4BF62" font-family="ui-monospace,SFMono-Regular,monospace" font-weight="800" font-size="38" letter-spacing="5">X200 PRO</text>
+</svg>

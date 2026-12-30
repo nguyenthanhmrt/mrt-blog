@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,viewport-fit=cover">
+  <meta name="theme-color" content="#0B0D12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="X200 Pro Audio & Karaoke Studio Web — Vang Cơ Jarguar, Vang Số VFD, Auto-Tune Live, Tập Hát, Phân Tích Thu Âm WAV & KTV Remote Mã QR.">
+  <title>X200 Pro Audio &amp; Karaoke Studio — nguyenthanhazt.tech</title>
+  <link rel="icon" type="image/svg+xml" href="/karaoke/icon.svg">
+  <link rel="manifest" href="/karaoke/manifest.json">
+  <link rel="stylesheet" href="/karaoke/css/studio.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="brand-wrap">
+        <img src="/karaoke/icon.svg" alt="MRT X200 Pro" class="brand-logo">
+        <div style="min-width:0">
+          <div class="brand-title">X200 Pro Audio Studio</div>
+          <div class="brand-sub" id="hdrStatus">Web DSP 48kHz • Jarguar K580 / Onkyo VFD</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn sm" id="btnQuickMic" data-help="mic_toggle">🎤 Mic: TẮT</button>
+        <button class="btn icon-btn" id="btnOpenColor" title="Đổi tông màu" data-help="color_picker">🎨</button>
+        <button class="btn icon-btn" id="btnOpenGuide" title="Sổ tay hướng dẫn" data-help="guide">?</button>
+      </div>
+    </header>
+
+    <!-- REMOTE CLIENT MODE (ONLY VISIBLE WHEN OPENED VIA ?room=XXXX) -->
+    <section id="remoteClientView" style="display:none">
+      <div class="card gold">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">📡 KTV Remote — Phòng <span id="rcRoomCode"></span></h2>
+            <p class="card-sub" id="rcConnStatus">Đang kết nối phòng hát...</p>
+          </div>
+          <a href="/karaoke/" class="btn sm">Mở Studio chính</a>
+        </div>
+        <div id="rcNowPlaying" class="item-title" style="color:var(--primary);margin-bottom:4px">Đang chờ đồng bộ từ máy chủ...</div>
+        <div id="rcNowMeta" class="item-meta">Chưa có bài phát</div>
+      </div>
+
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-rctab="search">🔍 Chọn Bài</button>
+        <button class="subtab-btn" data-rctab="queue">📋 Hàng Chờ</button>
+        <button class="subtab-btn" data-rctab="host">🔐 Chủ Máy (PIN)</button>
+      </div>
+
+      <div id="rcPanelSearch">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px">Tìm Bài YouTube hoặc Dán Link</h3>
+          <div class="row">
+            <input type="text" id="rcSearchInput" placeholder="Tên bài Karaoke hoặc link YouTube..." style="flex:1">
+            <button class="btn primary" id="rcSearchBtn">Tìm</button>
+          </div>
+          <div id="rcSearchResults" style="margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px">⭐ Sổ Bài Tủ Trên Máy Chủ</h3>
+          <div id="rcFavList" class="item-meta">Đang tải...</div>
+        </div>
+      </div>
+
+      <div id="rcPanelQueue" style="display:none">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px">📋 Hàng Chờ Karaoke</h3>
+          <div id="rcQueueList" class="item-meta">Hàng chờ đang trống</div>
+        </div>
+      </div>
+
+      <div id="rcPanelHost" style="display:none">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:6px">🔐 Mã PIN 4 Số Chủ Máy</h3>
+          <input type="number" id="rcPinInput" placeholder="Nhập 4 số hiển thị trên màn hình phát..." style="width:100%">
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px">Điều Khiển Phát, Tone &amp; Vang Số</h3>
+          <div class="row" style="margin-bottom:10px">
+            <button class="btn primary" data-rccmd="togglePlay">⏯ Phát / Dừng</button>
+            <button class="btn" data-rccmd="next">⏭ Qua Bài</button>
+            <button class="btn" data-rccmd="toggleAutoTune">✨ Auto-Tune</button>
+          </div>
+          <div class="item-meta" style="margin-bottom:6px">Tone Beat (nhạc máy):</div>
+          <div class="row" style="margin-bottom:10px">
+            <button class="btn sm" data-rctone="-3">Nam -3</button>
+            <button class="btn sm" data-rctone="-1">-1</button>
+            <button class="btn sm primary" data-rctone="0">Gốc 0</button>
+            <button class="btn sm" data-rctone="1">+1</button>
+            <button class="btn sm" data-rctone="3">Nữ +3</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Echo Mix</span><span class="slider-val" id="rcEchoVal">36%</span></div>
+            <input type="range" min="0" max="100" value="36" id="rcEchoSlider">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Âm lượng Micro</span><span class="slider-val" id="rcMicVal">125%</span></div>
+            <input type="range" min="20" max="220" value="125" id="rcMicSlider">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Âm lượng Nhạc</span><span class="slider-val" id="rcMusVal">90%</span></div>
+            <input type="range" min="0" max="120" value="90" id="rcMusSlider">
+          </div>
+          <div class="item-meta" style="margin:8px 0 6px">Bank Vang Số (M1–M5):</div>
+          <div class="row">
+            <button class="btn sm" data-rcbank="M1">M1 Bolero</button>
+            <button class="btn sm" data-rcbank="M2">M2 Trẻ</button>
+            <button class="btn sm" data-rcbank="M3">M3 Loa Kéo</button>
+            <button class="btn sm" data-rcbank="M4">M4 Studio</button>
+            <button class="btn sm" data-rcbank="M5">M5 Hall</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN HOST STUDIO VIEW -->
+    <main id="mainStudioView">
+      <!-- ==================== TAB 1: KARAOKE ==================== -->
+      <section class="tab-panel active" id="tab-karaoke">
+        <div class="subtab-bar" id="karaokeCompactBar" style="display:none">
+          <button class="subtab-btn active" data-kpage="0">🎬 Sân Khấu</button>
+          <button class="subtab-btn" data-kpage="1">🎛️ Bàn Vang</button>
+          <button class="subtab-btn" data-kpage="2">🔍 Tìm &amp; Hàng Chờ</button>
+          <button class="subtab-btn" data-kpage="3">⭐ Bài Tủ &amp; Thu</button>
+        </div>
+
+        <!-- PAGE 0: STAGE -->
+        <div class="k-page" data-kpage-idx="0">
+          <div class="card gold">
+            <div class="card-head">
+              <div style="min-width:0;flex:1">
+                <h2 class="card-title" id="nowTrackTitle">Chưa chọn bài Karaoke</h2>
+                <p class="card-sub" id="nowTrackMeta">Tìm bài YouTube, dán link hoặc mở nhạc MP3/WAV từ máy</p>
+              </div>
+              <button class="btn sm active" id="btnFullscreen" data-help="fullscreen">⛶ Toàn MH</button>
+            </div>
+
+            <div class="stage-frame" id="stageFrame">
+              <div id="ytPlayerMount" style="width:100%;height:100%;display:none"></div>
+              <audio id="localBeatAudio" crossorigin="anonymous" style="display:none"></audio>
+              <div class="stage-placeholder" id="stagePlaceholder">
+                <div class="badge">🎤 SÂN KHẤU KARAOKE X200 PRO WEB</div>
+                <canvas id="stageSpectrumCanvas" class="viz-canvas" width="480" height="84" style="max-width:440px;height:74px"></canvas>
+                <div class="row">
+                  <button class="btn primary sm" id="btnJumpSearch">🔍 Chọn bài Karaoke</button>
+                  <label class="btn sm cyan" style="cursor:pointer">📂 Mở Beat MP3/WAV<input type="file" id="localBeatFile" accept="audio/*,video/*" hidden></label>
+                </div>
+              </div>
+              <div class="stage-overlay-top" id="fsExitWrap" style="display:none">
+                <button class="btn sm primary" id="btnExitFullscreen">✕ Thoát toàn màn hình</button>
+              </div>
+            </div>
+
+            <!-- Synced .LRC Lyrics Strip -->
+            <div class="lyrics-strip" id="lyricsStrip" style="display:none">
+              <div class="lyrics-cur" id="lyricsCur">♪ ... ♪</div>
+              <div class="lyrics-next" id="lyricsNext"></div>
+            </div>
+
+            <!-- Transport Controls -->
+            <div class="row" style="justify-content:center;margin-bottom:9px">
+              <button class="btn sm" id="btnSeekBack">-10s</button>
+              <button class="btn primary" id="btnPlayPause" style="min-width:118px">▶ Phát</button>
+              <button class="btn sm" id="btnSeekFwd">+10s</button>
+              <button class="btn sm" id="btnNextSong">⏭ Bài kế</button>
+            </div>
+
+            <!-- Quick Tone & Auto-Sync Bar (Gói 1 + Lưu Bài Tủ) -->
+            <div style="background:var(--elevated);border:1px solid var(--border);border-radius:11px;padding:9px;margin-bottom:9px">
+              <div class="between" style="margin-bottom:7px">
+                <span style="font-size:12px;font-weight:800;color:var(--primary)" id="toneTempoLbl" data-help="tone_autosync">🎼 Tone 0 • Nhịp 1.00x</span>
+                <button class="btn sm" id="btnSaveFav" data-help="favorite_songs_book">☆ Lưu Bài Tủ</button>
+              </div>
+              <div class="row-nowrap" style="margin-bottom:7px" id="toneQuickRow" data-help="tone_autosync">
+                <button class="btn sm" data-tone="-3">Nam -3</button>
+                <button class="btn sm" data-tone="-2">-2</button>
+                <button class="btn sm" data-tone="-1">-1</button>
+                <button class="btn sm active" data-tone="0">Gốc 0</button>
+                <button class="btn sm" data-tone="1">+1</button>
+                <button class="btn sm" data-tone="2">+2</button>
+                <button class="btn sm" data-tone="3">Nữ +3</button>
+              </div>
+              <div class="between">
+                <div class="row-nowrap" id="tempoQuickRow">
+                  <button class="btn sm" data-tempo="0.85">0.85x</button>
+                  <button class="btn sm" data-tempo="0.95">0.95x</button>
+                  <button class="btn sm active" data-tempo="1">1.0x</button>
+                  <button class="btn sm" data-tempo="1.1">1.1x</button>
+                </div>
+                <label class="row" style="gap:6px;font-size:11px;font-weight:700;color:var(--ok)" data-help="tone_autosync">
+                  <span id="syncAtLabel">🔗 Sync AT (C)</span>
+                  <span class="toggle"><input type="checkbox" id="chkSyncAt" checked><span></span></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Mic, Rec, Clap, Score Row -->
+            <div class="row" style="margin-bottom:4px">
+              <button class="btn primary" id="btnMicMain" style="flex:1.2" data-help="mic_toggle">🎤 Bật Micro Hát Live</button>
+              <button class="btn" id="btnRecWav" style="flex:1" data-help="rec_wav">⏺ Ghi Âm WAV</button>
+              <button class="btn sm" id="btnClap" data-help="stage_actions">👏 Vỗ tay</button>
+              <button class="btn sm active" id="btnScoreNow" data-help="stage_actions">🏆 Chấm điểm</button>
+            </div>
+            <div id="scoreCardMount" style="display:none;margin-top:8px"></div>
+          </div>
+        </div>
+
+        <!-- PAGE 1: CONSOLE (VANG CO / VANG SO / MODERN) -->
+        <div class="k-page" data-kpage-idx="1">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Bàn Chỉnh Vang &amp; Auto-Tune Live</h2>
+                <p class="card-sub">Giữ bất kỳ núm vặn, phím hoặc thanh trượt 0.5 giây để xem hướng dẫn</p>
+              </div>
+              <span class="badge ok" id="livePitchBadge">AT: TẮT</span>
+            </div>
+
+            <div class="subtab-bar" style="margin-bottom:10px">
+              <button class="subtab-btn active" data-cmode="vangco" data-help="console_mode">🎛️ Vang Cơ Jarguar</button>
+              <button class="subtab-btn" data-cmode="vangso" data-help="console_mode">📟 Vang Số VFD</button>
+              <button class="subtab-btn" data-cmode="modern" data-help="console_mode">✨ Hiện Đại</button>
+            </div>
+
+            <!-- VANG CO ANALOG -->
+            <div id="consoleVangCo">
+              <div class="amp-chassis" id="ampChassis">
+                <div class="amp-plate-head">
+                  <div>
+                    <div class="amp-brand">JARGUAR SUHYOUNG • PA-506N / K580</div>
+                    <div style="font-size:10px;opacity:0.75">DIGITAL ECHO • 48KHZ WEB AUDIO DSP • KÉO DỌC ĐỂ VẶN NÚM</div>
+                  </div>
+                  <select id="ampSkinSelect" style="padding:4px 7px;font-size:11px">
+                    <option value="">Jarguar Đen</option>
+                    <option value="skin-silver">Bạc Hi-Fi</option>
+                    <option value="skin-wood">Gỗ Cổ Điển</option>
+                    <option value="skin-gold">Vàng Champagne</option>
+                  </select>
+                </div>
+
+                <div class="amp-section-box">
+                  <div class="amp-section-label"><span>MIC MASTER &amp; TONE</span><span>Kéo lên/xuống • Chạm đúp reset</span></div>
+                  <div class="knob-row" id="knobsMicRow"></div>
+                </div>
+
+                <div class="amp-section-box">
+                  <div class="amp-section-label"><span>ECHO &amp; REVERB ANALOG</span><span id="ampEchoModeLbl">STEREO</span></div>
+                  <div class="knob-row" id="knobsEchoRow"></div>
+                </div>
+
+                <div class="row" style="margin-top:8px">
+                  <button class="btn sm active" id="swEchoStMo" data-help="echo_st_mo">ECHO: ST</button>
+                  <button class="btn sm active" id="swFbx" data-help="fbx_antifeedback">FBX CẤP 2</button>
+                  <button class="btn sm" id="swExciter" data-help="exciter">EXCITER 25%</button>
+                  <button class="btn sm" id="swAutoTuneAmp" data-help="autotune_main">AUTO-TUNE: OFF</button>
+                  <button class="btn sm" id="swAec" data-help="aec_phone">AEC: OFF</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- VANG SO DSP 32-BIT VFD -->
+            <div id="consoleVangSo" style="display:none">
+              <div class="amp-chassis">
+                <div class="vfd-screen">
+                  <div class="between">
+                    <span class="vfd-main" id="vfdMainLine">BANK M1 • BOLERO MUOT</span>
+                    <span class="vfd-main" id="vfdPitchLine">NOTE: --</span>
+                  </div>
+                  <div class="vfd-sub" id="vfdSubLine">REV: ROOM 34% • PRE-DLY: 28ms • HPF: 95Hz • COMP: -15dB 2.8:1</div>
+                  <div style="font-size:9px;margin-top:6px;opacity:0.8">MIC PEAK</div>
+                  <div class="led-meter" id="vfdMicMeter"></div>
+                  <div style="font-size:9px;margin-top:5px;opacity:0.8">MUSIC OUT</div>
+                  <div class="led-meter" id="vfdMusMeter"></div>
+                </div>
+
+                <div class="row-nowrap" style="margin-bottom:10px" id="vangBankRow">
+                  <button class="btn sm active" data-bank="M1">M1 Bolero</button>
+                  <button class="btn sm" data-bank="M2">M2 Nhạc Trẻ</button>
+                  <button class="btn sm" data-bank="M3">M3 Loa Kéo</button>
+                  <button class="btn sm" data-bank="M4">M4 Studio</button>
+                  <button class="btn sm" data-bank="M5">M5 Hall</button>
+                </div>
+
+                <div class="row" style="margin-bottom:10px">
+                  <span style="font-size:11px;color:var(--sub)">Thuật toán Reverb:</span>
+                  <button class="btn sm active" data-revstyle="ROOM">Room</button>
+                  <button class="btn sm" data-revstyle="HALL">Hall</button>
+                  <button class="btn sm" data-revstyle="PLATE">Plate</button>
+                </div>
+
+                <div class="grid-2" id="vangSoSliders"></div>
+              </div>
+            </div>
+
+            <!-- MODERN SLIDERS -->
+            <div id="consoleModern" style="display:none">
+              <div class="grid-2" id="modernSliders"></div>
+            </div>
+
+            <!-- AUTO-TUNE LIVE CARD (SHARED) -->
+            <div style="margin-top:10px;padding:10px;border-radius:12px;background:var(--elevated);border:1px solid var(--border)">
+              <div class="between" style="margin-bottom:8px">
+                <div>
+                  <div style="font-weight:800;font-size:13px" data-help="autotune_main">✨ Auto-Tune Live 48kHz (12 Tông &amp; 5 Thang Âm)</div>
+                  <div class="item-meta" id="atTelemetryText">Nốt hát: -- → Khóa: -- • Sai số: 0 cents</div>
+                </div>
+                <label class="toggle" data-help="autotune_main"><input type="checkbox" id="chkAutoTune"><span></span></label>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <div class="item-meta" style="margin-bottom:4px">Tông bài (Key):</div>
+                  <select id="selAtKey" style="width:100%"></select>
+                </div>
+                <div>
+                  <div class="item-meta" style="margin-bottom:4px">Thang âm (Scale):</div>
+                  <select id="selAtScale" style="width:100%"></select>
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:8px">
+                <div class="slider-row" data-help="autotune_speed">
+                  <div class="slider-head"><span>Retune Speed (Độ nhanh khóa)</span><span class="slider-val" id="valAtSpeed">55%</span></div>
+                  <input type="range" min="0" max="100" value="55" id="rngAtSpeed">
+                </div>
+                <div class="slider-row" data-help="autotune_mix">
+                  <div class="slider-head"><span>Auto-Tune Mix</span><span class="slider-val" id="valAtMix">82%</span></div>
+                  <input type="range" min="0" max="100" value="82" id="rngAtMix">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 2: SEARCH & KTV QUEUE -->
+        <div class="k-page" data-kpage-idx="2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">🔍 Chọn Bài Karaoke YouTube &amp; Nhạc Máy</h2>
+                <p class="card-sub">Tìm trực tiếp, dán link YouTube (youtu.be / watch?v=...) hoặc chọn nhanh kho bài tủ Việt</p>
+              </div>
+              <label class="btn sm cyan" style="cursor:pointer">📂 Mở MP3/WAV<input type="file" id="localBeatFile2" accept="audio/*,video/*" hidden></label>
+            </div>
+            <div class="row" style="margin-bottom:8px">
+              <input type="text" id="ytSearchInput" placeholder="Nhập tên bài hát (VD: Duyên phận karaoke) hoặc dán link YouTube..." style="flex:1">
+              <button class="btn primary" id="btnYtSearch">Tìm / Mở</button>
+            </div>
+            <div id="ytResultsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">📋 Hàng Chờ KTV (<span id="queueCountLbl">0</span>)</h2>
+                <p class="card-sub">Tự chuyển bài tiếp theo &amp; tự nạp Tone/Bank Vang nếu là Bài Tủ</p>
+              </div>
+              <button class="btn sm ghost" id="btnClearQueue">Xóa hết</button>
+            </div>
+            <div id="ktvQueueList" class="item-meta">Chưa có bài chờ. Hãy tìm bài hoặc chọn từ danh sách trên!</div>
+          </div>
+        </div>
+
+        <!-- PAGE 3: FAVORITES, LRC & RECORDINGS -->
+        <div class="k-page" data-kpage-idx="3">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">⭐ Sổ Bài Tủ Thông Minh (<span id="favCountLbl">0</span>)</h2>
+                <p class="card-sub">Tự lưu &amp; tự nạp lại Tone + Tempo + Bank Vang + Auto-Tune riêng cho từng bài</p>
+              </div>
+              <span class="badge">AUTO-TONE</span>
+            </div>
+            <div id="favSongsList" class="item-meta">Chưa có bài tủ. Khi đang hát bài ưng ý, nhấn "☆ Lưu Bài Tủ" trên Sân Khấu!</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">🎙️ Bản Thu Âm WAV (<span id="recCountLbl">0</span>) &amp; Lời .LRC</h2>
+                <p class="card-sub">Bấm "🔬 Soi" để phân tích cao độ/hơi thở &amp; Auto-Master bản thu ngay</p>
+              </div>
+              <label class="btn sm" style="cursor:pointer">📄 Nạp .LRC<input type="file" id="lrcFileInput" accept=".lrc,.txt,text/plain" hidden></label>
+            </div>
+            <div id="recordingsList" class="item-meta">Chưa có bản thu nào trong phiên này. Nhấn ⏺ Ghi Âm WAV ở Sân Khấu!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: VOCAL COACH & ANALYZER ==================== -->
+      <section class="tab-panel" id="tab-coach">
+        <div class="subtab-bar" id="coachCompactBar" style="display:none">
+          <button class="subtab-btn active" data-cpage="0">🎵 Tập Hát Live</button>
+          <button class="subtab-btn" data-cpage="1">🔬 Phân Tích Thu</button>
+          <button class="subtab-btn" data-cpage="2">🛠️ Đề Xuất &amp; Master</button>
+        </div>
+
+        <!-- COACH PAGE 0 -->
+        <div class="c-page" data-cpage-idx="0">
+          <div class="card gold">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">🎵 Phòng Tập Hát &amp; Luyện Thanh Live</h2>
+                <p class="card-sub" id="drillGoalText">Chạy bài tập cùng Piano mẫu &amp; theo dõi đường cao độ trực quan</p>
+              </div>
+              <span class="badge ok" id="drillStatusBadge">PIANO MẪU</span>
+            </div>
+
+            <div class="row-nowrap" id="drillListRow" style="margin-bottom:8px" data-help="vocal_coach_drill"></div>
+
+            <div class="between" style="margin-bottom:8px">
+              <span class="item-meta">Tông gốc bài tập:</span>
+              <div class="row-nowrap" id="drillBaseRow">
+                <button class="btn sm" data-bmidi="48">C3 Nam</button>
+                <button class="btn sm" data-bmidi="52">E3</button>
+                <button class="btn sm" data-bmidi="55">G3</button>
+                <button class="btn sm active" data-bmidi="60">C4 Chuẩn</button>
+                <button class="btn sm" data-bmidi="64">E4 Nữ</button>
+              </div>
+            </div>
+
+            <div class="row-nowrap" id="drillNotesRow" style="margin-bottom:8px" data-help="vocal_piano_ref"></div>
+
+            <div style="background:var(--elevated);border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:8px">
+              <div class="between" style="margin-bottom:6px">
+                <div>
+                  <div style="font-weight:800;color:var(--primary)" id="coachTargetLbl">Mục tiêu: C4 (262 Hz)</div>
+                  <div class="item-meta" id="coachLiveLbl">Bật Micro Live để máy bắt cao độ giọng bạn</div>
+                </div>
+                <span class="badge" id="coachGuideBadge">--</span>
+              </div>
+              <canvas id="pitchRibbonCanvas" class="viz-canvas" width="560" height="92" style="height:88px"></canvas>
+              <div class="item-meta" id="coachDrillStats" style="margin-top:6px;color:var(--ok);font-weight:700"></div>
+            </div>
+
+            <div class="row">
+              <button class="btn cyan" id="btnPlayRefNote" style="flex:1" data-help="vocal_piano_ref">🎹 Nghe Nốt Mẫu</button>
+              <button class="btn primary" id="btnRunDrill" style="flex:1.2" data-help="vocal_coach_drill">▶ Chạy Bài Tập</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">🎙️ Đo Quãng Giọng Thật (Vocal Range Finder)</h2>
+                <p class="card-sub">Hát nhẹ từ nốt thấp nhất lên cao nhất để xác định chất giọng (Bass → Soprano)</p>
+              </div>
+              <span class="badge cyan" id="rangeClassBadge">10 GIÂY</span>
+            </div>
+            <div class="row">
+              <button class="btn cyan" id="btnRangeScan" style="flex:1" data-help="vocal_range_scan">🎙️ Bắt Đầu Đo Quãng</button>
+              <button class="btn" id="btnApplyRangeTone" style="display:none">Áp Tone gợi ý</button>
+            </div>
+            <div id="rangeResultBox" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:var(--elevated);border:1px solid rgba(75,200,222,0.4)"></div>
+          </div>
+        </div>
+
+        <!-- COACH PAGE 1 -->
+        <div class="c-page" data-cpage-idx="1">
+          <div class="card gold">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">🔬 Phân Tích Bản Thu Âm Chuyên Sâu (WAV / MP3)</h2>
+                <p class="card-sub">Quét từng 20ms: Cao độ, Đều hơi, Sạch tiếng, Màu giọng 4 dải &amp; chỉ rõ mốc giây lỗi</p>
+              </div>
+              <span class="badge" id="anaScoreBadge">WAV DSP</span>
+            </div>
+            <div class="row" style="margin-bottom:8px">
+              <label class="btn cyan" style="flex:1;cursor:pointer" data-help="recording_analyzer">📂 Chọn File Thu Âm (WAV/MP3)<input type="file" id="analyzeFileInput" accept="audio/*" hidden></label>
+              <button class="btn primary" id="btnAnalyzeLatest" style="flex:1" data-help="recording_analyzer">🔬 Soi Bản Mới Thu</button>
+            </div>
+            <div id="analysisResultMount" class="item-meta">Chưa có kết quả phân tích. Hãy thu âm 1 đoạn hoặc chọn file WAV/MP3 từ máy!</div>
+          </div>
+        </div>
+
+        <!-- COACH PAGE 2 -->
+        <div class="c-page" data-cpage-idx="2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">🛠️ Đề Xuất Sửa Cụ Thể &amp; Áp Dụng 1 Chạm</h2>
+                <p class="card-sub">Cá nhân hóa trực tiếp từ số liệu đo được của bản thu âm</p>
+              </div>
+              <span class="badge ok" id="fixCountBadge">0 GỢI Ý</span>
+            </div>
+            <div id="suggestionsMount" class="item-meta">Hãy phân tích 1 bản thu âm ở trên để nhận danh sách đề xuất sửa 1 chạm vào Bàn Vang!</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">⚡ Auto-Master Bản Thu (Xuất File WAV Sạch -14 dBFS)</h2>
+                <p class="card-sub">Cắt ồm 340Hz + Sáng lời 3.2kHz + Nén đều hơi + Cắt ồn nền + Trần chống vỡ -1.0 dBFS</p>
+              </div>
+              <span class="badge cyan">OFFLINE DSP</span>
+            </div>
+            <div class="switch-row"><span>Cắt ồm trầm 340Hz + HPF 110Hz</span><label class="toggle"><input type="checkbox" id="mstMud" checked><span></span></label></div>
+            <div class="switch-row"><span>Làm sáng thoát lời (3.2kHz + Air)</span><label class="toggle"><input type="checkbox" id="mstBright" checked><span></span></label></div>
+            <div class="switch-row"><span>Nén đều hơi chống vỡ (Compressor 3.2:1)</span><label class="toggle"><input type="checkbox" id="mstComp" checked><span></span></label></div>
+            <div class="switch-row"><span>Cắt ồn nền đoạn nghỉ (Soft Gate)</span><label class="toggle"><input type="checkbox" id="mstNoise" checked><span></span></label></div>
+            <div class="switch-row"><span>Chuẩn hóa -14 dBFS &amp; Soft Limiter -1dB</span><label class="toggle"><input type="checkbox" id="mstNorm" checked><span></span></label></div>
+            <button class="btn cyan full" id="btnRunAutoMaster" style="margin-top:8px" data-help="recording_auto_master">⚡ Sửa &amp; Tải Về Bản Thu Master (.WAV)</button>
+            <div id="masterResultBox" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: EQ & SPEAKER LAB ==================== -->
+      <section class="tab-panel" id="tab-eq">
+        <div class="card gold">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">🎚️ Equalizer 10-Band Hi-Fi (Nhạc Máy &amp; Micro)</h2>
+              <p class="card-sub">Áp trực tiếp qua chuỗi Biquad Web Audio 48kHz</p>
+            </div>
+            <button class="btn sm ghost" id="btnResetEq">Đặt lại 0 dB</button>
+          </div>
+          <div class="row-nowrap" id="eqPresetRow" style="margin-bottom:10px"></div>
+          <div class="eq-rack" id="eqRack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">📈 Phổ Tần FFT Thời Gian Thực &amp; Lab Thử Loa</h2>
+              <p class="card-sub">Sóng tần trực tiếp + Sóng đẩy nước 165Hz &amp; quét dải loa 60Hz–12kHz</p>
+            </div>
+            <span class="badge cyan">60 FPS</span>
+          </div>
+          <canvas id="fftBigCanvas" class="viz-canvas" width="600" height="120" style="height:115px;margin-bottom:10px"></canvas>
+          <div class="row">
+            <button class="btn sm cyan" data-tonegen="water">💧 Đẩy nước 165Hz</button>
+            <button class="btn sm" data-tonegen="sweep">🔊 Quét dải 60Hz–12kHz</button>
+            <button class="btn sm" data-tonegen="440">🎵 Chuẩn La 440Hz</button>
+            <button class="btn sm warn" data-tonegen="">⏹ Dừng sóng</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: KTV REMOTE QR ==================== -->
+      <section class="tab-panel" id="tab-remote">
+        <div class="card gold">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">📡 KTV Remote Mã QR (Chọn Bài &amp; Chỉnh Vang Từ Xa)</h2>
+              <p class="card-sub">Đồng bộ thời gian thực qua WebSocket WSS (chạy được cả Wi-Fi lẫn 4G/5G)</p>
+            </div>
+            <span class="badge" id="remoteHostBadge">TẮT</span>
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <button class="btn primary" id="btnToggleRemoteHost" style="flex:1" data-help="ktv_wifi_remote">📡 Bật Phòng KTV Remote QR</button>
+            <button class="btn" id="btnRegenPin" style="display:none">🔄 Đổi PIN</button>
+          </div>
+          <div id="remoteHostActiveBox" style="display:none">
+            <div class="qr-wrap">
+              <div class="qr-frame"><canvas id="remoteQrCanvas" width="136" height="136"></canvas></div>
+              <div style="flex:1;min-width:200px">
+                <div style="font-size:12px;color:var(--sub)">Mã phòng: <strong id="hostRoomLbl" style="color:var(--secondary)"></strong></div>
+                <div style="margin:6px 0"><span class="badge" style="font-size:13px;padding:5px 10px">🔐 PIN Chủ Máy: <span id="hostPinLbl"></span></span></div>
+                <div id="hostUrlLbl" style="font-family:monospace;font-size:11px;word-break:break-all;color:var(--secondary);margin-bottom:6px"></div>
+                <div class="row" style="margin-bottom:6px">
+                  <button class="btn sm" id="btnCopyRemoteUrl">📋 Sao chép link</button>
+                </div>
+                <div class="item-meta" id="hostRemoteLog">• Quét mã QR bằng Camera iPhone/Android để chọn bài ngay!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SETTINGS & THEME ==================== -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="card gold">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">⊞ Bố Cục &amp; Trải Nghiệm</h2>
+              <p class="card-sub">Thu gọn mỗi phân khu thành 1 trang để không phải cuộn dài trên điện thoại</p>
+            </div>
+            <span class="badge">X200 UI</span>
+          </div>
+          <div class="switch-row" data-help="compact_page_mode">
+            <div>
+              <div style="font-weight:700">Thu Gọn: 1 Mục = 1 Trang</div>
+              <div class="item-meta">Tách gọn tab Karaoke &amp; Tập Hát thành từng trang 1 chạm</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="chkCompactMode"><span></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">🎨 9 Tông Màu Hi-Fi &amp; Tự Chỉnh Màu HSV</h2>
+              <p class="card-sub">Mặc định chuẩn Jarguar K580 / Onkyo RZ — tùy chỉnh tức thì lưu trên máy</p>
+            </div>
+            <button class="btn sm ghost" id="btnResetTheme">Mặc định</button>
+          </div>
+          <div class="row" id="themePresetRow" style="margin-bottom:10px"></div>
+          <div class="grid-2">
+            <div class="slider-row">
+              <div class="slider-head"><span>Sắc độ Chủ đạo (Hue)</span><span class="slider-val" id="valHue">42°</span></div>
+              <input type="range" min="0" max="360" value="42" id="rngHue">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Độ rực màu (Saturation)</span><span class="slider-val" id="valSat">72%</span></div>
+              <input type="range" min="20" max="95" value="72" id="rngSat">
+            </div>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <button class="btn sm active" data-surface="dark">Kim loại tối</button>
+            <button class="btn sm" data-surface="oled">Đen tuyền OLED</button>
+            <button class="btn sm" data-surface="light">Sáng Bạc Hi-Fi</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">📱 Bản App Android Full Hệ Thống (MRT Super App)</h2>
+              <p class="card-sub">Cần đổi Tone trực tiếp trên YouTube, DSP 24-Band toàn hệ thống, Shizuku &amp; Zalo Suite?</p>
+            </div>
+            <span class="badge ok">APK v7.11.0</span>
+          </div>
+          <div class="row">
+            <a class="btn primary" href="https://github.com/nguyenthanhmrt/MRT-Super-App-Releases/releases/latest" target="_blank" rel="noopener">⬇️ Tải MRT Super App APK</a>
+            <button class="btn cyan" id="btnInstallPwa" style="display:none">📲 Cài Web lên Màn Hình Chính</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="mainBottomNav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-tab="karaoke"><span class="ico">🎤</span><span>Karaoke</span></button>
+      <button class="nav-item" data-tab="coach"><span class="ico">🎯</span><span>Tập &amp; Soi</span></button>
+      <button class="nav-item" data-tab="eq"><span class="ico">🎚️</span><span>EQ &amp; Sóng</span></button>
+      <button class="nav-item" data-tab="remote"><span class="ico">📡</span><span>Remote QR</span></button>
+      <button class="nav-item" data-tab="settings"><span class="ico">⚙️</span><span>Cài đặt</span></button>
+    </div>
+  </nav>
+
+  <!-- HELP / GUIDE MODAL -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal-box">
+      <div class="between" style="margin-bottom:8px">
+        <span class="badge" id="helpModalCat">HƯỚNG DẪN</span>
+        <button class="btn sm ghost" id="btnCloseHelp">✕ Đóng</button>
+      </div>
+      <h3 id="helpModalTitle" style="margin:0 0 8px;font-size:16px"></h3>
+      <div id="helpModalBody" style="font-size:13px;color:var(--sub);line-height:1.55"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastEl"></div>
+
+  <script src="/karaoke/js/dsp-engine.js"></script>
+  <script src="/karaoke/js/qr-remote.js"></script>
+  <script src="/karaoke/js/app.js"></script>
+</body>
+</html>
