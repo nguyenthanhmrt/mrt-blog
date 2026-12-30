@@ -201,6 +201,33 @@ body {
 
 .row-nowrap::-webkit-scrollbar { display: none; }
 
+.row-nowrap .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.tempo-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stage-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+.stage-action-grid .btn {
+  width: 100%;
+  white-space: nowrap;
+  padding: 9px 8px;
+  font-size: 12px;
+}
+
 .between {
   display: flex;
   align-items: center;
