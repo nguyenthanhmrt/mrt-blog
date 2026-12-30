@@ -954,6 +954,7 @@
   function applyCompactMode(on) {
     state.compactMode = !!on;
     localStorage.setItem('x200_compact', on ? '1' : '0');
+    document.body.classList.toggle('compact-mode', state.compactMode);
     $('chkCompactMode').checked = state.compactMode;
     $('karaokeCompactBar').style.display = state.compactMode ? 'flex' : 'none';
     $('coachCompactBar').style.display = state.compactMode ? 'flex' : 'none';
@@ -1343,15 +1344,57 @@
     $('btnCloseHelp').onclick = () => $('helpModal').classList.remove('open');
     $('helpModal').onclick = (e) => { if (e.target === $('helpModal')) $('helpModal').classList.remove('open'); };
 
-    // Stage & Transport
-    $('btnFullscreen').onclick = () => {
-      $('stageFrame').classList.add('fullscreen');
+    // Stage Size Cycle (16:9 Tràn mép -> Cao -> Rạp Hát) & Native Fullscreen
+    let stageSizeMode = Number(localStorage.getItem('x200_stage_size') || '1'); // Mặc định mở khung Cao rộng sẵn
+    const applyStageSize = () => {
+      const f = $('stageFrame');
+      f.classList.remove('size-tall', 'size-cinema');
+      if (stageSizeMode === 1) {
+        f.classList.add('size-tall');
+        $('btnStageSize').textContent = '⤢ Cỡ Lớn';
+        $('btnStageSize').classList.add('active');
+      } else if (stageSizeMode === 2) {
+        f.classList.add('size-cinema');
+        $('btnStageSize').textContent = '⤢ Rạp Hát';
+        $('btnStageSize').classList.add('active');
+      } else {
+        $('btnStageSize').textContent = '⤢ 16:9';
+        $('btnStageSize').classList.remove('active');
+      }
+      localStorage.setItem('x200_stage_size', String(stageSizeMode));
+    };
+    applyStageSize();
+    $('btnStageSize').onclick = () => {
+      stageSizeMode = (stageSizeMode + 1) % 3;
+      applyStageSize();
+      showToast(stageSizeMode === 2 ? '🎬 Khung Rạp Hát cực đại' : stageSizeMode === 1 ? '⤢ Khung Sân Khấu lớn' : '▭ Khung 16:9 chuẩn');
+    };
+
+    const enterFullscreen = () => {
+      const f = $('stageFrame');
+      f.classList.add('fullscreen');
       $('fsExitWrap').style.display = 'flex';
+      if (f.requestFullscreen) f.requestFullscreen().catch(() => {});
+      else if (f.webkitRequestFullscreen) try { f.webkitRequestFullscreen(); } catch (_) {}
     };
-    $('btnExitFullscreen').onclick = () => {
-      $('stageFrame').classList.remove('fullscreen');
+    const exitFullscreen = () => {
+      const f = $('stageFrame');
+      f.classList.remove('fullscreen');
       $('fsExitWrap').style.display = 'none';
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     };
+    $('btnFullscreen').onclick = enterFullscreen;
+    $('btnExitFullscreen').onclick = exitFullscreen;
+    $('btnFsExit2').onclick = exitFullscreen;
+    $('btnFsPlay').onclick = () => $('btnPlayPause').click();
+    $('btnFsMic').onclick = toggleMic;
+    $('btnFsNext').onclick = playNextFromQueue;
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        $('stageFrame').classList.remove('fullscreen');
+        $('fsExitWrap').style.display = 'none';
+      }
+    });
     $('btnJumpSearch').onclick = () => {
       if (state.compactMode) setKaraokePage(2);
       $('ytSearchInput').focus();
