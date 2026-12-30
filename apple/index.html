@@ -52,17 +52,51 @@
     max-width: 420px; margin: 0 auto;
   }
 
-  /* Thanh đầu trang tối giản cho màn hình chính & nút Back kiểu native watchOS */
+  /* Thanh đầu trang tối giản + Thẻ Hero Đồng hồ & Kết nối nhanh kiểu watchOS 26 Liquid Glass */
   .home-top {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 2px 3px 7px 3px;
+    padding: 2px 3px 6px 3px;
   }
   .pill {
     font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
     background: var(--card2); color: var(--sub); cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.08);
   }
-  .pill.ok { background: rgba(48,209,88,0.22); color: var(--green); }
-  .pill.wait { background: rgba(255,107,0,0.22); color: var(--orange); }
+  .pill.ok { background: rgba(48,209,88,0.22); color: var(--green); border-color: rgba(48,209,88,0.35); }
+  .pill.wait { background: rgba(255,107,0,0.22); color: var(--orange); border-color: rgba(255,107,0,0.35); }
+
+  .hero-watch {
+    background: linear-gradient(145deg, rgba(255,107,0,0.24), rgba(20,25,35,0.92) 55%, rgba(48,209,88,0.16));
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 20px; padding: 10px 10px 8px 10px; margin-bottom: 7px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  body.light .hero-watch {
+    background: linear-gradient(145deg, rgba(255,107,0,0.14), rgba(255,255,255,0.96) 55%, rgba(22,155,58,0.12));
+    box-shadow: 0 6px 18px rgba(15,23,42,0.08);
+  }
+  .hero-top-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 6px; }
+  .hero-clock { font-size: 36px; font-weight: 900; letter-spacing: -0.5px; line-height: 0.96; font-variant-numeric: tabular-nums; }
+  .hero-sec { font-size: 13px; font-weight: 800; color: var(--orange); margin-left: 2px; }
+  .hero-date { font-size: 10.5px; color: var(--sub); font-weight: 700; margin-top: 2px; }
+  .hero-rings { display: flex; gap: 6px; align-items: center; }
+  .mini-ring {
+    width: 34px; height: 34px; border-radius: 99px;
+    background: rgba(0,0,0,0.35); border: 2px solid var(--orange);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 9.5px; font-weight: 900; line-height: 1;
+  }
+  .mini-ring.w { border-color: var(--green); }
+  .quick-conn-btn {
+    margin-top: 8px; width: 100%; min-height: 34px; border: none; border-radius: 13px;
+    background: linear-gradient(135deg, #30D158, #19B347); color: #000;
+    font-size: 11.5px; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    box-shadow: 0 4px 12px rgba(48,209,88,0.28);
+    transition: transform 0.14s cubic-bezier(0.22,1,0.36,1), opacity 0.14s;
+  }
+  .quick-conn-btn:active { transform: scale(0.96); opacity: 0.88; }
+  .quick-conn-btn.busy { background: linear-gradient(135deg, #FF6B00, #FF9500); }
 
   .app-nav {
     display: flex; align-items: center; justify-content: space-between;
@@ -76,22 +110,26 @@
   }
   .app-title { font-size: 12px; font-weight: 900; color: var(--orange); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Màn hình chính: Lưới chọn từng chức năng kiểu app gốc watchOS 44mm */
+  /* Màn hình chính: Lưới Liquid Glass 8 chức năng kiểu app gốc watchOS 26 */
   .app-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
   }
   .app-tile {
     position: relative;
-    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-    padding: 11px 6px 9px 6px; text-align: center; cursor: pointer;
+    background: linear-gradient(160deg, rgba(255,255,255,0.06), var(--card) 48%);
+    border: 1px solid var(--border); border-radius: 19px;
+    padding: 10px 6px 8px 6px; text-align: center; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    min-height: 76px;
+    min-height: 74px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    transition: transform 0.14s cubic-bezier(0.22,1,0.36,1), opacity 0.14s;
   }
-  .app-tile:active { transform: scale(0.95); opacity: 0.85; }
+  .app-tile:active { transform: scale(0.93); opacity: 0.85; }
   .tile-ico {
-    width: 36px; height: 36px; border-radius: 12px;
+    width: 36px; height: 36px; border-radius: 13px;
     display: flex; align-items: center; justify-content: center;
     font-size: 20px; line-height: 1;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
   }
   .tile-lbl { font-size: 11.5px; font-weight: 800; color: var(--text); }
   .tile-badge {
@@ -99,11 +137,13 @@
     border-radius: 99px; background: var(--red); color: #fff;
     font-size: 9.5px; font-weight: 900; display: none;
     align-items: center; justify-content: center; padding: 0 4px;
+    box-shadow: 0 2px 6px rgba(255,69,58,0.45);
   }
 
-  /* Các màn hình full-screen riêng cho từng chức năng */
+  /* Các màn hình full-screen mượt mà như app native */
+  @keyframes screenIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   .screen { display: none; }
-  .screen.active { display: block; }
+  .screen.active { display: block; animation: screenIn 0.16s ease-out; }
 
   .card {
     background: var(--card); border: 1px solid var(--border);
@@ -141,16 +181,23 @@
     border-radius: 99px; padding: 5px 9px; font-size: 10.5px; font-weight: 700; min-height: 28px; cursor: pointer;
   }
 
-  /* Mặt đồng hồ full-screen */
+  /* Mặt đồng hồ full-screen 4 kiểu (Ultra / Kim Analog / Đêm / Cỡ lớn) */
   .clock-full {
-    text-align: center; padding: 18px 6px 14px 6px; border-radius: 20px; margin-bottom: 8px;
-    background: radial-gradient(circle at top, rgba(255,107,0,0.26), var(--card));
-    border: 1px solid var(--border);
+    text-align: center; padding: 14px 6px 12px 6px; border-radius: 22px; margin-bottom: 8px;
+    background: radial-gradient(circle at top, rgba(255,107,0,0.28), var(--card));
+    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
   }
-  .clock-full.night { background: #000; border-color: rgba(48,209,88,0.5); }
+  .clock-full.night { background: #000; border-color: rgba(48,209,88,0.55); }
   .clock-full.night .clock-t { color: #30D158; }
-  .clock-t { font-size: 46px; font-weight: 900; letter-spacing: 1px; line-height: 1; }
-  .clock-d { font-size: 11px; color: var(--sub); margin-top: 5px; }
+  .clock-full.bold { background: #000; border: 1.5px solid var(--orange); padding: 20px 4px; }
+  .clock-full.bold .clock-t { font-size: 56px; color: var(--orange); }
+  .clock-t { font-size: 46px; font-weight: 900; letter-spacing: 0.5px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .clock-d { font-size: 11px; color: var(--sub); margin-top: 5px; font-weight: 700; }
+  .analog-cv { display: none; margin: 0 auto; border-radius: 99px; }
+  .face-dots { display: flex; justify-content: center; gap: 5px; margin-top: 8px; }
+  .f-dot { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.25); }
+  .f-dot.on { background: var(--orange); width: 16px; }
 
   .alert-call { background: linear-gradient(135deg, rgba(255,69,58,0.32), var(--card)); border: 1.5px solid var(--red); border-radius: 16px; padding: 9px; margin-bottom: 7px; display: none; }
   .alert-otp { background: rgba(48,209,88,0.16); border: 1.5px solid var(--green); border-radius: 16px; padding: 8px; margin-bottom: 7px; display: none; text-align: center; }
@@ -206,14 +253,29 @@
 <body>
 <div id="toast" class="toast"></div>
 
-<!-- ==================== MÀN HÌNH CHÍNH: MENU CHỌN TỪNG CHỨC NĂNG (NATIVE WATCHOS) ==================== -->
+<!-- ==================== MÀN HÌNH CHÍNH: SMART STACK ĐỒNG HỒ + KẾT NỐI NHANH + LƯỚI NATIVE ==================== -->
 <div id="screen-home" class="screen active">
   <div class="home-top">
-    <div id="connPill" class="pill wait" onclick="manualSync()">● Đang nối</div>
+    <div id="connPill" class="pill wait" onclick="quickConnectNow()">● Đang nối</div>
     <div class="row" style="gap:4px;">
-      <span id="homeBatt" class="pill">🔋 --%</span>
-      <button id="themeBtn" class="pill" style="border:none;" onclick="toggleTheme()">☀️</button>
+      <span id="homeBatt" class="pill" onclick="openApp('clock')">🔋 --%</span>
+      <button id="themeBtn" class="pill" onclick="toggleTheme()">☀️</button>
     </div>
+  </div>
+
+  <!-- Hero Đồng hồ Liquid Glass + Nút Kết nối nhanh 1 chạm -->
+  <div class="hero-watch">
+    <div class="hero-top-row" onclick="openApp('clock')">
+      <div>
+        <div><span id="heroTime" class="hero-clock">--:--</span><span id="heroSec" class="hero-sec">00</span></div>
+        <div id="heroDate" class="hero-date">Apple Watch 44mm • Ultra</div>
+      </div>
+      <div class="hero-rings">
+        <div class="mini-ring" title="Pin Android"><span id="ringA">--</span><span style="font-size:7.5px;color:var(--sub);">ĐT</span></div>
+        <div class="mini-ring w" title="Pin Watch"><span id="ringW">--</span><span style="font-size:7.5px;color:var(--sub);">AW</span></div>
+      </div>
+    </div>
+    <button id="quickConnBtn" class="quick-conn-btn" onclick="quickConnectNow()">⚡ Kết nối nhanh & Đồng bộ</button>
   </div>
 
   <!-- Cảnh báo Cuộc gọi đến & OTP hiện ngay đầu Menu -->
@@ -279,8 +341,15 @@
   </div>
 
   <div id="clockBox" class="clock-full" onclick="cycleFace()">
+    <canvas id="analogCanvas" class="analog-cv" width="136" height="136"></canvas>
     <div id="clockTime" class="clock-t">--:--</div>
-    <div id="clockDate" class="clock-d">Chạm mặt đồng hồ để đổi kiểu</div>
+    <div id="clockDate" class="clock-d">Chạm mặt đồng hồ để đổi 4 kiểu</div>
+    <div class="face-dots">
+      <span id="fd0" class="f-dot on"></span>
+      <span id="fd1" class="f-dot"></span>
+      <span id="fd2" class="f-dot"></span>
+      <span id="fd3" class="f-dot"></span>
+    </div>
   </div>
 
   <div id="timerCard" class="card" style="display:none;text-align:center;border-color:var(--orange);">
@@ -735,8 +804,87 @@
   }
 
   function cycleFace() {
-    faceIdx = (faceIdx + 1) % 2;
-    document.getElementById('clockBox').className = faceIdx === 1 ? 'clock-full night' : 'clock-full';
+    faceIdx = (faceIdx + 1) % 4;
+    const box = document.getElementById('clockBox');
+    const cv = document.getElementById('analogCanvas');
+    const ct = document.getElementById('clockTime');
+    if (faceIdx === 1) {
+      box.className = 'clock-full';
+      cv.style.display = 'block';
+      ct.style.display = 'none';
+      drawAnalogClock(new Date());
+    } else {
+      cv.style.display = 'none';
+      ct.style.display = 'block';
+      box.className = faceIdx === 2 ? 'clock-full night' : (faceIdx === 3 ? 'clock-full bold' : 'clock-full');
+    }
+    for (let i = 0; i < 4; i++) {
+      const d = document.getElementById('fd' + i);
+      if (d) d.className = 'f-dot' + (i === faceIdx ? ' on' : '');
+    }
+  }
+
+  function drawAnalogClock(now) {
+    const cv = document.getElementById('analogCanvas');
+    if (!cv || cv.style.display === 'none') return;
+    const ctx = cv.getContext('2d');
+    const r = cv.width / 2;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.save();
+    ctx.translate(r, r);
+    // Mặt số OLED tối giản
+    ctx.beginPath(); ctx.arc(0, 0, r - 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#07090E'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,107,0,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const ang = (i * Math.PI) / 6;
+      const len = (i % 3 === 0) ? 10 : 5;
+      ctx.beginPath();
+      ctx.moveTo(Math.sin(ang) * (r - 6 - len), -Math.cos(ang) * (r - 6 - len));
+      ctx.lineTo(Math.sin(ang) * (r - 6), -Math.cos(ang) * (r - 6));
+      ctx.strokeStyle = (i % 3 === 0) ? '#FF6B00' : 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = (i % 3 === 0) ? 2.4 : 1.3; ctx.lineCap = 'round'; ctx.stroke();
+    }
+    const sec = now.getSeconds(), min = now.getMinutes() + sec / 60, hr = (now.getHours() % 12) + min / 60;
+    // Kim giờ
+    const hA = hr * Math.PI / 6;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(hA) * 32, -Math.cos(hA) * 32);
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+    // Kim phút
+    const mA = min * Math.PI / 30;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(mA) * 46, -Math.cos(mA) * 46);
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.8; ctx.lineCap = 'round'; ctx.stroke();
+    // Kim giây Ultra Orange
+    const sA = sec * Math.PI / 30;
+    ctx.beginPath(); ctx.moveTo(-Math.sin(sA) * 10, Math.cos(sA) * 10); ctx.lineTo(Math.sin(sA) * 52, -Math.cos(sA) * 52);
+    ctx.strokeStyle = '#FF6B00'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fillStyle = '#FF6B00'; ctx.fill();
+    ctx.restore();
+  }
+
+  async function quickConnectNow() {
+    const btn = document.getElementById('quickConnBtn');
+    const t0 = Date.now();
+    if (btn) { btn.className = 'quick-conn-btn busy'; btn.textContent = '⏳ Đang đánh thức & đồng bộ...'; }
+    setConn('● Đang nối...', false);
+    ntfyBackoffUntil = 0;
+    lastNtfyId = '';
+    if (relayUrl && !wsConnected) connectCloudflareWs();
+    // Chạy song song: vừa đánh thức Android (SYNC_NOW) vừa kéo trạng thái mới nhất tức thì!
+    await Promise.allSettled([
+      sendCmd({ type: 'SYNC_NOW' }),
+      fetchState(true)
+    ]);
+    triggerFastBurst();
+    const ms = Math.max(1, Date.now() - t0);
+    if (btn) {
+      btn.className = 'quick-conn-btn';
+      btn.textContent = '✓ Đã kết nối (' + (lastPingMs > 0 ? lastPingMs : ms) + 'ms) • Chạm đồng bộ';
+      setTimeout(() => {
+        if (btn) btn.textContent = '⚡ Kết nối nhanh & Đồng bộ';
+      }, 2600);
+    }
+    toast('✓ Đồng bộ nhanh (' + (lastPingMs > 0 ? lastPingMs : ms) + 'ms)');
   }
   function openPinEditor() {
     const el = document.getElementById('pinCard');
@@ -1029,6 +1177,8 @@
     updateSyncMeta(st.ts);
     if (st.pin && !localStorage.getItem(LS_PIN)) { pin = st.pin; document.getElementById('pinInput').value = pin; }
     document.getElementById('homeBatt').textContent = '🔋 ' + st.batt.a + '%' + (st.batt.ac ? '⚡' : '');
+    const rA = document.getElementById('ringA'); if (rA) rA.textContent = st.batt.a + '%';
+    const rW = document.getElementById('ringW'); if (rW) rW.textContent = (st.batt.w >= 0) ? (st.batt.w + '%') : '--';
     document.getElementById('battA').textContent = st.batt.a + '%' + (st.batt.ac ? '⚡' : '');
     document.getElementById('tempA').textContent = (st.batt.t || '--') + '°C';
     document.getElementById('battW').textContent = (st.batt.w >= 0) ? (st.batt.w + '%' + (st.batt.wc ? '⚡' : '')) : '--%';
@@ -1477,7 +1627,16 @@
 
   function tick() {
     const d = new Date();
-    document.getElementById('clockTime').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const dateVi = days[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    document.getElementById('clockTime').textContent = hhmm;
+    const ht = document.getElementById('heroTime'); if (ht) ht.textContent = hhmm;
+    const hs = document.getElementById('heroSec'); if (hs) hs.textContent = ss;
+    const hd = document.getElementById('heroDate'); if (hd) hd.textContent = dateVi + ' • ' + getRoomId();
+    const cd = document.getElementById('clockDate'); if (cd) cd.textContent = dateVi + ' • Chạm đổi 4 mặt';
+    if (activeScreen === 'clock' && faceIdx === 1) drawAnalogClock(d);
     const tc = document.getElementById('timerCard');
     if (lastState && lastState.tm && lastState.tm.e > Date.now()) {
       const rem = Math.max(0, Math.ceil((lastState.tm.e - Date.now()) / 1000));
