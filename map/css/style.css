@@ -787,7 +787,11 @@ button, input, select, textarea { font-family: inherit; }
   border-color: rgba(15, 23, 42, 0.15);
 }
 .app-shell.theme-light .tool-chip.active,
-.app-shell.theme-light .filter-chip.active { color: #fff; }
+.app-shell.theme-light .filter-chip.active {
+  background: #0284c7;
+  border-color: #0369a1;
+  color: #ffffff;
+}
 .app-shell.theme-light .crm-input,
 .app-shell.theme-light .search-form input,
 .app-shell.theme-light .modal-box input,
@@ -803,10 +807,20 @@ button, input, select, textarea { font-family: inherit; }
   background: rgba(15, 23, 42, 0.04);
   border-color: rgba(15, 23, 42, 0.12);
 }
+.app-shell.theme-light .basemap-card.active {
+  background: rgba(2, 132, 199, 0.14);
+  border-color: #0284c7;
+  color: #0f172a;
+}
 .app-shell.theme-light .mono-meta,
 .app-shell.theme-light .cat-pill {
   background: rgba(255, 255, 255, 0.92);
   color: #0f172a;
+}
+.app-shell.theme-light .cat-pill.active {
+  background: #0284c7;
+  border-color: #0369a1;
+  color: #ffffff;
 }
 .app-shell.theme-light .measure-readout,
 .app-shell.theme-light .stat-box strong,
@@ -868,7 +882,7 @@ button, input, select, textarea { font-family: inherit; }
   background: rgba(15, 23, 42, 0.07);
 }
 .app-shell.theme-light .seg-btn { color: #334155; }
-.app-shell.theme-light .seg-btn.active { color: #ffffff; }
+.app-shell.theme-light .seg-btn.active { background: #0284c7; color: #ffffff; }
 .app-shell.theme-light .tool-chip.crm-chip {
   background: rgba(126, 34, 206, 0.1);
   border-color: rgba(126, 34, 206, 0.36);
@@ -2175,7 +2189,7 @@ button, input, select, textarea { font-family: inherit; }
   border-color: rgba(15, 23, 42, 0.15);
   color: #0f172a;
 }
-.app-shell.theme-light .gm-chip.active { color: #ffffff; }
+.app-shell.theme-light .gm-chip.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
 .app-shell.theme-light .sv-split-hint.gm-hint {
   background: rgba(22, 163, 74, 0.12);
   color: #166534;
