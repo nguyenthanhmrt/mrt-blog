@@ -712,10 +712,62 @@
     text-align: center;
     box-shadow: 0 6px 20px rgba(0,0,0,0.6);
   }
+  .phone-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: rgba(46, 230, 107, 0.12);
+    border: 1px solid rgba(46, 230, 107, 0.42);
+    border-radius: 18px;
+    padding: 6px 9px;
+    margin-bottom: 6px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--green);
+    cursor: pointer;
+  }
+  .phone-banner.wait {
+    background: rgba(255, 106, 0, 0.12);
+    border-color: rgba(255, 106, 0, 0.42);
+    color: var(--orange);
+  }
+  .watch-alert-pop {
+    display: none;
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 14px);
+    max-width: 340px;
+    z-index: 980;
+    background: linear-gradient(135deg, #102542, #0C1422);
+    border: 2px solid var(--blue-hi);
+    border-radius: 22px;
+    padding: 10px 11px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.75);
+  }
+  .dim-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 990;
+    transition: opacity 0.2s;
+  }
 </style>
 </head>
 <body>
+<div id="dimOverlay" class="dim-overlay"></div>
 <div id="toast" class="toast"></div>
+
+<!-- Thông báo nổi từ Android bắn trực tiếp lên đồng hồ -->
+<div id="watchAlertCard" class="watch-alert-pop">
+  <div class="sub" style="color:var(--blue-hi);font-weight:900;">🔔 THÔNG BÁO TỪ ĐIỆN THOẠI</div>
+  <div id="watchAlertMsg" class="title" style="margin:4px 0 8px 0;font-size:13px;color:#fff;"></div>
+  <button class="btn btn-xs btn-green" onclick="ackWatchAlert()">✓ Đã rõ</button>
+</div>
 
 <!-- Thanh nổi siêu gọn chỉ hiện khi đang bật Chế độ Toàn màn hình (Full Screen) -->
 <div id="fsFloat" class="fs-float">
@@ -729,6 +781,12 @@
     <button class="status-pill qp" onclick="openApp('quick')">⌄ Nhanh</button>
     <div id="connPill" class="status-pill wait" onclick="quickConnectNow()">● Đang nối</div>
     <button class="status-pill" onclick="toggleFullScreen()" title="Toàn màn hình">⛶</button>
+  </div>
+
+  <!-- Thanh trạng thái Kết nối Điện thoại trực tiếp -->
+  <div id="phoneConnBanner" class="phone-banner wait home-chrome" onclick="quickConnectNow()">
+    <span id="phoneConnText">📱 Chờ điện thoại Android...</span>
+    <span id="phoneConnMeta" style="font-size:9.5px;opacity:0.9;">Chạm nối</span>
   </div>
 
   <!-- Heads-up Call & OTP -->
@@ -830,9 +888,16 @@
   </div>
 
   <div class="card" style="padding:8px 10px;">
+    <div id="qpPhoneState" class="title" style="color:var(--green);font-size:11.5px;margin-bottom:4px;">📱 Đang kết nối Android...</div>
     <div class="row" style="justify-content:space-between;">
       <span class="sub" style="font-weight:800;">ĐT: <strong id="qpBattA" style="color:var(--green);">--%</strong> • <span id="qpTempA">--°C</span></span>
       <span class="sub" style="font-weight:800;">AW: <strong id="qpBattW" style="color:var(--blue-hi);">--%</strong></span>
+    </div>
+    <div class="sub" style="margin:6px 0 4px 0;font-weight:800;">🔆 Độ sáng đồng hồ: <strong id="qpBrightLbl" style="color:var(--orange);">100%</strong></div>
+    <div class="grid3">
+      <button class="btn btn-xs" onclick="setWatchBrightness(45, true)">45%</button>
+      <button class="btn btn-xs" onclick="setWatchBrightness(75, true)">75%</button>
+      <button class="btn btn-xs btn-orange" onclick="setWatchBrightness(100, true)">100%</button>
     </div>
   </div>
 
@@ -1389,13 +1454,20 @@
   </div>
 
   <div class="card" style="padding:9px;">
-    <div class="row" style="justify-content:space-between;">
+    <div class="row" style="justify-content:space-between;margin-bottom:7px;">
       <div>
         <div class="title" style="margin:0;">⛶ Tự mở Full Screen</div>
         <div class="sub">Tự phóng toàn màn hình khi mở từng app</div>
       </div>
       <button id="autoFsBtn" class="btn btn-sm" onclick="toggleAutoFs()">Tắt</button>
     </div>
+    <div class="sub" style="font-weight:800;margin-bottom:4px;">🔆 Độ sáng đồng hồ: <strong id="setBrightLbl" style="color:var(--orange);">100%</strong></div>
+    <div class="grid3" style="margin-bottom:6px;">
+      <button class="btn btn-xs" onclick="setWatchBrightness(40, true)">🌙 40%</button>
+      <button class="btn btn-xs" onclick="setWatchBrightness(70, true)">⛅ 70%</button>
+      <button class="btn btn-xs btn-orange" onclick="setWatchBrightness(100, true)">☀️ 100%</button>
+    </div>
+    <button class="btn btn-xs btn-blue" onclick="openApp('faces')">🎨 Chọn 10 Mặt đồng hồ One UI</button>
   </div>
 
   <div class="grid2" style="margin-bottom:8px;">
@@ -1451,6 +1523,8 @@
   const LS_STATE = 'wb_https_state_cache';
   const LS_FACE = 'wb_oui_face_idx';
   const LS_AUTO_FS = 'wb_oui_auto_fs';
+  const LS_BRIGHT = 'wb_oui_bright';
+  const LS_CTRL_SEQ = 'wb_oui_ctrl_seq';
 
   (function initFromQuery() {
     try {
@@ -1473,6 +1547,9 @@
   let faceIdx = parseInt(localStorage.getItem(LS_FACE) || '0', 10) || 0;
   let isFullScreen = false;
   let autoAppFs = localStorage.getItem(LS_AUTO_FS) === '1';
+  let watchBrightness = Math.max(30, Math.min(100, parseInt(localStorage.getItem(LS_BRIGHT) || '100', 10) || 100));
+  let lastAppliedCtrlSeq = parseInt(localStorage.getItem(LS_CTRL_SEQ) || '0', 10) || 0;
+  let watchStatusTimer = null;
   let fsDimTimer = null;
   let tileIdx = 0;
   let toastTimer = null;
@@ -1563,10 +1640,84 @@
     isLight = !isLight;
     try { localStorage.setItem(LS_THEME, isLight ? 'light' : 'dark'); } catch (e) {}
     applyTheme();
+    sendWatchStatus();
+  }
+
+  function setWatchBrightness(pct, notifyPhone) {
+    watchBrightness = Math.max(30, Math.min(100, parseInt(pct, 10) || 100));
+    try { localStorage.setItem(LS_BRIGHT, String(watchBrightness)); } catch (e) {}
+    const ov = document.getElementById('dimOverlay');
+    if (ov) ov.style.opacity = String(((100 - watchBrightness) / 100 * 0.72).toFixed(2));
+    setText('qpBrightLbl', watchBrightness + '%');
+    setText('setBrightLbl', watchBrightness + '%');
+    if (notifyPhone) {
+      toast('🔆 Độ sáng: ' + watchBrightness + '%');
+      sendWatchStatus();
+    }
+  }
+
+  function sendWatchStatus() {
+    sendCmd({
+      type: 'WATCH_STATUS',
+      watchName: 'Apple Watch S7 44mm',
+      faceIdx: faceIdx,
+      isLight: isLight,
+      isFullScreen: isFullScreen,
+      autoFullScreen: autoAppFs,
+      activeScreen: activeScreen,
+      brightness: watchBrightness
+    });
+  }
+
+  function ackWatchAlert() {
+    const c = document.getElementById('watchAlertCard');
+    if (c) c.style.display = 'none';
+    sendCmd({ type: 'PAGER_ACK' });
+    toast('✓ Đã xác nhận về điện thoại!');
+  }
+
+  function applyRemoteWatchControl(wctl) {
+    if (!wctl || !wctl.seq || wctl.seq <= lastAppliedCtrlSeq) return;
+    lastAppliedCtrlSeq = wctl.seq;
+    try { localStorage.setItem(LS_CTRL_SEQ, String(lastAppliedCtrlSeq)); } catch (e) {}
+
+    if (typeof wctl.f === 'number' && wctl.f >= 0 && wctl.f < WATCH_FACES.length && wctl.f !== faceIdx) {
+      faceIdx = wctl.f;
+      try { localStorage.setItem(LS_FACE, String(faceIdx)); } catch (e) {}
+      applyFaceMode();
+      renderFacePicker();
+    }
+    if (typeof wctl.lt === 'boolean' && wctl.lt !== isLight) {
+      isLight = wctl.lt;
+      try { localStorage.setItem(LS_THEME, isLight ? 'light' : 'dark'); } catch (e) {}
+      applyTheme();
+    }
+    if (typeof wctl.afs === 'boolean' && wctl.afs !== autoAppFs) {
+      autoAppFs = wctl.afs;
+      try { localStorage.setItem(LS_AUTO_FS, autoAppFs ? '1' : '0'); } catch (e) {}
+      applyAutoFsUi();
+    }
+    if (typeof wctl.br === 'number' && wctl.br !== watchBrightness) {
+      setWatchBrightness(wctl.br, false);
+    }
+    if (wctl.sc && document.getElementById('screen-' + wctl.sc) && wctl.sc !== activeScreen) {
+      openApp(wctl.sc, true);
+    }
+    if (typeof wctl.fs === 'boolean' && wctl.fs !== isFullScreen) {
+      setFullScreen(wctl.fs, true);
+    }
+    if (wctl.al) {
+      const card = document.getElementById('watchAlertCard');
+      setText('watchAlertMsg', wctl.al);
+      if (card) card.style.display = 'block';
+    } else {
+      toast('📱 Điện thoại đã cập nhật đồng hồ!');
+    }
+    sendWatchStatus();
   }
 
   /* ===== CHẾ ĐỘ FULL-SCREEN THỰC THỤ CHO TỪNG ỨNG DỤNG & MẶT ĐỒNG HỒ ===== */
-  function setFullScreen(on) {
+  function setFullScreen(on, silent) {
     isFullScreen = !!on;
     document.body.classList.toggle('fs-mode', isFullScreen);
     const fHome = document.getElementById('fsHomeBtn');
@@ -1591,6 +1742,7 @@
       setTimeout(() => { resizeMapCanvas(); renderMap(); }, 60);
     }
     if (activeScreen === 'home') drawCurrentCanvasFace(new Date());
+    if (!silent) sendWatchStatus();
   }
   function toggleFullScreen() {
     setFullScreen(!isFullScreen);
@@ -1611,6 +1763,7 @@
     try { localStorage.setItem(LS_AUTO_FS, autoAppFs ? '1' : '0'); } catch (e) {}
     applyAutoFsUi();
     toast(autoAppFs ? 'Tự bật Full Screen khi mở app' : 'Tắt tự động Full Screen');
+    sendWatchStatus();
   }
 
   /* ===== BỘ SƯU TẬP 10 MẶT ĐỒNG HỒ SAMSUNG ONE UI WATCH ===== */
@@ -1646,6 +1799,7 @@
     renderFacePicker();
     openApp('home');
     toast('⌚ ' + WATCH_FACES[faceIdx].name);
+    sendWatchStatus();
   }
 
   function cycleFace() {
@@ -1653,6 +1807,7 @@
     try { localStorage.setItem(LS_FACE, String(faceIdx)); } catch (e) {}
     applyFaceMode();
     renderFacePicker();
+    sendWatchStatus();
   }
 
   function applyFaceMode() {
@@ -1876,19 +2031,19 @@
     }
   }, { passive: true });
 
-  function openApp(name) {
+  function openApp(name, silent) {
     activeScreen = name;
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const target = document.getElementById('screen-' + name);
     if (target) target.classList.add('active');
     window.scrollTo(0, 0);
     const isContentApp = !['home', 'apps', 'quick', 'faces'].includes(name);
-    if (autoAppFs && isContentApp) setFullScreen(true);
+    if (autoAppFs && isContentApp) setFullScreen(true, true);
     else if (name === 'home' && isFullScreen) {
       const fHome = document.getElementById('fsHomeBtn');
       if (fHome) fHome.style.display = 'none';
     } else if (!autoAppFs && isFullScreen && name !== 'home') {
-      setFullScreen(false);
+      setFullScreen(false, true);
     }
     if (name === 'faces') renderFacePicker();
     if (name === 'settings') { updateDiagCard(); applyAutoFsUi(); }
@@ -1896,6 +2051,7 @@
     if (name === 'tiktok' && !ttItems.length) loadTikTok('');
     if (name === 'youtube' && !ytItems.length) searchYouTube('');
     if (name === 'home') drawCurrentCanvasFace(new Date());
+    if (!silent) sendWatchStatus();
   }
   function goHome() { setFullScreen(false); openApp('home'); }
 
@@ -2124,17 +2280,20 @@
             updateDiagCard();
             const room = getRoomId();
             ws.send(mqttEncodeSubscribe(1, ['wb54/' + room + '/st', 'wb54/' + room + '/vid']));
+            // Báo trạng thái Watch đang online ngay cho Android thấy!
+            sendWatchStatus();
             // Gửi ngay các lệnh đang chờ hàng đợi
             while (pendingMqttCmds.length) {
               const envStr = pendingMqttCmds.shift();
               try { ws.send(mqttEncodePublish('wb54/' + room + '/cmd', envStr, false)); } catch (e) {}
             }
-            // Giữ nhịp PINGREQ mỗi 25s
+            // Giữ nhịp PINGREQ & heartbeat WATCH_STATUS mỗi 25s
             clearInterval(mqttPingTimer);
             mqttPingTimer = setInterval(() => {
               if (mqttWs === ws && mqttConnected && ws.readyState === 1) {
                 mqttPingSentAt = Date.now();
                 try { ws.send(new Uint8Array([0xC0, 0x00])); } catch (e) {}
+                sendWatchStatus();
               }
             }, 25000);
           } else if (p.type === 'PINGRESP') {
@@ -2207,6 +2366,7 @@
         ws.send(JSON.stringify({ type: 'PING', t: wsPingSentAt }));
         setConn('● WS OK', true);
         updateDiagCard();
+        sendWatchStatus();
       };
       ws.onmessage = (ev) => {
         try {
@@ -2359,9 +2519,25 @@
   function updateSyncMeta(ts) {
     const sec = ts ? Math.max(0, Math.floor((Date.now() - ts) / 1000)) : 9999;
     const tag = wsConnected ? 'CF' : (mqttConnected ? 'WS' : 'WSS');
-    setConn(sec < 180 ? ('● ' + tag + (lastPingMs > 0 ? (' ' + lastPingMs + 'ms') : '')) : '● Lưu', sec < 180 || mqttConnected || wsConnected);
+    const phoneLive = sec < 180;
+    const devName = (lastState && lastState.dev) ? lastState.dev : 'Android';
+    setConn(phoneLive ? ('● ĐT ' + (lastPingMs > 0 ? (lastPingMs + 'ms') : 'OK')) : (mqttConnected ? '● WSS OK' : '● Chờ ĐT'), phoneLive || mqttConnected || wsConnected);
     const ago = sec < 60 ? (sec + 's trước') : (Math.floor(sec / 60) + 'p trước');
     setText('syncInfo', 'One UI Watch • ' + tag + ' • ' + ago);
+
+    const pb = document.getElementById('phoneConnBanner');
+    if (pb) {
+      if (phoneLive) {
+        pb.className = 'phone-banner home-chrome';
+        setText('phoneConnText', '📱 Đã kết nối ' + devName);
+        setText('phoneConnMeta', (lastState && lastState.batt ? (lastState.batt.a + '% • ') : '') + (lastPingMs > 0 ? (lastPingMs + 'ms') : 'Live'));
+      } else {
+        pb.className = 'phone-banner wait home-chrome';
+        setText('phoneConnText', mqttConnected ? '📱 Đã nối WSS • Chờ Android v5.7' : '📱 Đang kết nối điện thoại...');
+        setText('phoneConnMeta', 'Chạm nối');
+      }
+    }
+    setText('qpPhoneState', phoneLive ? ('📱 Đã kết nối ' + devName + ' (' + ago + ')') : '📱 Chờ điện thoại Android...');
   }
 
   function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
@@ -2453,6 +2629,7 @@
     renderClipHistory(st.clipH || [], st.clip || null);
     renderChecklist(st.chk || []);
     renderNotes(st.notes || []);
+    if (st.wctl) applyRemoteWatchControl(st.wctl);
     if (activeScreen === 'map') { renderQuickPois(); renderMap(); }
     if (activeScreen === 'home') drawCurrentCanvasFace(new Date());
   }
@@ -3003,7 +3180,7 @@
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
   try { const cached = localStorage.getItem(LS_STATE); if (cached) { lastState = JSON.parse(cached); applyState(lastState); } } catch (e) {}
-  applyTheme(); applyFaceMode(); applyAutoFsUi(); renderFacePicker(); tick(); setInterval(tick, 500);
+  applyTheme(); applyFaceMode(); applyAutoFsUi(); setWatchBrightness(watchBrightness, false); renderFacePicker(); tick(); setInterval(tick, 500);
   restartTransport();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearTimeout(pollTimer);
