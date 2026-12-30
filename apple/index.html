@@ -1920,20 +1920,26 @@
   async function quickConnectNow() {
     const btn = document.getElementById('quickConnBtn');
     const t0 = Date.now();
-    if (btn) { btn.className = 'oui-sync-btn busy'; btn.textContent = '⏳ Đang đồng bộ...'; }
+    if (btn) { btn.className = 'oui-sync-btn busy'; btn.textContent = '⏳ Đang nối WSS & đồng bộ...'; }
     setConn('● Đang nối', false);
     ntfyBackoffUntil = 0;
     lastNtfyId = '';
-    if (relayUrl && !wsConnected) connectCloudflareWs();
-    await Promise.allSettled([sendCmd({ type: 'SYNC_NOW' }), fetchState(true)]);
-    triggerFastBurst();
+    if (relayUrl) {
+      if (!wsConnected) connectCloudflareWs();
+    } else {
+      if (!mqttConnected) connectMqttWs();
+    }
+    await sendCmd({ type: 'SYNC_NOW' });
+    if (relayUrl) await fetchState(true);
     const ms = Math.max(1, Date.now() - t0);
     if (btn) {
       btn.className = 'oui-sync-btn';
-      btn.textContent = '✓ Đã đồng bộ (' + (lastPingMs > 0 ? lastPingMs : ms) + 'ms)';
+      btn.textContent = (mqttConnected || wsConnected)
+        ? ('✓ WSS ' + (lastPingMs > 0 ? lastPingMs : ms) + 'ms • Đã gửi đồng bộ')
+        : '⏳ Đang bắt tay WSS...';
       setTimeout(() => { if (btn) btn.textContent = '⚡ Kết nối nhanh & Đồng bộ'; }, 2400);
     }
-    toast('✓ Đồng bộ nhanh (' + (lastPingMs > 0 ? lastPingMs : ms) + 'ms)');
+    if (mqttConnected || wsConnected) toast('✓ Đã đồng bộ qua WSS (' + (lastPingMs > 0 ? lastPingMs : ms) + 'ms)');
   }
 
   function setConn(text, ok) {
@@ -1944,12 +1950,241 @@
   }
 
   function updateDiagCard() {
-    const mode = wsConnected ? '● WSS Cloudflare' : (relayUrl ? '● CF REST' : '● HTTPS ntfy (chống 429)');
+    const mode = wsConnected ? '● WSS Cloudflare' : (mqttConnected ? ('● ' + mqttBrokerName) : (relayUrl ? '● CF REST' : '● Đang nối WSS MQTT...'));
     setText('diagMode', mode + (lastPingMs > 0 ? (' • ' + lastPingMs + 'ms') : ''));
     setText('diagRoom', 'Phòng bảo mật: ' + getRoomId());
   }
 
-  /* ===== HYBRID TRANSPORT: CLOUDFLARE WEBSOCKET + ANTI-429 NTFY ===== */
+  /* ===== MQTT v3.1.1 OVER WEBSOCKET (wss://broker.emqx.io:8084/mqtt ↔ hivemq.com:8884/mqtt) — 0 LỖI 403/429! ===== */
+  const MQTT_BROKERS = [
+    { name: 'WSS EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+    { name: 'WSS HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
+  ];
+  let mqttWs = null;
+  let mqttConnected = false;
+  let mqttBrokerIdx = 0;
+  let mqttBrokerName = 'WSS EMQX';
+  let mqttReconnectTimer = null;
+  let mqttPingTimer = null;
+  let mqttPingSentAt = 0;
+  let mqttRxBuf = new Uint8Array(0);
+  const pendingMqttCmds = [];
+  const textEnc = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+  const textDec = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8') : null;
+
+  function strToUtf8(s) {
+    if (textEnc) return textEnc.encode(s);
+    const out = [];
+    for (let i = 0; i < s.length; i++) {
+      let c = s.charCodeAt(i);
+      if (c < 128) out.push(c);
+      else if (c < 2048) { out.push(192 | (c >> 6), 128 | (c & 63)); }
+      else { out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63)); }
+    }
+    return new Uint8Array(out);
+  }
+  function utf8ToStr(bytes) {
+    if (textDec) return textDec.decode(bytes);
+    let s = '';
+    for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return s;
+  }
+  function mqttWrap(headerByte, bodyArr) {
+    const lenBytes = [];
+    let x = bodyArr.length;
+    do {
+      let enc = x % 128;
+      x = Math.floor(x / 128);
+      if (x > 0) enc |= 128;
+      lenBytes.push(enc);
+    } while (x > 0);
+    const out = new Uint8Array(1 + lenBytes.length + bodyArr.length);
+    out[0] = headerByte;
+    for (let i = 0; i < lenBytes.length; i++) out[1 + i] = lenBytes[i];
+    out.set(bodyArr, 1 + lenBytes.length);
+    return out;
+  }
+  function mqttEncodeConnect(clientId, keepAliveSec) {
+    const cid = strToUtf8(clientId);
+    const body = new Uint8Array(12 + cid.length);
+    body.set([0, 4, 77, 81, 84, 84, 4, 2, (keepAliveSec >> 8) & 255, keepAliveSec & 255, (cid.length >> 8) & 255, cid.length & 255], 0);
+    body.set(cid, 12);
+    return mqttWrap(0x10, body);
+  }
+  function mqttEncodeSubscribe(packetId, topics) {
+    const parts = [new Uint8Array([(packetId >> 8) & 255, packetId & 255])];
+    let total = 2;
+    topics.forEach(tp => {
+      const b = strToUtf8(tp);
+      const seg = new Uint8Array(3 + b.length);
+      seg[0] = (b.length >> 8) & 255; seg[1] = b.length & 255;
+      seg.set(b, 2); seg[2 + b.length] = 0;
+      parts.push(seg); total += seg.length;
+    });
+    const body = new Uint8Array(total);
+    let off = 0;
+    parts.forEach(p => { body.set(p, off); off += p.length; });
+    return mqttWrap(0x82, body);
+  }
+  function mqttEncodePublish(topic, payloadStr, retain) {
+    const tb = strToUtf8(topic);
+    const pb = strToUtf8(payloadStr);
+    const body = new Uint8Array(2 + tb.length + pb.length);
+    body[0] = (tb.length >> 8) & 255; body[1] = tb.length & 255;
+    body.set(tb, 2); body.set(pb, 2 + tb.length);
+    return mqttWrap(retain ? 0x31 : 0x30, body);
+  }
+  function mqttDecodePackets(buf) {
+    const pkts = [];
+    let off = 0;
+    while (off < buf.length) {
+      if (off + 2 > buf.length) break;
+      const hdr = buf[off], type = (hdr >> 4) & 15;
+      let mult = 1, remLen = 0, pos = off + 1, done = false;
+      while (pos < buf.length) {
+        const b = buf[pos++];
+        remLen += (b & 127) * mult;
+        if ((b & 128) === 0) { done = true; break; }
+        mult *= 128;
+        if (mult > 2097152) return { pkts: pkts, rest: new Uint8Array(0) };
+      }
+      if (!done || pos + remLen > buf.length) break;
+      const end = pos + remLen;
+      if (type === 2 && remLen >= 2) {
+        pkts.push({ type: 'CONNACK', rc: buf[pos + 1] });
+      } else if (type === 3 && remLen >= 2) {
+        const tLen = (buf[pos] << 8) | buf[pos + 1];
+        const tEnd = pos + 2 + tLen;
+        if (tEnd <= end) {
+          const qos = (hdr >> 1) & 3;
+          const pStart = qos > 0 ? tEnd + 2 : tEnd;
+          pkts.push({
+            type: 'PUBLISH',
+            topic: utf8ToStr(buf.subarray(pos + 2, tEnd)),
+            payload: utf8ToStr(buf.subarray(pStart, end))
+          });
+        }
+      } else if (type === 13) {
+        pkts.push({ type: 'PINGRESP' });
+      }
+      off = end;
+    }
+    return { pkts: pkts, rest: off < buf.length ? buf.slice(off) : new Uint8Array(0) };
+  }
+
+  function closeMqttWs() {
+    clearTimeout(mqttReconnectTimer);
+    clearInterval(mqttPingTimer);
+    mqttConnected = false;
+    mqttRxBuf = new Uint8Array(0);
+    if (mqttWs) {
+      try { mqttWs.onclose = null; mqttWs.onerror = null; mqttWs.close(); } catch (e) {}
+      mqttWs = null;
+    }
+  }
+
+  function connectMqttWs() {
+    closeMqttWs();
+    if (relayUrl || typeof WebSocket === 'undefined') return;
+    const broker = MQTT_BROKERS[mqttBrokerIdx % MQTT_BROKERS.length];
+    mqttBrokerName = broker.name;
+    setConn('● Nối WSS', false);
+    updateDiagCard();
+    let opened = false;
+    try {
+      const ws = new WebSocket(broker.url, 'mqtt');
+      ws.binaryType = 'arraybuffer';
+      mqttWs = ws;
+      const failTimer = setTimeout(() => {
+        if (!mqttConnected && mqttWs === ws) {
+          try { ws.close(); } catch (e) {}
+        }
+      }, 6500);
+
+      ws.onopen = () => {
+        opened = true;
+        mqttPingSentAt = Date.now();
+        const cid = 'wbw_' + getRoomId() + '_' + Math.floor(Math.random() * 99999);
+        ws.send(mqttEncodeConnect(cid, 45));
+      };
+      ws.onmessage = (ev) => {
+        if (!(ev.data instanceof ArrayBuffer)) return;
+        const inc = new Uint8Array(ev.data);
+        const merged = new Uint8Array(mqttRxBuf.length + inc.length);
+        merged.set(mqttRxBuf, 0);
+        merged.set(inc, mqttRxBuf.length);
+        const dec = mqttDecodePackets(merged);
+        mqttRxBuf = dec.rest;
+        dec.pkts.forEach(p => {
+          if (p.type === 'CONNACK' && p.rc === 0) {
+            clearTimeout(failTimer);
+            mqttConnected = true;
+            lastPingMs = Math.max(1, Date.now() - mqttPingSentAt);
+            setConn('● WS ' + lastPingMs + 'ms', true);
+            updateDiagCard();
+            const room = getRoomId();
+            ws.send(mqttEncodeSubscribe(1, ['wb54/' + room + '/st', 'wb54/' + room + '/vid']));
+            // Gửi ngay các lệnh đang chờ hàng đợi
+            while (pendingMqttCmds.length) {
+              const envStr = pendingMqttCmds.shift();
+              try { ws.send(mqttEncodePublish('wb54/' + room + '/cmd', envStr, false)); } catch (e) {}
+            }
+            // Giữ nhịp PINGREQ mỗi 25s
+            clearInterval(mqttPingTimer);
+            mqttPingTimer = setInterval(() => {
+              if (mqttWs === ws && mqttConnected && ws.readyState === 1) {
+                mqttPingSentAt = Date.now();
+                try { ws.send(new Uint8Array([0xC0, 0x00])); } catch (e) {}
+              }
+            }, 25000);
+          } else if (p.type === 'PINGRESP') {
+            lastPingMs = Math.max(1, Date.now() - mqttPingSentAt);
+            setConn('● WS ' + lastPingMs + 'ms', true);
+            updateDiagCard();
+            setText('diagMsg', '✓ ' + mqttBrokerName + ' thông suốt (' + lastPingMs + 'ms)');
+          } else if (p.type === 'PUBLISH') {
+            const room = getRoomId();
+            if (p.topic === 'wb54/' + room + '/st') {
+              try {
+                const st = JSON.parse(p.payload);
+                if (st && st.v && st.batt) {
+                  try { localStorage.setItem(LS_STATE, JSON.stringify(st)); } catch (e) {}
+                  lastRev = st.rev; lastState = st;
+                  applyState(st);
+                }
+              } catch (e) {}
+            } else if (p.topic === 'wb54/' + room + '/vid') {
+              try {
+                const vidData = JSON.parse(p.payload);
+                if (vidData && vidData.reqId) {
+                  const resolveFn = wsVideoWaiters.get(vidData.reqId);
+                  if (resolveFn) { wsVideoWaiters.delete(vidData.reqId); resolveFn(vidData); }
+                }
+              } catch (e) {}
+            }
+          }
+        });
+      };
+      ws.onerror = () => { mqttConnected = false; };
+      ws.onclose = () => {
+        clearTimeout(failTimer);
+        clearInterval(mqttPingTimer);
+        mqttConnected = false;
+        if (mqttWs === ws) mqttWs = null;
+        if (!opened) mqttBrokerIdx++;
+        updateDiagCard();
+        if (!relayUrl && !document.hidden) {
+          mqttReconnectTimer = setTimeout(connectMqttWs, 2500);
+        }
+      };
+    } catch (e) {
+      mqttConnected = false;
+      mqttBrokerIdx++;
+      if (!relayUrl && !document.hidden) mqttReconnectTimer = setTimeout(connectMqttWs, 3500);
+    }
+  }
+
+  /* ===== HYBRID TRANSPORT: CLOUDFLARE WEBSOCKET (TÙY CHỌN) + MQTT WSS MẶC ĐỊNH ===== */
   function closeWebSocket() {
     clearTimeout(wsReconnectTimer);
     wsConnected = false;
@@ -2005,34 +2240,45 @@
 
   async function sendCmd(cmdObj) {
     const envelope = { type: 'CMD', id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 9999), pin: pin, cmd: cmdObj };
+    const envStr = JSON.stringify(envelope);
+    // 1. Ưu tiên Cloudflare Worker WebSocket nếu đã cấu hình
     if (cfWs && wsConnected && cfWs.readyState === 1) {
-      try { cfWs.send(JSON.stringify(envelope)); return; } catch (e) {}
+      try { cfWs.send(envStr); return true; } catch (e) {}
     }
     if (relayUrl) {
       try {
         const res = await fetch(relayUrl + '/api/cmd?room=' + encodeURIComponent(getRoomId()) + '&pin=' + encodeURIComponent(pin), {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(envelope)
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: envStr
         });
-        if (res.ok) { triggerFastBurst(); return; }
+        if (res.ok) { triggerFastBurst(); return true; }
       } catch (e) {}
     }
-    try {
-      const res = await fetch(getNtfyCmdUrl(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        body: JSON.stringify(envelope)
-      });
-      if (res.ok) triggerFastBurst();
-      else if (res.status === 429) { ntfyBackoffUntil = Date.now() + 25000; toast('ntfy tạm bận 429 — chờ vài giây...'); }
-    } catch (e) { toast('Lỗi mạng gửi lệnh'); }
+    // 2. Kênh mặc định v5.6.0: MQTT over WebSocket (0 lỗi 403 CORS / 0 lỗi 429!)
+    if (mqttWs && mqttConnected && mqttWs.readyState === 1) {
+      try {
+        mqttWs.send(mqttEncodePublish('wb54/' + getRoomId() + '/cmd', envStr, false));
+        return true;
+      } catch (e) {}
+    }
+    // Nếu đang bắt tay kết nối WSS -> xếp vào hàng đợi và tự gửi ngay khi CONNACK!
+    if (pendingMqttCmds.length < 10) pendingMqttCmds.push(envStr);
+    if (!relayUrl && (!mqttWs || mqttWs.readyState > 1)) connectMqttWs();
+    if (cmdObj && cmdObj.type !== 'SYNC_NOW') {
+      toast('⏳ Đang nối WSS — lệnh sẽ tự gửi ngay!');
+    }
+    return false;
   }
 
   function triggerFastBurst() { fastBurstLeft = 3; scheduleNextPoll(1100); }
   function manualSync() {
     setConn('● Đang tải', false);
-    if (relayUrl && !wsConnected) connectCloudflareWs();
+    if (relayUrl) {
+      if (!wsConnected) connectCloudflareWs();
+      fetchState(true);
+    } else if (!mqttConnected) {
+      connectMqttWs();
+    }
     sendCmd({ type: 'SYNC_NOW' });
-    fetchState(true);
   }
 
   async function runPingTest() {
@@ -2043,19 +2289,23 @@
       cfWs.send(JSON.stringify({ type: 'PING', t: t0 }));
       return;
     }
+    if (mqttWs && mqttConnected && mqttWs.readyState === 1) {
+      mqttPingSentAt = t0;
+      mqttWs.send(new Uint8Array([0xC0, 0x00]));
+      return;
+    }
+    if (!relayUrl) {
+      connectMqttWs();
+      setText('diagMsg', '⏳ Đang kết nối lại ' + mqttBrokerName + '...');
+      return;
+    }
     try {
-      const target = relayUrl
-        ? (relayUrl + '/api/ping?_t=' + t0)
-        : ('https://ntfy.sh/' + getRoomId() + '-st/json?poll=1&since=1s&_t=' + t0);
-      const res = await fetch(target, { cache: 'no-store' });
+      const res = await fetch(relayUrl + '/api/ping?_t=' + t0, { cache: 'no-store' });
       const ms = Math.max(1, Date.now() - t0);
       lastPingMs = ms;
       if (res.ok) {
-        setText('diagMsg', '✓ Thông suốt (' + ms + 'ms • ' + (relayUrl ? 'Cloudflare' : 'ntfy') + ')');
+        setText('diagMsg', '✓ Thông suốt (' + ms + 'ms • Cloudflare)');
         toast('Ping: ' + ms + 'ms ✓');
-      } else if (res.status === 429) {
-        ntfyBackoffUntil = Date.now() + 30000;
-        setText('diagMsg', '⚠ ntfy giới hạn 429 — nên gắn Cloudflare Worker!');
       } else {
         setText('diagMsg', '⚠ Lỗi HTTP ' + res.status);
       }
@@ -2065,100 +2315,51 @@
 
   function scheduleNextPoll(customMs) {
     clearTimeout(pollTimer);
-    if (document.hidden) return;
-    let delayMs = customMs;
-    if (!delayMs) {
-      if (wsConnected) delayMs = 25000;
-      else if (Date.now() < ntfyBackoffUntil) delayMs = 22000;
-      else if (fastBurstLeft > 0) { fastBurstLeft--; delayMs = 1300; }
-      else delayMs = relayUrl ? 3500 : 7500;
-    }
+    if (document.hidden || !relayUrl) return;
+    let delayMs = customMs || (wsConnected ? 25000 : (fastBurstLeft > 0 ? (fastBurstLeft--, 1300) : 3500));
     pollTimer = setTimeout(async () => {
-      if (!document.hidden && !wsConnected) await fetchState(false);
+      if (!document.hidden && !wsConnected && relayUrl) await fetchState(false);
       scheduleNextPoll();
     }, delayMs);
   }
 
   async function fetchState(forceRender) {
-    if (!relayUrl && !forceRender && Date.now() < ntfyBackoffUntil) return;
+    if (!relayUrl) return;
     const t0 = Date.now();
-    if (relayUrl) {
-      try {
-        const res = await fetch(relayUrl + '/api/state?room=' + encodeURIComponent(getRoomId()) + '&sinceRev=' + (forceRender ? -1 : lastRev) + '&_t=' + t0, { cache: 'no-store' });
-        if (res.ok) {
-          lastPingMs = Math.max(1, Date.now() - t0);
-          const body = await res.json();
-          if (body && body.hasState) {
-            if (body.changed && body.data) {
-              try { localStorage.setItem(LS_STATE, JSON.stringify(body.data)); } catch (e) {}
-              lastRev = body.data.rev; lastState = body.data; applyState(body.data);
-            } else if (lastState) updateSyncMeta(body.ts || lastState.ts);
-          } else setConn('● Chờ ĐT', false);
-          updateDiagCard();
-          return;
-        }
-      } catch (e) {}
-    }
-
     try {
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tid = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
-      const res = await fetch(getNtfyStateUrl(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
-      if (tid) clearTimeout(tid);
-      if (res.status === 429) {
-        ntfyBackoffUntil = Date.now() + 30000;
-        setConn('● 429 chờ', false);
+      const res = await fetch(relayUrl + '/api/state?room=' + encodeURIComponent(getRoomId()) + '&sinceRev=' + (forceRender ? -1 : lastRev) + '&_t=' + t0, { cache: 'no-store' });
+      if (res.ok) {
+        lastPingMs = Math.max(1, Date.now() - t0);
+        const body = await res.json();
+        if (body && body.hasState) {
+          if (body.changed && body.data) {
+            try { localStorage.setItem(LS_STATE, JSON.stringify(body.data)); } catch (e) {}
+            lastRev = body.data.rev; lastState = body.data; applyState(body.data);
+          } else if (lastState) updateSyncMeta(body.ts || lastState.ts);
+        } else setConn('● Chờ ĐT', false);
         updateDiagCard();
-        return;
       }
-      if (!res.ok) return;
-      lastPingMs = Math.max(1, Date.now() - t0);
-      const txt = await res.text();
-      const lines = txt.trim().split('\n').filter(Boolean);
-      let latest = null;
-      for (let i = lines.length - 1; i >= 0; i--) {
-        try {
-          const env = JSON.parse(lines[i]);
-          if (env && env.id) lastNtfyId = env.id;
-          if (env && env.event === 'message' && env.message) {
-            const st = JSON.parse(env.message);
-            if (st && st.v && st.batt) {
-              if (!st.ts && env.time) st.ts = env.time * 1000;
-              latest = st; break;
-            }
-          }
-        } catch (e) {}
-      }
-      if (latest) {
-        try { localStorage.setItem(LS_STATE, JSON.stringify(latest)); } catch (e) {}
-        if (forceRender || latest.rev !== lastRev) {
-          lastRev = latest.rev; lastState = latest; applyState(latest);
-        } else {
-          lastState = latest; updateSyncMeta(latest.ts);
-        }
-      } else if (lastState) {
-        updateSyncMeta(lastState.ts);
-      } else {
-        setConn('● Chờ ĐT', false);
-        setText('syncInfo', 'Mở WatchBridge v5.5.0 trên Android (' + getRoomId() + ')');
-      }
-      updateDiagCard();
     } catch (e) { setConn('● Chờ mạng', false); }
   }
 
   function restartTransport() {
     closeWebSocket();
+    closeMqttWs();
     clearTimeout(pollTimer);
-    if (relayUrl) connectCloudflareWs();
-    fetchState(true);
-    scheduleNextPoll();
+    if (relayUrl) {
+      connectCloudflareWs();
+      fetchState(true);
+      scheduleNextPoll();
+    } else {
+      connectMqttWs();
+    }
     updateDiagCard();
   }
 
   function updateSyncMeta(ts) {
     const sec = ts ? Math.max(0, Math.floor((Date.now() - ts) / 1000)) : 9999;
-    const tag = wsConnected ? 'WS' : (relayUrl ? 'CF' : 'HTTPS');
-    setConn(sec < 180 ? ('● ' + tag + (lastPingMs > 0 ? (' ' + lastPingMs + 'ms') : '')) : '● Lưu', sec < 180);
+    const tag = wsConnected ? 'CF' : (mqttConnected ? 'WS' : 'WSS');
+    setConn(sec < 180 ? ('● ' + tag + (lastPingMs > 0 ? (' ' + lastPingMs + 'ms') : '')) : '● Lưu', sec < 180 || mqttConnected || wsConnected);
     const ago = sec < 60 ? (sec + 's trước') : (Math.floor(sec / 60) + 'p trước');
     setText('syncInfo', 'One UI Watch • ' + tag + ' • ' + ago);
   }
@@ -2458,9 +2659,9 @@
   /* ===== YOUTUBE 44mm ===== */
   let ytItems = [], ytCurUrl = '', ytCurTitle = '';
   async function waitCloudVideoReply(reqId, maxMs) {
-    if (cfWs && wsConnected && cfWs.readyState === 1) {
+    if ((cfWs && wsConnected && cfWs.readyState === 1) || (mqttWs && mqttConnected && mqttWs.readyState === 1)) {
       const wsRes = await new Promise(resolve => {
-        const tid = setTimeout(() => { wsVideoWaiters.delete(reqId); resolve(null); }, Math.min(maxMs, 6500));
+        const tid = setTimeout(() => { wsVideoWaiters.delete(reqId); resolve(null); }, Math.min(maxMs, 8000));
         wsVideoWaiters.set(reqId, (data) => { clearTimeout(tid); resolve(data); });
       });
       if (wsRes) return wsRes;
@@ -2806,11 +3007,14 @@
   restartTransport();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearTimeout(pollTimer);
-    else { if (relayUrl && !wsConnected) connectCloudflareWs(); fetchState(true); scheduleNextPoll(); }
+    else {
+      if (relayUrl) { if (!wsConnected) connectCloudflareWs(); fetchState(true); scheduleNextPoll(); }
+      else if (!mqttConnected) connectMqttWs();
+    }
   });
   window.addEventListener('pageshow', () => {
-    if (relayUrl && !wsConnected) connectCloudflareWs();
-    fetchState(true);
+    if (relayUrl) { if (!wsConnected) connectCloudflareWs(); fetchState(true); }
+    else if (!mqttConnected) connectMqttWs();
   });
 </script>
 </body>
