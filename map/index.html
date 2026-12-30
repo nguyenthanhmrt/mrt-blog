@@ -735,8 +735,9 @@
     <!-- Thanh tìm kiếm linh hoạt mọi địa điểm, quán ăn, cafe, tạp hóa... -->
     <section id="searchPanel" class="floating-panel hidden" aria-label="Tìm kiếm linh hoạt mọi địa điểm">
       <form id="searchForm" class="search-form">
-        <input id="searchInput" type="search" placeholder="Tìm hoặc nói: cafe gần đây, tạp hóa, đường, cơ quan…" autocomplete="off" />
+        <input id="searchInput" type="search" placeholder="Tìm hoặc nói: nhà nghỉ gần đây, tạp hóa, cafe, đường…" autocomplete="off" />
         <button type="button" id="btnSearchVoice" class="ghost-icon voice-btn" aria-label="Nói để tìm" title="Nói tiếng Việt để tìm">🎙️</button>
+        <button type="button" id="btnOpenGmapsKey" class="ghost-icon" aria-label="Cài Google Maps API Key" title="Cài Google Maps API Key & Chế độ Google Maps Live">🔑</button>
         <button type="submit" class="primary-chip">Tìm</button>
         <button type="button" id="btnCloseSearch" class="ghost-icon" aria-label="Đóng tìm kiếm">✕</button>
       </form>
@@ -1205,7 +1206,8 @@
           <span id="gmPlaceCoord" class="sv-coord-sub">Cà Mau · Đầy đủ 100% từ Google Maps</span>
         </div>
         <div class="sv-actions">
-          <button id="btnGmMyLocation" type="button" class="mini-btn" title="Tải tiệm tạp hóa/địa điểm quanh vị trí GPS hiện tại của tôi">📍 Quanh tôi</button>
+          <button id="btnGmMyLocation" type="button" class="mini-btn" title="Tải địa điểm quanh vị trí GPS hiện tại của tôi">📍 Quanh tôi</button>
+          <button id="btnGmKeySetup" type="button" class="mini-btn" title="Nhập Google Maps API Key để đổ ghim trực tiếp lên bản đồ vệ tinh">🔑 Key</button>
           <button id="btnGmSplitToggle" type="button" class="mini-btn accent" title="Đổi giữa Chia đôi bản đồ và Toàn màn hình">⛶ Toàn màn</button>
           <a id="btnGmOpenExternal" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer" title="Mở trên ứng dụng Google Maps">↗ App</a>
           <button id="btnCloseGm" type="button" class="ghost-icon sm" aria-label="Đóng Google Maps">✕</button>
@@ -1387,23 +1389,84 @@
       <div class="v17-resize-handle" data-drag-panel="foodPanel" title="Kéo để thay đổi kích thước rộng/cao" aria-hidden="true">↙</div>
     </section>
 
-    <!-- Panel Nhà Nghỉ, Khách Sạn & Homestay Cà Mau (v17.6) -->
+    <!-- Panel Nhà Nghỉ, Khách Sạn & Homestay Cà Mau (v17.9 — Cách 1 Auto Google Maps + Cách 2 Places API Key) -->
     <section id="lodgingPanel" class="floating-panel v17-panel hidden" data-v17-resizable="lodging" aria-label="Nhà nghỉ, Khách sạn và Homestay Cà Mau">
       <div class="v17-sheet-grabber" data-sheet-drag="lodgingPanel" aria-hidden="true"><span></span></div>
       <div class="panel-header">
-        <h2>🛏️ Nhà Nghỉ, Khách Sạn &amp; Homestay</h2>
+        <h2>🛏️ Nhà Nghỉ &amp; Khách Sạn Cà Mau</h2>
         <div class="inline-links">
-          <button id="btnLodgingPinAll" type="button" class="mini-btn accent" title="Hiện/ẩn tất cả ghim nhà nghỉ & khách sạn trên bản đồ">📌 Ghim</button>
-          <button id="btnLodgingGmap" type="button" class="mini-btn ok-btn" title="Quét 100% Nhà nghỉ gần đây trực tiếp trên Google Maps">🗺️ Google Maps</button>
+          <button id="btnLodgingKey" type="button" class="mini-btn" title="Nhập Google Maps API Key để đổ 100% ghim lên bản đồ vệ tinh">🔑 Key</button>
+          <button id="btnLodgingPinAll" type="button" class="mini-btn accent" title="Hiện/ẩn ghim nhà nghỉ trên bản đồ">📌 Ghim</button>
           <button type="button" class="ghost-icon sm v17-size-cycle" data-resize-panel="lodgingPanel" title="Đổi kích thước bảng" aria-label="Đổi kích thước">⤢</button>
           <button id="btnCloseLodging" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
         </div>
       </div>
-      <input id="lodgingSearchInput" class="crm-input sm-inp" type="search" placeholder="Tìm nhà nghỉ, khách sạn, homestay, Đất Mũi, Năm Căn, Bạc Liêu…" autocomplete="off" />
-      <div id="lodgingCatRow" class="v17-chip-row"></div>
-      <div id="lodgingList" class="v17-scroll-list"></div>
+
+      <div class="seg-tabs modal-tabs" id="lodgingModeTabs">
+        <button type="button" class="seg-btn active" data-lodging-tab="live">🗺️ Google Maps Thật (100%)</button>
+        <button type="button" class="seg-btn" data-lodging-tab="saved">📋 Lưu sẵn Offline (32)</button>
+      </div>
+
+      <!-- Tab 1: Google Maps Live (Cách 1 miễn phí) HOẶC Google Places API (Cách 2 có Key) -->
+      <div id="lodgingLivePane" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+        <div class="v17-chip-row" id="lodgingLiveQuickRow">
+          <button type="button" class="mini-btn accent" data-lg-live-q="nhà nghỉ">🛏️ Nhà nghỉ</button>
+          <button type="button" class="mini-btn" data-lg-live-q="khách sạn">🏨 Khách sạn</button>
+          <button type="button" class="mini-btn" data-lg-live-q="homestay">🏡 Homestay</button>
+          <button id="btnLodgingGpsLive" type="button" class="mini-btn ok-btn">📍 Quanh GPS tôi</button>
+          <button id="btnLodgingGmap" type="button" class="mini-btn">⛶ Mở rộng</button>
+        </div>
+        <div id="lodgingApiStatus" class="v17-sub-note">🗺️ Đang hiển thị <strong>100% nhà nghỉ thật từ Google Maps</strong> quanh vị trí của bạn. Muốn đổ ghim thẳng lên bản đồ vệ tinh? Bấm <strong>🔑 Key</strong>.</div>
+        <div id="lodgingGmapWrap" style="flex:1;min-height:280px;border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.28);background:#0f172a">
+          <iframe
+            id="lodgingGmapFrame"
+            style="width:100%;height:100%;min-height:280px;border:0;display:block"
+            title="Danh sách Nhà nghỉ Google Maps quanh đây"
+            src="about:blank"
+            loading="eager"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+        <div id="lodgingApiList" class="v17-scroll-list hidden"></div>
+      </div>
+
+      <!-- Tab 2: Danh sách 32 điểm lưu sẵn (chạy cả khi Offline) -->
+      <div id="lodgingSavedPane" class="hidden" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+        <input id="lodgingSearchInput" class="crm-input sm-inp" type="search" placeholder="Tìm nhà nghỉ, khách sạn, homestay, Đất Mũi, Năm Căn, Bạc Liêu…" autocomplete="off" />
+        <div id="lodgingCatRow" class="v17-chip-row"></div>
+        <div id="lodgingList" class="v17-scroll-list"></div>
+      </div>
       <div class="v17-resize-handle" data-drag-panel="lodgingPanel" title="Kéo để thay đổi kích thước rộng/cao" aria-hidden="true">↙</div>
     </section>
+
+    <!-- Modal Cài Đặt Google Maps API Key & Chế Độ Google Maps Live (Cách 1 + 2 — v17.9) -->
+    <div id="gmapsKeyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gmapsKeyTitle">
+      <div class="modal-box">
+        <div class="panel-header">
+          <h3 id="gmapsKeyTitle">🔑 Kết Nối Google Maps (Cách 1 + 2)</h3>
+          <button id="btnCloseGmapsKey" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
+        </div>
+        <p id="gmapsKeyStatusBadge" class="v17-sub-note">🆓 Đang dùng <strong>Chế độ Miễn phí 100%</strong> (Google Maps Live trực tiếp).</p>
+
+        <label class="welcome-skip-chk" style="margin:4px 0 8px;font-size:12.5px">
+          <input id="chkAutoGmapLive" type="checkbox" checked />
+          <span>⚡ <strong>Cách 1:</strong> Tự mở Google Maps thật ngay khi tìm <em>Nhà nghỉ / Tạp hóa gần đây</em> (khi chưa có Key)</span>
+        </label>
+
+        <div style="border-top:1px solid rgba(148,163,184,0.22);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+          <strong style="font-size:13px">🔑 Cách 2: Google Places API Key (Đổ 100% ghim Google Maps lên bản đồ vệ tinh)</strong>
+          <p class="v17-sub-note" style="margin:0">Key chỉ lưu riêng trên máy bạn (<code>localStorage</code>), không gửi đi đâu. Tạo miễn phí trên <strong>Google Cloud Console</strong> → bật <em>Places API (New)</em> (có gói miễn phí hàng tháng).</p>
+          <input id="gmapsKeyInput" class="crm-input" type="password" placeholder="Dán Google Maps API Key (AIzaSy…)…" autocomplete="off" />
+          <div class="inline-links" style="flex-wrap:wrap">
+            <button id="btnTestGmapsKey" type="button" class="mini-btn accent">🧪 Kiểm tra Key</button>
+            <button id="btnSaveGmapsKey" type="button" class="mini-btn ok-btn">💾 Lưu &amp; Kích hoạt</button>
+            <button id="btnClearGmapsKey" type="button" class="mini-btn danger">🗑️ Xóa Key</button>
+          </div>
+          <div id="gmapsKeyTestOut" class="v17-sub-note"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- Panel Tra Cứu Chuyển Đổi Địa Chỉ Cũ -> Mới 2025 (v17.2) -->
     <section id="legacyPanel" class="floating-panel v17-panel hidden" data-v17-resizable="legacy" aria-label="Tra cứu địa chỉ xã phường cũ sang mới 2025">
@@ -1588,6 +1651,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=178"></script>
+  <script type="module" src="js/app.js?v=179"></script>
 </body>
 </html>

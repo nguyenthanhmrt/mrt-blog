@@ -30,6 +30,16 @@ import {
   queryCaMauLodging
 } from "./camau-lodging.js?v=176";
 import {
+  clearGoogleApiKey,
+  getAutoGmapLivePref,
+  getSavedGoogleApiKey,
+  hasGoogleApiKey,
+  saveGoogleApiKey,
+  searchGooglePlacesApi,
+  setAutoGmapLivePref,
+  testGooglePlacesApiKey
+} from "./gmaps-places-api.js?v=179";
+import {
   PASSPORT_ZONES,
   downloadAllGuideVoicesOffline,
   exportPassportPngDataUrl,
@@ -605,9 +615,28 @@ const el = {
   btnCloseLodging: document.getElementById("btnCloseLodging"),
   btnLodgingPinAll: document.getElementById("btnLodgingPinAll"),
   btnLodgingGmap: document.getElementById("btnLodgingGmap"),
+  btnLodgingKey: document.getElementById("btnLodgingKey"),
+  btnLodgingGpsLive: document.getElementById("btnLodgingGpsLive"),
+  lodgingLivePane: document.getElementById("lodgingLivePane"),
+  lodgingSavedPane: document.getElementById("lodgingSavedPane"),
+  lodgingApiStatus: document.getElementById("lodgingApiStatus"),
+  lodgingGmapWrap: document.getElementById("lodgingGmapWrap"),
+  lodgingGmapFrame: document.getElementById("lodgingGmapFrame"),
+  lodgingApiList: document.getElementById("lodgingApiList"),
   lodgingSearchInput: document.getElementById("lodgingSearchInput"),
   lodgingCatRow: document.getElementById("lodgingCatRow"),
   lodgingList: document.getElementById("lodgingList"),
+  btnOpenGmapsKey: document.getElementById("btnOpenGmapsKey"),
+  btnGmKeySetup: document.getElementById("btnGmKeySetup"),
+  gmapsKeyModal: document.getElementById("gmapsKeyModal"),
+  btnCloseGmapsKey: document.getElementById("btnCloseGmapsKey"),
+  gmapsKeyStatusBadge: document.getElementById("gmapsKeyStatusBadge"),
+  chkAutoGmapLive: document.getElementById("chkAutoGmapLive"),
+  gmapsKeyInput: document.getElementById("gmapsKeyInput"),
+  btnTestGmapsKey: document.getElementById("btnTestGmapsKey"),
+  btnSaveGmapsKey: document.getElementById("btnSaveGmapsKey"),
+  btnClearGmapsKey: document.getElementById("btnClearGmapsKey"),
+  gmapsKeyTestOut: document.getElementById("gmapsKeyTestOut"),
   btnLegacyPanel: document.getElementById("btnLegacyPanel"),
   legacyPanel: document.getElementById("legacyPanel"),
   btnCloseLegacy: document.getElementById("btnCloseLegacy"),
@@ -5254,9 +5283,11 @@ async function handleSearch(ev) {
   const origin = preferDistance ? await resolveNearbyOriginAsync() : getDistanceOrigin(true);
   if (seq !== activeSearchSeq) return;
 
-  const sortNote = preferDistance
-    ? `📍 Xếp Gần → Xa (${origin.isGps ? "từ vị trí GPS của bạn" : "từ tâm bản đồ"})`
-    : `🎯 Xếp theo Độ chính xác tên + Khoảng cách (${origin.isGps ? "GPS của bạn" : "tâm bản đồ"})`;
+  const sortNote = hasGoogleApiKey()
+    ? `🔑 Dữ liệu Google Places API thật (${origin.isGps ? "từ GPS của bạn" : "từ tâm bản đồ"})`
+    : preferDistance
+      ? `📍 Xếp Gần → Xa (${origin.isGps ? "từ vị trí GPS của bạn" : "từ tâm bản đồ"})`
+      : `🎯 Xếp theo Độ chính xác tên + Khoảng cách (${origin.isGps ? "GPS của bạn" : "tâm bản đồ"})`;
 
   const rawLocal = collectLocalSearchHits(q, { isNearby, cleanNorm, intent });
   const instantLocal = rankPlacesSmart(rawLocal, origin, cleanQuery || q, { intentId: intent?.id, preferDistance });
@@ -5264,6 +5295,32 @@ async function handleSearch(ev) {
   else el.searchResults.innerHTML = `<div class="search-item"><span>🔎 Đang tìm chính xác "${escHtml(cleanQuery || "địa điểm gần đây")}" trên toàn Tỉnh Cà Mau…</span></div>`;
 
   if (instantLocal[0]?.exactCoordHit) return;
+
+  // CÁCH 2: Nếu đã có Google Maps API Key -> kéo 100% dữ liệu thật Google Places API & tự cắm ghim lên bản đồ vệ tinh!
+  if (hasGoogleApiKey()) {
+    const gpRes = await searchGooglePlacesApi(cleanQuery || q, origin, {
+      radiusMeters: preferDistance ? 6000 : 18000,
+      maxResults: 20,
+      icon: intent?.icon || "📍",
+      layerId: intent?.id || null
+    });
+    if (seq !== activeSearchSeq) return;
+    if (gpRes.ok && gpRes.items.length) {
+      plotGooglePlacesOnMap(gpRes.items);
+      const combined = rankPlacesSmart([...gpRes.items, ...instantLocal], origin, cleanQuery || q, { intentId: intent?.id, preferDistance });
+      renderSearchResultRows(combined, `🔑 ${gpRes.items.length} kết quả thật từ Google Maps · ${origin.isGps ? "quanh GPS của bạn" : "quanh tâm bản đồ"}`);
+      return;
+    }
+  } else if (
+    getAutoGmapLivePref() &&
+    (intent?.id === "hotel" || intent?.id === "grocery" || (isNearby && Boolean(intent)))
+  ) {
+    // CÁCH 1 (Miễn phí 100%): Tự mở thẳng Google Maps Live chia đôi màn hình tại đúng vị trí GPS/tâm bản đồ khi tìm Nhà nghỉ / Tạp hóa gần đây!
+    const gmQ = intent?.id === "hotel" ? (cleanQuery || "nhà nghỉ") : intent?.id === "grocery" ? "tạp hóa" : (cleanQuery || intent.short);
+    openGoogleMapsPlaces(gmQ, origin.lat, origin.lng);
+    showToast(`🗺️ Đang hiện 100% "${gmQ}" thật từ Google Maps quanh ${origin.isGps ? "vị trí GPS của bạn" : "tâm bản đồ"}!`, 3200);
+    return;
+  }
 
   const { results: remoteHits } = await searchUniversalOnline(q, origin);
   if (seq !== activeSearchSeq) return;
@@ -5657,6 +5714,9 @@ let foodPinsVisible = false;
 let lodgingPinLayer = null;
 let lodgingPinsVisible = false;
 let activeLodgingCat = "all";
+let activeLodgingTab = "live";
+let activeLodgingLiveQuery = "nhà nghỉ";
+let gmapsPlacesPinLayer = null;
 let activeFoodCat = "all";
 let activeMarineSpotId = CAMAU_MARINE_POINTS[0].id;
 let activeSosTypeId = ROADSIDE_TYPES[0].id;
@@ -5832,12 +5892,131 @@ function lodgingToPlace(l) {
   };
 }
 
+function plotGooglePlacesOnMap(items = []) {
+  if (!map) return;
+  if (!gmapsPlacesPinLayer) gmapsPlacesPinLayer = L.layerGroup().addTo(map);
+  gmapsPlacesPinLayer.clearLayers();
+  items.forEach((p) => {
+    if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) return;
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="food-map-pin" style="background:linear-gradient(135deg,#dc2626,#ea580c);border-color:#fef08a" title="${escHtml(p.name)}">${p.icon || "📍"}</div>`,
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
+    });
+    L.marker([p.lat, p.lng], { icon, zIndexOffset: 740 })
+      .addTo(gmapsPlacesPinLayer)
+      .bindTooltip(`${p.icon || "📍"} ${p.name}${p.rating ? ` ⭐${p.rating.toFixed(1)}` : ""}`, { direction: "top", offset: [0, -16] })
+      .on("click", () => focusPlace(p, true));
+  });
+}
+
+function syncGmapsKeyModalUi() {
+  const hasKey = hasGoogleApiKey();
+  if (el.gmapsKeyStatusBadge) {
+    el.gmapsKeyStatusBadge.innerHTML = hasKey
+      ? `✅ <strong>Đã kích hoạt Google Places API Key</strong> — tự động lấy 100% nhà nghỉ, tạp hóa, quán ăn thật &amp; cắm ghim lên bản đồ vệ tinh!`
+      : `🆓 Đang dùng <strong>Chế độ Miễn phí 100%</strong> (Google Maps Live nhúng trực tiếp không cần Key).`;
+  }
+  if (el.chkAutoGmapLive) el.chkAutoGmapLive.checked = getAutoGmapLivePref();
+  if (el.gmapsKeyInput) el.gmapsKeyInput.value = getSavedGoogleApiKey();
+  if (el.btnOpenGmapsKey) el.btnOpenGmapsKey.classList.toggle("active", hasKey);
+  if (el.btnLodgingKey) el.btnLodgingKey.textContent = hasKey ? "🔑 API ON" : "🔑 Key";
+}
+
+function openGmapsKeyModal() {
+  syncGmapsKeyModalUi();
+  if (el.gmapsKeyTestOut) el.gmapsKeyTestOut.textContent = "";
+  el.gmapsKeyModal?.classList.remove("hidden");
+}
+
+function switchLodgingTab(tab = "live") {
+  activeLodgingTab = tab;
+  document.querySelectorAll("[data-lodging-tab]").forEach((b) => b.classList.toggle("active", b.dataset.lodgingTab === tab));
+  if (el.lodgingLivePane) {
+    el.lodgingLivePane.classList.toggle("hidden", tab !== "live");
+    el.lodgingLivePane.style.display = tab === "live" ? "flex" : "none";
+  }
+  if (el.lodgingSavedPane) {
+    el.lodgingSavedPane.classList.toggle("hidden", tab !== "saved");
+    el.lodgingSavedPane.style.display = tab === "saved" ? "flex" : "none";
+  }
+  if (tab === "live") renderLodgingLiveMode(activeLodgingLiveQuery);
+  else {
+    renderLodgingCategories();
+    renderLodgingList();
+  }
+}
+
+async function renderLodgingLiveMode(query = "nhà nghỉ", customOrigin = null) {
+  activeLodgingLiveQuery = query || "nhà nghỉ";
+  document.querySelectorAll("[data-lg-live-q]").forEach((b) => b.classList.toggle("accent", b.dataset.lgLiveQ === activeLodgingLiveQuery));
+  const origin = customOrigin || getDistanceOrigin(true);
+  const unit = findMergedUnitAt(origin.lat, origin.lng);
+  const whereTxt = origin.isGps ? "quanh vị trí GPS của bạn" : (unit ? `tại ${unit.name}` : "quanh tâm bản đồ");
+
+  // CÁCH 2: Nếu đã có Google Places API Key -> gọi API trả 100% nhà nghỉ thật + cắm ghim trực tiếp lên bản đồ vệ tinh!
+  if (hasGoogleApiKey()) {
+    el.lodgingGmapWrap?.classList.add("hidden");
+    el.lodgingApiList?.classList.remove("hidden");
+    if (el.lodgingApiStatus) el.lodgingApiStatus.innerHTML = `⏳ Đang quét 100% <strong>${escHtml(activeLodgingLiveQuery)}</strong> từ Google Places API ${whereTxt}…`;
+    if (el.lodgingApiList) el.lodgingApiList.innerHTML = "";
+    const res = await searchGooglePlacesApi(activeLodgingLiveQuery, origin, { radiusMeters: 8000, maxResults: 20, icon: "🛏️", layerId: "hotel" });
+    if (!res.ok) {
+      if (el.lodgingApiStatus) el.lodgingApiStatus.innerHTML = `⚠️ Lỗi Google API (${escHtml(res.error)}) — đang chuyển sang bản đồ Google Maps nhúng miễn phí.`;
+      el.lodgingApiList?.classList.add("hidden");
+      el.lodgingGmapWrap?.classList.remove("hidden");
+      if (el.lodgingGmapFrame) el.lodgingGmapFrame.src = buildGoogleMapsSearchEmbedUrl(activeLodgingLiveQuery, origin.lat, origin.lng, 16);
+      return;
+    }
+    plotGooglePlacesOnMap(res.items);
+    if (el.lodgingApiStatus) {
+      el.lodgingApiStatus.innerHTML = `🔑 Tìm thấy <strong>${res.items.length} ${escHtml(activeLodgingLiveQuery)} thật từ Google Maps</strong> (${whereTxt}) &amp; đã cắm ghim trên bản đồ!`;
+    }
+    const frag = document.createDocumentFragment();
+    res.items.forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "v17-item-card";
+      card.innerHTML = `
+        <div class="v17-item-top">
+          <div class="v17-item-title">🛏️ ${escHtml(p.name)}</div>
+          <span class="v17-item-badge">${formatDistShort(p.dist)}</span>
+        </div>
+        <div class="v17-item-meta">${escHtml(p.desc)}</div>
+        <div class="v17-item-actions">
+          <button type="button" class="mini-btn accent" data-act="focus">🎯 Xem</button>
+          <button type="button" class="mini-btn ok-btn" data-act="nav">🧭 Chỉ đường</button>
+          <button type="button" class="mini-btn sv-btn" data-act="sv">🚶 Phố 360°</button>
+          ${p.phone ? `<a class="mini-btn" href="tel:${escHtml(p.phone.replace(/\s+/g, ""))}">📞 Gọi</a>` : ""}
+          ${p.googleMapsUri ? `<a class="mini-btn" href="${escHtml(p.googleMapsUri)}" target="_blank" rel="noopener noreferrer">↗ GMap</a>` : ""}
+        </div>
+      `;
+      card.querySelector('[data-act="focus"]').addEventListener("click", () => { closePanels(); focusPlace(p, true); });
+      card.querySelector('[data-act="nav"]').addEventListener("click", () => { closePanels(); openNavigationToPlace(p); });
+      card.querySelector('[data-act="sv"]').addEventListener("click", () => { closePanels(); openStreetView(p.lat, p.lng, p.name); });
+      frag.appendChild(card);
+    });
+    el.lodgingApiList?.appendChild(frag);
+    return;
+  }
+
+  // CÁCH 1 (Miễn phí 100%): Hiển thị ngay khung Google Maps thật chứa 100% nhà nghỉ gần đây!
+  el.lodgingApiList?.classList.add("hidden");
+  el.lodgingGmapWrap?.classList.remove("hidden");
+  if (el.lodgingApiStatus) {
+    el.lodgingApiStatus.innerHTML = `🗺️ <strong>Google Maps Thật (100% đầy đủ)</strong>: <em>${escHtml(activeLodgingLiveQuery)}</em> ${whereTxt}. Bấm <strong>📍 Quanh GPS tôi</strong> hoặc <strong>🔑 Key</strong> để cắm ghim trực tiếp.`;
+  }
+  if (el.lodgingGmapFrame) {
+    el.lodgingGmapFrame.src = buildGoogleMapsSearchEmbedUrl(activeLodgingLiveQuery, origin.lat, origin.lng, 16);
+  }
+}
+
 function openLodgingPanel() {
   closePanels();
   el.lodgingPanel?.classList.remove("hidden");
   el.btnLodgingPanel?.classList.add("active");
-  renderLodgingCategories();
-  renderLodgingList();
+  syncGmapsKeyModalUi();
+  switchLodgingTab("live");
 }
 
 function renderLodgingCategories() {
@@ -7504,9 +7683,57 @@ function bindEvents() {
   el.btnLodgingGmap?.addEventListener("click", () => {
     const o = getDistanceOrigin(true);
     closePanels();
-    openGoogleMapsPlaces("nhà nghỉ", o.lat, o.lng);
+    openGoogleMapsPlaces(activeLodgingLiveQuery || "nhà nghỉ", o.lat, o.lng);
+  });
+  el.btnLodgingGpsLive?.addEventListener("click", async () => {
+    const pos = await locateUserGPS({ fly: true });
+    if (pos) renderLodgingLiveMode(activeLodgingLiveQuery, { lat: pos.lat, lng: pos.lng, isGps: true });
+  });
+  document.querySelectorAll("[data-lodging-tab]").forEach((b) => {
+    b.addEventListener("click", () => switchLodgingTab(b.dataset.lodgingTab));
+  });
+  document.querySelectorAll("[data-lg-live-q]").forEach((b) => {
+    b.addEventListener("click", () => renderLodgingLiveMode(b.dataset.lgLiveQ));
   });
   el.lodgingSearchInput?.addEventListener("input", renderLodgingList);
+
+  // Google Maps API Key Modal (Cách 1 + Cách 2)
+  el.btnOpenGmapsKey?.addEventListener("click", openGmapsKeyModal);
+  el.btnGmKeySetup?.addEventListener("click", openGmapsKeyModal);
+  el.btnLodgingKey?.addEventListener("click", openGmapsKeyModal);
+  el.btnCloseGmapsKey?.addEventListener("click", () => el.gmapsKeyModal?.classList.add("hidden"));
+  el.gmapsKeyModal?.addEventListener("click", (ev) => { if (ev.target === el.gmapsKeyModal) el.gmapsKeyModal.classList.add("hidden"); });
+  el.chkAutoGmapLive?.addEventListener("change", () => {
+    setAutoGmapLivePref(el.chkAutoGmapLive.checked);
+    showToast(el.chkAutoGmapLive.checked ? "✅ Đã bật Tự mở Google Maps thật khi tìm Nhà nghỉ / Tạp hóa" : "Đã tắt tự động mở Google Maps");
+  });
+  el.btnTestGmapsKey?.addEventListener("click", async () => {
+    const key = (el.gmapsKeyInput?.value || "").trim();
+    if (!key) { if (el.gmapsKeyTestOut) el.gmapsKeyTestOut.textContent = "⚠️ Vui lòng dán API Key trước khi kiểm tra."; return; }
+    if (el.gmapsKeyTestOut) el.gmapsKeyTestOut.textContent = "⏳ Đang kiểm tra kết nối Google Places API (New)…";
+    const r = await testGooglePlacesApiKey(key, getDistanceOrigin(true));
+    if (el.gmapsKeyTestOut) {
+      el.gmapsKeyTestOut.innerHTML = r.ok
+        ? `✅ <strong>Key hợp lệ!</strong> Lấy được ${r.count} nhà nghỉ thật (VD: <em>${escHtml(r.sampleName)}</em>). Hãy bấm <strong>💾 Lưu &amp; Kích hoạt</strong>.`
+        : `❌ <strong>Chưa kết nối được:</strong> ${escHtml(r.error)} (nhớ bật <em>Places API (New)</em> trên Google Cloud).`;
+    }
+  });
+  el.btnSaveGmapsKey?.addEventListener("click", () => {
+    const key = saveGoogleApiKey(el.gmapsKeyInput?.value || "");
+    syncGmapsKeyModalUi();
+    el.gmapsKeyModal?.classList.add("hidden");
+    showToast(key ? "✅ Đã kích hoạt Google Places API Key! Mọi lượt tìm giờ lấy 100% từ Google Maps." : "Đã chuyển về chế độ Miễn phí (Google Maps Live).", 3400);
+    if (!el.lodgingPanel?.classList.contains("hidden") && activeLodgingTab === "live") {
+      renderLodgingLiveMode(activeLodgingLiveQuery);
+    }
+  });
+  el.btnClearGmapsKey?.addEventListener("click", () => {
+    clearGoogleApiKey();
+    if (gmapsPlacesPinLayer) gmapsPlacesPinLayer.clearLayers();
+    syncGmapsKeyModalUi();
+    showToast("🗑️ Đã xóa API Key — chuyển về chế độ Miễn phí 100%");
+  });
+  syncGmapsKeyModalUi();
 
   el.btnLegacyPanel?.addEventListener("click", openLegacyPanel);
   el.btnCloseLegacy?.addEventListener("click", closePanels);
