@@ -231,10 +231,99 @@ export function getPoiLayer(id) {
   return POI_LAYERS.find((l) => l.id === id) || POI_LAYERS[POI_LAYERS.length - 1];
 }
 
+/* Mở rộng các từ viết tắt phổ biến tiếng Việt (nn, ks, cf, ubnd, bv, ca, ql, p., x.) */
+const VI_ABBR_RULES = [
+  [/\bnn\b/g, "nha nghi"],
+  [/\bks\b/g, "khach san"],
+  [/\b(cf|cfe|caphe)\b/g, "cafe"],
+  [/\bubnd\b/g, "uy ban nhan dan"],
+  [/\bbv\b/g, "benh vien"],
+  [/\bca\b/g, "cong an"],
+  [/\bql(\d+)/g, "quoc lo $1"],
+  [/\bdt(\d+)/g, "duong tinh $1"],
+  [/\bp\.\s*/g, "phuong "],
+  [/\bx\.\s*/g, "xa "],
+  [/\btt\.\s*/g, "thi tran "],
+  [/\bcm\b/g, "ca mau"],
+  [/\bbl\b/g, "bac lieu"]
+];
+
+export function expandViQueryNorm(rawQuery) {
+  let norm = normalizeVi(rawQuery);
+  for (const [re, rep] of VI_ABBR_RULES) norm = norm.replace(re, rep);
+  return norm.replace(/\s+/g, " ").trim();
+}
+
+/* Tạo regex khớp cả tiếng Việt có dấu lẫn không dấu khi truy vấn Overpass OSM */
+const VI_CHAR_MAP = {
+  a: "[aàáảãạăằắẳẵặâầấẩẫậ]",
+  e: "[eèéẻẽẹêềếểễệ]",
+  i: "[iìíỉĩị]",
+  o: "[oòóỏõọôồốổỗộơờớởỡợ]",
+  u: "[uùúủũụưừứửữự]",
+  y: "[yỳýỷỹỵ]",
+  d: "[dđ]"
+};
+
+export function buildViDiacriticRegex(rawQuery) {
+  const norm = expandViQueryNorm(rawQuery).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  if (!norm) return "";
+  const tokens = norm.split(" ").filter((t) => t.length >= 2).slice(0, 4);
+  if (!tokens.length) return "";
+  return tokens
+    .map((tok) =>
+      tok
+        .split("")
+        .map((ch) => VI_CHAR_MAP[ch] || ch)
+        .join("")
+    )
+    .join(".*");
+}
+
+/* Chấm điểm độ khớp chính xác giữa địa điểm và từ khóa (ưu tiên khớp tên + đa token + gần tâm) */
+export function scoreSearchCandidate(item, rawQuery, { intentId = null, preferDistance = false } = {}) {
+  const normQ = expandViQueryNorm(rawQuery);
+  const nameN = expandViQueryNorm(item.name || "");
+  const shortN = expandViQueryNorm(item.shortName || "");
+  const addrN = expandViQueryNorm(`${item.address || ""} ${item.ward || ""}`);
+  const descN = expandViQueryNorm(`${item.tag || ""} ${item.desc || ""} ${item.phone || ""}`);
+
+  let score = 0;
+  if (intentId && item.layerId === intentId) score += 45;
+  if (item.exactCoordHit) score += 260;
+
+  if (normQ) {
+    const tokens = normQ.split(" ").filter(Boolean);
+    if (nameN === normQ || shortN === normQ) score += 160;
+    else if (nameN.startsWith(normQ) || shortN.startsWith(normQ)) score += 120;
+    else if (nameN.includes(normQ) || shortN.includes(normQ)) score += 92;
+    else {
+      const nameHits = tokens.filter((t) => nameN.includes(t) || shortN.includes(t)).length;
+      if (nameHits === tokens.length && tokens.length > 0) score += 78;
+      else if (nameHits > 0) score += Math.round((nameHits / tokens.length) * 48);
+    }
+
+    const fullHay = `${nameN} ${shortN} ${addrN} ${descN}`;
+    const fullHits = tokens.filter((t) => fullHay.includes(t)).length;
+    if (fullHits === tokens.length && tokens.length > 0) score += 34;
+    else if (fullHits > 0) score += Math.round((fullHits / tokens.length) * 18);
+
+    if (addrN.includes(normQ)) score += 28;
+  }
+
+  // Điểm thưởng độ gần (tối đa +25 cho tìm tên riêng, hoặc thống trị nếu preferDistance = true)
+  const distKm = Number.isFinite(item.dist) ? item.dist / 1000 : 80;
+  const proxBonus = preferDistance
+    ? Math.max(0, 180 - distKm * 6)
+    : Math.max(0, 26 - Math.min(26, distKm * 0.45));
+
+  return score + proxBonus;
+}
+
 /* Tách cụm từ "gần đây / gần nhất / quanh đây / lân cận" khỏi truy vấn tìm kiếm */
 export function parseNearbyQuery(rawQuery) {
   const orig = String(rawQuery || "").trim();
-  const norm = normalizeVi(orig);
+  const norm = expandViQueryNorm(orig);
   const nearbyRe = /\b(gan day|gan nhat|gan toi|xung quanh|quanh day|lan can|near me|nearby)\b/g;
   const isNearby = nearbyRe.test(norm);
   const cleanNorm = norm.replace(nearbyRe, " ").replace(/\s+/g, " ").trim();
@@ -526,25 +615,31 @@ export async function searchUniversalOnline(rawQuery, center) {
     return { results: items, intentLayer: null, isNearby: true };
   }
 
+  const hasProvinceHint = /\b(ca mau|bac lieu)\b/.test(expandViQueryNorm(q));
+  const qWithCaMau = hasProvinceHint ? q : `${q}, Cà Mau`;
+
   const photonPromise = (async () => {
     try {
-      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${center.lat.toFixed(4)}&lon=${center.lng.toFixed(4)}&limit=12`;
+      const urls = [
+        `https://photon.komoot.io/api/?q=${encodeURIComponent(qWithCaMau)}&lat=${center.lat.toFixed(4)}&lon=${center.lng.toFixed(4)}&limit=14&bbox=104.55,8.45,105.98,9.70`,
+        ...(hasProvinceHint ? [] : [`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${center.lat.toFixed(4)}&lon=${center.lng.toFixed(4)}&limit=10&bbox=104.55,8.45,105.98,9.70`])
+      ];
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 5500);
-      const res = await fetch(url, { signal: ctrl.signal });
+      const tid = setTimeout(() => ctrl.abort(), 5800);
+      const responses = await Promise.allSettled(urls.map((u) => fetch(u, { signal: ctrl.signal }).then((r) => (r.ok ? r.json() : null))));
       clearTimeout(tid);
-      if (!res.ok) return [];
-      const data = await res.json();
-      return (data.features || [])
+      const feats = responses.flatMap((r) => (r.status === "fulfilled" && r.value?.features ? r.value.features : []));
+      return feats
         .map((f, idx) => {
           const [lng, lat] = f.geometry?.coordinates || [];
           if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inCaMauBounds(lat, lng)) return null;
           const p = f.properties || {};
-          const name = p.name || p.street || q;
-          const sub = [p.housenumber, p.street, p.district, p.city].filter(Boolean).join(", ");
+          const name = p.name || [p.housenumber, p.street].filter(Boolean).join(" ") || q;
+          const sub = [p.housenumber, p.street, p.locality, p.district, p.city].filter(Boolean).join(", ");
           const dist = haversineM(center.lat, center.lng, lat, lng);
           return {
             id: `ph_${idx}_${lat.toFixed(4)}_${lng.toFixed(4)}`,
+            layerId: intentLayer?.id || null,
             icon: intentLayer ? intentLayer.icon : "📍",
             name,
             address: sub,
@@ -565,43 +660,52 @@ export async function searchUniversalOnline(rawQuery, center) {
 
   const nomPromise = (async () => {
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=8&countrycodes=vn&viewbox=104.60,9.68,105.95,8.48&bounded=1&q=${encodeURIComponent(q)}`;
+      const queries = hasProvinceHint ? [q] : [qWithCaMau, q];
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 6000);
-      const res = await fetch(url, { headers: { "Accept-Language": "vi" }, signal: ctrl.signal });
+      const tid = setTimeout(() => ctrl.abort(), 6500);
+      const calls = queries.map((nq) =>
+        fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=10&countrycodes=vn&viewbox=104.55,9.70,105.98,8.45&bounded=1&q=${encodeURIComponent(nq)}`,
+          { headers: { "Accept-Language": "vi" }, signal: ctrl.signal }
+        ).then((r) => (r.ok ? r.json() : []))
+      );
+      const batches = await Promise.allSettled(calls);
       clearTimeout(tid);
-      if (!res.ok) return [];
-      const arr = await res.json();
-      return arr.map((item, idx) => {
-        const lat = parseFloat(item.lat);
-        const lng = parseFloat(item.lon);
-        const dist = haversineM(center.lat, center.lng, lat, lng);
-        return {
-          id: `nom_${idx}_${item.place_id}`,
-          icon: intentLayer ? intentLayer.icon : "🔎",
-          name: item.display_name.split(",")[0],
-          address: item.display_name,
-          tag: `BẢN ĐỒ · CÁCH ${formatDistShort(dist).toUpperCase()}`,
-          lat,
-          lng,
-          zoom: 17,
-          closeZoom: 19,
-          dist,
-          desc: `${item.display_name} · Cách tâm ${formatDistShort(dist)}`
-        };
-      });
+      const arr = batches.flatMap((b) => (b.status === "fulfilled" && Array.isArray(b.value) ? b.value : []));
+      return arr
+        .map((item, idx) => {
+          const lat = parseFloat(item.lat);
+          const lng = parseFloat(item.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inCaMauBounds(lat, lng)) return null;
+          const dist = haversineM(center.lat, center.lng, lat, lng);
+          return {
+            id: `nom_${idx}_${item.place_id}`,
+            layerId: intentLayer?.id || null,
+            icon: intentLayer ? intentLayer.icon : "🔎",
+            name: item.display_name.split(",")[0],
+            address: item.display_name,
+            tag: `BẢN ĐỒ · CÁCH ${formatDistShort(dist).toUpperCase()}`,
+            lat,
+            lng,
+            zoom: 17,
+            closeZoom: 19,
+            dist,
+            desc: `${item.display_name} · Cách tâm ${formatDistShort(dist)}`
+          };
+        })
+        .filter(Boolean);
     } catch {
       return [];
     }
   })();
 
-  // Nếu có intent ngành hàng -> quét Overpass đúng ngành hàng; nếu tìm tên quán cụ thể >=3 ký tự -> quét Overpass name~query quanh 4km
-  const safeRegex = q.replace(/[\\^$.*+?()[\]{}|"]/g, "").slice(0, 28);
-  const overpassPromise = intentLayer
-    ? fetchMultiPoiLayers(center, [intentLayer.id], 3500).then((r) => (Array.isArray(r) ? r.slice(0, 16) : []))
-    : safeRegex.length >= 3
-      ? runOverpass(`[out:json][timeout:8];nwr["name"~"${safeRegex}",i](around:4500,${center.lat.toFixed(5)},${center.lng.toFixed(5)});out center 18;`, 7000)
-          .then((els) => (els ? normalizeOverpassItems(els, center, null).items.slice(0, 12) : []))
+  // Overpass: nếu có intent ngành hàng -> quét đúng ngành hàng quanh 4.5km; nếu tìm tên cụ thể -> dùng regex khớp cả có dấu lẫn không dấu quanh 12km
+  const viRegex = buildViDiacriticRegex(q);
+  const overpassPromise = intentLayer && expandViQueryNorm(q).split(" ").length <= 3
+    ? fetchMultiPoiLayers(center, [intentLayer.id], 4500).then((r) => (Array.isArray(r) ? r.slice(0, 20) : []))
+    : viRegex && viRegex.length >= 3
+      ? runOverpass(`[out:json][timeout:10];(nwr["name"~"${viRegex}",i](around:12000,${center.lat.toFixed(5)},${center.lng.toFixed(5)});nwr["addr:street"~"${viRegex}",i](around:8000,${center.lat.toFixed(5)},${center.lng.toFixed(5)}););out center 24;`, 8500)
+          .then((els) => (els ? normalizeOverpassItems(els, center, null).items.slice(0, 18) : []))
       : Promise.resolve([]);
 
   const [photonHits, nomHits, ovpHits] = await Promise.all([photonPromise, nomPromise, overpassPromise]);
@@ -612,16 +716,21 @@ export async function searchUniversalOnline(rawQuery, center) {
   for (const item of merged) {
     const nKey = normalizeVi(item.name);
     const dup = seen.some(
-      (s) => (s.nKey === nKey && haversineM(s.lat, s.lng, item.lat, item.lng) < 120) || haversineM(s.lat, s.lng, item.lat, item.lng) < 35
+      (s) => (s.nKey === nKey && haversineM(s.lat, s.lng, item.lat, item.lng) < 110) || haversineM(s.lat, s.lng, item.lat, item.lng) < 30
     );
     if (!dup) {
       seen.push({ nKey, lat: item.lat, lng: item.lng });
       out.push(item);
     }
   }
-  out.sort((a, b) => (a.dist ?? 999999) - (b.dist ?? 999999));
+  const preferDistance = isNearby || (Boolean(intentLayer) && expandViQueryNorm(q).split(" ").length <= 3);
+  out.sort(
+    (a, b) =>
+      scoreSearchCandidate(b, q, { intentId: intentLayer?.id, preferDistance }) -
+      scoreSearchCandidate(a, q, { intentId: intentLayer?.id, preferDistance })
+  );
 
-  return { results: out.slice(0, 22), intentLayer, isNearby };
+  return { results: out.slice(0, 24), intentLayer, isNearby };
 }
 
 /* Mã hóa UTF-8 sang Base64 URL-safe cho Google Maps Embed (miễn phí 100%, không cần API Key) */

@@ -128,11 +128,13 @@ import {
   buildGoogleMapsSearchExternalUrl,
   detectPoiLayerIntent,
   discoverAllCategoriesInBounds,
+  expandViQueryNorm,
   fetchMultiPoiLayers,
   getPoiLayer,
   parseNearbyQuery,
+  scoreSearchCandidate,
   searchUniversalOnline
-} from "./universal-search.js?v=142";
+} from "./universal-search.js?v=177";
 import {
   DEFAULT_LAYOUT_PREFS,
   LAYOUT_DENSITIES,
@@ -970,9 +972,12 @@ function debounce(fn, ms = 160) {
 }
 
 function matchVi(haystack, rawQuery) {
-  const q = normalizeVi(rawQuery);
+  const q = expandViQueryNorm(rawQuery);
   if (!q) return true;
-  return normalizeVi(haystack).includes(q);
+  const hay = expandViQueryNorm(haystack);
+  if (hay.includes(q)) return true;
+  const tokens = q.split(" ").filter((t) => t.length >= 2);
+  return tokens.length > 1 && tokens.every((t) => hay.includes(t));
 }
 
 function addRecentPlace(pt) {
@@ -5008,12 +5013,22 @@ function renderSearchQuickChips() {
   const gmGroceryBtn = document.createElement("button");
   gmGroceryBtn.type = "button";
   gmGroceryBtn.className = "recent-chip gm-quick-accent";
-  gmGroceryBtn.textContent = "🛒 Tạp hóa (Google Maps)";
+  gmGroceryBtn.textContent = "🛒 Tạp hóa (GMap)";
   gmGroceryBtn.addEventListener("click", () => {
     const o = getDistanceOrigin(true);
     openGoogleMapsPlaces("tạp hóa", o.lat, o.lng);
   });
   frag.appendChild(gmGroceryBtn);
+
+  const gmMotelBtn = document.createElement("button");
+  gmMotelBtn.type = "button";
+  gmMotelBtn.className = "recent-chip gm-quick-accent";
+  gmMotelBtn.textContent = "🛏️ Nhà nghỉ (GMap)";
+  gmMotelBtn.addEventListener("click", () => {
+    const o = getDistanceOrigin(true);
+    openGoogleMapsPlaces("nhà nghỉ", o.lat, o.lng);
+  });
+  frag.appendChild(gmMotelBtn);
 
   POI_LAYERS.slice(0, 8).forEach((cat) => {
     const b = document.createElement("button");
@@ -5057,7 +5072,7 @@ function updateSearchIntentBanner(rawQuery) {
   el.searchIntentBanner.classList.remove("hidden");
 }
 
-function sortPlacesNearestFirst(items, origin) {
+function rankPlacesSmart(items, origin, rawQuery = "", { intentId = null, preferDistance = false } = {}) {
   const seen = [];
   const out = [];
   for (const p of items) {
@@ -5069,12 +5084,57 @@ function sortPlacesNearestFirst(items, origin) {
     );
     if (!isDup) {
       seen.push({ nKey, lat: p.lat, lng: p.lng });
-      out.push({ ...p, dist, distLabel: origin.label });
+      const enriched = { ...p, dist, distLabel: origin.label };
+      enriched._rank = scoreSearchCandidate(enriched, rawQuery, { intentId, preferDistance });
+      out.push(enriched);
     }
   }
-  out.sort((a, b) => a.dist - b.dist);
+  if (preferDistance && !rawQuery) out.sort((a, b) => a.dist - b.dist);
+  else out.sort((a, b) => b._rank - a._rank || a.dist - b.dist);
   return out;
 }
+
+function sortPlacesNearestFirst(items, origin) {
+  return rankPlacesSmart(items, origin, "", { preferDistance: true });
+}
+
+function foodSpotToPlace(f) {
+  return {
+    id: f.id,
+    refId: f.clipId,
+    layerId: "food",
+    icon: f.icon,
+    shortName: f.dish,
+    name: `${f.dish} — ${f.name}`,
+    ward: f.ward,
+    tag: `ĐẶC SẢN CÀ MAU · ${f.ward.toUpperCase()}`,
+    lat: f.lat,
+    lng: f.lng,
+    zoom: 16,
+    closeZoom: 18,
+    desc: `${f.desc} (${f.price} · ${f.hours})`
+  };
+}
+
+function buildCoordOrGmapHit(rawQuery) {
+  const parsed = parseGoogleMapsInput(rawQuery);
+  if (!parsed || !Number.isFinite(parsed.lat) || !Number.isFinite(parsed.lng)) return null;
+  const unit = typeof findMergedUnitAt === "function" ? findMergedUnitAt(parsed.lat, parsed.lng) : null;
+  return {
+    id: `coord_${parsed.lat.toFixed(5)}_${parsed.lng.toFixed(5)}`,
+    icon: "🎯",
+    exactCoordHit: true,
+    name: parsed.name || `Tọa độ ${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)}`,
+    tag: unit ? `TỌA ĐỘ CHÍNH XÁC · ${unit.name.toUpperCase()}` : "TỌA ĐỘ GPS / GOOGLE MAPS",
+    lat: parsed.lat,
+    lng: parsed.lng,
+    zoom: 17,
+    closeZoom: 19,
+    desc: unit ? `Thuộc ${unit.name} · ${parsed.lat.toFixed(6)}°N, ${parsed.lng.toFixed(6)}°E` : `${parsed.lat.toFixed(6)}°N, ${parsed.lng.toFixed(6)}°E`
+  };
+}
+
+let activeSearchSeq = 0;
 
 function renderSearchResultRows(items, sortHeader = "") {
   el.searchResults.innerHTML = "";
@@ -5084,8 +5144,9 @@ function renderSearchResultRows(items, sortHeader = "") {
     note.textContent = sortHeader;
     el.searchResults.appendChild(note);
   }
+  const rawQ = (el.searchInput?.value || "").trim();
   if (!items.length) {
-    const rawQ = (el.searchInput?.value || "").trim() || "tạp hóa";
+    const fallbackQ = rawQ || "tạp hóa";
     const emptyWrap = document.createElement("div");
     emptyWrap.className = "search-item";
     emptyWrap.innerHTML = `<span>Ít dữ liệu trên bản đồ mở OSM — mở trực tiếp dữ liệu đầy đủ 100% từ Google Maps:</span>`;
@@ -5093,10 +5154,10 @@ function renderSearchResultRows(items, sortHeader = "") {
     gmBtn.type = "button";
     gmBtn.className = "mini-btn gmap-live-btn";
     gmBtn.style.marginTop = "6px";
-    gmBtn.textContent = `🗺️ Xem "${rawQ}" trên Google Maps ngay`;
+    gmBtn.textContent = `🗺️ Xem "${fallbackQ}" trên Google Maps ngay`;
     gmBtn.addEventListener("click", () => {
       const o = getDistanceOrigin(true);
-      openGoogleMapsPlaces(parseNearbyQuery(rawQ).cleanQuery || rawQ, o.lat, o.lng);
+      openGoogleMapsPlaces(parseNearbyQuery(fallbackQ).cleanQuery || fallbackQ, o.lat, o.lng);
     });
     emptyWrap.appendChild(gmBtn);
     el.searchResults.appendChild(emptyWrap);
@@ -5110,7 +5171,7 @@ function renderSearchResultRows(items, sortHeader = "") {
     item.type = "button";
     item.className = "search-item";
     const distHtml = Number.isFinite(place.dist) ? `<span class="dist-pill">${formatDistance(place.dist)}</span>` : "";
-    item.innerHTML = `<strong>${place.icon || "📍"} ${place.name} ${distHtml}</strong><span>${place.desc || place.tag || ""}</span>`;
+    item.innerHTML = `<strong>${place.icon || "📍"} ${escHtml(place.name)} ${distHtml}</strong><span>${escHtml(place.desc || place.tag || "")}</span>`;
     item.addEventListener("click", () => { addRecentPlace(place); closePanels(); focusPlace(place, true); });
 
     const navBtn = document.createElement("button");
@@ -5124,12 +5185,64 @@ function renderSearchResultRows(items, sortHeader = "") {
     wrap.appendChild(navBtn);
     frag.appendChild(wrap);
   });
+
+  if (rawQ.length >= 2) {
+    const footBtn = document.createElement("button");
+    footBtn.type = "button";
+    footBtn.className = "mini-btn gmap-live-btn";
+    footBtn.style.width = "100%";
+    footBtn.style.marginTop = "6px";
+    footBtn.textContent = `🗺️ Đối chiếu "${rawQ}" trực tiếp trên Google Maps (100% đầy đủ)`;
+    footBtn.addEventListener("click", () => {
+      const o = getDistanceOrigin(true);
+      openGoogleMapsPlaces(parseNearbyQuery(rawQ).cleanQuery || rawQ, o.lat, o.lng);
+    });
+    frag.appendChild(footBtn);
+  }
   el.searchResults.appendChild(frag);
 }
 
+function collectLocalSearchHits(rawQuery, { isNearby, cleanNorm, intent }) {
+  const matchKey = cleanNorm || expandViQueryNorm(rawQuery);
+  const filterPool = (arr, getText) => (isNearby && !cleanNorm ? arr : arr.filter((x) => matchVi(getText(x), matchKey)));
+  const coordHit = buildCoordOrGmapHit(rawQuery);
+
+  const poiSource = state.discoveredPoiItems.length ? state.discoveredPoiItems : state.poiItems;
+  const cachedPoiHits = filterPool(poiSource, (p) => `${p.name} ${p.tag || ""} ${p.desc || ""}`);
+  const civicHits = filterPool(getAllCivicPlaces(), (p) => `${p.name} ${p.address || ""} ${p.desc || ""}`).map(civicToPlace);
+  const crmHits = state.crmUnlocked ? filterPool(state.customers, (c) => `${c.name} ${c.phone || ""} ${c.address || ""}`).map(customerToPlace) : [];
+  const unit64Hits = matchKey ? MERGED_UNITS_64.filter((u) => matchVi(`${u.name} ${u.detail}`, matchKey)).map(unit64ToPlace) : [];
+  const legacyHits = matchKey.length >= 2
+    ? searchLegacyToMergedUnits(rawQuery).slice(0, 8).map((u) => ({
+        ...unit64ToPlace(u),
+        name: `${u.name} (Cũ → Mới)`,
+        desc: `Sáp nhập từ: ${u.detail || ""}`
+      }))
+    : [];
+  const localHits = filterPool(getAllPlaces(), (p) => `${p.name} ${p.shortName || ""} ${p.desc || ""}`);
+  const lodgingHits = (intent?.id === "hotel"
+    ? CAMAU_LODGING_SPOTS
+    : filterPool(CAMAU_LODGING_SPOTS, (l) => `${l.name} ${l.ward} ${l.addr} ${l.desc} ${l.phone} nhà nghỉ khách sạn homestay`)
+  ).map((l) => ({ ...lodgingToPlace(l), layerId: "hotel" }));
+  const foodHits = filterPool(CAMAU_FOOD_SPOTS, (f) => `${f.dish} ${f.name} ${f.ward} ${f.desc}`).map(foodSpotToPlace);
+
+  return [
+    ...(coordHit ? [coordHit] : []),
+    ...lodgingHits,
+    ...foodHits,
+    ...legacyHits,
+    ...unit64Hits,
+    ...civicHits,
+    ...crmHits,
+    ...cachedPoiHits,
+    ...localHits
+  ];
+}
+
 async function handleSearch(ev) {
-  ev.preventDefault();
+  ev?.preventDefault?.();
   const q = el.searchInput.value.trim(); if (!q) { renderSearchSuggestions(""); return; }
+  const seq = ++activeSearchSeq;
   updateSearchIntentBanner(q);
 
   const { isNearby, cleanQuery, cleanNorm } = parseNearbyQuery(q);
@@ -5137,50 +5250,70 @@ async function handleSearch(ev) {
   if (intent && isNearby && !state.activePoiLayers.includes(intent.id)) {
     togglePoiLayer(intent.id, true);
   }
-  const shouldSortNearest = isNearby || Boolean(intent);
-  const origin = shouldSortNearest ? await resolveNearbyOriginAsync() : getDistanceOrigin(true);
-  const sortNote = `📍 Xếp từ Gần → Xa (${origin.isGps ? "từ vị trí GPS của bạn" : "từ tâm bản đồ đang xem"})`;
+  const preferDistance = isNearby || (Boolean(intent) && (cleanNorm || "").split(" ").length <= 3);
+  const origin = preferDistance ? await resolveNearbyOriginAsync() : getDistanceOrigin(true);
+  if (seq !== activeSearchSeq) return;
 
-  const matchKey = cleanNorm || normalizeVi(q);
-  const filterPool = (arr, getText) => (isNearby && !cleanNorm ? arr : arr.filter((x) => matchVi(getText(x), matchKey)));
+  const sortNote = preferDistance
+    ? `📍 Xếp Gần → Xa (${origin.isGps ? "từ vị trí GPS của bạn" : "từ tâm bản đồ"})`
+    : `🎯 Xếp theo Độ chính xác tên + Khoảng cách (${origin.isGps ? "GPS của bạn" : "tâm bản đồ"})`;
 
-  const poiSource = state.discoveredPoiItems.length ? state.discoveredPoiItems : state.poiItems;
-  const cachedPoiHits = filterPool(poiSource, (p) => `${p.name} ${p.tag || ""} ${p.desc || ""}`);
-  const civicHits = filterPool(getAllCivicPlaces(), (p) => `${p.name} ${p.address || ""} ${p.desc || ""}`).map(civicToPlace);
-  const crmHits = state.crmUnlocked ? filterPool(state.customers, (c) => `${c.name} ${c.phone || ""} ${c.address || ""}`).map(customerToPlace) : [];
-  const unit64Hits = cleanNorm ? MERGED_UNITS_64.filter((u) => matchVi(`${u.name} ${u.detail}`, matchKey)).map(unit64ToPlace) : [];
-  const localHits = filterPool(getAllPlaces(), (p) => `${p.name} ${p.shortName || ""} ${p.desc || ""}`);
-  const lodgingHits = (intent?.id === "hotel"
-    ? CAMAU_LODGING_SPOTS
-    : filterPool(CAMAU_LODGING_SPOTS, (l) => `${l.name} ${l.ward} ${l.addr} ${l.desc} nhà nghỉ khách sạn homestay`)
-  ).map(lodgingToPlace);
-
-  const instantLocal = sortPlacesNearestFirst([...lodgingHits, ...cachedPoiHits, ...civicHits, ...crmHits, ...unit64Hits, ...localHits], origin);
+  const rawLocal = collectLocalSearchHits(q, { isNearby, cleanNorm, intent });
+  const instantLocal = rankPlacesSmart(rawLocal, origin, cleanQuery || q, { intentId: intent?.id, preferDistance });
   if (instantLocal.length) renderSearchResultRows(instantLocal, sortNote);
-  else el.searchResults.innerHTML = `<div class="search-item"><span>🔎 Đang tìm "${cleanQuery || "địa điểm gần đây"}" và xếp từ gần đến xa…</span></div>`;
+  else el.searchResults.innerHTML = `<div class="search-item"><span>🔎 Đang tìm chính xác "${escHtml(cleanQuery || "địa điểm gần đây")}" trên toàn Tỉnh Cà Mau…</span></div>`;
+
+  if (instantLocal[0]?.exactCoordHit) return;
 
   const { results: remoteHits } = await searchUniversalOnline(q, origin);
-  const combined = sortPlacesNearestFirst([...instantLocal, ...remoteHits], origin);
+  if (seq !== activeSearchSeq) return;
+  const combined = rankPlacesSmart([...instantLocal, ...remoteHits], origin, cleanQuery || q, { intentId: intent?.id, preferDistance });
   renderSearchResultRows(combined, sortNote);
 }
 
-function renderSearchSuggestions(filterText) {
-  updateSearchIntentBanner(filterText);
-  const { isNearby, cleanNorm } = parseNearbyQuery(filterText);
+const debouncedOnlineSuggest = debounce(async (rawText, seq) => {
+  if (seq !== activeSearchSeq) return;
+  const q = String(rawText || "").trim();
+  if (q.length < 3 || buildCoordOrGmapHit(q)) return;
+  const { isNearby, cleanQuery, cleanNorm } = parseNearbyQuery(q);
+  const intent = detectPoiLayerIntent(q);
+  const preferDistance = isNearby || (Boolean(intent) && (cleanNorm || "").split(" ").length <= 3);
   const origin = getDistanceOrigin(true);
-  const poiSource = state.discoveredPoiItems.length ? state.discoveredPoiItems : state.poiItems;
-  const pool = [
-    ...poiSource,
-    ...getAllCivicPlaces().map(civicToPlace),
-    ...(state.crmUnlocked ? state.customers.map(customerToPlace) : []),
-    ...MERGED_UNITS_64.map(unit64ToPlace),
-    ...CAMAU_LODGING_SPOTS.map(lodgingToPlace),
-    ...getAllPlaces()
-  ];
-  const matched = pool.filter((p) => !cleanNorm || matchVi(`${p.name} ${p.shortName || ""} ${p.desc || ""}`, cleanNorm));
-  const sorted = sortPlacesNearestFirst(matched, origin).slice(0, 10);
-  const note = isNearby || !cleanNorm ? `📍 Gần → Xa (${origin.isGps ? "từ GPS của bạn" : "từ tâm bản đồ"})` : "";
+  const rawLocal = collectLocalSearchHits(q, { isNearby, cleanNorm, intent });
+  const { results: remoteHits } = await searchUniversalOnline(q, origin);
+  if (seq !== activeSearchSeq) return;
+  const combined = rankPlacesSmart([...rawLocal, ...remoteHits], origin, cleanQuery || q, { intentId: intent?.id, preferDistance });
+  const note = preferDistance
+    ? `📍 Gần → Xa (${origin.isGps ? "từ GPS của bạn" : "từ tâm bản đồ"})`
+    : `🎯 Kết quả chính xác nhất toàn Tỉnh Cà Mau`;
+  if (combined.length) renderSearchResultRows(combined, note);
+}, 420);
+
+function renderSearchSuggestions(filterText) {
+  const seq = ++activeSearchSeq;
+  updateSearchIntentBanner(filterText);
+  const q = String(filterText || "").trim();
+  const { isNearby, cleanQuery, cleanNorm } = parseNearbyQuery(q);
+  const intent = q ? detectPoiLayerIntent(q) : null;
+  const preferDistance = !q || isNearby || (Boolean(intent) && (cleanNorm || "").split(" ").length <= 3);
+  const origin = getDistanceOrigin(true);
+
+  const rawLocal = q
+    ? collectLocalSearchHits(q, { isNearby, cleanNorm, intent })
+    : [
+        ...(state.discoveredPoiItems.length ? state.discoveredPoiItems : state.poiItems),
+        ...CAMAU_LODGING_SPOTS.map(lodgingToPlace),
+        ...CAMAU_FOOD_SPOTS.map(foodSpotToPlace),
+        ...getAllCivicPlaces().map(civicToPlace),
+        ...MERGED_UNITS_64.map(unit64ToPlace),
+        ...getAllPlaces()
+      ];
+  const sorted = rankPlacesSmart(rawLocal, origin, cleanQuery || q, { intentId: intent?.id, preferDistance }).slice(0, 14);
+  const note = preferDistance
+    ? `📍 Gần → Xa (${origin.isGps ? "từ GPS của bạn" : "từ tâm bản đồ"})`
+    : `🎯 Khớp chính xác nhất (${sorted.length} kết quả tức thì)`;
   renderSearchResultRows(sorted, note);
+  if (q.length >= 3 && !sorted[0]?.exactCoordHit) debouncedOnlineSuggest(q, seq);
 }
 
 function resolveEffectiveTheme(themePref) {
