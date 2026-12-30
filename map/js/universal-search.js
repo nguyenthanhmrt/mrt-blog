@@ -134,11 +134,14 @@ export const POI_LAYERS = [
     id: "hotel",
     group: "Lưu trú & Giao thông",
     icon: "🏨",
-    label: "Khách sạn, Nhà nghỉ & Homestay",
-    short: "Khách sạn",
+    label: "Nhà nghỉ, Khách sạn & Homestay",
+    short: "Nhà nghỉ/KS",
     color: "#9333ea",
-    overpassClauses: ['nwr["tourism"~"^(hotel|motel|guest_house|hostel|resort|camp_site)$"]'],
-    keywords: ["khach san", "nha nghi", "homestay", "resort", "hotel", "luu tru", "nha tro"]
+    overpassClauses: [
+      'nwr["tourism"~"^(hotel|motel|guest_house|hostel|resort|camp_site|chalet)$"]',
+      'nwr["name"~"nhà\\\\s*nghỉ|nhà\\\\s*nghĩ|nha\\\\s*nghi|khách\\\\s*sạn|khach\\\\s*san|nhà\\\\s*khách|nhà\\\\s*trọ|homestay|motel|resort",i]'
+    ],
+    keywords: ["nha nghi", "nha tro", "nha khach", "phong nghi", "qua dem", "khach san", "homestay", "resort", "hotel", "motel", "luu tru"]
   },
   {
     id: "transport",
@@ -299,7 +302,10 @@ export function classifyOsmElementToLayer(tags, requestedIds = null) {
   if (/^(pharmacy|clinic|doctors|dentist|hospital|veterinary)$/.test(am) || /^(chemist|medical_supply|pet)$/.test(sh)) candidates.push("health");
   if (/^(hairdresser|beauty|cosmetics|massage|tattoo|laundry|dry_cleaning|tailor)$/.test(sh)) candidates.push("beauty");
   if (/^(hardware|doityourself|paint|tiles|trade|furniture|interior_decoration|agrarian|garden_centre|florist|houseware|electrical|gas)$/.test(sh)) candidates.push("hardware");
-  if (/^(hotel|motel|guest_house|hostel|resort|camp_site)$/.test(to)) candidates.push("hotel");
+  if (
+    /^(hotel|motel|guest_house|hostel|resort|camp_site|chalet)$/.test(to) ||
+    /\b(nha nghi|nha khach|nha tro|khach san|homestay|motel|resort|hotel)\b/.test(normName)
+  ) candidates.push("hotel");
   if (/^(bus_station|ferry_terminal|parking|taxi)$/.test(am) || pt === "station" || ae === "aerodrome") candidates.push("transport");
   if (am === "post_office" || of === "logistics") candidates.push("post");
   if (of && of !== "logistics") candidates.push("office");
@@ -441,7 +447,7 @@ export async function discoverAllCategoriesInBounds(bounds, center, forceRefresh
     nwr["amenity"]["name"](${bboxStr});
     nwr["amenity"~"^(cafe|restaurant|fast_food|fuel|bank|atm|pharmacy|hospital|clinic|marketplace|bus_station|ferry_terminal|post_office|place_of_worship|school|car_wash)$"](${bboxStr});
     nwr["shop"](${bboxStr});
-    nwr["name"~"tạp\\\\s*hóa|bách\\\\s*hóa|winmart|tiện\\\\s*lợi",i](${bboxStr});
+    nwr["name"~"tạp\\\\s*hóa|bách\\\\s*hóa|winmart|tiện\\\\s*lợi|nhà\\\\s*nghỉ|nhà\\\\s*nghĩ|khách\\\\s*sạn|nhà\\\\s*khách|homestay",i](${bboxStr});
     nwr["tourism"]["name"](${bboxStr});
     nwr["leisure"]["name"](${bboxStr});
     nwr["office"]["name"](${bboxStr});

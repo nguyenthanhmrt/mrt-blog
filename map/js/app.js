@@ -25,6 +25,11 @@ import {
   queryFoodSpots
 } from "./camau-food-marine.js?v=170";
 import {
+  CAMAU_LODGING_SPOTS,
+  LODGING_CATEGORIES,
+  queryCaMauLodging
+} from "./camau-lodging.js?v=176";
+import {
   PASSPORT_ZONES,
   downloadAllGuideVoicesOffline,
   exportPassportPngDataUrl,
@@ -593,6 +598,14 @@ const el = {
   foodSearchInput: document.getElementById("foodSearchInput"),
   foodCatRow: document.getElementById("foodCatRow"),
   foodList: document.getElementById("foodList"),
+  btnLodgingPanel: document.getElementById("btnLodgingPanel"),
+  lodgingPanel: document.getElementById("lodgingPanel"),
+  btnCloseLodging: document.getElementById("btnCloseLodging"),
+  btnLodgingPinAll: document.getElementById("btnLodgingPinAll"),
+  btnLodgingGmap: document.getElementById("btnLodgingGmap"),
+  lodgingSearchInput: document.getElementById("lodgingSearchInput"),
+  lodgingCatRow: document.getElementById("lodgingCatRow"),
+  lodgingList: document.getElementById("lodgingList"),
   btnLegacyPanel: document.getElementById("btnLegacyPanel"),
   legacyPanel: document.getElementById("legacyPanel"),
   btnCloseLegacy: document.getElementById("btnCloseLegacy"),
@@ -5025,7 +5038,7 @@ function updateSearchIntentBanner(rawQuery) {
     return;
   }
   const isOn = state.activePoiLayers.includes(intent.id);
-  const gmLabel = intent.id === "grocery" ? "tạp hóa" : intent.short;
+  const gmLabel = intent.id === "grocery" ? "tạp hóa" : intent.id === "hotel" ? "nhà nghỉ khách sạn" : intent.short;
   el.searchIntentBanner.innerHTML = `
     <span>${intent.icon} Lớp <strong>${intent.label}</strong></span>
     <div class="inline-links">
@@ -5137,8 +5150,12 @@ async function handleSearch(ev) {
   const crmHits = state.crmUnlocked ? filterPool(state.customers, (c) => `${c.name} ${c.phone || ""} ${c.address || ""}`).map(customerToPlace) : [];
   const unit64Hits = cleanNorm ? MERGED_UNITS_64.filter((u) => matchVi(`${u.name} ${u.detail}`, matchKey)).map(unit64ToPlace) : [];
   const localHits = filterPool(getAllPlaces(), (p) => `${p.name} ${p.shortName || ""} ${p.desc || ""}`);
+  const lodgingHits = (intent?.id === "hotel"
+    ? CAMAU_LODGING_SPOTS
+    : filterPool(CAMAU_LODGING_SPOTS, (l) => `${l.name} ${l.ward} ${l.addr} ${l.desc} nhà nghỉ khách sạn homestay`)
+  ).map(lodgingToPlace);
 
-  const instantLocal = sortPlacesNearestFirst([...cachedPoiHits, ...civicHits, ...crmHits, ...unit64Hits, ...localHits], origin);
+  const instantLocal = sortPlacesNearestFirst([...lodgingHits, ...cachedPoiHits, ...civicHits, ...crmHits, ...unit64Hits, ...localHits], origin);
   if (instantLocal.length) renderSearchResultRows(instantLocal, sortNote);
   else el.searchResults.innerHTML = `<div class="search-item"><span>🔎 Đang tìm "${cleanQuery || "địa điểm gần đây"}" và xếp từ gần đến xa…</span></div>`;
 
@@ -5157,6 +5174,7 @@ function renderSearchSuggestions(filterText) {
     ...getAllCivicPlaces().map(civicToPlace),
     ...(state.crmUnlocked ? state.customers.map(customerToPlace) : []),
     ...MERGED_UNITS_64.map(unit64ToPlace),
+    ...CAMAU_LODGING_SPOTS.map(lodgingToPlace),
     ...getAllPlaces()
   ];
   const matched = pool.filter((p) => !cleanNorm || matchVi(`${p.name} ${p.shortName || ""} ${p.desc || ""}`, cleanNorm));
@@ -5481,9 +5499,9 @@ async function handleVoiceTranscript(transcript, mode = "global") {
 
 function closePanels() {
   el.searchPanel.classList.add("hidden"); el.layersPanel.classList.add("hidden"); el.layoutPanel.classList.add("hidden"); el.weatherPanel.classList.add("hidden"); el.crmPanel.classList.add("hidden"); el.civicPanel.classList.add("hidden"); el.units64Panel.classList.add("hidden"); el.navPanel.classList.add("hidden"); el.tourPanel?.classList.add("hidden");
-  el.foodPanel?.classList.add("hidden"); el.legacyPanel?.classList.add("hidden"); el.marinePanel?.classList.add("hidden"); el.sosPanel?.classList.add("hidden"); el.passportPanel?.classList.add("hidden"); el.mobileHubPanel?.classList.add("hidden");
+  el.foodPanel?.classList.add("hidden"); el.lodgingPanel?.classList.add("hidden"); el.legacyPanel?.classList.add("hidden"); el.marinePanel?.classList.add("hidden"); el.sosPanel?.classList.add("hidden"); el.passportPanel?.classList.add("hidden"); el.mobileHubPanel?.classList.add("hidden");
   el.btnSearch.classList.remove("active"); el.btnLayers.classList.remove("active"); el.btnCustomize.classList.remove("active"); el.btnWeather.classList.remove("active"); el.btnCrm.classList.remove("active"); el.btnNav.classList.remove("active"); el.btnTourStudio?.classList.remove("active");
-  el.btnFoodPanel?.classList.remove("active"); el.btnLegacyPanel?.classList.remove("active"); el.btnMarinePanel?.classList.remove("active"); el.btnSosPanel?.classList.remove("active"); el.btnPassportPanel?.classList.remove("active"); el.btnMobileHub?.classList.remove("active");
+  el.btnFoodPanel?.classList.remove("active"); el.btnLodgingPanel?.classList.remove("active"); el.btnLegacyPanel?.classList.remove("active"); el.btnMarinePanel?.classList.remove("active"); el.btnSosPanel?.classList.remove("active"); el.btnPassportPanel?.classList.remove("active"); el.btnMobileHub?.classList.remove("active");
   el.btnCivic.classList.toggle("active", state.activeCivicGroups.length > 0);
   el.btnWardBounds.classList.toggle("active", state.showWardBounds);
 }
@@ -5503,6 +5521,9 @@ function openMobileHubPanel() {
 
 let foodPinLayer = null;
 let foodPinsVisible = false;
+let lodgingPinLayer = null;
+let lodgingPinsVisible = false;
+let activeLodgingCat = "all";
 let activeFoodCat = "all";
 let activeMarineSpotId = CAMAU_MARINE_POINTS[0].id;
 let activeSosTypeId = ROADSIDE_TYPES[0].id;
@@ -5657,6 +5678,122 @@ function toggleFoodMapPins(force = null) {
       });
   });
   showToast(`🍽️ Đã ghim ${CAMAU_FOOD_SPOTS.length} điểm đặc sản Cà Mau lên bản đồ!`, 2800);
+}
+
+// --- Mục 2B (v17.6): Kho Nhà nghỉ, Khách sạn & Homestay Toàn Tỉnh Cà Mau ---
+function lodgingToPlace(l) {
+  return {
+    id: l.id,
+    icon: l.icon,
+    shortName: l.name,
+    name: l.name,
+    phone: l.phone || "",
+    address: l.addr,
+    tag: `LƯU TRÚ CÀ MAU · ${l.ward.toUpperCase()}`,
+    ward: l.ward,
+    lat: l.lat,
+    lng: l.lng,
+    zoom: 17,
+    closeZoom: 19,
+    desc: `${l.desc} (Giá tham khảo: ${l.price}${l.phone ? ` · ĐT: ${l.phone}` : ""})`
+  };
+}
+
+function openLodgingPanel() {
+  closePanels();
+  el.lodgingPanel?.classList.remove("hidden");
+  el.btnLodgingPanel?.classList.add("active");
+  renderLodgingCategories();
+  renderLodgingList();
+}
+
+function renderLodgingCategories() {
+  if (!el.lodgingCatRow) return;
+  el.lodgingCatRow.innerHTML = LODGING_CATEGORIES.map(
+    (c) => `<button type="button" class="mini-btn${c.id === activeLodgingCat ? " active" : ""}" data-lodging-cat="${c.id}">${c.icon} ${c.label}</button>`
+  ).join("");
+  el.lodgingCatRow.querySelectorAll("[data-lodging-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeLodgingCat = btn.dataset.lodgingCat;
+      renderLodgingCategories();
+      renderLodgingList();
+    });
+  });
+}
+
+function renderLodgingList() {
+  if (!el.lodgingList) return;
+  const origin = getDistanceOrigin(true);
+  const items = queryCaMauLodging({
+    cat: activeLodgingCat,
+    query: el.lodgingSearchInput?.value || "",
+    originLat: origin.lat,
+    originLng: origin.lng
+  });
+  el.lodgingList.innerHTML = "";
+  if (!items.length) {
+    el.lodgingList.innerHTML = `<p class="v17-sub-note">Chưa thấy nhà nghỉ khớp trong danh sách sẵn — bấm <strong>🗺️ Google Maps</strong> ở góc trên để quét toàn bộ nhà nghỉ bình dân quanh đây!</p>`;
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  items.forEach((l) => {
+    const placeObj = lodgingToPlace(l);
+    const card = document.createElement("div");
+    card.className = "v17-item-card";
+    card.innerHTML = `
+      <div class="v17-item-top">
+        <div class="v17-item-title">${l.icon} ${escHtml(l.name)}</div>
+        <span class="v17-item-badge">${formatDistShort(l.distM)}</span>
+      </div>
+      <div class="v17-item-meta">📍 ${escHtml(l.addr)} · ${escHtml(l.ward)}</div>
+      <div class="v17-item-meta">💵 ${escHtml(l.price)}${l.phone ? ` · 📞 <strong>${escHtml(l.phone)}</strong>` : ""}</div>
+      <div class="v17-item-meta">${escHtml(l.desc)}</div>
+      <div class="v17-item-actions">
+        <button type="button" class="mini-btn accent" data-act="focus">🎯 Xem</button>
+        <button type="button" class="mini-btn ok-btn" data-act="nav">🧭 Chỉ đường</button>
+        <button type="button" class="mini-btn sv-btn" data-act="sv">🚶 Phố 360°</button>
+        ${l.phone ? `<a class="mini-btn" href="tel:${escHtml(l.phone.replace(/\s+/g, ""))}">📞 Gọi</a>` : ""}
+      </div>
+    `;
+    card.querySelector('[data-act="focus"]').addEventListener("click", () => {
+      closePanels();
+      focusPlace(placeObj, true);
+    });
+    card.querySelector('[data-act="nav"]').addEventListener("click", () => {
+      closePanels();
+      openNavigationToPlace(placeObj);
+    });
+    card.querySelector('[data-act="sv"]').addEventListener("click", () => {
+      closePanels();
+      openStreetView(l.lat, l.lng, l.name);
+    });
+    frag.appendChild(card);
+  });
+  el.lodgingList.appendChild(frag);
+}
+
+function toggleLodgingMapPins(force = null) {
+  lodgingPinsVisible = typeof force === "boolean" ? force : !lodgingPinsVisible;
+  if (!lodgingPinLayer) lodgingPinLayer = L.layerGroup().addTo(map);
+  lodgingPinLayer.clearLayers();
+  el.btnLodgingPinAll?.classList.toggle("ok-btn", lodgingPinsVisible);
+  if (!lodgingPinsVisible) {
+    showToast("Đã ẩn ghim nhà nghỉ & khách sạn trên bản đồ");
+    return;
+  }
+  CAMAU_LODGING_SPOTS.forEach((l) => {
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="food-map-pin" style="background:linear-gradient(135deg,#7e22ce,#9333ea);border-color:#e9d5ff" title="${escHtml(l.name)}">${l.icon}</div>`,
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
+    });
+    L.marker([l.lat, l.lng], { icon, zIndexOffset: 690 })
+      .addTo(lodgingPinLayer)
+      .bindTooltip(`${l.icon} ${l.name} (${l.price})`, { direction: "top", offset: [0, -16] })
+      .on("click", () => focusPlace(lodgingToPlace(l), true));
+  });
+  showToast(`🛏️ Đã ghim ${CAMAU_LODGING_SPOTS.length} Nhà nghỉ, Khách sạn & Homestay Cà Mau!`, 2800);
 }
 
 // --- Mục 4: Tra cứu chuyển đổi Địa chỉ Cũ -> Mới 2025 ---
@@ -6169,6 +6306,7 @@ function initV17ResizablePanels() {
       closePanels();
       if (act === "tour") openTourPanel("presets");
       else if (act === "food") openFoodPanel();
+      else if (act === "lodging") openLodgingPanel();
       else if (act === "legacy") openLegacyPanel();
       else if (act === "marine") openMarinePanel();
       else if (act === "sos") openSosPanel();
@@ -7226,6 +7364,16 @@ function bindEvents() {
   el.btnCloseFood?.addEventListener("click", closePanels);
   el.btnFoodPinAll?.addEventListener("click", () => toggleFoodMapPins());
   el.foodSearchInput?.addEventListener("input", renderFoodList);
+
+  el.btnLodgingPanel?.addEventListener("click", openLodgingPanel);
+  el.btnCloseLodging?.addEventListener("click", closePanels);
+  el.btnLodgingPinAll?.addEventListener("click", () => toggleLodgingMapPins());
+  el.btnLodgingGmap?.addEventListener("click", () => {
+    const o = getDistanceOrigin(true);
+    closePanels();
+    openGoogleMapsPlaces("nhà nghỉ", o.lat, o.lng);
+  });
+  el.lodgingSearchInput?.addEventListener("input", renderLodgingList);
 
   el.btnLegacyPanel?.addEventListener("click", openLegacyPanel);
   el.btnCloseLegacy?.addEventListener("click", closePanels);
