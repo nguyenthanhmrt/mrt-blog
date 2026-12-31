@@ -8563,10 +8563,12 @@ function initAdaptivePhoneLayout() {
   const root = document.documentElement;
   const syncMetrics = () => {
     const vv = window.visualViewport;
-    if (vv && vv.height > 200) {
+    const isMobileViewport = window.innerWidth < 768;
+    const isNormalScale = !vv || !vv.scale || Math.abs(vv.scale - 1) < 0.05;
+    if (isMobileViewport && isNormalScale && vv && vv.height > 200) {
       root.style.setProperty("--app-h", `${Math.round(vv.height)}px`);
     } else {
-      root.style.setProperty("--app-h", `${window.innerHeight}px`);
+      root.style.setProperty("--app-h", "100dvh");
     }
     const topEl = document.getElementById("topHud");
     if (topEl) {
