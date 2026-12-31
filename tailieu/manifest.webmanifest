@@ -1,0 +1,20 @@
+{
+  "name": "MRT Tài Liệu — Kho Tài Liệu Cá Nhân",
+  "short_name": "MRT Tài Liệu",
+  "description": "Lưu trữ Google Drive, phân tích AI, tìm kiếm tiếng Việt & đọc TTS cá nhân",
+  "start_url": "/tailieu/",
+  "scope": "/tailieu/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#0b0f17",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/tailieu/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
