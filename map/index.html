@@ -18,10 +18,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-  <title>Cà Mau Satellite Pro v17 — Tours 3D HDV Miền Tây, Ẩm Thực, Biển, Tra Cứu Cũ→Mới & 64 Xã/Phường</title>
+  <title>Cà Mau Satellite Pro — Bản Đồ Vệ Tinh 2D/3D, 64 Xã/Phường &amp; Du Lịch Tỉnh Cà Mau</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=181" />
+  <link rel="stylesheet" href="css/style.css?v=182" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -146,14 +146,16 @@
         <button id="btnWeather" class="omni-weather-btn" type="button" title="Xem thời tiết 24h & thông tin Tỉnh Cà Mau">
           <span class="live-dot" aria-hidden="true"></span>
           <div class="omni-brand-col">
-            <span class="omni-title">Cà Mau <span class="ver-tag">v17</span></span>
-            <span id="weatherLine" class="omni-sub">Vệ tinh HD…</span>
+            <span class="omni-title">Cà Mau</span>
+            <span id="weatherLine" class="omni-sub">Vệ tinh HD</span>
           </div>
         </button>
 
         <button id="btnSearch" class="omni-search-trigger" type="button" aria-label="Tìm kiếm địa điểm">
-          <span class="omni-search-ico">🔍</span>
-          <span class="omni-search-ph">Tìm quán, cafe, đường…</span>
+          <span class="omni-search-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </span>
+          <span class="omni-search-ph">Tìm địa điểm, quán ăn, đường…</span>
         </button>
 
         <div class="omni-right-btns">
@@ -171,34 +173,34 @@
       </div>
 
       <div class="quick-tools-row" id="quickToolsRow">
-        <button id="btnMobileHub" class="tool-chip hub-chip" type="button" title="Mở nhanh toàn bộ tiện ích Cà Mau Pro (gọn cho Mobile)">✨ Tiện ích</button>
-        <button id="btnQuickGps" class="tool-chip gps-chip" type="button" title="Lấy vị trí hiện tại của bạn (GPS trực tiếp)">📍 Vị trí tôi</button>
-        <button id="btnTourStudio" class="tool-chip tour-chip" type="button" title="Thiết lập lịch trình & trình chiếu Tours Du lịch Cà Mau">🧳 Tours Du lịch</button>
-        <button id="btnFoodPanel" class="tool-chip food-chip" type="button" title="Bản đồ 26 đặc sản & ẩm thực Cà Mau gần đây">🍽️ Ẩm thực</button>
-        <button id="btnLegacyPanel" class="tool-chip legacy-chip" type="button" title="Tra cứu chuyển đổi địa chỉ xã/phường Cũ sang 64 Xã/Phường Mới 2025">🔄 Cũ → Mới</button>
-        <button id="btnMarinePanel" class="tool-chip marine-chip" type="button" title="Sóng gió biển, thủy triều & giờ vàng Bình minh / Hoàng hôn Cà Mau">🌊 Biển &amp; Giờ vàng</button>
-        <button id="btnSosPanel" class="tool-chip sos-chip" type="button" title="Khẩn cấp SOS 113/114/115 & tìm cây xăng, trạm sạc EV, bệnh viện, công an gần nhất">🆘 Khẩn cấp</button>
-        <button id="btnPassportPanel" class="tool-chip passport-chip" type="button" title="Hộ chiếu Du lịch Cực Nam 5 vùng Cà Mau & huy hiệu check-in">🛂 Hộ chiếu</button>
-        <button id="btnQrShare" class="tool-chip" type="button" title="Tạo mã QR chia sẻ vị trí hoặc Tour ngay trong app">📲 Mã QR</button>
-        <button id="btnThemeToggle" class="tool-chip theme-chip" type="button" title="Đổi nhanh Giao diện Sáng / Tối">☀️ Sáng</button>
-        <button id="btnFlightSim" class="tool-chip flight-chip" type="button" title="Bay giả lập độ cao 3D nhìn từ trên xuống (Flycam)">🚁 Bay 3D</button>
-        <button id="btnNav" class="tool-chip nav-chip" type="button">🧭 Chỉ đường</button>
-        <button id="btnPoi" class="tool-chip" type="button">🏪 21 Hạng mục<span id="poiCountBadge"></span></button>
-        <button id="btnCivic" class="tool-chip civic-chip" type="button">🏛 Cơ quan<span id="civicCountBadge"></span></button>
-        <button id="btnWardBounds" class="tool-chip" type="button">🗺 64 Xã/Phường</button>
+        <button id="btnMobileHub" class="tool-chip hub-chip" type="button" title="Mở menu toàn bộ tiện ích Cà Mau Pro">☰ Menu</button>
+        <button id="btnQuickGps" class="tool-chip gps-chip" type="button" title="Lấy vị trí hiện tại của bạn (GPS trực tiếp)">Vị trí tôi</button>
+        <button id="btnNav" class="tool-chip nav-chip" type="button">Chỉ đường</button>
+        <button id="btnTourStudio" class="tool-chip tour-chip" type="button" title="Thiết lập lịch trình & trình chiếu Tours Du lịch Cà Mau">Tours Du lịch</button>
+        <button id="btnFoodPanel" class="tool-chip food-chip" type="button" title="Bản đồ 26 đặc sản & ẩm thực Cà Mau gần đây">Ẩm thực</button>
+        <button id="btnWardBounds" class="tool-chip" type="button">64 Xã/Phường</button>
+        <button id="btnLegacyPanel" class="tool-chip legacy-chip" type="button" title="Tra cứu chuyển đổi địa chỉ xã/phường Cũ sang 64 Xã/Phường Mới 2025">Cũ → Mới</button>
+        <button id="btnMarinePanel" class="tool-chip marine-chip" type="button" title="Sóng gió biển, thủy triều & giờ vàng Bình minh / Hoàng hôn Cà Mau">Biển &amp; Triều</button>
+        <button id="btnSosPanel" class="tool-chip sos-chip" type="button" title="Khẩn cấp SOS 113/114/115 & tìm cây xăng, trạm sạc EV, bệnh viện, công an gần nhất">Khẩn cấp SOS</button>
+        <button id="btnPassportPanel" class="tool-chip passport-chip" type="button" title="Hộ chiếu Du lịch Cực Nam 5 vùng Cà Mau & huy hiệu check-in">Hộ chiếu</button>
+        <button id="btnQrShare" class="tool-chip" type="button" title="Tạo mã QR chia sẻ vị trí hoặc Tour ngay trong app">Mã QR</button>
+        <button id="btnThemeToggle" class="tool-chip theme-chip" type="button" title="Đổi nhanh Giao diện Sáng / Tối">Sáng / Tối</button>
+        <button id="btnFlightSim" class="tool-chip flight-chip" type="button" title="Bay giả lập độ cao 3D nhìn từ trên xuống (Flycam)">Bay 3D</button>
+        <button id="btnPoi" class="tool-chip" type="button">21 Hạng mục<span id="poiCountBadge"></span></button>
+        <button id="btnCivic" class="tool-chip civic-chip" type="button">Cơ quan<span id="civicCountBadge"></span></button>
         <button id="btnCrm" class="tool-chip crm-chip" type="button">
-          <span id="crmLockIcon">👥</span> Khách (<span id="crmCountBadge">0</span>)
-          <span id="crmDuePill" class="due-pill hidden">⏰ 0</span>
+          <span id="crmLockIcon"></span>Khách (<span id="crmCountBadge">0</span>)
+          <span id="crmDuePill" class="due-pill hidden">0</span>
         </button>
-        <button id="btnRadar" class="tool-chip" type="button">🌦 Radar mưa</button>
-        <button id="btnSwipe" class="tool-chip" type="button">◧ So sánh rèm</button>
-        <button id="btnCorridors" class="tool-chip" type="button">🛣 Tuyến chính</button>
-        <button id="btnPinCenter" class="tool-chip" type="button">📌 Ghim</button>
-        <button id="btnShare" class="tool-chip" type="button">🔗 Chia sẻ</button>
-        <button id="btnTrafficStats" class="tool-chip stats-chip" type="button" title="Xem thống kê lượt truy cập trực tiếp">📊 Truy cập <span id="trafficBadge" class="traffic-badge">…</span></button>
-        <button id="btnCustomize" class="tool-chip" type="button">⚙️ Bố cục</button>
-        <button id="btnWelcomeInfo" class="tool-chip" type="button" title="Mở Bảng chào mừng & Giới thiệu chức năng">ℹ️ Giới thiệu</button>
-        <button id="btnInstallPwa" class="tool-chip pwa-chip hidden" type="button">📲 Cài App</button>
+        <button id="btnRadar" class="tool-chip" type="button">Radar mưa</button>
+        <button id="btnSwipe" class="tool-chip" type="button">So sánh rèm</button>
+        <button id="btnCorridors" class="tool-chip" type="button">Tuyến chính</button>
+        <button id="btnPinCenter" class="tool-chip" type="button">Ghim</button>
+        <button id="btnShare" class="tool-chip" type="button">Chia sẻ</button>
+        <button id="btnTrafficStats" class="tool-chip stats-chip" type="button" title="Xem thống kê lượt truy cập trực tiếp">Truy cập <span id="trafficBadge" class="traffic-badge">…</span></button>
+        <button id="btnCustomize" class="tool-chip" type="button">Bố cục</button>
+        <button id="btnWelcomeInfo" class="tool-chip" type="button" title="Mở Bảng chào mừng & Giới thiệu chức năng">Giới thiệu</button>
+        <button id="btnInstallPwa" class="tool-chip pwa-chip hidden" type="button">Cài ứng dụng</button>
       </div>
     </header>
 
@@ -1358,7 +1360,7 @@
     <section id="mobileHubPanel" class="floating-panel v17-panel mobile-hub-panel hidden" data-v17-resizable="hub" aria-label="Ngăn tiện ích nhanh Cà Mau Satellite Pro">
       <div class="v17-sheet-grabber" data-sheet-drag="mobileHubPanel" aria-hidden="true"><span></span></div>
       <div class="panel-header">
-        <h2>✨ Tất Cả Tiện Ích Cà Mau Pro</h2>
+        <h2>Menu &amp; Tiện Ích Cà Mau</h2>
         <button id="btnCloseMobileHub" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
       </div>
       <div class="mobile-hub-grid" role="list">
@@ -1366,15 +1368,23 @@
         <button type="button" class="hub-tile" data-hub-act="food"><span>🍽️</span><strong>Ẩm thực</strong></button>
         <button type="button" class="hub-tile" data-hub-act="lodging"><span>🛏️</span><strong>Nhà nghỉ</strong></button>
         <button type="button" class="hub-tile" data-hub-act="legacy"><span>🔄</span><strong>Cũ → Mới</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="wards"><span>🗺️</span><strong>64 Xã/Phường</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="civic"><span>🏛️</span><strong>Cơ quan</strong></button>
         <button type="button" class="hub-tile" data-hub-act="marine"><span>🌊</span><strong>Biển &amp; Triều</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="radar"><span>🌦️</span><strong>Radar mưa</strong></button>
         <button type="button" class="hub-tile" data-hub-act="sos"><span>🆘</span><strong>Khẩn cấp</strong></button>
-        <button type="button" class="hub-tile" data-hub-act="passport"><span>🛂</span><strong>Hộ chiếu</strong></button>
         <button type="button" class="hub-tile" data-hub-act="nav"><span>🧭</span><strong>Chỉ đường</strong></button>
         <button type="button" class="hub-tile" data-hub-act="streetview"><span>🚶</span><strong>Xem Phố</strong></button>
-        <button type="button" class="hub-tile" data-hub-act="wayback"><span>🕰️</span><strong>2014↔2025</strong></button>
-        <button type="button" class="hub-tile" data-hub-act="wards"><span>🗺️</span><strong>64 Xã/Phường</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="flight"><span>🚁</span><strong>Bay 3D</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="wayback"><span>🕰️</span><strong>2014 ↔ 2025</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="crm"><span>👥</span><strong>Khách CRM</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="passport"><span>🛂</span><strong>Hộ chiếu</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="pin"><span>📌</span><strong>Ghim điểm</strong></button>
         <button type="button" class="hub-tile" data-hub-act="qr"><span>📲</span><strong>Mã QR</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="stats"><span>📊</span><strong>Thống kê</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="theme"><span>🌗</span><strong>Sáng / Tối</strong></button>
         <button type="button" class="hub-tile" data-hub-act="layout"><span>⚙️</span><strong>Bố cục</strong></button>
+        <button type="button" class="hub-tile" data-hub-act="welcome"><span>ℹ️</span><strong>Giới thiệu</strong></button>
       </div>
     </section>
 
@@ -1579,7 +1589,7 @@
       <div class="modal-box welcome-modal-box">
         <div class="welcome-hero">
           <div class="welcome-hero-top">
-            <span class="badge-live welcome-badge">🛰️ CÀ MAU PRO · v17</span>
+            <span class="badge-live welcome-badge">CÀ MAU SATELLITE · v18.2</span>
             <div class="inline-links">
               <button id="btnWelcomeVoice" type="button" class="mini-btn accent welcome-pill-btn" title="Nghe Hướng dẫn viên Nữ Miền Tây chào mừng">🔊 Chào</button>
               <button id="btnCloseWelcome" type="button" class="ghost-icon sm welcome-close-btn" aria-label="Đóng bảng chào mừng">✕</button>
@@ -1657,6 +1667,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=180"></script>
+  <script type="module" src="js/app.js?v=182"></script>
 </body>
 </html>

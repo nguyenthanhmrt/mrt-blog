@@ -157,7 +157,7 @@ import {
   loadLayoutPrefs,
   parseVoiceCommandVi,
   saveLayoutPrefs
-} from "./voice-layout.js?v=172";
+} from "./voice-layout.js?v=182";
 import {
   buildStreetViewEmbedByPano,
   buildStreetViewExternalUrl,
@@ -2358,15 +2358,22 @@ function renderPoiMarkersOnMap() {
     });
   } else {
     const showLabel = zoom >= 18;
+    const trimLabel = (txt, max = 22) => {
+      const s = String(txt || "").trim();
+      if (s.length <= max) return s;
+      const cut = s.slice(0, max);
+      const sp = cut.lastIndexOf(" ");
+      return `${(sp > 8 ? cut.slice(0, sp) : cut).trim()}…`;
+    };
     visible.slice(0, 140).forEach((poi) => {
       const html = showLabel
-        ? `<div class="poi-marker-labeled" style="background:${poi.color}eb"><span>${poi.icon}</span><span>${poi.name.slice(0, 16)}</span></div>`
+        ? `<div class="poi-marker-labeled"><span class="poi-dot" style="background:${poi.color}">${poi.icon}</span><span class="poi-lbl-txt">${trimLabel(poi.name, 22)}</span></div>`
         : `<div class="poi-marker" style="background:${poi.color}">${poi.icon}</div>`;
       const icon = L.divIcon({
         className: "",
         html,
-        iconSize: showLabel ? [110, 24] : [24, 24],
-        iconAnchor: showLabel ? [55, 12] : [12, 12]
+        iconSize: showLabel ? null : [24, 24],
+        iconAnchor: showLabel ? [12, 12] : [12, 12]
       });
       L.marker([poi.lat, poi.lng], { icon }).addTo(poiLayer).on("click", () => focusPlace(poi, true));
     });
@@ -2942,16 +2949,23 @@ function renderCivicLayer() {
   const zoom = map ? map.getZoom() : 14;
   const compactMode = zoom < 14;
 
+  const trimCivic = (txt, max = 22) => {
+    const s = String(txt || "").trim();
+    if (s.length <= max) return s;
+    const cut = s.slice(0, max);
+    const sp = cut.lastIndexOf(" ");
+    return `${(sp > 8 ? cut.slice(0, sp) : cut).trim()}…`;
+  };
   activeList.forEach((item) => {
     const grp = getCivicGroup(item.groupId);
     const html = compactMode
-      ? `<div class="civic-marker" style="background:${grp.color}eb;border-color:#fff;padding:2px 5px"><span>${grp.icon}</span></div>`
-      : `<div class="civic-marker" style="background:${grp.color}e6;border-color:#ffffff"><span>${grp.icon}</span><span>${item.name.slice(0, 15)}</span></div>`;
+      ? `<div class="civic-marker is-dot" style="background:${grp.color}"><span>${grp.icon}</span></div>`
+      : `<div class="civic-marker"><span class="civic-dot" style="background:${grp.color}">${grp.icon}</span><span class="civic-lbl-txt">${trimCivic(item.name, 22)}</span></div>`;
     const icon = L.divIcon({
       className: "",
       html,
-      iconSize: compactMode ? [28, 24] : [120, 24],
-      iconAnchor: compactMode ? [14, 24] : [60, 24]
+      iconSize: compactMode ? [24, 24] : null,
+      iconAnchor: compactMode ? [12, 12] : [12, 12]
     });
     L.marker([item.lat, item.lng], { icon })
       .addTo(civicLayer)
@@ -6630,7 +6644,15 @@ function initV17ResizablePanels() {
       else if (act === "nav") el.btnNav?.click();
       else if (act === "streetview") el.btnStreetView?.click();
       else if (act === "wayback") openHistoricalWaybackCompare("wayback_2014", WAYBACK_HOTSPOTS[0]);
-      else if (act === "wards") { if (!state.showWardBounds) el.btnWardBounds?.click(); }
+      else if (act === "wards") el.btnWardBounds?.click();
+      else if (act === "civic") el.btnCivic?.click();
+      else if (act === "radar") el.btnRadar?.click();
+      else if (act === "flight") el.btnFlightSim?.click();
+      else if (act === "crm") el.btnCrm?.click();
+      else if (act === "pin") el.btnPinCenter?.click();
+      else if (act === "stats") el.btnTrafficStats?.click();
+      else if (act === "theme") el.btnThemeToggle?.click();
+      else if (act === "welcome") el.btnWelcomeInfo?.click();
       else if (act === "qr") openQrModalFor("center");
       else if (act === "layout") el.btnCustomize?.click();
     });

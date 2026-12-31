@@ -44,9 +44,9 @@ export function detectDeviceProfile() {
 export const LAYOUT_PRESETS = [
   {
     id: "mobile",
-    label: "📱 Mobile Siêu Gọn",
-    desc: "Ưu tiên nút hay dùng + ngăn Tiện ích, rộng bản đồ",
-    visibleTools: ["btnMobileHub", "btnQuickGps", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnNav", "btnSosPanel", "btnThemeToggle", "btnCustomize"],
+    label: "Gọn cho Mobile",
+    desc: "Ưu tiên 6 nút chính + Menu tiện ích, rộng tối đa bản đồ",
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btnNav", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel"],
     showBottomDock: true,
     showTelemetry: false,
     largeControls: false,
@@ -54,9 +54,9 @@ export const LAYOUT_PRESETS = [
   },
   {
     id: "smart",
-    label: "✨ Đầy đủ Thông minh",
-    desc: "Hiển thị đủ 21 công cụ, Ẩm thực, Biển & 64 Xã/Phường",
-    visibleTools: ["btnMobileHub", "btnQuickGps", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel", "btnMarinePanel", "btnSosPanel", "btnPassportPanel", "btnQrShare", "btnThemeToggle", "btnFlightSim", "btnNav", "btnPoi", "btnCivic", "btnWardBounds", "btnCrm", "btnRadar", "btnSwipe", "btnCorridors", "btnPinCenter", "btnShare", "btnTrafficStats", "btnWelcomeInfo", "btnCustomize"],
+    label: "Chuẩn bản đồ (Khuyên dùng)",
+    desc: "Thanh trên tối giản 7 nút chính, mọi công cụ phụ nằm gọn trong Menu",
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btnNav", "btnTourStudio", "btnFoodPanel", "btnWardBounds", "btnLegacyPanel"],
     showBottomDock: true,
     showTelemetry: true,
     largeControls: false,
@@ -64,9 +64,9 @@ export const LAYOUT_PRESETS = [
   },
   {
     id: "driving",
-    label: "🚗 Lái xe / Đi đường",
+    label: "Lái xe / Đi đường",
     desc: "Nút to dễ bấm, ưu tiên Chỉ đường & Khẩn cấp SOS",
-    visibleTools: ["btnMobileHub", "btnQuickGps", "btnNav", "btnSosPanel", "btnThemeToggle", "btnPoi", "btnRadar", "btnCustomize"],
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btnNav", "btnSosPanel", "btnRadar", "btnThemeToggle"],
     showBottomDock: false,
     showTelemetry: false,
     largeControls: true,
@@ -74,9 +74,9 @@ export const LAYOUT_PRESETS = [
   },
   {
     id: "sales",
-    label: "💼 Thị trường CRM",
-    desc: "Ưu tiên Khách hàng, Cũ→Mới 2025 & 64 Xã/Phường",
-    visibleTools: ["btnMobileHub", "btnQuickGps", "btnLegacyPanel", "btnCrm", "btnWardBounds", "btnCivic", "btnNav", "btnPoi", "btnPinCenter", "btnSwipe", "btnTrafficStats", "btnCustomize"],
+    label: "Thị trường CRM",
+    desc: "Ưu tiên Khách hàng, Cũ→Mới 2025, 64 Xã/Phường & Cơ quan",
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btnCrm", "btnWardBounds", "btnLegacyPanel", "btnCivic", "btnNav", "btnPinCenter"],
     showBottomDock: true,
     showTelemetry: true,
     largeControls: false,
@@ -167,6 +167,10 @@ export function loadLayoutPrefs() {
         if (!visibleTools.includes(id)) visibleTools.splice(Math.min(i, visibleTools.length), 0, id);
       });
     }
+    if (!parsed.v182CleanUiReady) {
+      // Nâng cấp 1 lần sang thanh công cụ tối giản chuẩn bản đồ (bớt dàn trải 24 nút)
+      visibleTools = [...baseDefaults.visibleTools];
+    }
     return {
       ...baseDefaults,
       ...parsed,
@@ -177,6 +181,7 @@ export function loadLayoutPrefs() {
       v150TourReady: true,
       v153ThemeReady: true,
       v172AdaptiveReady: true,
+      v182CleanUiReady: true,
       visibleTools
     };
   } catch {
