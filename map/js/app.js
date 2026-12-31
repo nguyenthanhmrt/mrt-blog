@@ -13,7 +13,7 @@ import {
   uvLevelText,
   weatherEmoji,
   windDirectionText
-} from "./data.js?v=174";
+} from "./data.js?v=183";
 import {
   CAMAU_FOOD_SPOTS,
   CAMAU_MARINE_POINTS,
@@ -53,7 +53,7 @@ import {
   stampPassportForPlace,
   stampPassportZoneDirect
 } from "./pro-v17-suite.js?v=170";
-import { Satellite3DController } from "./globe3d.js?v=174";
+import { Satellite3DController } from "./globe3d.js?v=183";
 import { createCustomerHeatmapLayer } from "./heatmap.js";
 import {
   CRM_LABELS,
@@ -1186,7 +1186,25 @@ function triggerFileDownload(content, filename, mime) {
 
 /* ---------- KHỞI TẠO ---------- */
 function initMap() {
-  map = L.map("map", { center: CAMAU_OVERVIEW.center, zoom: CAMAU_OVERVIEW.zoom, minZoom: 9, maxZoom: 20, zoomControl: false, preferCanvas: true });
+  map = L.map("map", {
+    center: CAMAU_OVERVIEW.center,
+    zoom: CAMAU_OVERVIEW.zoom,
+    minZoom: 9,
+    maxZoom: 20,
+    zoomControl: false,
+    preferCanvas: true,
+    zoomSnap: 0.25,
+    zoomDelta: 0.5,
+    wheelPxPerZoomLevel: 85,
+    wheelDebounceTime: 25,
+    inertia: true,
+    inertiaDeceleration: 2200,
+    inertiaMaxSpeed: 1800,
+    easeLinearity: 0.22,
+    fadeAnimation: true,
+    zoomAnimation: true,
+    markerZoomAnimation: true
+  });
   map.createPane("comparePane"); map.getPane("comparePane").style.zIndex = 240;
   map.createPane("radarPane"); map.getPane("radarPane").style.zIndex = 280;
 
@@ -1245,21 +1263,30 @@ function initMap() {
   renderTelemetry(c.lat, c.lng, map.getZoom());
   renderCategories();
   renderLandmarks();
-  renderBasemapOptions();
-  renderFilterOptions();
-  renderSwipeSelect();
-  renderPoiCategories();
-  if (el.chkAutoScanPoi) el.chkAutoScanPoi.checked = state.autoScanPoi;
-  renderSearchQuickChips();
-  initCrmUI();
-  renderZoneColorPicker();
-  updatePinLockIndicator();
-  renderZones();
-  renderCustomers();
-  renderCivicControls();
-  renderCivicLayer();
   applyLayoutPrefs();
-  renderLayoutCustomizerUI();
+  if (el.chkAutoScanPoi) el.chkAutoScanPoi.checked = state.autoScanPoi;
+
+  // Hoãn khởi tạo DOM các bảng chưa mở sang lúc rảnh để bản đồ phản hồi mượt tức thì 60fps
+  const deferInit = typeof window.requestIdleCallback === "function"
+    ? (fn) => window.requestIdleCallback(fn, { timeout: 350 })
+    : (fn) => setTimeout(fn, 45);
+  deferInit(() => {
+    renderBasemapOptions();
+    renderFilterOptions();
+    renderSwipeSelect();
+    renderPoiCategories();
+    renderSearchQuickChips();
+    initCrmUI();
+    renderZoneColorPicker();
+    updatePinLockIndicator();
+    renderZones();
+    renderCustomers();
+    renderCivicControls();
+    renderCivicLayer();
+    renderLayoutCustomizerUI();
+    renderSavedShapesOnMap();
+    refreshOfflineVoiceUi();
+  });
   if (state.activePoiLayers.length) {
     refreshActivePoiLayers(false);
   } else if (state.layoutPrefs.autoNearbyOnStart) {
@@ -1267,13 +1294,11 @@ function initMap() {
       if (!state.activePoiLayers.length && !state.navLiveActive) {
         discoverCurrentAreaCategories(true, false);
       }
-    }, 750);
+    }, 950);
   }
-  renderSavedShapesOnMap();
   fetchCaMauWeather();
   applyDeepLinkFromUrl();
   registerPwa();
-  refreshOfflineVoiceUi();
   maybeOpenWelcomeOnStart();
 }
 
@@ -2512,7 +2537,15 @@ function applyBasemap(id, notify = true) {
   const cfg = BASEMAPS.find((b) => b.id === id) || BASEMAPS[0];
   state.basemapId = cfg.id; localStorage.setItem(STORAGE_KEYS.basemap, cfg.id);
   if (activeTileLayer) map.removeLayer(activeTileLayer);
-  activeTileLayer = L.tileLayer(cfg.url, { maxZoom: cfg.maxZoom, attribution: cfg.attribution, keepBuffer: 4 }).addTo(map);
+  const tileOpts = {
+    maxZoom: cfg.maxZoom,
+    attribution: cfg.attribution,
+    keepBuffer: 5,
+    updateWhenZooming: false,
+    updateInterval: 100
+  };
+  if (cfg.subdomains) tileOpts.subdomains = cfg.subdomains;
+  activeTileLayer = L.tileLayer(cfg.url, tileOpts).addTo(map);
   el.swipeLeftLabel.textContent = `Trái: ${cfg.name}`;
   if (state.compareBasemapId === cfg.id) { const alt = BASEMAPS.find((b) => b.id !== cfg.id); if (alt) state.compareBasemapId = alt.id; renderSwipeSelect(); if (state.swipeActive) mountCompareLayer(); }
   renderBasemapOptions();
@@ -2563,7 +2596,9 @@ function renderSwipeSelect() {
 function mountCompareLayer() {
   if (compareTileLayer) map.removeLayer(compareTileLayer);
   const cfg = BASEMAPS.find((b) => b.id === state.compareBasemapId) || BASEMAPS[2];
-  compareTileLayer = L.tileLayer(cfg.url, { pane: "comparePane", maxZoom: cfg.maxZoom, keepBuffer: 3 }).addTo(map);
+  const cmpOpts = { pane: "comparePane", maxZoom: cfg.maxZoom, keepBuffer: 4, updateWhenZooming: false };
+  if (cfg.subdomains) cmpOpts.subdomains = cfg.subdomains;
+  compareTileLayer = L.tileLayer(cfg.url, cmpOpts).addTo(map);
   compareTileLayer.on("load", updateSwipeClip);
   requestAnimationFrame(updateSwipeClip);
 }
@@ -4144,10 +4179,21 @@ async function autoBootstrapGrantedGps() {
   } catch {}
 }
 
+let _lastCoordStr = "";
+let _lastAltStr = "";
 function renderTelemetry(lat, lng, zoom) {
-  el.coordReadout.textContent = `${lat.toFixed(4)}°N · ${lng.toFixed(4)}°E`;
+  const coordStr = `${lat.toFixed(4)}°N · ${lng.toFixed(4)}°E`;
+  if (coordStr !== _lastCoordStr) {
+    _lastCoordStr = coordStr;
+    el.coordReadout.textContent = coordStr;
+  }
   const altMeters = ((156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom)) * 240;
-  el.altReadout.textContent = `${altMeters >= 1000 ? `Cao độ ~${(altMeters / 1000).toFixed(altMeters >= 10000 ? 0 : 1)} km` : `Cao độ ~${Math.round(altMeters)} m`} · Z${zoom}`;
+  const zTxt = Number(zoom).toFixed(1).replace(/\.0$/, "");
+  const altStr = `${altMeters >= 1000 ? `Cao độ ~${(altMeters / 1000).toFixed(altMeters >= 10000 ? 0 : 1)} km` : `Cao độ ~${Math.round(altMeters)} m`} · Z${zTxt}`;
+  if (altStr !== _lastAltStr) {
+    _lastAltStr = altStr;
+    el.altReadout.textContent = altStr;
+  }
 }
 
 function renderSavedShapesList() {

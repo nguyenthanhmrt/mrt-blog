@@ -1,11 +1,16 @@
+const GOOGLE_3D_TILES = [
+  "https://mt0.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi",
+  "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi",
+  "https://mt2.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi",
+  "https://mt3.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi"
+];
+
 const SATELLITE_3D_STYLE = {
   version: 8,
   sources: {
     esriSat: {
       type: "raster",
-      tiles: [
-        "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi"
-      ],
+      tiles: GOOGLE_3D_TILES,
       tileSize: 256,
       maxzoom: 19,
       attribution: "3D Satellite HD · Google"
@@ -22,9 +27,7 @@ const HYBRID_3D_STYLE = {
   sources: {
     esriSat: {
       type: "raster",
-      tiles: [
-        "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi"
-      ],
+      tiles: GOOGLE_3D_TILES,
       tileSize: 256,
       maxzoom: 19,
       attribution: "Hybrid 3D HD · Google + OpenFreeMap"
@@ -133,12 +136,17 @@ export class Satellite3DController {
         pitch: 58,
         bearing: -18,
         maxPitch: 68,
+        fadeDuration: 150,
+        maxTileCacheSize: 96,
+        refreshExpiredTiles: false,
         attributionControl: true
       });
 
-      this.map.on("move", () => this.emitCamera());
-      this.map.on("rotate", () => this.emitCamera());
-      this.map.on("pitch", () => this.emitCamera());
+      this._camRaf = null;
+      const scheduleCam = () => this.scheduleEmitCamera();
+      this.map.on("move", scheduleCam);
+      this.map.on("rotate", scheduleCam);
+      this.map.on("pitch", scheduleCam);
       this.map.on("style.load", () => {
         this.applySolarLighting(this.solarHour);
         if (this.pendingRouteLatLng) this._applyRouteLayer(this.pendingRouteLatLng);
@@ -749,6 +757,14 @@ export class Satellite3DController {
   }
 
   toggleOrbit() { if (this.orbiting) this.stopOrbit(); else this.startOrbit(); }
+
+  scheduleEmitCamera() {
+    if (this._camRaf) return;
+    this._camRaf = requestAnimationFrame(() => {
+      this._camRaf = null;
+      this.emitCamera();
+    });
+  }
 
   emitCamera() {
     if (!this.map || !this.callbacks.onCameraChange) return;

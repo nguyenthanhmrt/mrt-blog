@@ -10,13 +10,13 @@ import { normalizeVi } from "./vn-provinces.js";
    ============================================================================ */
 
 export const BASEMAPS = [
-  { id: "hybrid", name: "🛰️ Vệ tinh + Đường", url: "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi", maxZoom: 20, attr: "Satellite · Google" },
-  { id: "satellite", name: "🌍 Vệ tinh thuần", url: "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", maxZoom: 20, attr: "Imagery · Google" },
+  { id: "hybrid", name: "🛰️ Vệ tinh + Đường", url: "https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi", subdomains: ["mt0", "mt1", "mt2", "mt3"], maxZoom: 20, attr: "Satellite · Google" },
+  { id: "satellite", name: "🌍 Vệ tinh thuần", url: "https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", subdomains: ["mt0", "mt1", "mt2", "mt3"], maxZoom: 20, attr: "Imagery · Google" },
   { id: "esri", name: "📡 Esri World HD", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", maxZoom: 19, attr: "Imagery · Esri" },
-  { id: "terrain", name: "🏔️ Địa hình Google", url: "https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}&hl=vi", maxZoom: 18, attr: "Terrain · Google" },
-  { id: "topo", name: "⛰️ Đồng mức Topo", url: "https://a.tile.opentopomap.org/{z}/{x}/{y}.png", maxZoom: 17, attr: "OpenTopoMap" },
-  { id: "carto_dark", name: "🌃 Atlat Đêm Neon", url: "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png", maxZoom: 19, attr: "CARTO Dark" },
-  { id: "carto_light", name: "📄 Atlat Hành Chính", url: "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", maxZoom: 19, attr: "CARTO Voyager" }
+  { id: "terrain", name: "🏔️ Địa hình Google", url: "https://{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}&hl=vi", subdomains: ["mt0", "mt1", "mt2", "mt3"], maxZoom: 18, attr: "Terrain · Google" },
+  { id: "topo", name: "⛰️ Đồng mức Topo", url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", subdomains: ["a", "b", "c"], maxZoom: 17, attr: "OpenTopoMap" },
+  { id: "carto_dark", name: "🌃 Atlat Đêm Neon", url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png", subdomains: ["a", "b", "c", "d"], maxZoom: 19, attr: "CARTO Dark" },
+  { id: "carto_light", name: "📄 Atlat Hành Chính", url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", subdomains: ["a", "b", "c", "d"], maxZoom: 19, attr: "CARTO Voyager" }
 ];
 
 export const POI_CATS = [

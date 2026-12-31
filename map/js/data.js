@@ -8,7 +8,8 @@ export const BASEMAPS = [
     id: "hybrid",
     name: "Vệ tinh + Đường",
     desc: "Google sắc nét kèm tên đường Việt",
-    url: "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi",
+    url: "https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi",
+    subdomains: ["mt0", "mt1", "mt2", "mt3"],
     maxZoom: 20,
     attribution: "Satellite · Google"
   },
@@ -16,7 +17,8 @@ export const BASEMAPS = [
     id: "satellite",
     name: "Vệ tinh thuần",
     desc: "Toàn cảnh không chữ, chuẩn flycam",
-    url: "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
+    url: "https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
+    subdomains: ["mt0", "mt1", "mt2", "mt3"],
     maxZoom: 20,
     attribution: "Imagery · Google"
   },
@@ -32,7 +34,8 @@ export const BASEMAPS = [
     id: "terrain",
     name: "Địa hình & Kênh",
     desc: "Mạng lưới sông rạch đặc trưng Cà Mau",
-    url: "https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}&hl=vi",
+    url: "https://{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}&hl=vi",
+    subdomains: ["mt0", "mt1", "mt2", "mt3"],
     maxZoom: 18,
     attribution: "Terrain · Google"
   },

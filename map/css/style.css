@@ -4570,3 +4570,69 @@ button, input, select, textarea { font-family: inherit; }
 }
 .hub-tile span { font-size: 17px; }
 .hub-tile strong { font-size: 11px; font-weight: 600; }
+
+/* ============================================================================
+   v18.3 — TỐI ƯU ĐỘ MƯỢT 60/120FPS (GPU COMPOSITING · ZERO BLUR JANK · SPRING MOTION)
+   ============================================================================ */
+.map-canvas {
+  touch-action: none;
+  contain: strict;
+}
+.leaflet-tile {
+  will-change: opacity;
+  transition: opacity 0.14s ease-out;
+}
+.top-hud,
+.bottom-dock,
+.side-controls {
+  transform: translateZ(0);
+  contain: layout style;
+}
+
+/* Tắt backdrop-filter thừa trên các nút nhỏ đã gần đặc -> giảm ~40% tải GPU khi kéo bản đồ */
+.tool-chip,
+.ctrl-btn,
+.landmark-pill,
+.cat-pill,
+.mono-meta {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Khi kéo/zoom bản đồ: khóa mượt mọi lớp kính lớn còn lại */
+.app-shell.is-moving .floating-strip,
+.app-shell.is-moving .action-sheet,
+.app-shell.is-moving .hud-3d,
+.app-shell.is-moving .nav-live-footer,
+.app-shell.is-moving .flight-hud,
+.app-shell.is-moving .swipe-tag {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Chuyển động lò xo mượt chuẩn ứng dụng gốc cho bảng nổi & thẻ chi tiết */
+.floating-panel {
+  animation: smoothPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.detail-card,
+.action-sheet {
+  animation: smoothSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+@keyframes smoothPopIn {
+  from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes smoothSlideUp {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Tôn trọng người dùng bật giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -26,7 +26,7 @@ import {
   formatDurationVi,
   parseVoiceVi,
   searchVietnamOnline
-} from "./vn-services.js?v=500";
+} from "./vn-services.js?v=521";
 import {
   VN_FOOD_34,
   VN_FOOD_CATS,
@@ -531,7 +531,25 @@ function downloadBlob(filename, content, mime = "text/plain;charset=utf-8") {
    BẢN ĐỒ 2D LEAFLET, 34 TỈNH/THÀNH, CHỦ QUYỀN HOÀNG SA – TRƯỜNG SA
    ============================================================================ */
 function initMap2D() {
-  map = L.map("map", { center: VN_OVERVIEW.center, zoom: VN_OVERVIEW.zoom, minZoom: 5, maxZoom: 20, zoomControl: false, preferCanvas: true });
+  map = L.map("map", {
+    center: VN_OVERVIEW.center,
+    zoom: VN_OVERVIEW.zoom,
+    minZoom: 5,
+    maxZoom: 20,
+    zoomControl: false,
+    preferCanvas: true,
+    zoomSnap: 0.25,
+    zoomDelta: 0.5,
+    wheelPxPerZoomLevel: 85,
+    wheelDebounceTime: 25,
+    inertia: true,
+    inertiaDeceleration: 2200,
+    inertiaMaxSpeed: 1800,
+    easeLinearity: 0.22,
+    fadeAnimation: true,
+    zoomAnimation: true,
+    markerZoomAnimation: true
+  });
 
   // Dedicated pane for Esri Wayback split-screen A/B curtain
   map.createPane("waybackPane");
@@ -571,12 +589,18 @@ function initMap2D() {
   drawCrmPinsOnMap();
   updateSmartZoomLayers();
 
+  map.on("movestart zoomstart", () => { el.app?.classList.add("is-moving"); });
   map.on("moveend zoomend", () => {
+    el.app?.classList.remove("is-moving");
     updateTelemetry();
     updateSmartZoomLayers();
     if (state.loupeOn) syncLoupeMap();
   });
-  map.on("move", () => { if (state.loupeOn) syncLoupeMap(); });
+  let moveRaf = null;
+  map.on("move", () => {
+    if (!state.loupeOn || moveRaf) return;
+    moveRaf = requestAnimationFrame(() => { moveRaf = null; syncLoupeMap(); });
+  });
   map.on("click", (ev) => {
     if (state.gisMode) {
       addGisPoint(ev.latlng.lat, ev.latlng.lng);
@@ -592,7 +616,16 @@ function applyBasemap(id) {
   const bm = BASEMAPS.find((b) => b.id === id) || BASEMAPS[0];
   state.basemapId = bm.id;
   if (tileLayer) map.removeLayer(tileLayer);
-  tileLayer = L.tileLayer(bm.url, { maxZoom: bm.maxZoom, attribution: bm.attr, opacity: state.tileOpacity }).addTo(map);
+  const opts = {
+    maxZoom: bm.maxZoom,
+    attribution: bm.attr,
+    opacity: state.tileOpacity,
+    keepBuffer: 5,
+    updateWhenZooming: false,
+    updateInterval: 100
+  };
+  if (bm.subdomains) opts.subdomains = bm.subdomains;
+  tileLayer = L.tileLayer(bm.url, opts).addTo(map);
   tileLayer.bringToBack?.();
   renderBasemapButtons();
 }
@@ -868,7 +901,17 @@ function ensureMap3D() {
     style: {
       version: 8,
       sources: {
-        sat: { type: "raster", tiles: ["https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi"], tileSize: 256, maxzoom: 20 }
+        sat: {
+          type: "raster",
+          tiles: [
+            "https://mt0.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi",
+            "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi",
+            "https://mt2.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi",
+            "https://mt3.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi"
+          ],
+          tileSize: 256,
+          maxzoom: 20
+        }
       },
       layers: [{ id: "sat", type: "raster", source: "sat" }]
     },
@@ -876,7 +919,10 @@ function ensureMap3D() {
     zoom: Math.max(5, map.getZoom() - 1),
     minZoom: 4.5,
     pitch: 56,
-    bearing: -12
+    bearing: -12,
+    fadeDuration: 150,
+    maxTileCacheSize: 96,
+    refreshExpiredTiles: false
   });
   map3d.on("style.load", () => {
     // Địa hình Núi 3D DEM thật (AWS Terrarium — v4.0 Pack 1)
@@ -3314,31 +3360,37 @@ function buildAtlasGeoLayers() {
   });
 }
 
+let lastSmartZoomKey = "";
 function updateSmartZoomLayers() {
   if (!map || state.is3D) return;
   const z = map.getZoom();
-  smartLabelLayer.clearLayers();
+  const zBucket = z < 7 ? "z5" : z <= 8 ? "z7" : z <= 9 ? "z9" : "z10+";
+  const nextKey = `${zBucket}_${state.showIslands ? 1 : 0}`;
+  if (nextKey !== lastSmartZoomKey) {
+    lastSmartZoomKey = nextKey;
+    smartLabelLayer.clearLayers();
 
-  // Nhãn Biển Đông & 4 Cực Tổ Quốc ở zoom toàn quốc Z5-Z8
-  if (z <= 8) {
-    L.marker([14.4, 111.4], { interactive: false, icon: L.divIcon({ className: "", html: `<div class="vn-smart-lbl sea">BIỂN ĐÔNG</div>`, iconSize: [130, 20], iconAnchor: [65, 10] }) }).addTo(smartLabelLayer);
-    if (state.showIslands) {
-      VN_FOUR_EXTREMES.forEach((ex) => {
-        L.marker([ex.lat, ex.lng], { interactive: false, icon: L.divIcon({ className: "", html: `<div class="vn-smart-lbl extreme">${esc(ex.label)}</div>`, iconSize: [130, 18], iconAnchor: [65, 9] }) }).addTo(smartLabelLayer);
+    // Nhãn Biển Đông & 4 Cực Tổ Quốc ở zoom toàn quốc Z5-Z8
+    if (z <= 8) {
+      L.marker([14.4, 111.4], { interactive: false, icon: L.divIcon({ className: "", html: `<div class="vn-smart-lbl sea">BIỂN ĐÔNG</div>`, iconSize: [130, 20], iconAnchor: [65, 10] }) }).addTo(smartLabelLayer);
+      if (state.showIslands) {
+        VN_FOUR_EXTREMES.forEach((ex) => {
+          L.marker([ex.lat, ex.lng], { interactive: false, icon: L.divIcon({ className: "", html: `<div class="vn-smart-lbl extreme">${esc(ex.label)}</div>`, iconSize: [130, 18], iconAnchor: [65, 9] }) }).addTo(smartLabelLayer);
+        });
+      }
+    }
+
+    // Nhãn 6 TP trực thuộc TW ở Z5-Z7; nhãn đủ 34 tỉnh ở Z7-Z9 (chống rối chữ)
+    if (z >= 5 && z <= 9) {
+      VN_PROVINCES_34.forEach((p) => {
+        if (z < 7 && !p.isCity) return;
+        const lbl = p.id === "ha-noi" ? "★ HÀ NỘI" : p.shortName;
+        L.marker([p.lat, p.lng], {
+          interactive: false,
+          icon: L.divIcon({ className: "", html: `<div class="vn-smart-lbl${p.isCity ? " city" : ""}">${esc(lbl)}</div>`, iconSize: [96, 16], iconAnchor: [48, 8] })
+        }).addTo(smartLabelLayer);
       });
     }
-  }
-
-  // Nhãn 6 TP trực thuộc TW ở Z5-Z7; nhãn đủ 34 tỉnh ở Z7-Z9 (chống rối chữ)
-  if (z >= 5 && z <= 9) {
-    VN_PROVINCES_34.forEach((p) => {
-      if (z < 7 && !p.isCity) return;
-      const lbl = p.id === "ha-noi" ? "★ HÀ NỘI" : p.shortName;
-      L.marker([p.lat, p.lng], {
-        interactive: false,
-        icon: L.divIcon({ className: "", html: `<div class="vn-smart-lbl${p.isCity ? " city" : ""}">${esc(lbl)}</div>`, iconSize: [96, 16], iconAnchor: [48, 8] })
-      }).addTo(smartLabelLayer);
-    });
   }
 
   // 14 Đảo & Đặc khu biển đảo tự hiện khi Z >= 8 (nếu bật)

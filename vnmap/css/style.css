@@ -967,3 +967,27 @@ button, input, select, textarea { font-family: inherit; }
   .sv-panel:not(.sv-full) { left: 16px; right: auto; bottom: 20px; width: min(560px, 46vw); height: auto; }
   .bottom-dock { left: 460px; right: 64px; }
 }
+
+/* v5.2.1 — Tối ưu độ mượt 60/120fps (GPU Compositing · Zero Blur Jank) */
+.map-canvas { touch-action: none; contain: strict; }
+.leaflet-tile { will-change: opacity; transition: opacity 0.14s ease-out; }
+.top-hud, .bottom-dock, .side-controls { transform: translateZ(0); contain: layout style; }
+.tool-chip, .ctrl-btn, .lm-pill, .reg-pill, .mono-meta {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.app-shell.is-moving .omni-bar,
+.app-shell.is-moving .floating-panel,
+.app-shell.is-moving .floating-strip,
+.app-shell.is-moving .land-hud,
+.app-shell.is-moving .gps-status-chip,
+.app-shell.is-moving .detail-card,
+.app-shell.is-moving .atlas-legend {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.floating-panel, .land-hud {
+  animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
