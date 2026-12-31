@@ -797,7 +797,9 @@ async function activateProvinceSubUnits(prov, { silent = false } = {}) {
   el.subUnitTitle.textContent = `${prov.icon} ${prov.name} (${data.source === "static" ? "Tải siêu tốc" : "OSM Live"})`;
   el.subUnitSearch.value = "";
   renderSubUnitChips();
-  el.subUnitBar.classList.remove("hidden");
+  if (!(silent && state.gisMode)) {
+    el.subUnitBar.classList.remove("hidden");
+  }
   if (!silent) {
     flyTo(prov.lat, prov.lng, prov.isCity ? 11 : 10);
     showToast(`✅ Đã tải ${data.count} Xã/Phường của ${prov.name}!`);
@@ -937,6 +939,16 @@ function toggle3D(force) {
     map3d.jumpTo({ center: [c.lng, c.lat], zoom: Math.max(5, map.getZoom() - 1), pitch: 56 });
     el.map3dEl.classList.remove("hidden");
     state.is3D = true;
+    if (state.userGps) {
+      const gp = findVnProvinceAt(state.userGps.lat, state.userGps.lng);
+      renderGpsVisuals(state.userGps.lat, state.userGps.lng, {
+        accuracy: state.userGps.accuracy,
+        source: state.userGps.source,
+        province: gp,
+        communeName: state.userGps.communeName || "",
+        following: state.liveGpsWatchId !== null
+      });
+    }
     setTimeout(() => map3d.resize(), 80);
   } else {
     stopTourOrbit();
@@ -1585,6 +1597,11 @@ function renderPassportPanel() {
 function syncLandModeButtons() {
   const on = Boolean(state.gisMode);
   const isArea = state.gisMode === "area";
+  el.app?.classList.toggle("measuring-land", on);
+  if (map?.doubleClickZoom) {
+    if (on) map.doubleClickZoom.disable();
+    else map.doubleClickZoom.enable();
+  }
   el.landMeasureHud?.classList.toggle("hidden", !on);
   el.landCrosshair?.classList.toggle("hidden", !on);
   el.btnQuickMeasure?.classList.toggle("active", on);
@@ -1598,6 +1615,7 @@ function openLandMeasure(mode = "area", { keepPoints = false, silent = false } =
   if (state.waybackOn) toggleWaybackMode(false);
   closePanels();
   el.detailCard.classList.add("hidden");
+  el.subUnitBar?.classList.add("hidden");
   state.gisMode = mode === "dist" ? "dist" : "area";
   if (!keepPoints) {
     state.gisPts = [];
@@ -3255,12 +3273,6 @@ function bindEvents() {
   $("btnWelStart")?.addEventListener("click", dismissWelcome);
   $("btnWelGps")?.addEventListener("click", () => { dismissWelcome(); locateGps(); });
   $("btnWelLand")?.addEventListener("click", () => { dismissWelcome(); openLandMeasure("area"); });
-  $("btnWelVoice")?.addEventListener("click", () => {
-    dismissWelcome();
-    speakRegionalGuide("", { clipId: "sample_nam", regionHint: "nam" });
-    togglePanel("toursPanel", "btnTours");
-    renderToursList();
-  });
   el.btnNavLiveGps.addEventListener("click", toggleLiveGpsFollow);
   $("btnNavEvFuel").addEventListener("click", async () => {
     const c = state.lastRouteCenter || getCenter();
