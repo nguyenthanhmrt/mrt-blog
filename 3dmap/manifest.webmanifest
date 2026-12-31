@@ -1,0 +1,16 @@
+{
+  "name": "Digital Twin 3D TP. Cà Mau",
+  "short_name": "Cà Mau 3D",
+  "description": "Bản đồ 3D siêu thực thành phố Cà Mau với 59.039 công trình GBA LoD1, thời tiết trực tiếp, dẫn đường 3D và sandbox quy hoạch.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
