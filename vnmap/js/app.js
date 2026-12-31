@@ -144,6 +144,9 @@ import {
   renderLandSurveySheetPng,
   saveLandParcel
 } from "./vn-land-gps.js?v=520";
+import { initVnResponsivePro } from "./vn-responsive.js?v=540";
+
+let vnResponsivePro = null;
 
 const THEME_KEY = "vn_sat_theme_v1";
 const $ = (id) => document.getElementById(id);
@@ -1261,7 +1264,10 @@ function openProvinceDetail(p, clickLatLng = null) {
       : `${p.name} mới — hợp nhất từ ${p.oldProvinces.join(" và ")}, trung tâm hành chính đặt tại ${p.adminCenter}. Điểm nổi bật gồm ${p.highlight}.`
   });
   fetchWeatherAt(lat, lng).then((w) => {
-    if (w) el.weatherLine.textContent = `${w.emoji} ${w.temp}°C · ${p.shortName}`;
+    if (w) {
+      el.weatherLine.textContent = `${w.emoji} ${w.temp}°C · ${p.shortName}`;
+      vnResponsivePro?.syncWeatherText(el.weatherLine.textContent);
+    }
   });
 }
 
@@ -3618,6 +3624,8 @@ function renderLandmarkDock() {
     b.addEventListener("click", () => focusLandmark(lm));
     el.landmarkDockRow.appendChild(b);
   });
+  vnResponsivePro?.renderSidebarRegions();
+  vnResponsivePro?.renderSidebarPlaces();
 }
 
 function renderBasemapButtons() {
@@ -4573,10 +4581,16 @@ function bindEvents() {
 
 function initAdaptiveHeights() {
   const sync = () => {
-    const h = Math.round(window.visualViewport?.height || window.innerHeight);
-    document.documentElement.style.setProperty("--app-h", `${h}px`);
+    const vv = window.visualViewport;
+    const isMobileViewport = window.innerWidth < 768;
+    const isNormalScale = !vv || !vv.scale || Math.abs(vv.scale - 1) < 0.05;
+    if (isMobileViewport && isNormalScale && vv && vv.height > 200) {
+      document.documentElement.style.setProperty("--app-h", `${Math.round(vv.height)}px`);
+    } else {
+      document.documentElement.style.setProperty("--app-h", "100dvh");
+    }
     const th = $("topHud")?.getBoundingClientRect().height || 92;
-    const dh = $("bottomDock")?.getBoundingClientRect().height || 104;
+    const dh = $("bottomDock")?.getBoundingClientRect().height || 58;
     document.documentElement.style.setProperty("--top-h", `${Math.round(th)}px`);
     document.documentElement.style.setProperty("--dock-h", `${Math.round(dh)}px`);
   };
@@ -4596,6 +4610,71 @@ renderLandmarkDock();
 renderPoiButtons();
 applyTheme(state.theme);
 bindEvents();
+vnResponsivePro = initVnResponsivePro({
+  appEl: el.app,
+  sidebarEl: $("mapSidebar"),
+  bottomDockEl: $("bottomDock"),
+  getLandmarks: () => VN_LANDMARKS,
+  getDockRegion: () => state.dockRegion,
+  setDockRegion: (reg) => {
+    state.dockRegion = reg;
+    document.querySelectorAll("[data-dock-reg]").forEach((b) => b.classList.toggle("active", b.dataset.dockReg === reg));
+    renderLandmarkDock();
+  },
+  getActivePlaceId: () => state.currentPlace?.id || "",
+  onSelectLandmark: (lm) => focusLandmark(lm),
+  onNavigatePlace: (lm) => {
+    togglePanel("navPanel", "btnNavOpen");
+    el.navToInput.value = lm.name;
+    runRouting();
+  },
+  onFly3DPlace: (lm) => {
+    if (!state.is3D) toggle3D(true);
+    flyTo(lm.lat, lm.lng, 14, 60);
+  },
+  onOpenSearch: () => {
+    togglePanel("searchPanel");
+    setTimeout(() => el.searchInput?.focus(), 40);
+  },
+  onQuickSearch: (q) => {
+    closePanels();
+    $("searchPanel")?.classList.remove("hidden");
+    if (el.searchInput) el.searchInput.value = q;
+    runSearch();
+  },
+  onQuickAction: (act) => {
+    if (act === "provinces") $("btnProvinces")?.click();
+    else if (act === "land") $("btnQuickMeasure")?.click();
+    else if (act === "nav") $("btnNavOpen")?.click();
+    else if (act === "layers") $("btnLayersOpen")?.click();
+    else if (act === "tours") $("btnTours")?.click();
+    else if (act === "food") $("btnFood")?.click();
+    else if (act === "legacy") $("btnLegacy")?.click();
+    else if (act === "atlas") $("btnAtlasOpen")?.click();
+    else if (act === "passport") $("btnPassport")?.click();
+    else if (act === "hub") $("btnHubOpen")?.click();
+  },
+  onOpenOverview: () => $("btnOverview")?.click(),
+  onToggleTheme: () => applyTheme(state.theme === "light" ? "dark" : "light"),
+  onOpenVoice: () => $("btnVoice")?.click(),
+  onOpenLayers: () => $("btnLayersOpen")?.click(),
+  onZoomIn: () => $("btnZoomIn")?.click(),
+  onZoomOut: () => $("btnZoomOut")?.click(),
+  onPanMap: (dx, dy) => {
+    if (state.is3D && map3d) map3d.panBy([dx, dy], { duration: 240 });
+    else if (map2d) map2d.panBy([dx, dy], { animate: true, duration: 0.22 });
+  },
+  onToggleTour: () => {
+    if (state.tourActive) el.btnTourPause?.click();
+    else if (VN_TOURS?.[0]) startVnTour(VN_TOURS[0]);
+  },
+  onMapResize: () => {
+    try { map2d?.invalidateSize({ animate: false }); } catch {}
+    try { map3d?.resize(); } catch {}
+    try { if (windOverlay && state.windOn) windOverlay.resize(); } catch {}
+  },
+  showToast
+});
 window.addEventListener("resize", () => { if (windOverlay && state.windOn) windOverlay.resize(); });
 document.addEventListener("pointerdown", unlockRegionalAudio, { once: true, passive: true });
 document.addEventListener("touchstart", unlockRegionalAudio, { once: true, passive: true });
@@ -4604,7 +4683,12 @@ applyDeepLink();
 maybeShowWelcomeOnboarding();
 loadGuideAudioManifest().catch(() => {});
 trackVnVisit().catch(() => {});
-fetchWeatherAt(21.0285, 105.8542).then((w) => { if (w) el.weatherLine.textContent = `${w.emoji} ${w.temp}°C · 34 Tỉnh`; });
+fetchWeatherAt(21.0285, 105.8542).then((w) => {
+  if (w) {
+    el.weatherLine.textContent = `${w.emoji} ${w.temp}°C · 34 Tỉnh`;
+    vnResponsivePro?.syncWeatherText(el.weatherLine.textContent);
+  }
+});
 if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }

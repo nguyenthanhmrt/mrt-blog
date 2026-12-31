@@ -22,23 +22,97 @@
   <title>Việt Nam Satellite Pro 2026 v5.2 — Bản Đồ Vệ Tinh 34 Tỉnh, GPS &amp; Đo Đất Địa Chính Pro</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=530" />
+  <link rel="stylesheet" href="css/style.css?v=540" />
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <div id="map" class="map-canvas" role="application" aria-label="Bản đồ vệ tinh 2D Việt Nam 34 tỉnh thành"></div>
-    <canvas id="windCanvas" class="wind-canvas hidden" aria-hidden="true"></canvas>
-    <div id="map3d" class="map-canvas map-3d hidden" role="application" aria-label="Bản đồ vệ tinh 3D Việt Nam"></div>
+  <div id="app" class="app-shell map-layout">
+    <!-- Sidebar Trái cho PC / Laptop (768–1919px) & TV (>= 1920px) — Quy chuẩn Responsive v5.4 -->
+    <aside id="mapSidebar" class="map-sidebar" aria-label="Thanh tìm kiếm, bộ lọc và danh sách địa danh Việt Nam">
+      <div class="sb-header">
+        <button id="sbBrandBtn" type="button" class="sb-brand-btn" title="Toàn cảnh Việt Nam 34 Tỉnh/Thành">
+          <div class="sb-brand-text">
+            <strong>🇻🇳 Việt Nam 2026 <span class="ver-tag">v5.4</span></strong>
+            <span id="sbWeatherSub">34 Tỉnh/Thành · 3.320 Xã/Phường</span>
+          </div>
+        </button>
+        <div class="sb-head-actions">
+          <button id="sbBtnTheme" type="button" class="sb-icon-btn" title="Đổi Giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng Tối">🌗</button>
+          <button id="btnTvOverlayMode" type="button" class="sb-icon-btn tv-only-btn" title="Chuyển Sidebar sang lớp phủ trong suốt (TV)" aria-label="Chế độ lớp phủ TV">📺</button>
+          <button id="btnToggleSidebar" type="button" class="sb-icon-btn" title="Thu gọn thanh bên (Phím B)" aria-label="Thu gọn thanh bên" aria-expanded="true">◀</button>
+        </div>
+      </div>
 
-    <!-- Kính Lúp Soi Vệ Tinh Kép (X-Ray Loupe — v4.0 Pack 5) -->
-    <div id="loupeGlass" class="loupe-glass hidden" aria-label="Kính lúp soi vệ tinh kép">
-      <div id="loupeMap" class="loupe-map"></div>
-      <div class="loupe-crosshair" aria-hidden="true"></div>
-      <div class="loupe-bar">
-        <button type="button" class="loupe-chip active" data-loupe-mode="zoom">🛰️+3x</button>
-        <button type="button" class="loupe-chip" data-loupe-mode="wayback">🕰️2014</button>
-        <button type="button" class="loupe-chip" data-loupe-mode="road">🗺️Phố</button>
-        <button id="btnLoupeClose" type="button" class="loupe-chip danger">✕</button>
+      <form id="sbSearchForm" class="sb-search-box" role="search">
+        <span class="sb-search-ico" aria-hidden="true">🔍</span>
+        <input id="sbSearchInput" type="search" placeholder="Tìm 34 tỉnh, biển số, xã/phường, quán ăn…" autocomplete="off" aria-label="Tìm kiếm toàn quốc Việt Nam" />
+        <button id="sbBtnVoice" type="button" class="sb-mini-icon" title="Tìm kiếm bằng giọng nói tiếng Việt" aria-label="Tìm bằng giọng nói">🎙️</button>
+      </form>
+
+      <div id="sbQuickFilters" class="sb-quick-filters" aria-label="Bộ lọc và công cụ nhanh toàn quốc">
+        <button type="button" class="sb-q-chip" data-sb-act="provinces" title="Danh sách 34 Tỉnh/Thành mới 2026">🇻🇳 34 Tỉnh</button>
+        <button type="button" class="sb-q-chip" data-sb-act="land" title="Đo đất địa chính Pro (m², công, sào, mẫu, Sổ đỏ VN-2000)">📐 Đo đất</button>
+        <button type="button" class="sb-q-chip" data-sb-act="nav" title="Chỉ đường & Dẫn đường toàn quốc">🧭 Chỉ đường</button>
+        <button type="button" class="sb-q-chip" data-sb-act="layers" title="Chọn nền vệ tinh & Lớp bản đồ">🗂️ Lớp</button>
+        <button type="button" class="sb-q-chip" data-sb-act="tours" title="12 Tour Du lịch & Ẩm thực 3 miền">🧳 12 Tour</button>
+        <button type="button" class="sb-q-chip" data-sb-act="food" title="68 Đặc sản 34 Tỉnh">🍜 Đặc sản</button>
+        <button type="button" class="sb-q-chip" data-sb-act="legacy" title="Tra cứu 63→34 tỉnh cũ/mới & Biển số xe">🔄 63→34</button>
+        <button type="button" class="sb-q-chip" data-sb-act="atlas" title="Atlat Quốc Gia & Chuyên đề Việt Nam">🗺️ Atlat</button>
+        <button type="button" class="sb-q-chip" data-sb-act="passport" title="Hộ chiếu Xuyên Việt 34 Tỉnh">🛂 Hộ chiếu</button>
+        <button type="button" class="sb-q-chip" data-sb-act="hub" title="Mở toàn bộ Trung tâm Tiện ích">⚡ Tiện ích</button>
+      </div>
+
+      <div class="sb-section-head">
+        <span>Địa danh nổi bật 3 miền</span>
+        <strong id="sbPlaceCount">38 địa danh</strong>
+      </div>
+      <div id="sbRegionRow" class="sb-cat-row" role="tablist" aria-label="Lọc theo 3 miền">
+        <button type="button" class="sb-cat-chip active" data-sb-reg="all">🇻🇳 3 Miền</button>
+        <button type="button" class="sb-cat-chip" data-sb-reg="bac">🏔️ Bắc</button>
+        <button type="button" class="sb-cat-chip" data-sb-reg="trung">🌊 Trung &amp; TN</button>
+        <button type="button" class="sb-cat-chip" data-sb-reg="nam">🌾 Nam</button>
+      </div>
+      <div id="sbPlaceList" class="sb-place-list" role="list" aria-label="Danh sách địa danh Việt Nam"></div>
+    </aside>
+
+    <!-- Khung Bản đồ Chính (flex: 1 trên PC/TV · 100% x 100dvh trên Mobile) -->
+    <div id="mapStage" class="map-stage map-container">
+      <div id="map" class="map-canvas" role="application" tabindex="0" aria-label="Bản đồ vệ tinh 2D Việt Nam 34 tỉnh thành"></div>
+      <canvas id="windCanvas" class="wind-canvas hidden" aria-hidden="true"></canvas>
+      <div id="map3d" class="map-canvas map-3d hidden" role="application" tabindex="0" aria-label="Bản đồ vệ tinh 3D Việt Nam"></div>
+
+      <!-- Kính Lúp Soi Vệ Tinh Kép (X-Ray Loupe — v4.0 Pack 5) -->
+      <div id="loupeGlass" class="loupe-glass hidden" aria-label="Kính lúp soi vệ tinh kép">
+        <div id="loupeMap" class="loupe-map"></div>
+        <div class="loupe-crosshair" aria-hidden="true"></div>
+        <div class="loupe-bar">
+          <button type="button" class="loupe-chip active" data-loupe-mode="zoom">🛰️+3x</button>
+          <button type="button" class="loupe-chip" data-loupe-mode="wayback">🕰️2014</button>
+          <button type="button" class="loupe-chip" data-loupe-mode="road">🗺️Phố</button>
+          <button id="btnLoupeClose" type="button" class="loupe-chip danger">✕</button>
+        </div>
+      </div>
+
+      <!-- Wayback Split-Screen Curtain Divider -->
+      <div id="wbCurtain" class="wb-curtain hidden" aria-hidden="true">
+        <div id="wbLine" class="wb-line">
+          <button id="wbHandle" class="wb-handle" type="button" aria-label="Kéo so sánh ảnh vệ tinh trước sau">◀ 🕰️ ▶</button>
+        </div>
+        <span id="wbTagLeft" class="wb-tag left">🕰️ 2014</span>
+        <span class="wb-tag right">🛰️ 2026</span>
+      </div>
+
+      <!-- Center Reticle Crosshair when measuring land -->
+      <div id="landCrosshair" class="land-crosshair hidden" aria-hidden="true"></div>
+
+      <!-- Nút mở lại Sidebar trên PC/TV khi đã thu gọn -->
+      <button id="btnExpandSidebar" type="button" class="sidebar-reopen-btn hidden" title="Mở rộng thanh bên (Phím B)" aria-label="Mở rộng thanh bên">▶</button>
+
+      <!-- Thanh gợi ý điều hướng Remote D-Pad cho TV (>= 1920px) -->
+      <div id="tvRemoteBar" class="tv-remote-bar" role="status" aria-label="Điều hướng bằng Remote TV">
+        <span id="tvModeStatus">🎯 Duyệt địa danh (◄▲▼►)</span>
+        <span class="tv-sep">·</span>
+        <span>OK Chọn · +/- Zoom · B Ẩn thanh bên</span>
+        <button id="btnTvNavMode" type="button" class="tv-mode-btn">Đổi sang Di chuyển (P)</button>
       </div>
     </div>
 
@@ -58,21 +132,12 @@
       </div>
     </div>
 
-    <!-- Wayback Split-Screen Curtain Divider -->
-    <div id="wbCurtain" class="wb-curtain hidden" aria-hidden="true">
-      <div id="wbLine" class="wb-line">
-        <button id="wbHandle" class="wb-handle" type="button" aria-label="Kéo so sánh ảnh vệ tinh trước sau">◀ 🕰️ ▶</button>
-      </div>
-      <span id="wbTagLeft" class="wb-tag left">🕰️ 2014</span>
-      <span class="wb-tag right">🛰️ 2026</span>
-    </div>
-
     <!-- Top Omni-Bar & Quick Tools -->
     <header class="top-hud" id="topHud">
       <div class="omni-bar">
         <button id="btnOverview" class="brand-btn" type="button" title="Toàn cảnh Việt Nam 34 Tỉnh/Thành">
           <div class="brand-col">
-            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v5.2</span></span>
+            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v5.4</span></span>
             <span id="weatherLine" class="brand-sub">34 Tỉnh/Thành…</span>
           </div>
         </button>
@@ -154,18 +219,16 @@
       </div>
     </section>
 
-    <!-- Side Zoom, GPS & Land Measure Controls -->
-    <div class="side-controls">
+    <!-- Side Zoom, GPS, Layers & Land Measure Controls -->
+    <div class="side-controls" id="sideControls">
       <button id="btnSideGps" class="ctrl-btn gps-ctrl" type="button" aria-label="Vị trí hiện tại của tôi" title="Vị trí hiện tại (GPS) — Chạm lại để bám trực tiếp">🎯</button>
+      <button id="btnSideLayers" class="ctrl-btn" type="button" aria-label="Đổi lớp bản đồ &amp; vệ tinh" title="Đổi lớp bản đồ &amp; vệ tinh">🗂️</button>
       <button id="btnSideLand" class="ctrl-btn land-ctrl" type="button" aria-label="Đo diện tích đất &amp; khoảng cách" title="Đo đất &amp; Khoảng cách trực tiếp">📐</button>
-      <button id="btnZoomIn" class="ctrl-btn" type="button" aria-label="Phóng to">+</button>
-      <button id="btnZoomOut" class="ctrl-btn" type="button" aria-label="Thu nhỏ">−</button>
+      <button id="btnZoomIn" class="ctrl-btn" type="button" aria-label="Phóng to" title="Phóng to">+</button>
+      <button id="btnZoomOut" class="ctrl-btn" type="button" aria-label="Thu nhỏ" title="Thu nhỏ">−</button>
       <button id="btnToggleBounds" class="ctrl-btn active" type="button" title="Bật/tắt ranh giới 34 tỉnh">🗺</button>
       <button id="btnResetVn" class="ctrl-btn" type="button" title="Toàn cảnh Việt Nam">🇻🇳</button>
     </div>
-
-    <!-- Center Reticle Crosshair when measuring land -->
-    <div id="landCrosshair" class="land-crosshair hidden" aria-hidden="true"></div>
 
     <!-- Floating Pro Land Survey & Cadastral HUD (v5.2) -->
     <section id="landMeasureHud" class="land-hud hidden" aria-label="Công cụ đo đất địa chính cao cấp">
@@ -822,7 +885,7 @@
     <div id="welcomeOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Hướng dẫn các menu Việt Nam Satellite Pro">
       <div class="modal-box glass-welcome welcome-guide-box">
         <div class="wel-head-row">
-          <div class="welcome-badge">🇻🇳 VIỆT NAM SATELLITE PRO 2026 · v5.2</div>
+          <div class="welcome-badge">🇻🇳 VIỆT NAM SATELLITE PRO 2026 · v5.4</div>
           <button id="btnWelCloseX" type="button" class="ghost-icon land-icon-btn" title="Đóng hướng dẫn">✕</button>
         </div>
         <h2 class="welcome-title">Hướng Dẫn Các Menu &amp; Đo Đất Địa Chính Pro</h2>
@@ -906,8 +969,15 @@
       </div>
     </div>
 
-    <!-- Bottom Landmarks & Region Dock -->
+    <!-- Bottom Landmarks & Region Dock (Mobile: Bottom Sheet thu gọn mặc định; PC/TV: Telemetry gọn) -->
     <footer class="bottom-dock" id="bottomDock">
+      <div id="mobileSheetHandle" class="mobile-sheet-handle" role="button" tabindex="0" aria-expanded="false" aria-label="Kéo lên xem danh sách địa danh Việt Nam">
+        <span class="sheet-bar-pill" aria-hidden="true"></span>
+        <div class="sheet-handle-row">
+          <span id="mobileSheetHandleLabel" class="sheet-handle-label">📍 38 Địa danh nổi bật Việt Nam</span>
+          <span class="sheet-handle-chev" aria-hidden="true">▲</span>
+        </div>
+      </div>
       <div class="telemetry-bar">
         <span id="coordReadout" class="mono-meta">16.0500°N, 106.2000°E · Z6</span>
         <span id="provReadout" class="mono-meta">🇻🇳 Việt Nam · 34 Tỉnh/Thành</span>
@@ -926,6 +996,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=530"></script>
+  <script type="module" src="js/app.js?v=540"></script>
 </body>
 </html>
