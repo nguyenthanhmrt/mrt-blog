@@ -23,7 +23,7 @@
   <title>Cà Mau Satellite Pro — Bản Đồ Vệ Tinh 2D/3D, 64 Xã/Phường &amp; Du Lịch Tỉnh Cà Mau</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=186" />
+  <link rel="stylesheet" href="css/style.css?v=187" />
 </head>
 <body>
   <div id="app" class="app-shell map-layout">
@@ -54,6 +54,7 @@
       </form>
 
       <div id="sbQuickFilters" class="sb-quick-filters" aria-label="Bộ lọc và công cụ nhanh">
+        <button type="button" class="sb-q-chip sb-twin3d-chip" data-sb-tool="twin3d" title="Mở Digital Twin 3D Siêu Thực TP. Cà Mau (59.039 tòa nhà PBR, ảnh thật, Flycam)">🏙️ 3D Siêu Thực</button>
         <button type="button" class="sb-q-chip" data-sb-tool="nav" title="Chỉ đường & Dẫn đường trực tiếp">🧭 Chỉ đường</button>
         <button type="button" class="sb-q-chip" data-sb-tool="layers" title="Mở Trung tâm Lớp bản đồ, Công an, UBND, Nhà nghỉ">🗂️ Lớp bản đồ</button>
         <button type="button" class="sb-q-chip" data-sb-tool="tour" title="6 Tours Du lịch & Thuyết minh Nữ Miền Tây">🧳 Tours</button>
@@ -187,6 +188,7 @@
         <button id="btnActAddCustomer" type="button" class="mini-btn accent">👥 Thêm khách</button>
         <button id="btnActPin" type="button" class="mini-btn">📌 Ghim</button>
         <button id="btnActFly3D" type="button" class="mini-btn">🛸 Bay 3D</button>
+        <button id="btnActTwin3d" type="button" class="mini-btn twin3d-mini-btn" title="Mở vị trí này trong Digital Twin 3D Siêu Thực">🏙️ 3D Thực</button>
       </div>
     </section>
 
@@ -238,6 +240,7 @@
       <div class="quick-tools-row" id="quickToolsRow">
         <button id="btnMobileHub" class="tool-chip hub-chip" type="button" title="Mở menu toàn bộ tiện ích Cà Mau Pro">☰ Menu</button>
         <button id="btnQuickGps" class="tool-chip gps-chip" type="button" title="Lấy vị trí hiện tại của bạn (GPS trực tiếp)">Vị trí tôi</button>
+        <button id="btn3dTwin" class="tool-chip twin3d-chip" type="button" title="Digital Twin 3D Siêu Thực TP. Cà Mau: 59.039 tòa nhà PBR, ảnh thật & Flycam">🏙️ 3D Siêu Thực</button>
         <button id="btnNav" class="tool-chip nav-chip" type="button">Chỉ đường</button>
         <button id="btnTourStudio" class="tool-chip tour-chip" type="button" title="Thiết lập lịch trình & trình chiếu Tours Du lịch Cà Mau">Tours Du lịch</button>
         <button id="btnFoodPanel" class="tool-chip food-chip" type="button" title="Bản đồ 26 đặc sản & ẩm thực Cà Mau gần đây">Ẩm thực</button>
@@ -728,6 +731,12 @@
           <input id="solarSlider" type="range" min="5" max="22" value="10" />
         </label>
       </div>
+      <div class="hud-3d-twin-row">
+        <button id="btnOpenTwin3dFrom3D" type="button" class="hud-3d-twin-btn" title="Mở Digital Twin 3D Siêu Thực TP. Cà Mau (59.039 tòa nhà PBR, mặt tiền, ảnh thật, Flycam)">
+          <span>🏙️ Mở <strong>3D Siêu Thực</strong> TP. Cà Mau (59.039 tòa nhà PBR)</span>
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
     </section>
 
     <!-- Thanh 21 Hạng mục Tự Liệt Kê (bật/tắt song song + gom cụm 60fps trên 2D & 3D) -->
@@ -992,6 +1001,7 @@
           <button id="btnDetailAddPhoto" type="button" class="mini-btn" title="Chụp hoặc tải ảnh check-in cho địa điểm này">📷 + Ảnh</button>
           <button id="btnDetailSaveAsCrm" type="button" class="mini-btn hidden" title="Lưu địa điểm này thành Khách hàng CRM">+ Khách</button>
           <button id="btnDetailFly3D" type="button" class="mini-btn accent" title="Bay 3D & Xoay 360°">🛸 Bay 3D</button>
+          <button id="btnDetailTwin3d" type="button" class="mini-btn twin3d-mini-btn" title="Mở địa điểm này trong Digital Twin 3D Siêu Thực">🏙️ 3D Thực</button>
           <button id="btnDetailStreetView" type="button" class="mini-btn sv-btn" title="Xem Phố 360° trực tiếp ngay trong bản đồ">🚶 Xem Phố</button>
           <a id="btnDetailDirections" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer" title="Mở Google Maps ngoài">GMap</a>
           <button id="btnDetailShare" type="button" class="mini-btn" title="Chia sẻ link">🔗</button>
@@ -1436,6 +1446,7 @@
         <button id="btnCloseMobileHub" type="button" class="ghost-icon sm" aria-label="Đóng">✕</button>
       </div>
       <div class="mobile-hub-grid" role="list">
+        <button type="button" class="hub-tile twin3d-hub-tile" data-hub-act="twin3d"><span>🏙️</span><strong>3D Siêu Thực</strong></button>
         <button type="button" class="hub-tile" data-hub-act="tour"><span>🧳</span><strong>Tours 3D</strong></button>
         <button type="button" class="hub-tile" data-hub-act="food"><span>🍽️</span><strong>Ẩm thực</strong></button>
         <button type="button" class="hub-tile" data-hub-act="lodging"><span>🛏️</span><strong>Nhà nghỉ</strong></button>
@@ -1734,11 +1745,30 @@
       </div>
     </div>
 
+    <!-- Lớp phủ Digital Twin 3D Siêu Thực TP. Cà Mau (/3dmap/?embed=1) -->
+    <section id="twin3dOverlay" class="twin3d-overlay hidden" aria-label="Bản đồ Digital Twin 3D Siêu Thực TP. Cà Mau" aria-hidden="true">
+      <div id="twin3dLoader" class="twin3d-loader" role="status" aria-live="polite">
+        <div class="twin3d-loader-card">
+          <span class="twin3d-spinner" aria-hidden="true"></span>
+          <span>Đang mở Digital Twin 3D Siêu Thực (59.039 tòa nhà PBR)…</span>
+          <button id="btnCancelTwin3d" type="button" class="mini-btn">Đóng</button>
+        </div>
+      </div>
+      <iframe
+        id="twin3dFrame"
+        class="twin3d-frame"
+        title="Digital Twin 3D Siêu Thực TP. Cà Mau"
+        loading="lazy"
+        allow="geolocation; fullscreen"
+        allowfullscreen
+      ></iframe>
+    </section>
+
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=186"></script>
+  <script type="module" src="js/app.js?v=187"></script>
 </body>
 </html>

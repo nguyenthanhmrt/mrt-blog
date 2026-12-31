@@ -5745,3 +5745,133 @@ select:focus-visible,
     color: #ffffff;
   }
 }
+
+/* ==================== DIGITAL TWIN 3D SIÊU THỰC (/3dmap/) EMBED ==================== */
+.tool-chip.twin3d-chip,
+.sb-q-chip.sb-twin3d-chip {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(37, 99, 235, 0.34));
+  border-color: rgba(56, 189, 248, 0.62);
+  color: #e0f2fe;
+  font-weight: 700;
+}
+
+.app-shell.theme-light .tool-chip.twin3d-chip,
+.app-shell.theme-light .sb-q-chip.sb-twin3d-chip {
+  background: linear-gradient(135deg, #e0f2fe, #dbeafe);
+  border-color: rgba(2, 132, 199, 0.48);
+  color: #0369a1;
+}
+
+.mini-btn.twin3d-mini-btn {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.85), rgba(29, 78, 216, 0.85));
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #f0f9ff;
+}
+
+.hub-tile.twin3d-hub-tile {
+  background: linear-gradient(145deg, rgba(14, 165, 233, 0.24), rgba(37, 99, 235, 0.28));
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.hud-3d-twin-row {
+  display: flex;
+  width: 100%;
+  padding-top: 2px;
+  border-top: 1px solid rgba(148, 197, 255, 0.16);
+}
+
+.hud-3d-twin-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.52);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.36), rgba(30, 64, 175, 0.44));
+  color: #f0f9ff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.hud-3d-twin-btn:hover {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.58), rgba(30, 64, 175, 0.66));
+  transform: translateY(-1px);
+}
+
+.app-shell.theme-light .hud-3d-twin-btn {
+  background: linear-gradient(135deg, #0284c7, #1d4ed8);
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+.twin3d-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 84;
+  background: #081221;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+
+.twin3d-overlay.hidden {
+  display: none !important;
+}
+
+.twin3d-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #081221;
+}
+
+.twin3d-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 18, 33, 0.86);
+  backdrop-filter: blur(8px);
+}
+
+.twin3d-loader.hidden {
+  display: none;
+}
+
+.twin3d-loader-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: min(92vw, 440px);
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+}
+
+.twin3d-spinner {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2.5px solid rgba(148, 163, 184, 0.35);
+  border-top-color: #38bdf8;
+  animation: twin3dSpin 0.72s linear infinite;
+}
+
+@keyframes twin3dSpin {
+  to { transform: rotate(360deg); }
+}

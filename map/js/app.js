@@ -160,7 +160,7 @@ import {
   loadLayoutPrefs,
   parseVoiceCommandVi,
   saveLayoutPrefs
-} from "./voice-layout.js?v=186";
+} from "./voice-layout.js?v=187";
 import { initResponsivePro } from "./responsive-pro.js?v=186";
 import {
   buildStreetViewEmbedByPano,
@@ -249,6 +249,10 @@ const state = {
   activeLandmarkId: "overview",
   cleanView: false,
   is3D: false,
+  isTwin3D: false,
+  twin3dLoaded: false,
+  twin3dReady: false,
+  twin3dLastCamera: null,
   style3D: "hybrid3d",
   cssTiltFallback: false,
   tourActive: false,
@@ -487,6 +491,7 @@ const el = {
   btnActAddCustomer: document.getElementById("btnActAddCustomer"),
   btnActPin: document.getElementById("btnActPin"),
   btnActFly3D: document.getElementById("btnActFly3D"),
+  btnActTwin3d: document.getElementById("btnActTwin3d"),
   routeFlyBar: document.getElementById("routeFlyBar"),
   routeFlyStatus: document.getElementById("routeFlyStatus"),
   routeFlySub: document.getElementById("routeFlySub"),
@@ -507,6 +512,7 @@ const el = {
   wUv: document.getElementById("wUv"),
   hourlyStrip: document.getElementById("hourlyStrip"),
   btn3D: document.getElementById("btn3D"),
+  btn3dTwin: document.getElementById("btn3dTwin"),
   btnSearch: document.getElementById("btnSearch"),
   btnVoiceSearch: document.getElementById("btnVoiceSearch"),
   btnLayers: document.getElementById("btnLayers"),
@@ -820,6 +826,11 @@ const el = {
   btnPinCenter: document.getElementById("btnPinCenter"),
   btnInstallPwa: document.getElementById("btnInstallPwa"),
   controls3D: document.getElementById("controls3D"),
+  btnOpenTwin3dFrom3D: document.getElementById("btnOpenTwin3dFrom3D"),
+  twin3dOverlay: document.getElementById("twin3dOverlay"),
+  twin3dLoader: document.getElementById("twin3dLoader"),
+  twin3dFrame: document.getElementById("twin3dFrame"),
+  btnCancelTwin3d: document.getElementById("btnCancelTwin3d"),
   btnCompass: document.getElementById("btnCompass"),
   compassArrow: document.getElementById("compassArrow"),
   bearingReadout: document.getElementById("bearingReadout"),
@@ -912,6 +923,7 @@ const el = {
   btnDetailSaveAsCrm: document.getElementById("btnDetailSaveAsCrm"),
   btnDetailNavigate: document.getElementById("btnDetailNavigate"),
   btnDetailFly3D: document.getElementById("btnDetailFly3D"),
+  btnDetailTwin3d: document.getElementById("btnDetailTwin3d"),
   btnDetailStreetView: document.getElementById("btnDetailStreetView"),
   btnDetailDirections: document.getElementById("btnDetailDirections"),
   btnDetailShare: document.getElementById("btnDetailShare"),
@@ -2155,14 +2167,18 @@ function applyDeepLinkFromUrl() {
     }
   }
   const lat = parseFloat(params.get("lat")), lng = parseFloat(params.get("lng"));
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    if (params.get("mode") === "3dtwin") setTimeout(() => openTwin3D(), 280);
+    return;
+  }
   const z = parseInt(params.get("z"), 10);
   const zoom = Number.isFinite(z) ? Math.min(20, Math.max(9, z)) : 16;
   const label = params.get("label");
   map.setView([lat, lng], zoom, { animate: false });
   renderTelemetry(lat, lng, zoom);
   openDetailCard({ id: "shared_link", icon: "🔗", name: label || "Vị trí được chia sẻ", tag: "LIÊN KẾT TỌA ĐỘ", lat, lng, zoom, closeZoom: 18, desc: `Mở từ link chia sẻ · DMS: ${formatDMS(lat, lng)}.` });
-  if (params.get("mode") === "3d") setTimeout(() => toggle3D(true), 250);
+  if (params.get("mode") === "3dtwin") setTimeout(() => openTwin3D({ lat, lng, zoom, label: label || "" }), 280);
+  else if (params.get("mode") === "3d") setTimeout(() => toggle3D(true), 250);
 }
 
 async function shareLocation(place = null) {
@@ -2932,6 +2948,126 @@ function syncAll3DMarkers() {
   if (state.poiItems.length) globe3D.syncPoiMarkers(state.poiItems, state.poiColor, (poi) => focusPlace(poi, true));
   globe3D.syncCustomerMarkers(state.showCustomers && state.crmUnlocked ? getFilteredCustomers() : [], getCrmLabel, (cust) => focusPlace(customerToPlace(cust), true));
   globe3D.syncCivicMarkers(getActiveCivicPlaces(), getCivicGroup, (item) => focusPlace(civicToPlace(item), true));
+}
+
+/* ---------- DIGITAL TWIN 3D SIÊU THỰC (/3dmap/?embed=1 + POSTMESSAGE SYNC) ---------- */
+function postToTwin3D(payload) {
+  if (!el.twin3dFrame?.contentWindow) return;
+  try {
+    el.twin3dFrame.contentWindow.postMessage(payload, window.location.origin);
+  } catch {}
+}
+
+function resolveTwin3DTarget(options = {}) {
+  const cur = getCurrentCenter();
+  const curZ = getCurrentZoom();
+  const hasExplicit = Number.isFinite(Number(options.lat)) && Number.isFinite(Number(options.lng));
+  let lat = hasExplicit ? Number(options.lat) : cur.lat;
+  let lng = hasExplicit ? Number(options.lng) : cur.lng;
+  let zoom;
+
+  const inCityBox = lat >= 9.10 && lat <= 9.25 && lng >= 105.05 && lng <= 105.25;
+  if (hasExplicit) {
+    zoom = Math.max(15.6, Math.min(18.6, Number(options.zoom) || 17.0));
+  } else if (curZ < 12.2) {
+    // Đang ở góc nhìn toàn tỉnh -> đáp thẳng trung tâm TP. Cà Mau để thấy 59.039 tòa nhà PBR
+    lat = 9.1778;
+    lng = 105.1508;
+    zoom = 16.4;
+  } else if (inCityBox) {
+    zoom = Math.max(15.4, Math.min(18.8, curZ - 0.5));
+  } else {
+    zoom = Math.max(14.2, Math.min(17.5, curZ - 0.6));
+  }
+
+  const pitch = Number.isFinite(Number(options.pitch)) ? Number(options.pitch) : 60;
+  const bearing = Number.isFinite(Number(options.bearing)) ? Number(options.bearing) : -18;
+  const hour = Number.isFinite(Number(options.hour))
+    ? Number(options.hour)
+    : (state.is3D && el.solarSlider ? Number(el.solarSlider.value) : 9.75);
+  const label = typeof options.label === "string" ? options.label.trim() : "";
+  return { lat, lng, zoom, pitch, bearing, hour, label };
+}
+
+function openTwin3D(options = {}) {
+  if (!el.twin3dOverlay || !el.twin3dFrame) return;
+  closePanels();
+  closeMapActionSheet();
+  closeFlightSimHud(false);
+  stopRouteFly3D(false);
+  if (state.swipeActive) toggleSwipe(false);
+
+  const target = resolveTwin3DTarget(options);
+  const params = new URLSearchParams();
+  params.set(
+    "v",
+    `${target.lng.toFixed(5)},${target.lat.toFixed(5)},${target.zoom.toFixed(2)},${Math.round(target.pitch)},${Math.round(target.bearing)}`
+  );
+  params.set("h", target.hour.toFixed(2));
+  const embedUrl = `../3dmap/?embed=1#${params.toString()}`;
+
+  state.isTwin3D = true;
+  el.twin3dOverlay.classList.remove("hidden");
+  el.twin3dOverlay.setAttribute("aria-hidden", "false");
+  el.btn3dTwin?.classList.add("active");
+  trackFeatureUse("3d");
+
+  if (!state.twin3dLoaded) {
+    el.twin3dLoader?.classList.remove("hidden");
+    state.twin3dLoaded = true;
+    el.twin3dFrame.src = embedUrl;
+  } else {
+    el.twin3dLoader?.classList.add("hidden");
+    postToTwin3D({ type: "CAMAU_3D_SET_ACTIVE", active: true });
+    postToTwin3D({
+      type: "CAMAU_3D_FLY",
+      lng: target.lng,
+      lat: target.lat,
+      zoom: target.zoom,
+      pitch: target.pitch,
+      bearing: target.bearing,
+      hour: target.hour,
+      instant: false,
+      label: target.label
+    });
+  }
+}
+
+function closeTwin3D(targetMode = "2d", camFromChild = null) {
+  if (!state.isTwin3D) return;
+  state.isTwin3D = false;
+  el.twin3dOverlay?.classList.add("hidden");
+  el.twin3dOverlay?.setAttribute("aria-hidden", "true");
+  el.twin3dLoader?.classList.add("hidden");
+  el.btn3dTwin?.classList.remove("active");
+  postToTwin3D({ type: "CAMAU_3D_SET_ACTIVE", active: false });
+
+  const cam = camFromChild || state.twin3dLastCamera;
+  const hasCam = Boolean(cam && Number.isFinite(Number(cam.lat)) && Number.isFinite(Number(cam.lng)));
+
+  if (targetMode === "hybrid3d") {
+    if (!state.is3D) toggle3D(true, true);
+    state.style3D = "hybrid3d";
+    document.querySelectorAll("[data-3d-style]").forEach((b) => b.classList.toggle("active", b.dataset["3dStyle"] === "hybrid3d"));
+    globe3D.setStyleMode("hybrid3d");
+    if (hasCam && !state.cssTiltFallback && globe3D?.map) {
+      globe3D.map.jumpTo({
+        center: [Number(cam.lng), Number(cam.lat)],
+        zoom: Math.max(9.5, Math.min(19, Number(cam.zoom) || 15.5)),
+        pitch: Math.max(0, Math.min(68, Number(cam.pitch) || 58)),
+        bearing: Number.isFinite(Number(cam.bearing)) ? Number(cam.bearing) : -18
+      });
+    }
+    showToast("Đã chuyển sang 3D Lai toàn tỉnh (64 Xã/Phường)");
+  } else {
+    if (state.is3D) toggle3D(false, true);
+    if (hasCam) {
+      const z2d = Math.min(20, Math.max(10, Math.round((Number(cam.zoom) || 16) + 0.6)));
+      map.setView([Number(cam.lat), Number(cam.lng)], z2d, { animate: false });
+      renderTelemetry(Number(cam.lat), Number(cam.lng), z2d);
+    }
+    showToast("Đã quay về Bản đồ Vệ tinh 2D");
+  }
 }
 
 /* ---------- LỚP CƠ QUAN HÀNH CHÍNH & CÔNG CỘNG (CÔNG AN, UBND, Y TẾ, TRƯỜNG HỌC...) ---------- */
@@ -6994,7 +7130,8 @@ function initV17ResizablePanels() {
     tile.addEventListener("click", () => {
       const act = tile.dataset.hubAct;
       closePanels();
-      if (act === "tour") openTourPanel("presets");
+      if (act === "twin3d") openTwin3D();
+      else if (act === "tour") openTourPanel("presets");
       else if (act === "food") openFoodPanel();
       else if (act === "lodging") openLodgingPanel();
       else if (act === "legacy") openLegacyPanel();
@@ -7501,6 +7638,13 @@ function bindEvents() {
     const place = { id: "picked_3d", icon: "🛸", name: state.actionSheetAddr || "Vị trí đã chọn", tag: "KHẢO SÁT 3D", lat: state.actionSheetCoords.lat, lng: state.actionSheetCoords.lng, zoom: 18, closeZoom: 19, desc: `DMS: ${formatDMS(state.actionSheetCoords.lat, state.actionSheetCoords.lng)}` };
     closeMapActionSheet(); fly3DToPlace(place);
   });
+  el.btnActTwin3d?.addEventListener("click", () => {
+    if (!state.actionSheetCoords) return;
+    const coords = { ...state.actionSheetCoords };
+    const addr = state.actionSheetAddr || "Vị trí đã chọn";
+    closeMapActionSheet();
+    openTwin3D({ lat: coords.lat, lng: coords.lng, zoom: 17.4, label: addr });
+  });
 
   /* Zone Drawing & Modal */
   el.btnStartZoneDraw.addEventListener("click", startZoneDrawing);
@@ -7676,11 +7820,45 @@ function bindEvents() {
 
   /* Detail Actions */
   el.btnDetailFly3D.addEventListener("click", () => fly3DToPlace(currentDetailPlace));
+  el.btnDetailTwin3d?.addEventListener("click", () => {
+    if (currentDetailPlace && Number.isFinite(currentDetailPlace.lat) && Number.isFinite(currentDetailPlace.lng)) {
+      openTwin3D({
+        lat: currentDetailPlace.lat,
+        lng: currentDetailPlace.lng,
+        zoom: Math.max(16.6, currentDetailPlace.zoom || 17),
+        label: currentDetailPlace.name || ""
+      });
+    } else {
+      openTwin3D();
+    }
+  });
   el.btnDetailEditCrm.addEventListener("click", () => { if (currentDetailPlace?.customerData) openEditCustomerForm(currentDetailPlace.customerData); });
   el.btnDetailDeleteCrm.addEventListener("click", () => { if (currentDetailPlace?.customerData) deleteCustomer(currentDetailPlace.customerData.id); });
 
-  /* 3D Lai & Solar Lighting */
+  /* 3D Lai & Solar Lighting & Digital Twin 3D Siêu Thực */
   el.btn3D.addEventListener("click", () => toggle3D());
+  el.btn3dTwin?.addEventListener("click", () => openTwin3D());
+  el.btnOpenTwin3dFrom3D?.addEventListener("click", () => openTwin3D());
+  el.btnCancelTwin3d?.addEventListener("click", () => closeTwin3D("2d"));
+  el.twin3dFrame?.addEventListener("load", () => {
+    setTimeout(() => {
+      if (state.twin3dLoaded) el.twin3dLoader?.classList.add("hidden");
+    }, 450);
+  });
+  window.addEventListener("message", (ev) => {
+    if (ev.origin !== window.location.origin) return;
+    const data = ev.data;
+    if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+    if (data.type === "CAMAU_3D_READY") {
+      state.twin3dReady = true;
+      el.twin3dLoader?.classList.add("hidden");
+      if (data.camera) state.twin3dLastCamera = data.camera;
+    } else if (data.type === "CAMAU_3D_CAMERA") {
+      if (data.camera) state.twin3dLastCamera = data.camera;
+    } else if (data.type === "CAMAU_3D_CLOSE") {
+      closeTwin3D(data.targetMode || "2d", data.camera || null);
+    }
+  });
   document.querySelectorAll("[data-3d-style]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const mode = btn.dataset["3dStyle"];
@@ -9116,7 +9294,8 @@ responsivePro = initResponsivePro({
     handleSearch(new Event("submit"));
   },
   onOpenAction: (act) => {
-    if (act === "nav") el.btnNav?.click();
+    if (act === "twin3d") openTwin3D();
+    else if (act === "nav") el.btnNav?.click();
     else if (act === "layers") el.btnLayers?.click();
     else if (act === "tour") openTourPanel("presets");
     else if (act === "wards") el.btnWardBounds?.click();

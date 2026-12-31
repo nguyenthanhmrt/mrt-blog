@@ -46,8 +46,8 @@ export const LAYOUT_PRESETS = [
   {
     id: "mobile",
     label: "Gọn cho Mobile",
-    desc: "Ưu tiên 6 nút chính + Menu tiện ích, rộng tối đa bản đồ",
-    visibleTools: ["btnMobileHub", "btnQuickGps", "btnNav", "btnTourStudio", "btnFoodPanel", "btnLegacyPanel"],
+    desc: "Ưu tiên nút chính + 3D Siêu Thực + Menu tiện ích, rộng tối đa bản đồ",
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btn3dTwin", "btnNav", "btnTourStudio", "btnFoodPanel"],
     showBottomDock: true,
     showTelemetry: false,
     largeControls: false,
@@ -56,8 +56,8 @@ export const LAYOUT_PRESETS = [
   {
     id: "smart",
     label: "Chuẩn bản đồ (Khuyên dùng)",
-    desc: "Thanh trên tối giản 7 nút chính, mọi công cụ phụ nằm gọn trong Menu",
-    visibleTools: ["btnMobileHub", "btnQuickGps", "btnNav", "btnTourStudio", "btnFoodPanel", "btnWardBounds", "btnLegacyPanel"],
+    desc: "Thanh trên tối giản 8 nút chính gồm 3D Siêu Thực, mọi công cụ phụ nằm gọn trong Menu",
+    visibleTools: ["btnMobileHub", "btnQuickGps", "btn3dTwin", "btnNav", "btnTourStudio", "btnFoodPanel", "btnWardBounds", "btnLegacyPanel"],
     showBottomDock: true,
     showTelemetry: true,
     largeControls: false,
@@ -88,6 +88,7 @@ export const LAYOUT_PRESETS = [
 export const QUICK_TOOL_DEFS = [
   { id: "btnMobileHub", label: "✨ Tiện ích nhanh" },
   { id: "btnQuickGps", label: "📍 Vị trí tôi" },
+  { id: "btn3dTwin", label: "🏙️ 3D Siêu Thực" },
   { id: "btnTourStudio", label: "🧳 Tours Du lịch" },
   { id: "btnFoodPanel", label: "🍽️ Ẩm thực Cà Mau" },
   { id: "btnLegacyPanel", label: "🔄 Tra cứu Cũ → Mới" },
@@ -172,6 +173,9 @@ export function loadLayoutPrefs() {
       // Nâng cấp 1 lần sang thanh công cụ tối giản chuẩn bản đồ (bớt dàn trải 24 nút)
       visibleTools = [...baseDefaults.visibleTools];
     }
+    if (!parsed.v187Twin3dReady && !visibleTools.includes("btn3dTwin")) {
+      visibleTools.splice(Math.min(2, visibleTools.length), 0, "btn3dTwin");
+    }
     return {
       ...baseDefaults,
       ...parsed,
@@ -183,6 +187,7 @@ export function loadLayoutPrefs() {
       v153ThemeReady: true,
       v172AdaptiveReady: true,
       v182CleanUiReady: true,
+      v187Twin3dReady: true,
       visibleTools
     };
   } catch {
