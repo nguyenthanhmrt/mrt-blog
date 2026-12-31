@@ -454,8 +454,12 @@ const el = {
   streetViewFrame: document.getElementById("streetViewFrame"),
   gpsPermBanner: document.getElementById("gpsPermBanner"),
   gpsPermMsg: document.getElementById("gpsPermMsg"),
+  gpsPermSteps: document.getElementById("gpsPermSteps"),
   btnCloseGpsPerm: document.getElementById("btnCloseGpsPerm"),
   btnRetryGps: document.getElementById("btnRetryGps"),
+  btnPickMyGps: document.getElementById("btnPickMyGps"),
+  btnIpLocateGps: document.getElementById("btnIpLocateGps"),
+  btnOpenHttpsGps: document.getElementById("btnOpenHttpsGps"),
   zoneDrawBanner: document.getElementById("zoneDrawBanner"),
   zoneDrawCount: document.getElementById("zoneDrawCount"),
   btnCancelZoneDraw: document.getElementById("btnCancelZoneDraw"),
@@ -1607,6 +1611,7 @@ function startPickOnMap(target = "crm") {
     target === "navA" ? "🎯 Chạm lên bản đồ để chọn Điểm đi (A)"
       : target === "navB" ? "🎯 Chạm lên bản đồ để chọn Điểm đến (B)"
       : target === "tourStop" ? "🎯 Chạm vào bất kỳ vị trí nào trên bản đồ để thêm vào Tour"
+      : target === "myGps" ? "📍 Chạm vào vị trí bạn đang đứng trên bản đồ để đặt làm Vị trí tôi"
       : "🎯 Chạm vào đúng vị trí khách hàng trên bản đồ";
   el.pickBanner.classList.remove("hidden");
   showToast(el.pickBannerText.textContent);
@@ -2680,6 +2685,14 @@ async function handleMapClick(ev) {
       else { state.navDestination = pt; el.navToInput.value = addr; }
       openNavPanel();
       if (state.navOrigin && state.navDestination) calculateNavigationRoutes();
+    } else if (mode === "myGps") {
+      const { lat, lng } = ev.latlng;
+      renderUserGpsOnMaps(lat, lng, 25);
+      el.gpsPermBanner?.classList.add("hidden");
+      const unit = findMergedUnitAt(lat, lng);
+      const label = unit ? `Vị trí tôi · ${unit.name}` : "Vị trí hiện tại (chọn thủ công)";
+      showToast(`📍 Đã đặt vị trí hiện tại tại ${unit ? unit.name : `${lat.toFixed(4)}, ${lng.toFixed(4)}`}`, 3000);
+      exploreAreaAt(lat, lng, { unit, focusLabel: label });
     } else if (mode === "tourStop") {
       const unit = findMergedUnitAt(ev.latlng.lat, ev.latlng.lng);
       const addr = (await reverseGeocodeCaMau(ev.latlng.lat, ev.latlng.lng)) || (unit ? `Điểm dừng tại ${unit.name}` : `${ev.latlng.lat.toFixed(4)}, ${ev.latlng.lng.toFixed(4)}`);
@@ -4112,32 +4125,108 @@ function startPassiveGpsWatch() {
   } catch {}
 }
 
-function showGpsErrorHelp(err) {
-  let msg = "Không lấy được vị trí hiện tại — hãy bật Dịch vụ Vị trí (GPS) trên máy rồi thử lại.";
+async function fetchApproxIpPosition() {
+  const tryUrl = async (url, parseFn) => {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+    try {
+      const res = await fetch(url, { signal: ctrl?.signal });
+      if (!res.ok) return null;
+      return parseFn(await res.json());
+    } catch {
+      return null;
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  };
+  const first = await tryUrl("https://get.geojs.io/v1/ip/geo.json", (d) => {
+    const lat = parseFloat(d?.latitude), lng = parseFloat(d?.longitude);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng, accuracy: 3500, city: d.city || "", source: "ip" } : null;
+  });
+  if (first) return first;
+  return tryUrl("https://ipwho.is/", (d) => {
+    if (d?.success === false) return null;
+    const lat = parseFloat(d?.latitude), lng = parseFloat(d?.longitude);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng, accuracy: 3500, city: d.city || "", source: "ip" } : null;
+  });
+}
+
+function getDeviceGpsHelpSteps(err) {
+  const ua = navigator.userAgent || "";
   if (!window.isSecureContext) {
-    msg = "Trình duyệt yêu cầu kết nối HTTPS để lấy GPS — chạm nút bên dưới để mở bản Web HTTPS.";
+    return "Trang đang mở ở chế độ không phải HTTPS. Bấm nút 'Mở bản Web HTTPS' bên dưới để bật GPS.";
+  }
+  if (window.self !== window.top) {
+    return "Trang đang nằm trong khung nhúng bị chặn GPS — hãy mở trực tiếp đường link trên trình duyệt Chrome/Safari.";
+  }
+  if (/Zalo|FBAN|FBAV|Messenger|Instagram/i.test(ua)) {
+    return "Trình duyệt trong Zalo/Facebook thường chặn GPS. Bấm dấu ⋯ góc trên phải → chọn 'Mở bằng trình duyệt' (Chrome/Safari).";
+  }
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    return "iPhone/iPad: Vào Cài đặt → Quyền riêng tư & Bảo mật → Dịch vụ định vị → Safari → chọn 'Khi dùng ứng dụng', rồi bấm Thử lại.";
+  }
+  if (/Android/i.test(ua)) {
+    return "Android Chrome: Bấm biểu tượng khóa/cài đặt bên trái thanh địa chỉ → Quyền → Vị trí → chọn 'Cho phép', hoặc bật Vị trí (GPS) trên thanh trạng thái.";
+  }
+  if (err?.code === 1) {
+    return "Chrome/Edge máy tính: Bấm biểu tượng cài đặt (⚙️ / 🔒) ngay bên trái thanh địa chỉ → bật 'Vị trí (Location)' → tải lại. Nếu vẫn chặn trên Windows: vào Settings → Privacy & security → Location → bật Location services.";
+  }
+  return "Bật Dịch vụ Vị trí (GPS/Wi-Fi) trên thiết bị rồi bấm Thử lại, hoặc chọn 'Chấm vị trí trên bản đồ' / 'Định vị theo IP' bên dưới.";
+}
+
+function showGpsErrorHelp(err, { ipUsed = false } = {}) {
+  let msg = "Không lấy được GPS chuẩn — bạn có thể chấm tay hoặc dùng vị trí mạng IP.";
+  if (!window.isSecureContext) {
+    msg = "Cần kết nối HTTPS để bật GPS chính xác.";
   } else if (err?.code === 1) {
-    msg = "Quyền truy cập Vị trí đang bị chặn — hãy chọn 'Cho phép' vị trí cho trang trong cài đặt trình duyệt hoặc mở bản Web HTTPS.";
+    msg = ipUsed
+      ? "GPS trình duyệt đang bị chặn — đã định vị tạm theo mạng IP."
+      : "Quyền Vị trí (GPS) đang bị chặn trên trình duyệt hoặc hệ điều hành.";
   } else if (err?.code === 2) {
-    msg = "Không bắt được tín hiệu GPS/Wi-Fi — hãy bật Vị trí (Location) trong thanh trạng thái điện thoại rồi thử lại.";
+    msg = ipUsed
+      ? "Không bắt được tín hiệu GPS — đã định vị tạm theo mạng IP."
+      : "Không bắt được tín hiệu GPS/Wi-Fi — hãy bật Vị trí (Location) trên máy.";
   } else if (err?.code === 3) {
-    msg = "Tín hiệu GPS yếu (đang trong nhà) — hãy bấm 'Thử lại định vị' hoặc ra gần cửa sổ.";
+    msg = "Tín hiệu GPS trong nhà hơi yếu — thử lại hoặc dùng Chấm vị trí trên bản đồ.";
   }
   if (el.gpsPermMsg) el.gpsPermMsg.textContent = msg;
+  if (el.gpsPermSteps) el.gpsPermSteps.textContent = getDeviceGpsHelpSteps(err);
+  el.btnOpenHttpsGps?.classList.toggle("hidden", Boolean(window.isSecureContext));
   el.gpsPermBanner?.classList.remove("hidden");
-  showToast(msg, 4200);
+  showToast(msg, 3800);
+}
+
+async function locateByIpFallback({ fly = true, silent = false } = {}) {
+  const ipPos = await fetchApproxIpPosition();
+  if (!ipPos) {
+    if (!silent) showToast("Không lấy được vị trí mạng IP lúc này — hãy dùng 'Chấm vị trí trên bản đồ'.", 3200);
+    return null;
+  }
+  renderUserGpsOnMaps(ipPos.lat, ipPos.lng, ipPos.accuracy);
+  const unit = findMergedUnitAt(ipPos.lat, ipPos.lng);
+  if (fly) {
+    const z = unit ? 14 : 12;
+    if (state.is3D && !state.cssTiltFallback) globe3D.flyTo(ipPos.lat, ipPos.lng, z);
+    else map.flyTo([ipPos.lat, ipPos.lng], z, { duration: 0.9 });
+  }
+  if (!silent) {
+    const whereTxt = unit ? `~${unit.name}` : (ipPos.city || `${ipPos.lat.toFixed(3)}, ${ipPos.lng.toFixed(3)}`);
+    showToast(`🌐 Đã định vị gần đúng theo IP: ${whereTxt} (bật GPS để chính xác từng mét)`, 3800);
+  }
+  return { ...ipPos, unit };
 }
 
 async function locateUserGPS(opts = {}) {
   const silent = Boolean(opts.silent);
   const fly = opts.fly !== false;
   if (!navigator.geolocation) {
-    if (!silent) showGpsErrorHelp({ code: -1 });
-    return null;
+    const ipRes = !silent ? await locateByIpFallback({ fly, silent: true }) : null;
+    if (!silent) showGpsErrorHelp({ code: -1 }, { ipUsed: Boolean(ipRes) });
+    return ipRes;
   }
   el.gpsPermBanner?.classList.add("hidden");
   el.btnGPS?.classList.add("active");
-  if (!silent) showToast("📍 Đang xin quyền & dò vị trí hiện tại…", 2600);
+  if (!silent) showToast("📍 Đang dò vị trí hiện tại (GPS)…", 2200);
 
   try {
     const pos = await getCurrentPositionResilient(6500, 8000);
@@ -4149,7 +4238,7 @@ async function locateUserGPS(opts = {}) {
     const unit = findMergedUnitAt(lat, lng);
     if (fly) {
       if (state.is3D && !state.cssTiltFallback) globe3D.flyTo(lat, lng, 17);
-      else map.flyTo([lat, lng], 17, { duration: 1.1 });
+      else map.flyTo([lat, lng], 17, { duration: 0.95 });
     }
     if (!silent) {
       const distCenter = formatDistance(haversineMeters(lat, lng, CAMAU_OVERVIEW.center[0], CAMAU_OVERVIEW.center[1]));
@@ -4164,7 +4253,11 @@ async function locateUserGPS(opts = {}) {
     return { lat, lng, accuracy, unit };
   } catch (err) {
     el.btnGPS?.classList.remove("active");
-    if (!silent) showGpsErrorHelp(err);
+    if (!silent) {
+      const ipRes = await locateByIpFallback({ fly, silent: true });
+      showGpsErrorHelp(err, { ipUsed: Boolean(ipRes) });
+      return ipRes;
+    }
     return null;
   }
 }
@@ -4176,6 +4269,13 @@ async function autoBootstrapGrantedGps() {
     if (status.state === "granted") {
       locateUserGPS({ silent: true, fly: false });
     }
+    // Tự động định vị ngay khi người dùng vừa chuyển quyền sang 'Cho phép' trên trình duyệt
+    status.onchange = () => {
+      if (status.state === "granted") {
+        el.gpsPermBanner?.classList.add("hidden");
+        locateUserGPS({ silent: false, fly: true });
+      }
+    };
   } catch {}
 }
 
@@ -7542,6 +7642,14 @@ function bindEvents() {
   el.btnGPS.addEventListener("click", () => locateUserGPS());
   el.btnQuickGps?.addEventListener("click", () => locateUserGPS());
   el.btnRetryGps?.addEventListener("click", () => locateUserGPS());
+  el.btnPickMyGps?.addEventListener("click", () => {
+    el.gpsPermBanner?.classList.add("hidden");
+    startPickOnMap("myGps");
+  });
+  el.btnIpLocateGps?.addEventListener("click", async () => {
+    const res = await locateByIpFallback({ fly: true, silent: false });
+    if (res) el.gpsPermBanner?.classList.add("hidden");
+  });
   el.btnCloseGpsPerm?.addEventListener("click", () => el.gpsPermBanner?.classList.add("hidden"));
   el.btnSvMyLocation?.addEventListener("click", async () => {
     const pos = await locateUserGPS({ fly: false });
