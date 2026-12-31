@@ -4696,3 +4696,1052 @@ button, input, select, textarea { font-family: inherit; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================================
+   v18.6 — QUY CHUẨN RESPONSIVE 3 THIẾT BỊ CHO nguyenthanhazt.tech/map
+   1. Di động (Mobile):          < 768px     — 100% x 100dvh, Touch >= 44px, Bottom Sheet thu gọn mặc định
+   2. PC / Laptop:               768–1919px  — Split Layout (Sidebar trái 320–400px + Map flex:1), toolbar góc dưới phải
+   3. TV / Màn hình lớn:         >= 1920px   — Chữ 20–24px, Icon 1.6–2x, Sidebar 420–480px/Overlay, Safe Area 36px, D-Pad
+   ============================================================================ */
+
+/* Khung bản đồ toàn màn hình chuẩn Flex */
+.app-shell.map-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  height: var(--app-h, 100dvh);
+  overflow: hidden;
+  --sidebar-w: 0px;
+  --sb-offset: 0px;
+  --tv-pad: 0px;
+}
+
+.map-stage.map-container {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.map-sidebar {
+  display: none;
+}
+
+.tv-only-btn,
+.tv-remote-bar,
+.mobile-sheet-handle {
+  display: none;
+}
+
+/* Nút mở lại Sidebar trên PC/TV khi đã thu gọn */
+.sidebar-reopen-btn {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 46;
+  width: 34px;
+  height: 64px;
+  border-radius: 0 12px 12px 0;
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  border-left: none;
+  background: rgba(10, 17, 29, 0.92);
+  color: #f1f5f9;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.35);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.sidebar-reopen-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+  transform: translateY(-50%) translateX(2px);
+}
+.app-shell.theme-light .sidebar-reopen-btn {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+  box-shadow: 4px 0 16px rgba(15, 23, 42, 0.14);
+}
+
+/* Global accessible focus-visible cho bàn phím & Remote */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   TIER 1: DI ĐỘNG (MOBILE: < 768px)
+   - Bản đồ 100% width x 100dvh
+   - Thanh tìm kiếm & điều khiển cố định trên cùng, nút chạm >= 44x44px
+   - Danh sách / Bảng thông tin dạng Bottom Sheet kéo từ dưới lên, mặc định thu gọn
+   ============================================================================ */
+@media (max-width: 767px) {
+  .map-sidebar,
+  .sidebar-reopen-btn,
+  .tv-remote-bar {
+    display: none !important;
+  }
+
+  .top-hud {
+    top: var(--safe-top);
+    left: var(--safe-left);
+    right: var(--safe-right);
+    gap: 6px;
+  }
+
+  .omni-bar {
+    min-height: 48px;
+    padding: 2px 4px 2px 10px;
+    gap: 4px;
+  }
+
+  .omni-weather-btn {
+    min-height: 44px;
+    padding: 2px 8px 2px 2px;
+  }
+
+  .omni-search-trigger {
+    min-height: 44px;
+    padding: 0 4px;
+  }
+
+  .omni-right-btns {
+    gap: 2px;
+  }
+
+  /* Nút chạm tối thiểu 44x44px theo quy chuẩn Mobile */
+  .omni-act-btn,
+  .omni-act-btn.omni-sv-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+    border-radius: 999px;
+  }
+
+  .side-controls {
+    right: var(--safe-right);
+    top: auto !important;
+    bottom: calc(var(--dock-h, 58px) + 12px);
+    transform: none !important;
+    gap: 0;
+  }
+
+  .side-controls .ctrl-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 19px;
+  }
+
+  .side-controls .ctrl-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .tool-chip {
+    min-height: 40px;
+    min-width: 44px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+
+  .ghost-icon,
+  .ghost-icon.sm {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Thanh đáy chuyển thành Bottom Sheet thu gọn mặc định (kéo/chạm để mở tối đa 45dvh) */
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 var(--safe-right) max(8px, var(--safe-bottom)) var(--safe-left);
+    background: rgba(10, 17, 29, 0.94);
+    border-top: 1px solid rgba(148, 197, 255, 0.24);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+    max-height: 45dvh;
+    overflow-y: auto;
+    gap: 6px;
+    z-index: 30;
+    transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .app-shell.theme-light .bottom-dock {
+    background: rgba(255, 255, 255, 0.97);
+    border-top-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.14);
+  }
+
+  .mobile-sheet-handle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 46px;
+    padding: 6px 12px 6px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    width: 100%;
+  }
+
+  .sheet-bar-pill {
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.6);
+  }
+
+  .sheet-handle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .app-shell.theme-light .sheet-handle-row {
+    color: #0f172a;
+  }
+
+  .sheet-handle-chev {
+    font-size: 12px;
+    opacity: 0.75;
+    transition: transform 0.2s ease;
+  }
+
+  .bottom-dock.mobile-sheet-expanded .sheet-handle-chev {
+    transform: rotate(180deg);
+  }
+
+  /* Mặc định thu gọn Bottom Sheet để ưu tiên >82% không gian xem bản đồ */
+  .bottom-dock.mobile-sheet-collapsed:not(.showing-area-hl) {
+    max-height: 58px;
+    overflow: hidden;
+    padding-bottom: max(4px, var(--safe-bottom));
+  }
+
+  .bottom-dock.mobile-sheet-collapsed:not(.showing-area-hl) .telemetry-bar,
+  .bottom-dock.mobile-sheet-collapsed:not(.showing-area-hl) .category-strip,
+  .bottom-dock.mobile-sheet-collapsed:not(.showing-area-hl) .landmark-strip {
+    display: none !important;
+  }
+
+  /* Toàn bộ bảng thông tin, tìm kiếm, lớp bản đồ & thẻ chi tiết dạng Bottom Sheet kéo từ dưới lên */
+  .floating-panel,
+  .tour-panel,
+  .nav-panel,
+  .floating-panel.v17-panel {
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    max-height: 78dvh !important;
+    border-radius: 20px 20px 0 0 !important;
+    padding-bottom: max(14px, var(--safe-bottom)) !important;
+    z-index: 44;
+    animation: sheetSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  .detail-card,
+  .action-sheet {
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: 62dvh !important;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0 !important;
+    padding-bottom: max(14px, var(--safe-bottom)) !important;
+    z-index: 43;
+  }
+}
+
+/* Màn hình di động siêu hẹp <= 385px: giữ chiều cao chạm >= 44px, không tràn ngang */
+@media (max-width: 385px) {
+  .omni-act-btn,
+  .omni-act-btn.omni-sv-btn {
+    min-width: 38px;
+    width: 38px;
+    min-height: 44px;
+    height: 44px;
+    font-size: 14.5px;
+  }
+  .omni-sub {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   TIER 2: PC / LAPTOP (768px – 1919px)
+   - Bố cục chia cột (Split Layout): Sidebar trái 320–400px + Bản đồ flex:1
+   - Nút thu gọn/mở rộng Sidebar, tương tác chuột & tooltip mượt mà
+   - Thanh công cụ Zoom, Định vị, Đổi lớp bản đồ ở góc dưới bên phải
+   ============================================================================ */
+@media (min-width: 768px) {
+  .app-shell.map-layout {
+    flex-direction: row;
+    --sidebar-w: clamp(320px, 28vw, 388px);
+    --sb-offset: var(--sidebar-w);
+  }
+
+  .app-shell.map-layout.sidebar-collapsed {
+    --sb-offset: 0px;
+  }
+
+  .map-sidebar {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: var(--sidebar-w);
+    height: 100%;
+    flex-shrink: 0;
+    background: rgba(10, 17, 29, 0.96);
+    border-right: 1px solid rgba(148, 197, 255, 0.18);
+    padding: 12px;
+    gap: 10px;
+    z-index: 40;
+    overflow: hidden;
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), padding 0.22s ease, opacity 0.18s ease;
+  }
+
+  .app-shell.theme-light .map-sidebar {
+    background: rgba(255, 255, 255, 0.98);
+    border-right-color: rgba(15, 23, 42, 0.11);
+    color: #0f172a;
+  }
+
+  .app-shell.theme-oled .map-sidebar {
+    background: #000000;
+    border-right-color: rgba(148, 197, 255, 0.16);
+  }
+
+  .app-shell.sidebar-collapsed .map-sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-right: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .sb-brand-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: transparent;
+    border: none;
+    color: inherit;
+    text-align: left;
+    padding: 4px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    min-width: 0;
+    flex: 1;
+    transition: background 0.15s ease;
+  }
+  .sb-brand-btn:hover { background: rgba(148, 163, 184, 0.14); }
+
+  .sb-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .sb-brand-text strong {
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sb-brand-text span {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-shell.theme-light .sb-brand-text span { color: #475569; }
+
+  .sb-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .sb-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 197, 255, 0.2);
+    background: rgba(30, 41, 59, 0.72);
+    color: #f1f5f9;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+  .sb-icon-btn:hover {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.18);
+  }
+  .sb-icon-btn.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+  .app-shell.theme-light .sb-icon-btn {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #1e293b;
+  }
+  .app-shell.theme-light .sb-icon-btn:hover {
+    background: #e2e8f0;
+    border-color: #0284c7;
+  }
+
+  .sb-search-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px 4px 11px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 197, 255, 0.22);
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .sb-search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+  }
+  .app-shell.theme-light .sb-search-box {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.14);
+  }
+  .sb-search-ico {
+    display: inline-flex;
+    color: var(--text-sub);
+    flex-shrink: 0;
+  }
+  .sb-search-box input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 13px;
+    min-height: 36px;
+    outline: none;
+  }
+  .app-shell.theme-light .sb-search-box input { color: #0f172a; }
+  .sb-mini-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sb-mini-icon:hover { background: rgba(148, 163, 184, 0.18); }
+
+  .sb-quick-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .sb-q-chip {
+    min-height: 30px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 197, 255, 0.18);
+    background: rgba(30, 41, 59, 0.65);
+    color: #e2e8f0;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+  }
+  .sb-q-chip:hover {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .app-shell.theme-light .sb-q-chip {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.1);
+    color: #1e293b;
+  }
+  .app-shell.theme-light .sb-q-chip:hover {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    color: #0369a1;
+  }
+
+  .sb-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    padding: 2px 2px 0;
+    flex-shrink: 0;
+  }
+  .app-shell.theme-light .sb-section-head { color: #475569; }
+
+  .sb-cat-row {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 3px;
+    flex-shrink: 0;
+    scrollbar-width: thin;
+  }
+  .sb-cat-chip {
+    flex-shrink: 0;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 197, 255, 0.16);
+    background: rgba(15, 23, 42, 0.72);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .sb-cat-chip:hover { border-color: var(--accent); color: #ffffff; }
+  .sb-cat-chip.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+  .app-shell.theme-light .sb-cat-chip {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .app-shell.theme-light .sb-cat-chip.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+  }
+
+  .sb-place-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 3px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 197, 255, 0.35) transparent;
+  }
+
+  .sb-place-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: rgba(30, 41, 59, 0.52);
+    border: 1px solid rgba(148, 197, 255, 0.14);
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+  }
+  .sb-place-card:hover {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.55);
+    transform: translateX(2px);
+  }
+  .sb-place-card.active {
+    background: rgba(2, 132, 199, 0.24);
+    border-color: #38bdf8;
+  }
+  .app-shell.theme-light .sb-place-card {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.09);
+  }
+  .app-shell.theme-light .sb-place-card:hover {
+    background: #f0f9ff;
+    border-color: #0284c7;
+  }
+  .app-shell.theme-light .sb-place-card.active {
+    background: #e0f2fe;
+    border-color: #0284c7;
+  }
+
+  .sb-place-main {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+  .sb-place-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.65);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .app-shell.theme-light .sb-place-ico {
+    background: #e2e8f0;
+  }
+  .sb-place-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+  .sb-place-name {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sb-place-meta {
+    font-size: 11px;
+    color: var(--text-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-shell.theme-light .sb-place-meta { color: #64748b; }
+
+  .sb-place-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .sb-mini-act {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 197, 255, 0.18);
+    background: rgba(15, 23, 42, 0.6);
+    color: #f1f5f9;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .sb-mini-act:hover {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+  .app-shell.theme-light .sb-mini-act {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #1e293b;
+  }
+
+  .sb-empty {
+    padding: 18px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-sub);
+  }
+
+  /* Thanh Top HUD định vị theo phần bản đồ bên phải (không đè lên Sidebar) */
+  .top-hud {
+    top: calc(var(--tv-pad) + 12px);
+    left: calc(var(--tv-pad) + var(--sb-offset) + 14px);
+    right: calc(var(--tv-pad) + 14px);
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Ẩn Omni-Bar trùng lặp khi Sidebar đang mở (tự hiện lại khi thu gọn Sidebar) */
+  .app-shell:not(.sidebar-collapsed) .top-hud .omni-bar {
+    display: none;
+  }
+  .app-shell.sidebar-collapsed .top-hud .omni-bar {
+    display: flex;
+    width: min(420px, 46vw);
+  }
+
+  /* Toàn bộ bảng nổi neo gọn khớp cột Sidebar trái — giữ 100% không gian bản đồ bên phải */
+  .floating-panel,
+  .tour-panel,
+  .nav-panel,
+  .floating-panel.v17-panel {
+    top: var(--tv-pad) !important;
+    bottom: var(--tv-pad) !important;
+    left: var(--tv-pad) !important;
+    right: auto !important;
+    margin: 0 !important;
+    width: var(--sidebar-w);
+    max-width: var(--sidebar-w);
+    height: calc(100% - var(--tv-pad) * 2);
+    max-height: calc(100% - var(--tv-pad) * 2) !important;
+    border-radius: 0;
+    z-index: 48;
+  }
+
+  .app-shell.sidebar-collapsed .floating-panel,
+  .app-shell.sidebar-collapsed .tour-panel,
+  .app-shell.sidebar-collapsed .nav-panel,
+  .app-shell.sidebar-collapsed .floating-panel.v17-panel {
+    top: calc(var(--tv-pad) + 68px) !important;
+    bottom: calc(var(--tv-pad) + 14px) !important;
+    left: calc(var(--tv-pad) + 14px) !important;
+    height: auto;
+    max-height: calc(100% - var(--tv-pad) * 2 - 84px) !important;
+    border-radius: 16px;
+  }
+
+  /* Hỗ trợ nút phóng rộng / toàn màn hình trên bảng v17 khi người dùng chủ động bấm */
+  .floating-panel.v17-panel.v17-size-wide {
+    width: min(680px, 56vw) !important;
+    max-width: 680px !important;
+  }
+  .floating-panel.v17-panel.v17-size-full {
+    width: calc(100% - var(--tv-pad) * 2) !important;
+    max-width: none !important;
+  }
+
+  /* Thẻ chi tiết địa điểm neo gọn góc dưới cột Sidebar */
+  .detail-card,
+  .action-sheet {
+    top: auto !important;
+    bottom: calc(var(--tv-pad) + 12px) !important;
+    left: calc(var(--tv-pad) + 10px) !important;
+    right: auto !important;
+    width: calc(var(--sidebar-w) - 20px) !important;
+    max-width: 440px !important;
+    max-height: min(66dvh, 620px);
+    overflow-y: auto;
+    border-radius: 16px;
+    z-index: 49;
+  }
+  .app-shell.sidebar-collapsed .detail-card,
+  .app-shell.sidebar-collapsed .action-sheet {
+    left: calc(var(--tv-pad) + 14px) !important;
+    width: 380px !important;
+  }
+
+  /* Thanh công cụ nổi (3D, POI, Radar, Đo, Bay 3D, Dẫn đường, Xem Phố) nằm gọn trong khu bản đồ */
+  .floating-strip,
+  .hud-3d,
+  .pick-banner,
+  .nav-live-banner,
+  .nav-live-footer,
+  .flight-hud {
+    left: calc(var(--tv-pad) + var(--sb-offset) + 14px);
+    right: auto;
+  }
+  .streetview-panel.sv-split,
+  .gmap-places-panel.sv-split {
+    left: calc(var(--tv-pad) + var(--sb-offset) + 14px);
+    right: calc(var(--tv-pad) + 74px);
+  }
+  .scan-area-pill {
+    left: calc(var(--tv-pad) + var(--sb-offset) + (100% - var(--tv-pad) * 2 - var(--sb-offset)) / 2);
+  }
+
+  /* Cụm nút Zoom, Định vị, Đổi lớp bản đồ đặt ở góc dưới bên phải bản đồ */
+  .side-controls {
+    right: calc(var(--tv-pad) + 16px) !important;
+    bottom: calc(var(--tv-pad) + 20px) !important;
+    top: auto !important;
+    transform: none !important;
+    z-index: 36;
+  }
+
+  /* Thanh đáy trên PC/TV chỉ hiện Telemetry gọn & Khay khu vực (danh sách địa điểm đã nằm trong Sidebar trái) */
+  .bottom-dock {
+    left: calc(var(--tv-pad) + var(--sb-offset) + 14px) !important;
+    right: calc(var(--tv-pad) + 84px) !important;
+    bottom: calc(var(--tv-pad) + 14px) !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  .bottom-dock .category-strip,
+  .bottom-dock .landmark-strip {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   TIER 3: TV / MÀN HÌNH LỚN (>= 1920px — Full HD, 4K)
+   - Safe Area tối thiểu 36px (32–48px) chống overscan cắt mép TV
+   - Cỡ chữ tối thiểu 20px–24px, icon lớn 1.6x–2x so với PC
+   - Sidebar 460px (420–480px) + chế độ lớp phủ trong suốt (Overlay)
+   - Hỗ trợ điều hướng Remote (D-Pad) với viền focus nổi bật
+   ============================================================================ */
+@media (min-width: 1920px) {
+  .app-shell.map-layout {
+    --tv-pad: 36px;
+    --sidebar-w: 460px;
+    padding: var(--tv-pad);
+    gap: 16px;
+    background: #050a14;
+    font-size: 20px;
+  }
+
+  .app-shell.theme-light.map-layout {
+    background: #d8e2ef;
+  }
+
+  .map-sidebar {
+    border-radius: 20px;
+    border: 1.5px solid rgba(148, 197, 255, 0.24);
+    padding: 18px;
+    gap: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  .map-stage.map-container {
+    border-radius: 20px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  }
+
+  /* Tùy chọn Sidebar dạng lớp phủ trong suốt trên TV */
+  .app-shell.tv-overlay-sidebar {
+    --sb-offset: 0px;
+    gap: 0;
+  }
+  .app-shell.tv-overlay-sidebar .map-sidebar {
+    position: absolute;
+    left: calc(var(--tv-pad) + 18px);
+    top: calc(var(--tv-pad) + 18px);
+    bottom: calc(var(--tv-pad) + 18px);
+    height: auto;
+    width: 450px;
+    background: rgba(10, 17, 29, 0.78);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    z-index: 44;
+  }
+  .app-shell.theme-light.tv-overlay-sidebar .map-sidebar {
+    background: rgba(255, 255, 255, 0.84);
+  }
+
+  .tv-only-btn {
+    display: inline-flex !important;
+  }
+
+  /* Tăng tỷ lệ chữ (20px–24px) & icon (1.6x–2x) cho khoảng cách nhìn xa trên TV */
+  .sb-brand-text strong { font-size: 24px; }
+  .sb-brand-text span { font-size: 18px; }
+  .sb-section-head { font-size: 20px; }
+  .sb-search-box { padding: 8px 12px 8px 16px; border-radius: 16px; }
+  .sb-search-box input { font-size: 20px; min-height: 48px; }
+  .sb-search-ico svg { width: 24px; height: 24px; }
+  .sb-icon-btn,
+  .sb-mini-icon,
+  .sb-mini-act {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+    border-radius: 12px;
+  }
+  .sb-q-chip,
+  .sb-cat-chip {
+    min-height: 46px;
+    padding: 0 16px;
+    font-size: 18.5px;
+  }
+  .sb-place-card {
+    padding: 14px 16px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+  .sb-place-ico {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+    border-radius: 13px;
+  }
+  .sb-place-name { font-size: 21px; }
+  .sb-place-meta { font-size: 18px; }
+
+  .tool-chip {
+    min-height: 52px !important;
+    padding: 0 20px !important;
+    font-size: 20px !important;
+  }
+
+  .mini-btn,
+  .filter-chip,
+  .seg-btn {
+    min-height: 46px;
+    padding: 0 16px;
+    font-size: 19px;
+  }
+
+  .panel-header h2,
+  .panel-header h3,
+  .detail-head h3 {
+    font-size: 24px;
+  }
+
+  .detail-desc,
+  .backup-hint,
+  .v17-sub-note,
+  .search-item,
+  .crm-input {
+    font-size: 20px;
+    line-height: 1.45;
+  }
+
+  /* Icon thanh công cụ góc dưới phải phóng lớn 1.7x cho TV */
+  .side-controls {
+    right: calc(var(--tv-pad) + 24px) !important;
+    bottom: calc(var(--tv-pad) + 28px) !important;
+  }
+  .side-controls .ctrl-btn {
+    width: 60px;
+    height: 60px;
+    font-size: 28px;
+  }
+  .side-controls .ctrl-btn svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .sat-marker {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+
+  .mono-meta {
+    font-size: 18px;
+    padding: 6px 12px;
+  }
+
+  .floating-panel,
+  .tour-panel,
+  .nav-panel,
+  .floating-panel.v17-panel {
+    border-radius: 20px !important;
+    padding: 20px;
+  }
+
+  .sidebar-reopen-btn {
+    width: 48px;
+    height: 92px;
+    font-size: 22px;
+    border-radius: 0 16px 16px 0;
+  }
+
+  /* Trạng thái Focus siêu rõ cho điều khiển Remote TV (D-pad) */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 4px solid #38bdf8 !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 7px rgba(56, 189, 248, 0.34) !important;
+    transform: scale(1.03);
+    z-index: 60;
+  }
+
+  /* Thanh gợi ý phím Remote D-Pad trên TV */
+  .tv-remote-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: absolute;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 38;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: rgba(10, 17, 29, 0.9);
+    border: 1.5px solid rgba(56, 189, 248, 0.48);
+    color: #f8fafc;
+    font-size: 18px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+    white-space: nowrap;
+  }
+  .app-shell.theme-light .tv-remote-bar {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(2, 132, 199, 0.4);
+    color: #0f172a;
+  }
+  .tv-sep { opacity: 0.45; }
+  .tv-mode-btn {
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    background: rgba(2, 132, 199, 0.28);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .app-shell.theme-light .tv-mode-btn {
+    background: #0284c7;
+    color: #ffffff;
+  }
+}

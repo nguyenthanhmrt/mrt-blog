@@ -10,8 +10,6 @@
   <meta property="og:title" content="Cà Mau Satellite Pro v16 — Bản Đồ Vệ Tinh 2D/3D, Tours Du Lịch & 64 Xã/Phường Tỉnh Cà Mau" />
   <meta property="og:description" content="Khám phá Tỉnh Cà Mau sau sáp nhập: 6 Tours Du lịch kèm 37 ảnh thực tế & thuyết minh giọng miền Nam, Xem Phố 360° chọn năm 2017–2025, Bay giả lập 3D theo m/km, 64 Xã/Phường đậm màu & 21 hạng mục gần đây." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://nguyenthanhazt.tech/map/" />
-  <link rel="canonical" href="https://nguyenthanhazt.tech/map/" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -25,38 +23,99 @@
   <title>Cà Mau Satellite Pro — Bản Đồ Vệ Tinh 2D/3D, 64 Xã/Phường &amp; Du Lịch Tỉnh Cà Mau</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=185" />
+  <link rel="stylesheet" href="css/style.css?v=186" />
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <div id="map" class="map-canvas" role="application" aria-label="Bản đồ vệ tinh 2D Tỉnh Cà Mau"></div>
-    <div id="map3d" class="map-canvas map-3d hidden" role="application" aria-label="Bản đồ vệ tinh 3D Tỉnh Cà Mau"></div>
+  <div id="app" class="app-shell map-layout">
+    <!-- Sidebar Trái cho PC / Laptop (768–1919px) & TV (>= 1920px) — Quy chuẩn Responsive v18.6 -->
+    <aside id="mapSidebar" class="map-sidebar" aria-label="Thanh tìm kiếm, bộ lọc và danh sách địa điểm Cà Mau">
+      <div class="sb-header">
+        <button id="sbWeatherBtn" type="button" class="sb-brand-btn" title="Xem thời tiết 24h & thông tin Tỉnh Cà Mau">
+          <span class="live-dot" aria-hidden="true"></span>
+          <div class="sb-brand-text">
+            <strong>Cà Mau Satellite</strong>
+            <span id="sbWeatherSub">Vệ tinh HD · 64 Xã/Phường</span>
+          </div>
+        </button>
+        <div class="sb-head-actions">
+          <button id="sbBtnTheme" type="button" class="sb-icon-btn" title="Đổi Giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng Tối">🌗</button>
+          <button id="btnTvOverlayMode" type="button" class="sb-icon-btn tv-only-btn" title="Chuyển Sidebar sang lớp phủ trong suốt (TV)" aria-label="Chế độ lớp phủ TV">📺</button>
+          <button id="btnToggleSidebar" type="button" class="sb-icon-btn" title="Thu gọn thanh bên (Phím B)" aria-label="Thu gọn thanh bên" aria-expanded="true">◀</button>
+        </div>
+      </div>
 
-    <!-- Thanh kéo rèm so sánh 2 nguồn vệ tinh -->
-    <div id="swipeOverlay" class="swipe-overlay hidden" aria-label="Thanh kéo so sánh 2 lớp vệ tinh">
-      <div class="swipe-tag left" id="swipeLeftLabel">Trái: Vệ tinh + Đường</div>
-      <div class="swipe-tag right">
-        <span>Phải:</span>
-        <select id="swipeRightSelect" aria-label="Chọn lớp bản đồ bên phải"></select>
+      <form id="sbSearchForm" class="sb-search-box" role="search">
+        <span class="sb-search-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </span>
+        <input id="sbSearchInput" type="search" placeholder="Tìm địa điểm, nhà nghỉ, quán ăn, xã/phường…" autocomplete="off" aria-label="Tìm kiếm trên bản đồ Cà Mau" />
+        <button id="sbBtnVoice" type="button" class="sb-mini-icon" title="Tìm kiếm bằng giọng nói tiếng Việt" aria-label="Tìm bằng giọng nói">🎙️</button>
+        <button id="sbBtnKey" type="button" class="sb-mini-icon" title="Google Maps Live & API Key" aria-label="Cài Google Maps Key">🔑</button>
+      </form>
+
+      <div id="sbQuickFilters" class="sb-quick-filters" aria-label="Bộ lọc và công cụ nhanh">
+        <button type="button" class="sb-q-chip" data-sb-tool="nav" title="Chỉ đường & Dẫn đường trực tiếp">🧭 Chỉ đường</button>
+        <button type="button" class="sb-q-chip" data-sb-tool="layers" title="Mở Trung tâm Lớp bản đồ, Công an, UBND, Nhà nghỉ">🗂️ Lớp bản đồ</button>
+        <button type="button" class="sb-q-chip" data-sb-tool="tour" title="6 Tours Du lịch & Thuyết minh Nữ Miền Tây">🧳 Tours</button>
+        <button type="button" class="sb-q-chip" data-sb-tool="wards" title="Bật/tắt ranh giới 64 Xã/Phường mới">🗺️ 64 Xã/P</button>
+        <button type="button" class="sb-q-chip" data-sb-tool="food" title="26 Đặc sản & Ẩm thực Cà Mau">🍽️ Ẩm thực</button>
+        <button type="button" class="sb-q-chip" data-sb-tool="lodging" title="Nhà nghỉ & Khách sạn Google Maps 100%">🛏️ Nhà nghỉ</button>
+        <button type="button" class="sb-q-chip" data-sb-query="quán ăn gần đây" title="Tìm quán ăn gần đây">🍜 Quán ăn</button>
+        <button type="button" class="sb-q-chip" data-sb-query="cafe gần đây" title="Tìm quán cà phê gần đây">☕ Cà phê</button>
+        <button type="button" class="sb-q-chip" data-sb-tool="civic" title="Công an, UBND, Y tế, Trường học">🏛️ Cơ quan</button>
+        <button type="button" class="sb-q-chip" data-sb-tool="hub" title="Mở toàn bộ tiện ích Cà Mau Pro">☰ Tiện ích</button>
       </div>
-      <div id="swipeHandle" class="swipe-handle" role="slider" aria-label="Kéo để so sánh" aria-valuemin="8" aria-valuemax="92" aria-valuenow="50" tabindex="0">
-        <div class="swipe-line"></div>
-        <div class="swipe-knob">⇄</div>
+
+      <div class="sb-section-head">
+        <span>Địa điểm nổi bật Cà Mau</span>
+        <strong id="sbPlaceCount">…</strong>
       </div>
-      <div id="swipeWaybackBar" class="swipe-wayback-bar" aria-label="Mốc ảnh vệ tinh lịch sử ESRI Wayback">
-        <button type="button" class="wb-chip" data-wb-year="wayback_2014">🕰️ 2014</button>
-        <button type="button" class="wb-chip" data-wb-year="wayback_2018">🕰️ 2018</button>
-        <button type="button" class="wb-chip" data-wb-year="wayback_2021">🕰️ 2021</button>
-        <button type="button" class="wb-chip" data-wb-year="wayback_2024">🕰️ 2024</button>
-        <span class="wb-sep" aria-hidden="true">|</span>
-        <button type="button" class="wb-chip spot" data-wb-spot="wb_dat_mui">🧭 Đất Mũi lấn biển</button>
-        <button type="button" class="wb-chip spot" data-wb-spot="wb_cao_toc">🛣️ Cao tốc</button>
-        <button type="button" class="wb-chip spot" data-wb-spot="wb_ganh_hao">🌉 Cầu Gành Hào</button>
-        <button type="button" class="wb-chip spot" data-wb-spot="wb_dien_gio">🌬️ Điện gió</button>
+      <div id="sbCategoryRow" class="sb-cat-row" role="tablist" aria-label="Lọc nhóm địa điểm"></div>
+      <div id="sbPlaceList" class="sb-place-list" role="list" aria-label="Danh sách địa điểm"></div>
+    </aside>
+
+    <!-- Khung Bản đồ Chính (flex: 1 trên PC/TV · 100% x 100dvh trên Mobile) -->
+    <div id="mapStage" class="map-stage map-container">
+      <div id="map" class="map-canvas" role="application" tabindex="0" aria-label="Bản đồ vệ tinh 2D Tỉnh Cà Mau"></div>
+      <div id="map3d" class="map-canvas map-3d hidden" role="application" tabindex="0" aria-label="Bản đồ vệ tinh 3D Tỉnh Cà Mau"></div>
+
+      <!-- Thanh kéo rèm so sánh 2 nguồn vệ tinh -->
+      <div id="swipeOverlay" class="swipe-overlay hidden" aria-label="Thanh kéo so sánh 2 lớp vệ tinh">
+        <div class="swipe-tag left" id="swipeLeftLabel">Trái: Vệ tinh + Đường</div>
+        <div class="swipe-tag right">
+          <span>Phải:</span>
+          <select id="swipeRightSelect" aria-label="Chọn lớp bản đồ bên phải"></select>
+        </div>
+        <div id="swipeHandle" class="swipe-handle" role="slider" aria-label="Kéo để so sánh" aria-valuemin="8" aria-valuemax="92" aria-valuenow="50" tabindex="0">
+          <div class="swipe-line"></div>
+          <div class="swipe-knob">⇄</div>
+        </div>
+        <div id="swipeWaybackBar" class="swipe-wayback-bar" aria-label="Mốc ảnh vệ tinh lịch sử ESRI Wayback">
+          <button type="button" class="wb-chip" data-wb-year="wayback_2014">🕰️ 2014</button>
+          <button type="button" class="wb-chip" data-wb-year="wayback_2018">🕰️ 2018</button>
+          <button type="button" class="wb-chip" data-wb-year="wayback_2021">🕰️ 2021</button>
+          <button type="button" class="wb-chip" data-wb-year="wayback_2024">🕰️ 2024</button>
+          <span class="wb-sep" aria-hidden="true">|</span>
+          <button type="button" class="wb-chip spot" data-wb-spot="wb_dat_mui">🧭 Đất Mũi lấn biển</button>
+          <button type="button" class="wb-chip spot" data-wb-spot="wb_cao_toc">🛣️ Cao tốc</button>
+          <button type="button" class="wb-chip spot" data-wb-spot="wb_ganh_hao">🌉 Cầu Gành Hào</button>
+          <button type="button" class="wb-chip spot" data-wb-spot="wb_dien_gio">🌬️ Điện gió</button>
+        </div>
+      </div>
+
+      <div id="crosshair" class="crosshair" aria-hidden="true"><span></span></div>
+
+      <!-- Nút mở lại Sidebar trên PC/TV khi đang thu gọn -->
+      <button id="btnExpandSidebar" type="button" class="sidebar-reopen-btn hidden" title="Mở rộng thanh bên (Phím B)" aria-label="Mở rộng thanh bên">▶</button>
+
+      <!-- Thanh gợi ý điều hướng Remote D-Pad cho TV (>= 1920px) -->
+      <div id="tvRemoteBar" class="tv-remote-bar" role="status" aria-label="Điều hướng bằng Remote TV">
+        <span id="tvModeStatus">🎯 Duyệt điểm (◄▲▼►)</span>
+        <span class="tv-sep">·</span>
+        <span>OK Chọn · +/- Zoom · B Ẩn thanh bên</span>
+        <button id="btnTvNavMode" type="button" class="tv-mode-btn">Đổi sang Di chuyển (P)</button>
       </div>
     </div>
-
-    <div id="crosshair" class="crosshair" aria-hidden="true"><span></span></div>
 
     <!-- Hộp thoại Tìm kiếm & Lệnh Giọng nói Tiếng Việt -->
     <div id="voiceOverlay" class="voice-overlay hidden" role="dialog" aria-live="assertive" aria-label="Tìm kiếm bằng giọng nói">
@@ -852,6 +911,13 @@
           <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
         </svg>
       </button>
+      <button id="btnSideLayers" class="ctrl-btn" type="button" aria-label="Đổi lớp bản đồ" title="Đổi lớp bản đồ & Vệ tinh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 12 12 17 22 12"></polyline>
+          <polyline points="2 17 12 22 22 17"></polyline>
+        </svg>
+      </button>
       <button id="btnOverview" class="ctrl-btn" type="button" aria-label="Toàn cảnh Cà Mau" title="Về trung tâm Tỉnh Cà Mau">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"></circle>
@@ -935,8 +1001,15 @@
       </div>
     </article>
 
-    <!-- Thanh đáy -->
+    <!-- Thanh đáy (Mobile: Bottom Sheet thu gọn mặc định; PC/TV: Telemetry gọn) -->
     <footer class="bottom-dock" id="bottomDock">
+      <div id="mobileSheetHandle" class="mobile-sheet-handle" role="button" tabindex="0" aria-expanded="false" aria-label="Kéo lên để xem danh sách địa điểm Cà Mau">
+        <span class="sheet-bar-pill" aria-hidden="true"></span>
+        <div class="sheet-handle-row">
+          <span id="mobileSheetHandleLabel" class="sheet-handle-label">📍 Địa điểm nổi bật Cà Mau</span>
+          <span class="sheet-handle-chev" aria-hidden="true">▲</span>
+        </div>
+      </div>
       <!-- Khay Khám phá Khu vực: Du lịch & Công trình lớn gần đây (hiện ngay khi bấm vào bất kỳ khu vực nào) -->
       <section id="areaHighlightsBar" class="area-highlights-bar hidden" aria-label="Du lịch và công trình lớn gần khu vực đã chọn">
         <div class="area-hl-head">
@@ -1143,7 +1216,7 @@
         <button id="btnRetryGps" type="button" class="mini-btn ok-btn">🔄 Thử lại GPS</button>
         <button id="btnPickMyGps" type="button" class="mini-btn accent">👆 Chấm vị trí trên bản đồ</button>
         <button id="btnIpLocateGps" type="button" class="mini-btn">🌐 Định vị theo IP</button>
-        <a id="btnOpenHttpsGps" class="mini-btn accent hidden" href="https://nguyenthanhazt.tech/map/" target="_blank" rel="noopener noreferrer">🌐 Mở bản Web HTTPS</a>
+        <a id="btnOpenHttpsGps" class="mini-btn accent hidden" href="https://nguyenthanhmrt.github.io/camau-satellite/" target="_blank" rel="noopener noreferrer">🌐 Mở bản Web HTTPS</a>
       </div>
     </section>
 
@@ -1588,7 +1661,7 @@
       <div class="modal-box welcome-modal-box">
         <div class="welcome-hero">
           <div class="welcome-hero-top">
-            <span class="badge-live welcome-badge">CÀ MAU SATELLITE · v18.2</span>
+            <span class="badge-live welcome-badge">CÀ MAU SATELLITE · v18.6</span>
             <div class="inline-links">
               <button id="btnWelcomeVoice" type="button" class="mini-btn accent welcome-pill-btn" title="Nghe Hướng dẫn viên Nữ Miền Tây chào mừng">🔊 Chào</button>
               <button id="btnCloseWelcome" type="button" class="ghost-icon sm welcome-close-btn" aria-label="Đóng bảng chào mừng">✕</button>
@@ -1666,6 +1739,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=185"></script>
+  <script type="module" src="js/app.js?v=186"></script>
 </body>
 </html>

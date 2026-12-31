@@ -18,27 +18,28 @@ export const LAYOUT_DENSITIES = [
 
 export function detectDeviceProfile() {
   if (typeof window === "undefined") {
-    return { kind: "desktop", isMobile: false, isXs: false, isTablet: false, isLandscapeCompact: false, width: 1280, height: 800, label: "🖥️ Desktop" };
+    return { kind: "pc", isMobile: false, isXs: false, isTablet: false, isPc: true, isTv: false, isLandscapeCompact: false, width: 1280, height: 800, label: "💻 PC / Laptop" };
   }
   const w = Math.round(window.innerWidth || 1280);
   const h = Math.round(window.innerHeight || 800);
-  const coarse = Boolean(window.matchMedia?.("(pointer: coarse)").matches);
-  const isLandscapeCompact = h <= 520 && w > h;
-  const isMobile = w <= 767 || (coarse && Math.min(w, h) <= 500);
+  const isLandscapeCompact = h <= 520 && w > h && w < 768;
+  const isMobile = w < 768;
   const isXs = w <= 390;
-  const isTablet = !isMobile && w <= 1023;
-  const kind = isMobile ? (isXs ? "phone-xs" : "phone") : isTablet ? "tablet" : "desktop";
-  let label = `🖥️ Desktop (${w}×${h})`;
+  const isTv = w >= 1920;
+  const isPc = w >= 768 && w < 1920;
+  const isTablet = w >= 768 && w <= 1023;
+  const kind = isMobile ? (isXs ? "phone-xs" : "phone") : isTv ? "tv" : "pc";
+  let label = `💻 PC / Laptop (${w}×${h}) · Chia cột Sidebar`;
   if (isMobile) {
     label = isLandscapeCompact
-      ? `📱 Điện thoại ngang (${w}×${h}) · Siêu gọn`
+      ? `📱 Di động ngang (${w}×${h}) · Siêu gọn`
       : isXs
-        ? `📱 Điện thoại nhỏ (${w}×${h}) · Bottom-Sheet`
-        : `📱 Điện thoại (${w}×${h}) · Bottom-Sheet`;
-  } else if (isTablet) {
-    label = `📟 Máy tính bảng (${w}×${h}) · 2 cột thoáng`;
+        ? `📱 Di động nhỏ (${w}×${h}) · Bottom Sheet`
+        : `📱 Di động (${w}×${h}) · Bottom Sheet`;
+  } else if (isTv) {
+    label = `📺 TV / Màn hình lớn (${w}×${h}) · Safe Area & D-Pad`;
   }
-  return { kind, isMobile, isXs, isTablet, isLandscapeCompact, width: w, height: h, label };
+  return { kind, isMobile, isXs, isTablet, isPc, isTv, isLandscapeCompact, width: w, height: h, label };
 }
 
 export const LAYOUT_PRESETS = [

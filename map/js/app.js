@@ -160,7 +160,8 @@ import {
   loadLayoutPrefs,
   parseVoiceCommandVi,
   saveLayoutPrefs
-} from "./voice-layout.js?v=182";
+} from "./voice-layout.js?v=186";
+import { initResponsivePro } from "./responsive-pro.js?v=186";
 import {
   buildStreetViewEmbedByPano,
   buildStreetViewExternalUrl,
@@ -376,6 +377,8 @@ const state = {
 
 const el = {
   app: document.getElementById("app"),
+  mapSidebar: document.getElementById("mapSidebar"),
+  mapStage: document.getElementById("mapStage"),
   map: document.getElementById("map"),
   map3d: document.getElementById("map3d"),
   crosshair: document.getElementById("crosshair"),
@@ -2186,6 +2189,7 @@ async function fetchCaMauWeather() {
     const data = await res.json(), cur = data.current;
     const desc = describeWeatherCode(cur.weather_code), emoji = weatherEmoji(cur.weather_code);
     el.weatherLine.textContent = `${emoji} ${Math.round(cur.temperature_2m)}°C · ${desc} · Gió ${Math.round(cur.wind_speed_10m)} km/h`;
+    responsivePro?.syncWeatherText(el.weatherLine.textContent);
     el.wEmoji.textContent = emoji; el.wTemp.textContent = `${Math.round(cur.temperature_2m)}°C`; el.wDesc.textContent = desc;
     el.wFeels.textContent = `${Math.round(cur.apparent_temperature)}°C`; el.wHumidity.textContent = `${Math.round(cur.relative_humidity_2m)}%`;
     el.wWind.textContent = `${Math.round(cur.wind_speed_10m)} km/h ${windDirectionText(cur.wind_direction_10m)}`;
@@ -2648,7 +2652,7 @@ function toggleSwipe(force) {
 
 function initSwipeDragging() {
   let dragging = false;
-  const move = (x) => { const r = el.app.getBoundingClientRect(); state.swipeRatio = Math.min(0.92, Math.max(0.08, (x - r.left) / r.width)); updateSwipeClip(); };
+  const move = (x) => { const r = (el.mapStage || el.map || el.app).getBoundingClientRect(); state.swipeRatio = Math.min(0.92, Math.max(0.08, (x - r.left) / r.width)); updateSwipeClip(); };
   el.swipeHandle.addEventListener("pointerdown", (ev) => { dragging = true; el.swipeHandle.setPointerCapture(ev.pointerId); move(ev.clientX); });
   el.swipeHandle.addEventListener("pointermove", (ev) => { if (dragging) move(ev.clientX); });
   const end = () => { dragging = false; };
@@ -3331,6 +3335,7 @@ function renderCategories() {
     btn.addEventListener("click", () => { state.categoryId = cat.id; renderCategories(); renderLandmarks(); });
     el.categoryStrip.appendChild(btn);
   });
+  responsivePro?.renderSidebarCategories();
 }
 
 function getAllPlaces() { return [...LANDMARKS, ...state.userPins]; }
@@ -3374,6 +3379,7 @@ function renderLandmarks() {
     markerMap.set(place.id, marker);
   });
   if (state.is3D && !state.cssTiltFallback) syncAll3DMarkers();
+  responsivePro?.renderSidebarPlaces();
 }
 
 async function renderCustomerPhotoStrip(checkins) {
@@ -3566,6 +3572,7 @@ function renderAreaHighlightsBar() {
   el.areaHighlightsBar.classList.remove("hidden");
   el.bottomDock?.classList.add("showing-area-hl");
   el.app.classList.add("area-explore-open");
+  responsivePro?.setMobileSheetExpanded(true);
 
   const tourismCount = state.areaExploreItems.filter((x) => x.kind === "tourism").length;
   const projectCount = state.areaExploreItems.filter((x) => x.kind === "project").length;
@@ -4165,6 +4172,7 @@ function focusPlace(place, openCard = true) {
   else map.flyTo([place.lat, place.lng], place.zoom || 16, { duration: 1.2, easeLinearity: 0.25 });
   document.querySelectorAll(".landmark-pill").forEach((p) => { const active = p.dataset.id === place.id; p.classList.toggle("active", active); if (active) p.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); });
   markerMap.forEach((marker, id) => { const node = marker.getElement()?.querySelector(".sat-marker"); if (node) node.classList.toggle("is-active", id === place.id); });
+  responsivePro?.renderSidebarPlaces();
   if (openCard) openDetailCard(place);
 }
 
@@ -5755,8 +5763,11 @@ function syncDeviceAdaptiveLayout() {
   el.app.classList.toggle("device-mobile", dev.isMobile);
   el.app.classList.toggle("device-mobile-xs", dev.isXs);
   el.app.classList.toggle("device-tablet", dev.isTablet);
+  el.app.classList.toggle("device-pc", Boolean(dev.isPc));
+  el.app.classList.toggle("device-tv", Boolean(dev.isTv));
   el.app.classList.toggle("device-desktop", !dev.isMobile && !dev.isTablet);
   el.app.classList.toggle("device-landscape-compact", dev.isLandscapeCompact);
+  responsivePro?.syncTierOnResize();
 
   const densityPref = state.layoutPrefs?.density || "auto";
   const effectiveDensity = densityPref === "auto"
@@ -6074,6 +6085,7 @@ function openMobileHubPanel() {
    BỘ TÍNH NĂNG NÂNG CẤP v17.0 (ẨM THỰC, CŨ->MỚI, BIỂN, SOS, WAYBACK, OFFLINE VOICE, QR, HỘ CHIẾU)
    ============================================================================ */
 
+let responsivePro = null;
 let foodPinLayer = null;
 let foodPinsVisible = false;
 let lodgingPinLayer = null;
@@ -9059,6 +9071,83 @@ async function handleTourPhotoImportFile(ev) {
 }
 
 initMap();
+responsivePro = initResponsivePro({
+  appEl: el.app,
+  sidebarEl: el.mapSidebar,
+  bottomDockEl: el.bottomDock,
+  getDeviceProfile: detectDeviceProfile,
+  getCategories: () => CATEGORIES,
+  getActiveCategoryId: () => state.categoryId,
+  setCategoryId: (catId) => { state.categoryId = catId; renderCategories(); renderLandmarks(); },
+  getPlaces: () => getFilteredPlaces(),
+  getActivePlaceId: () => state.activeLandmarkId,
+  getUserPinsCount: () => state.userPins.length,
+  getDistanceFromOrigin: (lat, lng) => {
+    const o = getDistanceOrigin();
+    return o ? haversineMeters(o.lat, o.lng, lat, lng) : NaN;
+  },
+  formatDistance,
+  onSelectPlace: (place) => {
+    if (state.tourActive) stopTour(false);
+    focusPlace(place, true);
+  },
+  onNavigatePlace: (place) => {
+    closePanels();
+    navigateDirectlyTo(place);
+  },
+  onFly3DPlace: (place) => {
+    closePanels();
+    fly3DToPlace(place);
+  },
+  onOpenSearch: () => {
+    closePanels();
+    el.searchPanel.classList.remove("hidden");
+    el.btnSearch.classList.add("active");
+    renderSearchSuggestions(el.searchInput.value);
+    setTimeout(() => el.searchInput.focus(), 40);
+  },
+  onQuickSearchQuery: (q) => {
+    closePanels();
+    el.searchPanel.classList.remove("hidden");
+    el.btnSearch.classList.add("active");
+    el.searchInput.value = q;
+    handleSearch(new Event("submit"));
+  },
+  onOpenAction: (act) => {
+    if (act === "nav") el.btnNav?.click();
+    else if (act === "layers") el.btnLayers?.click();
+    else if (act === "tour") openTourPanel("presets");
+    else if (act === "wards") el.btnWardBounds?.click();
+    else if (act === "food") openFoodPanel();
+    else if (act === "lodging") openLodgingPanel();
+    else if (act === "civic") el.btnCivic?.click();
+    else if (act === "hub") openMobileHubPanel();
+  },
+  onToggleTheme: () => toggleQuickLightDarkTheme(),
+  onOpenWeather: () => el.btnWeather?.click(),
+  onOpenVoice: () => el.btnVoiceSearch?.click(),
+  onOpenGmapsKey: () => el.btnOpenGmapsKey?.click(),
+  onOpenLayers: () => el.btnLayers?.click(),
+  onZoomIn: () => el.btnZoomIn?.click(),
+  onZoomOut: () => el.btnZoomOut?.click(),
+  onPanMap: (dx, dy) => {
+    if (state.is3D && !state.cssTiltFallback && globe3D?.map) {
+      globe3D.map.panBy([dx, dy], { duration: 240 });
+    } else if (map) {
+      map.panBy([dx, dy], { animate: true, duration: 0.22 });
+    }
+  },
+  onToggleTour: () => {
+    if (state.tourActive) stopTour(true);
+    else startTour();
+  },
+  onMapResize: () => {
+    try { map?.invalidateSize({ animate: false }); } catch {}
+    try { globe3D?.map?.resize(); } catch {}
+    if (state.swipeActive) updateSwipeClip();
+  },
+  showToast
+});
 initAdaptivePhoneLayout();
 initTourStudio();
 initTourPhotoVault();

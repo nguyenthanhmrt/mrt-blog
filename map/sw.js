@@ -1,4 +1,4 @@
-const CACHE_NAME = "camau-sat-v185";
+const CACHE_NAME = "camau-sat-v186";
 const TILE_CACHE_NAME = "camau-sat-tiles-v6";
 const AUDIO_CACHE_NAME = "camau-sat-audio-v165";
 const SHELL_ASSETS = [
@@ -27,6 +27,7 @@ const SHELL_ASSETS = [
   "./js/camau-lodging.js",
   "./js/gmaps-places-api.js",
   "./js/pro-v17-suite.js",
+  "./js/responsive-pro.js",
   "./js/app.js",
   "./manifest.webmanifest",
   "./icons/icon.svg",
