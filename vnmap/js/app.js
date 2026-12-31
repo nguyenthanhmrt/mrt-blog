@@ -18,15 +18,19 @@ import { VN_LANDMARKS, VN_TOURS, resolveVnTour } from "./vn-tours.js?v=500";
 import {
   BASEMAPS,
   POI_CATS,
+  VN_POI_GROUPS,
   buildStreetViewEmbed,
+  buildVnGoogleMapsUrl,
+  detectVnPoiIntent,
   fetchOverpassPoi,
   fetchStreetViewTimeline,
   fetchWeatherAt,
   formatDist,
   formatDurationVi,
+  parseVnSearchModifiers,
   parseVoiceVi,
   searchVietnamOnline
-} from "./vn-services.js?v=521";
+} from "./vn-services.js?v=530";
 import {
   VN_FOOD_34,
   VN_FOOD_CATS,
@@ -266,8 +270,11 @@ const el = {
   searchPanel: $("searchPanel"),
   searchForm: $("searchForm"),
   searchInput: $("searchInput"),
+  vnSearchFilterRow: $("vnSearchFilterRow"),
   searchResults: $("searchResults"),
   poiPanel: $("poiPanel"),
+  poiFilterInput: $("poiFilterInput"),
+  poiModRow: $("poiModRow"),
   poiCatGrid: $("poiCatGrid"),
   poiStatus: $("poiStatus"),
   poiList: $("poiList"),
@@ -2377,10 +2384,42 @@ async function openStreetView(lat, lng, label = "Việt Nam") {
   el.svFrame.src = buildStreetViewEmbed({ panoid: timeline[0].panoid, lat, lng });
 }
 
+const vnSearchMods = { nearby: false, openNow: false, topRated: false };
+const vnPoiMods = { openNow: false, topRated: false };
+
+function renderVnSearchFilters() {
+  if (!el.vnSearchFilterRow) return;
+  el.vnSearchFilterRow.innerHTML = "";
+  [
+    { key: "nearby", label: "📍 Gần đây" },
+    { key: "openNow", label: "🟢 Đang mở cửa" },
+    { key: "topRated", label: "⭐ Đánh giá cao" }
+  ].forEach((d) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `vn-mod-chip ${vnSearchMods[d.key] ? "active" : ""}`;
+    b.textContent = d.label;
+    b.addEventListener("click", () => {
+      vnSearchMods[d.key] = !vnSearchMods[d.key];
+      renderVnSearchFilters();
+      if (el.searchInput?.value.trim()) runSearch();
+    });
+    el.vnSearchFilterRow.appendChild(b);
+  });
+}
+
 async function runSearch(ev) {
   ev?.preventDefault();
-  const q = el.searchInput.value.trim();
-  if (!q) return;
+  const rawQ = el.searchInput.value.trim();
+  if (!rawQ) return;
+
+  const mods = parseVnSearchModifiers(rawQ);
+  const isNearby = mods.isNearby || vnSearchMods.nearby;
+  const isOpenNow = mods.isOpenNow || vnSearchMods.openNow;
+  const isTopRated = mods.isTopRated || vnSearchMods.topRated;
+  const q = mods.cleanQuery || rawQ;
+  const intent = detectVnPoiIntent(rawQ);
+  const origin = state.userGps || getCenter();
 
   const plateHits = searchByLicensePlate(q).map((h) => ({
     isProvince: true, province: h.province, icon: "🚗", name: `Biển số ${h.matchedPlate} → ${h.province.name}`,
@@ -2400,8 +2439,26 @@ async function runSearch(ev) {
 
   const renderRows = (items) => {
     el.searchResults.innerHTML = "";
-    if (!items.length) { el.searchResults.innerHTML = `<p class="hint-txt">Không tìm thấy địa điểm khớp "${esc(q)}".</p>`; return; }
-    items.slice(0, 18).forEach((it) => {
+    const gmapUrl = buildVnGoogleMapsUrl(intent?.gmQuery || q, origin.lat, origin.lng, { isOpenNow, isTopRated, isNearby });
+    const topBar = document.createElement("a");
+    topBar.className = "mini-btn accent";
+    topBar.style.display = "inline-flex";
+    topBar.style.justifyContent = "center";
+    topBar.style.textDecoration = "none";
+    topBar.href = gmapUrl;
+    topBar.target = "_blank";
+    topBar.rel = "noopener noreferrer";
+    topBar.textContent = `🗺️ Xem "${intent ? intent.label : q}" trên Google Maps${isOpenNow ? " · Đang mở" : ""}${isTopRated ? " · Đánh giá cao" : ""}`;
+    el.searchResults.appendChild(topBar);
+
+    if (!items.length) {
+      const p = document.createElement("p");
+      p.className = "hint-txt";
+      p.textContent = `Chưa có dữ liệu nội bộ cho "${rawQ}" — bấm nút trên để mở trực tiếp Google Maps.`;
+      el.searchResults.appendChild(p);
+      return;
+    }
+    items.slice(0, 20).forEach((it) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "prov-card";
@@ -2422,39 +2479,93 @@ async function runSearch(ev) {
     });
   };
 
-  renderRows([...plateHits, ...provHits, ...communeHits, ...lmHits, ...foodHits]);
-  const online = await searchVietnamOnline(q, getCenter());
-  renderRows([...plateHits, ...provHits, ...communeHits, ...lmHits, ...foodHits, ...online]);
+  const localAll = [...plateHits, ...provHits, ...communeHits, ...lmHits, ...foodHits];
+  renderRows(localAll);
+  const [online, poiHits] = await Promise.all([
+    searchVietnamOnline(q, origin),
+    intent ? fetchOverpassPoi(intent.id, origin, 5000, { openNowOnly: isOpenNow }) : Promise.resolve([])
+  ]);
+  renderRows([...poiHits.slice(0, 10), ...localAll, ...online]);
 }
 
 function renderPoiButtons() {
-  el.poiCatGrid.innerHTML = "";
-  POI_CATS.forEach((cat) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "mini-btn";
-    b.textContent = `${cat.icon} ${cat.label}`;
-    b.addEventListener("click", async () => {
-      el.poiStatus.textContent = `⏳ Đang quét ${cat.label} quanh vị trí bản đồ…`;
-      poiLayer.clearLayers();
-      const items = await fetchOverpassPoi(cat.id, getCenter(), 4500);
-      el.poiStatus.textContent = items.length ? `Tìm thấy ${items.length} điểm ${cat.label} (xếp Gần → Xa)` : `Chưa thấy dữ liệu ${cat.label} trong 4.5 km — hãy zoom gần trung tâm đô thị.`;
-      el.poiList.innerHTML = "";
-      items.slice(0, 20).forEach((it) => {
-        L.circleMarker([it.lat, it.lng], { radius: 7, color: "#fff", weight: 2, fillColor: it.color, fillOpacity: 0.95 })
-          .bindTooltip(`${it.icon} ${esc(it.name)} (${formatDist(it.dist)})`, { direction: "top", className: "vn-prov-tip" })
-          .on("click", () => openDetailCard(it))
-          .addTo(poiLayer);
-        const row = document.createElement("button");
-        row.type = "button";
-        row.className = "prov-card";
-        row.innerHTML = `<strong>${it.icon} ${esc(it.name)}</strong><div class="prov-meta">${esc(it.desc)}</div>`;
-        row.addEventListener("click", () => { closePanels(); flyTo(it.lat, it.lng, 17); openDetailCard(it); });
-        el.poiList.appendChild(row);
+  renderVnSearchFilters();
+  if (el.poiModRow) {
+    el.poiModRow.innerHTML = "";
+    [
+      { key: "openNow", label: "🟢 Đang mở cửa" },
+      { key: "topRated", label: "⭐ Đánh giá cao" }
+    ].forEach((d) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `vn-mod-chip ${vnPoiMods[d.key] ? "active" : ""}`;
+      b.textContent = d.label;
+      b.addEventListener("click", () => {
+        vnPoiMods[d.key] = !vnPoiMods[d.key];
+        renderPoiButtons();
       });
+      el.poiModRow.appendChild(b);
     });
-    el.poiCatGrid.appendChild(b);
+  }
+
+  const filterQ = normalizeVi(el.poiFilterInput ? el.poiFilterInput.value : "");
+  el.poiCatGrid.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  VN_POI_GROUPS.forEach((grp) => {
+    const cats = POI_CATS.filter((cat) => {
+      if (cat.groupId !== grp.id) return false;
+      if (!filterQ) return true;
+      return normalizeVi(`${cat.label} ${(cat.keywords || []).join(" ")}`).includes(filterQ);
+    });
+    if (!cats.length) return;
+    const sec = document.createElement("div");
+    sec.className = "vn-poi-group";
+    const h = document.createElement("div");
+    h.className = "vn-poi-group-title";
+    h.textContent = `${grp.icon} ${grp.label}`;
+    const row = document.createElement("div");
+    row.className = "btn-row";
+    cats.forEach((cat) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "mini-btn";
+      b.textContent = `${cat.icon} ${cat.label}`;
+      b.addEventListener("click", async () => {
+        const origin = getCenter();
+        el.poiStatus.textContent = `⏳ Đang quét ${cat.label} quanh vị trí bản đồ…`;
+        poiLayer.clearLayers();
+        const items = await fetchOverpassPoi(cat.id, origin, 5000, { openNowOnly: vnPoiMods.openNow });
+        const gmHref = buildVnGoogleMapsUrl(cat.gmQuery || cat.label, origin.lat, origin.lng, {
+          isOpenNow: vnPoiMods.openNow,
+          isTopRated: vnPoiMods.topRated,
+          isNearby: true
+        });
+        el.poiStatus.innerHTML = `${items.length ? `Tìm thấy <strong>${items.length}</strong> điểm ${esc(cat.label)} (Gần → Xa)` : `Ít dữ liệu OSM cho ${esc(cat.label)} trong 5 km`} · <a href="${gmHref}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">🗺️ Mở Google Maps 100% ↗</a>`;
+        el.poiList.innerHTML = "";
+        items.slice(0, 24).forEach((it) => {
+          L.circleMarker([it.lat, it.lng], { radius: 7, color: "#fff", weight: 2, fillColor: it.color, fillOpacity: 0.95 })
+            .bindTooltip(`${it.icon} ${esc(it.name)} (${formatDist(it.dist)})`, { direction: "top", className: "vn-prov-tip" })
+            .on("click", () => openDetailCard(it))
+            .addTo(poiLayer);
+          const rowBtn = document.createElement("button");
+          rowBtn.type = "button";
+          rowBtn.className = "prov-card";
+          rowBtn.innerHTML = `<strong>${it.icon} ${esc(it.name)}</strong><div class="prov-meta">${esc(it.desc)}</div>`;
+          rowBtn.addEventListener("click", () => { closePanels(); flyTo(it.lat, it.lng, 17); openDetailCard(it); });
+          el.poiList.appendChild(rowBtn);
+        });
+      });
+      row.appendChild(b);
+    });
+    sec.appendChild(h);
+    sec.appendChild(row);
+    frag.appendChild(sec);
   });
+  if (!frag.childNodes.length) {
+    el.poiCatGrid.innerHTML = `<p class="hint-txt">Không tìm thấy hạng mục nào khớp bộ lọc.</p>`;
+  } else {
+    el.poiCatGrid.appendChild(frag);
+  }
 }
 
 async function resolvePlaceInput(text, fallbackCenter) {
@@ -3884,6 +3995,7 @@ function bindEvents() {
 
   document.querySelectorAll("[data-close-panel]").forEach((b) => b.addEventListener("click", closePanels));
   el.provSearchInput.addEventListener("input", renderProvincesList);
+  el.poiFilterInput?.addEventListener("input", renderPoiButtons);
   el.legacyInput.addEventListener("input", renderLegacyList);
   el.foodSearchInput.addEventListener("input", renderFoodPanel);
   el.crmFilterInput.addEventListener("input", renderCrmList);

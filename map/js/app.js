@@ -38,7 +38,7 @@ import {
   searchGooglePlacesApi,
   setAutoGmapLivePref,
   testGooglePlacesApiKey
-} from "./gmaps-places-api.js?v=179";
+} from "./gmaps-places-api.js?v=185";
 import {
   PASSPORT_ZONES,
   downloadAllGuideVoicesOffline,
@@ -133,7 +133,9 @@ import {
   normalizeVi
 } from "./merged-admin.js";
 import {
+  GM_CATEGORY_GROUPS,
   POI_LAYERS,
+  buildGoogleMapsQueryWithFilters,
   buildGoogleMapsSearchEmbedUrl,
   buildGoogleMapsSearchExternalUrl,
   detectPoiLayerIntent,
@@ -141,10 +143,11 @@ import {
   expandViQueryNorm,
   fetchMultiPoiLayers,
   getPoiLayer,
+  normalizePoiLayerIds,
   parseNearbyQuery,
   scoreSearchCandidate,
   searchUniversalOnline
-} from "./universal-search.js?v=178";
+} from "./universal-search.js?v=185";
 import {
   DEFAULT_LAYOUT_PREFS,
   LAYOUT_DENSITIES,
@@ -322,7 +325,7 @@ const state = {
   customers: loadJsonArray(STORAGE_KEYS.customers),
   zones: loadJsonArray(STORAGE_KEYS.zones),
   activeCivicGroups: loadJsonArray(STORAGE_KEYS.civicLayers),
-  activePoiLayers: loadJsonArray(STORAGE_KEYS.poiLayers),
+  activePoiLayers: normalizePoiLayerIds(loadJsonArray(STORAGE_KEYS.poiLayers)),
   discoveredPoiItems: [],
   discoveredCounts: {},
   lastPoiScanCenter: null,
@@ -361,7 +364,14 @@ const state = {
   gmActive: false,
   gmSplit: true,
   gmQuery: "tạp hóa",
-  gmCoords: null
+  gmCoords: null,
+  gmActiveGroup: "all",
+  gmModOpenNow: false,
+  gmModTopRated: false,
+  searchModNearby: false,
+  searchModOpenNow: false,
+  searchModTopRated: false,
+  searchActiveGroup: "all"
 };
 
 const el = {
@@ -436,6 +446,8 @@ const el = {
   btnGmOpenExternal: document.getElementById("btnGmOpenExternal"),
   btnCloseGm: document.getElementById("btnCloseGm"),
   gmSplitHint: document.getElementById("gmSplitHint"),
+  gmGroupTabs: document.getElementById("gmGroupTabs"),
+  gmQuickRow: document.getElementById("gmQuickRow"),
   gmLoadingMask: document.getElementById("gmLoadingMask"),
   gmapPlacesFrame: document.getElementById("gmapPlacesFrame"),
   streetViewPanel: document.getElementById("streetViewPanel"),
@@ -842,6 +854,8 @@ const el = {
   searchForm: document.getElementById("searchForm"),
   searchInput: document.getElementById("searchInput"),
   btnSearchVoice: document.getElementById("btnSearchVoice"),
+  searchFilterRow: document.getElementById("searchFilterRow"),
+  searchGroupTabs: document.getElementById("searchGroupTabs"),
   searchQuickChips: document.getElementById("searchQuickChips"),
   searchIntentBanner: document.getElementById("searchIntentBanner"),
   searchResults: document.getElementById("searchResults"),
@@ -1280,6 +1294,7 @@ function initMap() {
     renderSwipeSelect();
     renderPoiCategories();
     renderSearchQuickChips();
+    renderGmCategoryBar();
     initCrmUI();
     renderZoneColorPicker();
     updatePinLockIndicator();
@@ -3987,6 +4002,97 @@ function setGmapSplit(isSplit) {
   setTimeout(() => { try { map?.invalidateSize(); } catch {} }, 220);
 }
 
+function renderGmCategoryBar() {
+  if (el.gmGroupTabs) {
+    el.gmGroupTabs.innerHTML = "";
+    const gFrag = document.createDocumentFragment();
+
+    const makeMod = (label, active, onClick) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `gm-chip mod-chip ${active ? "active" : ""}`;
+      b.textContent = label;
+      b.addEventListener("click", onClick);
+      return b;
+    };
+    gFrag.appendChild(makeMod("🟢 Đang mở cửa", state.gmModOpenNow, () => {
+      state.gmModOpenNow = !state.gmModOpenNow;
+      renderGmCategoryBar();
+      if (state.gmActive) {
+        const c = state.gmCoords || getDistanceOrigin(true);
+        openGoogleMapsPlaces(parseNearbyQuery(state.gmQuery).cleanQuery || state.gmQuery, c.lat, c.lng);
+      }
+    }));
+    gFrag.appendChild(makeMod("⭐ Đánh giá cao", state.gmModTopRated, () => {
+      state.gmModTopRated = !state.gmModTopRated;
+      renderGmCategoryBar();
+      if (state.gmActive) {
+        const c = state.gmCoords || getDistanceOrigin(true);
+        openGoogleMapsPlaces(parseNearbyQuery(state.gmQuery).cleanQuery || state.gmQuery, c.lat, c.lng);
+      }
+    }));
+
+    const allTab = document.createElement("button");
+    allTab.type = "button";
+    allTab.className = `gm-chip ${state.gmActiveGroup === "all" ? "active" : ""}`;
+    allTab.textContent = "📋 Phổ biến";
+    allTab.addEventListener("click", () => { state.gmActiveGroup = "all"; renderGmCategoryBar(); });
+    gFrag.appendChild(allTab);
+
+    GM_CATEGORY_GROUPS.forEach((grp) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `gm-chip ${state.gmActiveGroup === grp.id ? "active" : ""}`;
+      b.textContent = `${grp.icon} ${grp.short}`;
+      b.addEventListener("click", () => { state.gmActiveGroup = grp.id; renderGmCategoryBar(); });
+      gFrag.appendChild(b);
+    });
+    el.gmGroupTabs.appendChild(gFrag);
+  }
+
+  if (el.gmQuickRow) {
+    el.gmQuickRow.innerHTML = "";
+    const POPULAR_GM = [
+      { q: "tạp hóa", lbl: "🛒 Tạp hóa" },
+      { q: "nhà nghỉ", lbl: "🛏️ Nhà nghỉ" },
+      { q: "khách sạn", lbl: "🏨 Khách sạn" },
+      { q: "quán cafe trà sữa", lbl: "☕ Cafe/Trà sữa" },
+      { q: "nhà hàng quán ăn", lbl: "🍜 Nhà hàng" },
+      { q: "nhà thuốc", lbl: "💊 Nhà thuốc" },
+      { q: "trạm xăng trạm sạc xe điện", lbl: "⛽ Xăng/Sạc EV" },
+      { q: "ngân hàng cây ATM", lbl: "🏧 ATM/NH" },
+      { q: "sửa xe sửa điện lạnh", lbl: "🔧 Sửa chữa" },
+      { q: "tiệm giặt ủi", lbl: "🧺 Giặt ủi" },
+      { q: "bãi đậu xe", lbl: "🅿️ Bãi đậu xe" },
+      { q: "bệnh viện phòng khám nha khoa", lbl: "🏥 BV/Nha khoa" },
+      { q: "phòng gym sân thể thao", lbl: "🏋️ Gym/Thể thao" },
+      { q: "rạp chiếu phim karaoke", lbl: "🎬 Phim/Karaoke" }
+    ];
+    const items = state.gmActiveGroup === "all"
+      ? POPULAR_GM
+      : POI_LAYERS.filter((l) => l.groupId === state.gmActiveGroup && l.id !== "other").map((l) => ({
+          q: l.gmQuery || l.short,
+          lbl: `${l.icon} ${l.short}`
+        }));
+
+    const baseCur = normalizeVi(parseNearbyQuery(state.gmQuery).cleanQuery || state.gmQuery);
+    const frag = document.createDocumentFragment();
+    items.forEach((it) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `gm-chip ${normalizeVi(it.q) === baseCur ? "active" : ""}`;
+      btn.dataset.gmQ = it.q;
+      btn.textContent = it.lbl;
+      btn.addEventListener("click", () => {
+        const c = state.gmCoords || getDistanceOrigin(true);
+        openGoogleMapsPlaces(it.q, c.lat, c.lng);
+      });
+      frag.appendChild(btn);
+    });
+    el.gmQuickRow.appendChild(frag);
+  }
+}
+
 function openGoogleMapsPlaces(query = "tạp hóa", lat = null, lng = null) {
   if (!el.gmapPlacesPanel || !el.gmapPlacesFrame) return;
   closePanels();
@@ -3997,27 +4103,31 @@ function openGoogleMapsPlaces(query = "tạp hóa", lat = null, lng = null) {
   const origin = Number.isFinite(lat) && Number.isFinite(lng)
     ? { lat, lng, isGps: false }
     : getDistanceOrigin(true);
-  const cleanQ = String(query || "tạp hóa").trim() || "tạp hóa";
+  const parsedQ = parseNearbyQuery(query);
+  const baseQ = parsedQ.cleanQuery || String(query || "tạp hóa").trim() || "tạp hóa";
+  const finalQ = buildGoogleMapsQueryWithFilters(baseQ, {
+    isOpenNow: parsedQ.isOpenNow || state.gmModOpenNow || state.searchModOpenNow,
+    isTopRated: parsedQ.isTopRated || state.gmModTopRated || state.searchModTopRated,
+    isNearby: parsedQ.isNearby
+  });
   const unit = findMergedUnitAt(origin.lat, origin.lng);
   const zoom = 16;
 
   state.gmActive = true;
-  state.gmQuery = cleanQ;
+  state.gmQuery = finalQ;
   state.gmCoords = { lat: origin.lat, lng: origin.lng };
   trackFeatureUse("gmap");
 
   el.gmapPlacesPanel.classList.remove("hidden");
-  el.gmPlaceTitle.textContent = `🗺️ "${cleanQ}" · Dữ liệu Google Maps`;
+  el.gmPlaceTitle.textContent = `🗺️ "${finalQ}" · Dữ liệu Google Maps`;
   el.gmPlaceCoord.textContent = `${unit ? unit.name : "Tỉnh Cà Mau"} · ${origin.isGps ? "Quanh GPS của bạn" : `${origin.lat.toFixed(4)}°N, ${origin.lng.toFixed(4)}°E`}`;
-  el.btnGmOpenExternal.href = buildGoogleMapsSearchExternalUrl(cleanQ, origin.lat, origin.lng, zoom);
+  el.btnGmOpenExternal.href = buildGoogleMapsSearchExternalUrl(finalQ, origin.lat, origin.lng, zoom);
   el.gmLoadingMask?.classList.remove("hidden");
 
-  document.querySelectorAll("[data-gm-q]").forEach((btn) => {
-    btn.classList.toggle("active", normalizeVi(btn.dataset.gmQ) === normalizeVi(cleanQ));
-  });
+  renderGmCategoryBar();
 
   setGmapSplit(state.gmSplit);
-  el.gmapPlacesFrame.src = buildGoogleMapsSearchEmbedUrl(cleanQ, origin.lat, origin.lng, zoom);
+  el.gmapPlacesFrame.src = buildGoogleMapsSearchEmbedUrl(finalQ, origin.lat, origin.lng, zoom);
 }
 
 function closeGoogleMapsPlaces() {
@@ -5189,50 +5299,111 @@ function startTourFly3D(customTour = null) {
 }
 
 function renderSearchQuickChips() {
+  // 1. Hàng bộ lọc nhanh chuẩn Google Maps: Gần đây · Đang mở cửa · Đánh giá cao
+  if (el.searchFilterRow) {
+    el.searchFilterRow.innerHTML = "";
+    const fFrag = document.createDocumentFragment();
+    const defs = [
+      { key: "searchModNearby", label: "📍 Gần đây" },
+      { key: "searchModOpenNow", label: "🟢 Đang mở cửa" },
+      { key: "searchModTopRated", label: "⭐ Đánh giá cao" }
+    ];
+    defs.forEach((d) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `mod-chip ${state[d.key] ? "active" : ""}`;
+      btn.textContent = d.label;
+      btn.addEventListener("click", () => {
+        state[d.key] = !state[d.key];
+        renderSearchQuickChips();
+        if (el.searchInput?.value.trim()) handleSearch(new Event("submit"));
+      });
+      fFrag.appendChild(btn);
+    });
+    el.searchFilterRow.appendChild(fFrag);
+  }
+
+  // 2. Hàng 7 nhóm chuẩn Google Maps
+  if (el.searchGroupTabs) {
+    el.searchGroupTabs.innerHTML = "";
+    const gFrag = document.createDocumentFragment();
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = `recent-chip ${state.searchActiveGroup === "all" ? "active" : ""}`;
+    allBtn.textContent = "⚡ Nổi bật";
+    allBtn.addEventListener("click", () => { state.searchActiveGroup = "all"; renderSearchQuickChips(); });
+    gFrag.appendChild(allBtn);
+
+    GM_CATEGORY_GROUPS.forEach((grp) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `recent-chip ${state.searchActiveGroup === grp.id ? "active" : ""}`;
+      b.textContent = `${grp.icon} ${grp.short}`;
+      b.addEventListener("click", () => { state.searchActiveGroup = grp.id; renderSearchQuickChips(); });
+      gFrag.appendChild(b);
+    });
+    el.searchGroupTabs.appendChild(gFrag);
+  }
+
+  // 3. Hàng hạng mục con theo nhóm đang chọn (hoặc gợi ý hàng đầu)
   if (!el.searchQuickChips) return;
   el.searchQuickChips.innerHTML = "";
   const frag = document.createDocumentFragment();
-  const nearBtn = document.createElement("button");
-  nearBtn.type = "button";
-  nearBtn.className = "recent-chip";
-  nearBtn.textContent = "📍 Gần đây nhất";
-  nearBtn.addEventListener("click", async () => {
-    el.searchInput.value = "Gần đây";
-    await handleSearch(new Event("submit"));
-  });
-  frag.appendChild(nearBtn);
 
-  const gmGroceryBtn = document.createElement("button");
-  gmGroceryBtn.type = "button";
-  gmGroceryBtn.className = "recent-chip gm-quick-accent";
-  gmGroceryBtn.textContent = "🛒 Tạp hóa (GMap)";
-  gmGroceryBtn.addEventListener("click", () => {
-    const o = getDistanceOrigin(true);
-    openGoogleMapsPlaces("tạp hóa", o.lat, o.lng);
-  });
-  frag.appendChild(gmGroceryBtn);
-
-  const gmMotelBtn = document.createElement("button");
-  gmMotelBtn.type = "button";
-  gmMotelBtn.className = "recent-chip gm-quick-accent";
-  gmMotelBtn.textContent = "🛏️ Nhà nghỉ (GMap)";
-  gmMotelBtn.addEventListener("click", () => {
-    const o = getDistanceOrigin(true);
-    openGoogleMapsPlaces("nhà nghỉ", o.lat, o.lng);
-  });
-  frag.appendChild(gmMotelBtn);
-
-  POI_LAYERS.slice(0, 8).forEach((cat) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "recent-chip";
-    b.textContent = `${cat.icon} ${cat.short}`;
-    b.addEventListener("click", async () => {
-      el.searchInput.value = `${cat.short} gần đây`;
-      await handleSearch(new Event("submit"));
+  if (state.searchActiveGroup === "all") {
+    const gmGroceryBtn = document.createElement("button");
+    gmGroceryBtn.type = "button";
+    gmGroceryBtn.className = "recent-chip gm-quick-accent";
+    gmGroceryBtn.textContent = "🛒 Tạp hóa (GMap)";
+    gmGroceryBtn.addEventListener("click", () => {
+      const o = getDistanceOrigin(true);
+      openGoogleMapsPlaces("tạp hóa", o.lat, o.lng);
     });
-    frag.appendChild(b);
-  });
+    frag.appendChild(gmGroceryBtn);
+
+    const gmMotelBtn = document.createElement("button");
+    gmMotelBtn.type = "button";
+    gmMotelBtn.className = "recent-chip gm-quick-accent";
+    gmMotelBtn.textContent = "🛏️ Nhà nghỉ (GMap)";
+    gmMotelBtn.addEventListener("click", () => {
+      const o = getDistanceOrigin(true);
+      openGoogleMapsPlaces("nhà nghỉ", o.lat, o.lng);
+    });
+    frag.appendChild(gmMotelBtn);
+
+    const topIds = ["food", "cafe", "fuel", "pharmacy", "bank", "repair", "laundry", "parking", "gov", "entertainment"];
+    topIds.map((id) => getPoiLayer(id)).forEach((cat) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "recent-chip";
+      b.textContent = `${cat.icon} ${cat.short}`;
+      b.addEventListener("click", async () => {
+        el.searchInput.value = buildGoogleMapsQueryWithFilters(cat.short, {
+          isNearby: true,
+          isOpenNow: state.searchModOpenNow,
+          isTopRated: state.searchModTopRated
+        });
+        await handleSearch(new Event("submit"));
+      });
+      frag.appendChild(b);
+    });
+  } else {
+    POI_LAYERS.filter((cat) => cat.groupId === state.searchActiveGroup && cat.id !== "other").forEach((cat) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "recent-chip";
+      b.textContent = `${cat.icon} ${cat.short}`;
+      b.addEventListener("click", async () => {
+        el.searchInput.value = buildGoogleMapsQueryWithFilters(cat.short, {
+          isNearby: true,
+          isOpenNow: state.searchModOpenNow,
+          isTopRated: state.searchModTopRated
+        });
+        await handleSearch(new Event("submit"));
+      });
+      frag.appendChild(b);
+    });
+  }
   el.searchQuickChips.appendChild(frag);
 }
 
@@ -5245,9 +5416,15 @@ function updateSearchIntentBanner(rawQuery) {
     return;
   }
   const isOn = state.activePoiLayers.includes(intent.id);
-  const gmLabel = intent.id === "grocery" ? "tạp hóa" : intent.id === "hotel" ? "nhà nghỉ khách sạn" : intent.short;
+  const parsed = parseNearbyQuery(rawQuery);
+  const gmBase = intent.gmQuery || intent.short;
+  const gmWithFilters = buildGoogleMapsQueryWithFilters(gmBase, {
+    isOpenNow: parsed.isOpenNow || state.searchModOpenNow,
+    isTopRated: parsed.isTopRated || state.searchModTopRated,
+    isNearby: parsed.isNearby || state.searchModNearby
+  });
   el.searchIntentBanner.innerHTML = `
-    <span>${intent.icon} Lớp <strong>${intent.label}</strong></span>
+    <span>${intent.icon} <strong>${intent.label}</strong> <small style="opacity:.75">(${intent.group})</small></span>
     <div class="inline-links">
       <button type="button" class="mini-btn gmap-live-btn" id="btnSearchOpenGmap" title="Xem đầy đủ 100% dữ liệu Google Maps tại đây">🗺️ Google Maps</button>
       <button type="button" class="mini-btn ${isOn ? "ok-btn" : "accent"}" id="btnSearchToggleIntent">${isOn ? "✅ Đang bật" : "+ Bật lớp"}</button>
@@ -5255,7 +5432,7 @@ function updateSearchIntentBanner(rawQuery) {
   `;
   el.searchIntentBanner.querySelector("#btnSearchOpenGmap").addEventListener("click", () => {
     const o = getDistanceOrigin(true);
-    openGoogleMapsPlaces(gmLabel, o.lat, o.lng);
+    openGoogleMapsPlaces(gmWithFilters, o.lat, o.lng);
   });
   el.searchIntentBanner.querySelector("#btnSearchToggleIntent").addEventListener("click", async () => {
     await togglePoiLayer(intent.id, !isOn);
@@ -5264,7 +5441,7 @@ function updateSearchIntentBanner(rawQuery) {
   el.searchIntentBanner.classList.remove("hidden");
 }
 
-function rankPlacesSmart(items, origin, rawQuery = "", { intentId = null, preferDistance = false } = {}) {
+function rankPlacesSmart(items, origin, rawQuery = "", { intentId = null, preferDistance = false, isOpenNow = false, isTopRated = false } = {}) {
   const seen = [];
   const out = [];
   for (const p of items) {
@@ -5277,11 +5454,11 @@ function rankPlacesSmart(items, origin, rawQuery = "", { intentId = null, prefer
     if (!isDup) {
       seen.push({ nKey, lat: p.lat, lng: p.lng });
       const enriched = { ...p, dist, distLabel: origin.label };
-      enriched._rank = scoreSearchCandidate(enriched, rawQuery, { intentId, preferDistance });
+      enriched._rank = scoreSearchCandidate(enriched, rawQuery, { intentId, preferDistance, isOpenNow, isTopRated });
       out.push(enriched);
     }
   }
-  if (preferDistance && !rawQuery) out.sort((a, b) => a.dist - b.dist);
+  if (preferDistance && !rawQuery && !isTopRated && !isOpenNow) out.sort((a, b) => a.dist - b.dist);
   else out.sort((a, b) => b._rank - a._rank || a.dist - b.dist);
   return out;
 }
@@ -5349,7 +5526,13 @@ function renderSearchResultRows(items, sortHeader = "") {
     gmBtn.textContent = `🗺️ Xem "${fallbackQ}" trên Google Maps ngay`;
     gmBtn.addEventListener("click", () => {
       const o = getDistanceOrigin(true);
-      openGoogleMapsPlaces(parseNearbyQuery(fallbackQ).cleanQuery || fallbackQ, o.lat, o.lng);
+      const parsed = parseNearbyQuery(fallbackQ);
+      const gmQ = buildGoogleMapsQueryWithFilters(parsed.cleanQuery || fallbackQ, {
+        isOpenNow: parsed.isOpenNow || state.searchModOpenNow,
+        isTopRated: parsed.isTopRated || state.searchModTopRated,
+        isNearby: parsed.isNearby || state.searchModNearby
+      });
+      openGoogleMapsPlaces(gmQ, o.lat, o.lng);
     });
     emptyWrap.appendChild(gmBtn);
     el.searchResults.appendChild(emptyWrap);
@@ -5387,7 +5570,13 @@ function renderSearchResultRows(items, sortHeader = "") {
     footBtn.textContent = `🗺️ Đối chiếu "${rawQ}" trực tiếp trên Google Maps (100% đầy đủ)`;
     footBtn.addEventListener("click", () => {
       const o = getDistanceOrigin(true);
-      openGoogleMapsPlaces(parseNearbyQuery(rawQ).cleanQuery || rawQ, o.lat, o.lng);
+      const parsed = parseNearbyQuery(rawQ);
+      const gmQ = buildGoogleMapsQueryWithFilters(parsed.cleanQuery || rawQ, {
+        isOpenNow: parsed.isOpenNow || state.searchModOpenNow,
+        isTopRated: parsed.isTopRated || state.searchModTopRated,
+        isNearby: parsed.isNearby || state.searchModNearby
+      });
+      openGoogleMapsPlaces(gmQ, o.lat, o.lng);
     });
     frag.appendChild(footBtn);
   }
@@ -5437,7 +5626,11 @@ async function handleSearch(ev) {
   const seq = ++activeSearchSeq;
   updateSearchIntentBanner(q);
 
-  const { isNearby, cleanQuery, cleanNorm } = parseNearbyQuery(q);
+  const parsed = parseNearbyQuery(q);
+  const isNearby = parsed.isNearby || state.searchModNearby;
+  const isOpenNow = parsed.isOpenNow || state.searchModOpenNow;
+  const isTopRated = parsed.isTopRated || state.searchModTopRated;
+  const { cleanQuery, cleanNorm } = parsed;
   const intent = detectPoiLayerIntent(q);
   if (intent && isNearby && !state.activePoiLayers.includes(intent.id)) {
     togglePoiLayer(intent.id, true);
@@ -5446,14 +5639,19 @@ async function handleSearch(ev) {
   const origin = preferDistance ? await resolveNearbyOriginAsync() : getDistanceOrigin(true);
   if (seq !== activeSearchSeq) return;
 
+  const modTags = [];
+  if (isOpenNow) modTags.push("🟢 Đang mở");
+  if (isTopRated) modTags.push("⭐ Đánh giá cao");
+  const modSuffix = modTags.length ? ` · ${modTags.join(" · ")}` : "";
+
   const sortNote = hasGoogleApiKey()
-    ? `🔑 Dữ liệu Google Places API thật (${origin.isGps ? "từ GPS của bạn" : "từ tâm bản đồ"})`
+    ? `🔑 Dữ liệu Google Places API thật (${origin.isGps ? "từ GPS của bạn" : "từ tâm bản đồ"})${modSuffix}`
     : preferDistance
-      ? `📍 Xếp Gần → Xa (${origin.isGps ? "từ vị trí GPS của bạn" : "từ tâm bản đồ"})`
-      : `🎯 Xếp theo Độ chính xác tên + Khoảng cách (${origin.isGps ? "GPS của bạn" : "tâm bản đồ"})`;
+      ? `📍 Xếp Gần → Xa (${origin.isGps ? "từ vị trí GPS của bạn" : "từ tâm bản đồ"})${modSuffix}`
+      : `🎯 Xếp theo Độ chính xác tên + Khoảng cách (${origin.isGps ? "GPS của bạn" : "tâm bản đồ"})${modSuffix}`;
 
   const rawLocal = collectLocalSearchHits(q, { isNearby, cleanNorm, intent });
-  const instantLocal = rankPlacesSmart(rawLocal, origin, cleanQuery || q, { intentId: intent?.id, preferDistance });
+  const instantLocal = rankPlacesSmart(rawLocal, origin, cleanQuery || q, { intentId: intent?.id, preferDistance, isOpenNow, isTopRated });
   if (instantLocal.length) renderSearchResultRows(instantLocal, sortNote);
   else el.searchResults.innerHTML = `<div class="search-item"><span>🔎 Đang tìm chính xác "${escHtml(cleanQuery || "địa điểm gần đây")}" trên toàn Tỉnh Cà Mau…</span></div>`;
 
@@ -5465,21 +5663,25 @@ async function handleSearch(ev) {
       radiusMeters: preferDistance ? 6000 : 18000,
       maxResults: 20,
       icon: intent?.icon || "📍",
-      layerId: intent?.id || null
+      layerId: intent?.id || null,
+      openNow: isOpenNow,
+      minRating: isTopRated ? 4.0 : null,
+      preferRating: isTopRated && !isNearby
     });
     if (seq !== activeSearchSeq) return;
     if (gpRes.ok && gpRes.items.length) {
       plotGooglePlacesOnMap(gpRes.items);
-      const combined = rankPlacesSmart([...gpRes.items, ...instantLocal], origin, cleanQuery || q, { intentId: intent?.id, preferDistance });
-      renderSearchResultRows(combined, `🔑 ${gpRes.items.length} kết quả thật từ Google Maps · ${origin.isGps ? "quanh GPS của bạn" : "quanh tâm bản đồ"}`);
+      const combined = rankPlacesSmart([...gpRes.items, ...instantLocal], origin, cleanQuery || q, { intentId: intent?.id, preferDistance, isOpenNow, isTopRated });
+      renderSearchResultRows(combined, `🔑 ${gpRes.items.length} kết quả thật từ Google Maps · ${origin.isGps ? "quanh GPS của bạn" : "quanh tâm bản đồ"}${modSuffix}`);
       return;
     }
   } else if (
     getAutoGmapLivePref() &&
-    (intent?.id === "hotel" || intent?.id === "grocery" || (isNearby && Boolean(intent)))
+    (intent?.id === "hotel" || intent?.id === "grocery" || isOpenNow || isTopRated || (isNearby && Boolean(intent)))
   ) {
-    // CÁCH 1 (Miễn phí 100%): Tự mở thẳng Google Maps Live chia đôi màn hình tại đúng vị trí GPS/tâm bản đồ khi tìm Nhà nghỉ / Tạp hóa gần đây!
-    const gmQ = intent?.id === "hotel" ? (cleanQuery || "nhà nghỉ") : intent?.id === "grocery" ? "tạp hóa" : (cleanQuery || intent.short);
+    // CÁCH 1 (Miễn phí 100%): Tự mở thẳng Google Maps Live chia đôi màn hình tại đúng vị trí GPS/tâm bản đồ!
+    const gmBase = intent?.gmQuery || cleanQuery || intent?.short || q;
+    const gmQ = buildGoogleMapsQueryWithFilters(gmBase, { isOpenNow, isTopRated, isNearby });
     openGoogleMapsPlaces(gmQ, origin.lat, origin.lng);
     showToast(`🗺️ Đang hiện 100% "${gmQ}" thật từ Google Maps quanh ${origin.isGps ? "vị trí GPS của bạn" : "tâm bản đồ"}!`, 3200);
     return;
@@ -5487,7 +5689,7 @@ async function handleSearch(ev) {
 
   const { results: remoteHits } = await searchUniversalOnline(q, origin);
   if (seq !== activeSearchSeq) return;
-  const combined = rankPlacesSmart([...instantLocal, ...remoteHits], origin, cleanQuery || q, { intentId: intent?.id, preferDistance });
+  const combined = rankPlacesSmart([...instantLocal, ...remoteHits], origin, cleanQuery || q, { intentId: intent?.id, preferDistance, isOpenNow, isTopRated });
   renderSearchResultRows(combined, sortNote);
 }
 
@@ -8216,16 +8418,11 @@ function bindEvents() {
       ? "grocery"
       : state.activePoiLayers[state.activePoiLayers.length - 1] || "grocery";
     const cfg = getPoiLayer(activeId);
-    const q = activeId === "grocery" ? "tạp hóa" : cfg.short;
+    const q = cfg.gmQuery || cfg.short;
     const o = getDistanceOrigin(true);
     openGoogleMapsPlaces(q, o.lat, o.lng);
   });
-  document.querySelectorAll("[data-gm-q]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const c = state.gmCoords || getDistanceOrigin(true);
-      openGoogleMapsPlaces(btn.dataset.gmQ, c.lat, c.lng);
-    });
-  });
+  renderGmCategoryBar();
   el.btnGmMyLocation?.addEventListener("click", async () => {
     const pos = await locateUserGPS({ fly: false });
     if (pos) openGoogleMapsPlaces(state.gmQuery || "tạp hóa", pos.lat, pos.lng);

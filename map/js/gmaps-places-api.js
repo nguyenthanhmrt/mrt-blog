@@ -64,13 +64,29 @@ function formatDistShort(m) {
 export async function searchGooglePlacesApi(
   rawQuery,
   center = { lat: 9.1775, lng: 105.1545 },
-  { radiusMeters = 6000, maxResults = 20, apiKeyOverride = null, icon = "📍", layerId = null } = {}
+  { radiusMeters = 6000, maxResults = 20, apiKeyOverride = null, icon = "📍", layerId = null, openNow = false, minRating = null, preferRating = false } = {}
 ) {
   const key = (apiKeyOverride ?? getSavedGoogleApiKey()).trim();
   if (!key) return { ok: false, items: [], error: "Chưa có Google Maps API Key" };
 
   const textQuery = String(rawQuery || "").trim();
   if (!textQuery) return { ok: true, items: [] };
+
+  const reqBody = {
+    textQuery,
+    languageCode: "vi",
+    regionCode: "VN",
+    maxResultCount: Math.max(1, Math.min(20, maxResults)),
+    rankPreference: preferRating ? "RELEVANCE" : "DISTANCE",
+    locationBias: {
+      circle: {
+        center: { latitude: Number(center.lat), longitude: Number(center.lng) },
+        radius: Math.max(500, Math.min(50000, Number(radiusMeters) || 6000))
+      }
+    }
+  };
+  if (openNow) reqBody.openNow = true;
+  if (Number.isFinite(minRating) && minRating > 0) reqBody.minRating = minRating;
 
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), 9000);
@@ -93,19 +109,7 @@ export async function searchGooglePlacesApi(
           "places.primaryTypeDisplayName"
         ].join(",")
       },
-      body: JSON.stringify({
-        textQuery,
-        languageCode: "vi",
-        regionCode: "VN",
-        maxResultCount: Math.max(1, Math.min(20, maxResults)),
-        rankPreference: "DISTANCE",
-        locationBias: {
-          circle: {
-            center: { latitude: Number(center.lat), longitude: Number(center.lng) },
-            radius: Math.max(500, Math.min(50000, Number(radiusMeters) || 6000))
-          }
-        }
-      }),
+      body: JSON.stringify(reqBody),
       signal: ctrl.signal
     });
     clearTimeout(tid);

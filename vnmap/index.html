@@ -22,7 +22,7 @@
   <title>Việt Nam Satellite Pro 2026 v5.2 — Bản Đồ Vệ Tinh 34 Tỉnh, GPS &amp; Đo Đất Địa Chính Pro</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=521" />
+  <link rel="stylesheet" href="css/style.css?v=530" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -125,7 +125,7 @@
         <button id="btnCompareOpen" class="hub-tile" type="button"><span>⚖️</span><strong>So sánh 2 Tỉnh</strong></button>
         <button id="btnHubInfra" class="hub-tile" type="button"><span>📡</span><strong>Hạ tầng 2030</strong></button>
         <button id="btnProStudio" class="hub-tile" type="button"><span>🧭</span><strong>Biển · CRM · GIS</strong></button>
-        <button id="btnPoiOpen" class="hub-tile" type="button"><span>🏪</span><strong>12 Hạng mục</strong></button>
+        <button id="btnPoiOpen" class="hub-tile" type="button"><span>🏪</span><strong>7 Nhóm Maps (29)</strong></button>
         <button id="btnFlight" class="hub-tile" type="button"><span>🚁</span><strong>Bay 3D Độ cao</strong></button>
         <button id="btnOfflinePack" class="hub-tile" type="button"><span>📥</span><strong>Tải Offline MP3</strong></button>
         <button id="btnTheme" class="hub-tile" type="button"><span>☀️</span><strong>Sáng / Tối</strong></button>
@@ -643,20 +643,23 @@
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
       <form id="searchForm" class="input-row">
-        <input id="searchInput" class="inp" type="search" placeholder="Tỉnh cũ/mới, Xã/Phường mới, biển số (92, 61…), đặc sản…" autocomplete="off" />
+        <input id="searchInput" class="inp" type="search" placeholder="Tỉnh, Xã/Phường, biển số, hoặc cafe, sạc EV, giặt ủi, đang mở cửa…" autocomplete="off" />
         <button type="submit" class="mini-btn accent">Tìm</button>
       </form>
+      <div id="vnSearchFilterRow" class="vn-mod-row" aria-label="Bộ lọc tìm kiếm nhanh"></div>
       <div id="searchResults" class="list-col"></div>
     </section>
 
-    <!-- Panel 8: 12 Hạng mục quanh vị trí đang xem -->
-    <section id="poiPanel" class="floating-panel hidden" aria-label="12 hạng mục tiện ích toàn quốc">
+    <!-- Panel 8: 7 Nhóm · 29 Hạng mục chuẩn Google Maps quanh vị trí đang xem -->
+    <section id="poiPanel" class="floating-panel hidden" aria-label="7 nhóm 29 hạng mục chuẩn Google Maps toàn quốc">
       <div class="panel-head">
-        <h2>🏪 12 Hạng Mục Quanh Vị Trí Đang Xem</h2>
+        <h2>🏪 7 Nhóm · 29 Hạng Mục Google Maps</h2>
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
-      <p class="hint-txt">Zoom tới bất kỳ tỉnh/thành nào trên cả nước rồi chọn hạng mục để quét địa điểm thật (OSM) xếp từ Gần → Xa.</p>
-      <div id="poiCatGrid" class="btn-row"></div>
+      <p class="hint-txt">Zoom tới bất kỳ tỉnh/thành nào rồi lọc hoặc chạm hạng mục để quét dữ liệu OSM &amp; mở đối chiếu Google Maps.</p>
+      <input id="poiFilterInput" class="inp" type="search" placeholder="Lọc nhanh 29 hạng mục (VD: sạc xe điện, giặt ủi, nha khoa, bar, bãi đậu xe…)" autocomplete="off" />
+      <div id="poiModRow" class="vn-mod-row" aria-label="Bộ lọc nhanh hạng mục"></div>
+      <div id="poiCatGrid" class="vn-poi-groups"></div>
       <div id="poiStatus" class="hint-txt"></div>
       <div id="poiList" class="list-col"></div>
     </section>
@@ -923,6 +926,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=521"></script>
+  <script type="module" src="js/app.js?v=530"></script>
 </body>
 </html>

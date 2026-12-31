@@ -510,15 +510,69 @@ button, input, select, textarea { font-family: inherit; }
   -webkit-overflow-scrolling: touch;
 }
 
+.search-filter-row,
+.search-group-tabs,
 .search-quick-chips {
   display: flex;
   gap: 5px;
   overflow-x: auto;
   scrollbar-width: none;
-  margin-top: 7px;
+  margin-top: 6px;
   padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
 }
+.search-filter-row::-webkit-scrollbar,
+.search-group-tabs::-webkit-scrollbar,
 .search-quick-chips::-webkit-scrollbar { display: none; }
+
+.mod-chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.55);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.mod-chip.active {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+.recent-chip.active {
+  background: var(--accent-strong);
+  border-color: var(--accent);
+  color: #fff;
+}
+.gm-group-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px 8px 4px;
+  background: rgba(9, 15, 26, 0.94);
+  border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+  -webkit-overflow-scrolling: touch;
+}
+.gm-group-tabs::-webkit-scrollbar { display: none; }
+.app-shell.theme-light .gm-group-tabs {
+  background: rgba(241, 245, 249, 0.96);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+.app-shell.theme-light .mod-chip {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+.app-shell.theme-light .mod-chip.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #059669;
+  color: #065f46;
+}
 
 .search-intent-bar {
   margin-top: 7px;

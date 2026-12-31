@@ -1,13 +1,13 @@
-const CACHE_NAME = "vn-sat-v521";
+const CACHE_NAME = "vn-sat-v530";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./stats.html",
-  "./css/style.css?v=521",
+  "./css/style.css?v=530",
   "./js/vn-provinces.js?v=500",
   "./js/vn-province-meta.js?v=500",
   "./js/vn-tours.js?v=500",
-  "./js/vn-services.js?v=521",
+  "./js/vn-services.js?v=530",
   "./js/vn-food-passport.js?v=501",
   "./js/vn-pro-tools.js?v=500",
   "./js/vn-ultra-v3.js?v=500",
@@ -15,7 +15,7 @@ const APP_SHELL = [
   "./js/vn-atlas-v5.js?v=500",
   "./js/vn-land-gps.js?v=520",
   "./js/vn-analytics.js?v=500",
-  "./js/app.js?v=521",
+  "./js/app.js?v=530",
   "./icons/icon.svg",
   "./manifest.webmanifest"
 ];

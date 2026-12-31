@@ -10,8 +10,6 @@
   <meta property="og:title" content="Cà Mau Satellite Pro v16 — Bản Đồ Vệ Tinh 2D/3D, Tours Du Lịch & 64 Xã/Phường Tỉnh Cà Mau" />
   <meta property="og:description" content="Khám phá Tỉnh Cà Mau sau sáp nhập: 6 Tours Du lịch kèm 37 ảnh thực tế & thuyết minh giọng miền Nam, Xem Phố 360° chọn năm 2017–2025, Bay giả lập 3D theo m/km, 64 Xã/Phường đậm màu & 21 hạng mục gần đây." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://nguyenthanhazt.tech/map/" />
-  <link rel="canonical" href="https://nguyenthanhazt.tech/map/" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -25,7 +23,7 @@
   <title>Cà Mau Satellite Pro — Bản Đồ Vệ Tinh 2D/3D, 64 Xã/Phường &amp; Du Lịch Tỉnh Cà Mau</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=184" />
+  <link rel="stylesheet" href="css/style.css?v=185" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -742,12 +740,14 @@
     <!-- Thanh tìm kiếm linh hoạt mọi địa điểm, quán ăn, cafe, tạp hóa... -->
     <section id="searchPanel" class="floating-panel hidden" aria-label="Tìm kiếm linh hoạt mọi địa điểm">
       <form id="searchForm" class="search-form">
-        <input id="searchInput" type="search" placeholder="Tìm hoặc nói: nhà nghỉ gần đây, tạp hóa, cafe, đường…" autocomplete="off" />
+        <input id="searchInput" type="search" placeholder="Tìm 7 nhóm Maps: cafe, sạc xe điện, giặt ủi, nha khoa, đang mở cửa…" autocomplete="off" />
         <button type="button" id="btnSearchVoice" class="ghost-icon voice-btn" aria-label="Nói để tìm" title="Nói tiếng Việt để tìm">🎙️</button>
         <button type="button" id="btnOpenGmapsKey" class="ghost-icon" aria-label="Cài Google Maps API Key" title="Cài Google Maps API Key & Chế độ Google Maps Live">🔑</button>
         <button type="submit" class="primary-chip">Tìm</button>
         <button type="button" id="btnCloseSearch" class="ghost-icon" aria-label="Đóng tìm kiếm">✕</button>
       </form>
+      <div id="searchFilterRow" class="search-filter-row" aria-label="Bộ lọc tìm kiếm nhanh"></div>
+      <div id="searchGroupTabs" class="search-group-tabs" aria-label="7 nhóm hạng mục Google Maps"></div>
       <div id="searchQuickChips" class="search-quick-chips"></div>
       <div id="searchIntentBanner" class="search-intent-bar hidden"></div>
       <div id="searchResults" class="search-results"></div>
@@ -802,11 +802,11 @@
       <div id="filterGrid" class="chip-row" style="margin-top:7px"></div>
 
       <div class="panel-header sub">
-        <h2>2. Đầy Đủ 21 Hạng Mục Địa Điểm (Tự Liệt Kê & Bật Song Song)</h2>
+        <h2>2. Đầy Đủ 7 Nhóm · 30 Hạng Mục Google Maps (Bật Song Song)</h2>
         <button type="button" id="btnLayersDiscover" class="link-btn">🔎 Tự quét vùng này</button>
       </div>
       <div class="gmap-row" style="margin-bottom:7px">
-        <input id="layersPoiFilter" class="crm-input" type="search" placeholder="Lọc nhanh 21 hạng mục (VD: cafe, tạp hóa, chùa, bến xe…)" autocomplete="off" />
+        <input id="layersPoiFilter" class="crm-input" type="search" placeholder="Lọc nhanh 30 hạng mục (VD: cafe, sạc EV, giặt ủi, bãi xe, nha khoa…)" autocomplete="off" />
         <button type="button" id="btnLayersEnableDiscovered" class="mini-btn accent" title="Bật tất cả hạng mục có dữ liệu trong vùng">Bật hết</button>
       </div>
       <div id="layersPoiQuickRow" class="layers-poi-grouped"></div>
@@ -1228,18 +1228,8 @@
           <button id="btnCloseGm" type="button" class="ghost-icon sm" aria-label="Đóng Google Maps">✕</button>
         </div>
       </div>
-      <div id="gmQuickRow" class="gm-quick-row" role="tablist" aria-label="Chọn nhanh ngành hàng Google Maps">
-        <button type="button" class="gm-chip active" data-gm-q="tạp hóa">🛒 Tạp hóa</button>
-        <button type="button" class="gm-chip" data-gm-q="nhà nghỉ">🛏️ Nhà nghỉ</button>
-        <button type="button" class="gm-chip" data-gm-q="khách sạn">🏨 Khách sạn</button>
-        <button type="button" class="gm-chip" data-gm-q="bách hóa xanh">🥬 Bách Hóa</button>
-        <button type="button" class="gm-chip" data-gm-q="quán cafe">☕ Cafe</button>
-        <button type="button" class="gm-chip" data-gm-q="quán ăn">🍜 Quán ăn</button>
-        <button type="button" class="gm-chip" data-gm-q="nhà thuốc">💊 Nhà thuốc</button>
-        <button type="button" class="gm-chip" data-gm-q="cây xăng">⛽ Cây xăng</button>
-        <button type="button" class="gm-chip" data-gm-q="ATM ngân hàng">🏧 ATM</button>
-        <button type="button" class="gm-chip" data-gm-q="sửa xe">🔧 Sửa xe</button>
-      </div>
+      <div id="gmGroupTabs" class="gm-group-tabs" role="tablist" aria-label="7 nhóm hạng mục Google Maps"></div>
+      <div id="gmQuickRow" class="gm-quick-row" role="tablist" aria-label="Chọn nhanh ngành hàng Google Maps"></div>
       <div id="gmSplitHint" class="sv-split-hint gm-hint">👆 Chạm bất kỳ khu vực nào trên bản đồ bên dưới để xem danh sách Google Maps ngay tại đó</div>
       <div class="sv-frame-wrap">
         <div id="gmLoadingMask" class="sv-loading-mask">⏳ Đang tải dữ liệu Google Maps tại khu vực này…</div>
@@ -1674,6 +1664,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=184"></script>
+  <script type="module" src="js/app.js?v=185"></script>
 </body>
 </html>
