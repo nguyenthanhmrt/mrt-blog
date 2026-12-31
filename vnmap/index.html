@@ -6,19 +6,19 @@
   <meta name="theme-color" content="#070d17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Việt Nam Satellite Pro 2026 v5.0 National Atlas — Bản đồ vệ tinh & Atlat địa lý số toàn quốc 34/34 Tỉnh/Thành mới (3.320 xã/phường tự động theo zoom), Bản đồ chuyên đề, Đối chiếu 63↔34 tỉnh, Sông/Núi/Đèo/Di sản UNESCO & Xuất ảnh Bản đồ HD." />
-  <meta property="og:title" content="Việt Nam Satellite Pro 2026 v5.0 National Atlas — Bản Đồ Vệ Tinh 34 Tỉnh/Thành 2D/3D" />
-  <meta property="og:description" content="Atlat Việt Nam 2026 v5.0: Ranh giới 34/34 tỉnh chuẩn xác, Bản đồ màu chuyên đề, Tự tải xã/phường Z12+, Đối chiếu 63↔34 tỉnh, Sông/Núi/Đèo/Di sản, 7 nền bản đồ chuyên dụng & Xuất ảnh Bản đồ HD." />
+  <meta name="description" content="Việt Nam Satellite Pro 2026 v5.1 National Atlas — Bản đồ vệ tinh 34 Tỉnh/Thành mới, Định vị GPS vị trí hiện tại (Xã/Phường + Tỉnh), Đo đất chuyên nghiệp (m², công tầm lớn/nhỏ, sào Bắc/Trung, ha, định giá & xuất KML/GeoJSON)." />
+  <meta property="og:title" content="Việt Nam Satellite Pro 2026 v5.1 — Bản Đồ Vệ Tinh 34 Tỉnh, GPS & Đo Đất" />
+  <meta property="og:description" content="Việt Nam 2026 v5.1: Định vị GPS hiện tại chuẩn Xã/Phường, Đo diện tích đất trực tiếp (m², công 1.296m²/1.000m², sào Bắc/Trung, ha, từng cạnh kéo đỉnh), Atlat 34/34 tỉnh & 3D DEM." />
   <meta property="og:type" content="website" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-  <title>Việt Nam Satellite Pro 2026 v5.0 National Atlas — Bản Đồ Vệ Tinh &amp; Atlat 34 Tỉnh/Thành</title>
+  <title>Việt Nam Satellite Pro 2026 v5.1 — Bản Đồ Vệ Tinh 34 Tỉnh, GPS &amp; Đo Đất</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/style.css?v=500" />
+  <link rel="stylesheet" href="css/style.css?v=510" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -68,7 +68,7 @@
       <div class="omni-bar">
         <button id="btnOverview" class="brand-btn" type="button" title="Toàn cảnh Việt Nam 34 Tỉnh/Thành">
           <div class="brand-col">
-            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v5.0</span></span>
+            <span class="brand-title">🇻🇳 Việt Nam <span class="ver-tag">v5.1</span></span>
             <span id="weatherLine" class="brand-sub">34 Tỉnh/Thành…</span>
           </div>
         </button>
@@ -88,6 +88,8 @@
 
       <div class="quick-tools" id="quickTools">
         <button id="btnHubOpen" class="tool-chip hub-chip" type="button">⚡ Tiện ích</button>
+        <button id="btnQuickGps" class="tool-chip gps-chip" type="button" title="Định vị vị trí hiện tại của bạn (GPS)">📍 Vị trí tôi</button>
+        <button id="btnQuickMeasure" class="tool-chip land-chip" type="button" title="Đo diện tích đất (m², công, sào, ha) &amp; đo khoảng cách trực tiếp">📐 Đo đất</button>
         <button id="btnProvinces" class="tool-chip vn-chip" type="button">🇻🇳 34 Tỉnh</button>
         <button id="btnTours" class="tool-chip tour-chip" type="button">🧳 12 Tour &amp; Ẩm thực</button>
         <button id="btnFood" class="tool-chip food-chip" type="button">🍜 68 Đặc sản</button>
@@ -105,6 +107,8 @@
         <button type="button" class="ghost-icon" data-close-panel>✕</button>
       </div>
       <div class="hub-grid">
+        <button id="btnGps" class="hub-tile gps-tile" type="button"><span>📍</span><strong>Vị trí hiện tại</strong></button>
+        <button id="btnHubLand" class="hub-tile land-tile" type="button"><span>📐</span><strong>Đo đất Pro</strong></button>
         <button id="btnAtlasOpen" class="hub-tile" type="button"><span>🗺️</span><strong>Atlat Việt Nam</strong></button>
         <button id="btnPlannerOpen" class="hub-tile" type="button"><span>🧠</span><strong>Lập Lịch Trình</strong></button>
         <button id="btnJournalOpen" class="hub-tile" type="button"><span>📔</span><strong>Nhật Ký &amp; Replay</strong></button>
@@ -115,10 +119,9 @@
         <button id="btnLegacy" class="hub-tile" type="button"><span>🔄</span><strong>63→34 &amp; Biển số</strong></button>
         <button id="btnCompareOpen" class="hub-tile" type="button"><span>⚖️</span><strong>So sánh 2 Tỉnh</strong></button>
         <button id="btnHubInfra" class="hub-tile" type="button"><span>📡</span><strong>Hạ tầng 2030</strong></button>
-        <button id="btnProStudio" class="hub-tile" type="button"><span>📐</span><strong>GIS · Biển · CRM</strong></button>
+        <button id="btnProStudio" class="hub-tile" type="button"><span>🧭</span><strong>Biển · CRM · GIS</strong></button>
         <button id="btnPoiOpen" class="hub-tile" type="button"><span>🏪</span><strong>12 Hạng mục</strong></button>
         <button id="btnFlight" class="hub-tile" type="button"><span>🚁</span><strong>Bay 3D Độ cao</strong></button>
-        <button id="btnGps" class="hub-tile" type="button"><span>📍</span><strong>Vị trí của tôi</strong></button>
         <button id="btnOfflinePack" class="hub-tile" type="button"><span>📥</span><strong>Tải Offline MP3</strong></button>
         <button id="btnTheme" class="hub-tile" type="button"><span>☀️</span><strong>Sáng / Tối</strong></button>
         <a id="btnStatsLink" class="hub-tile" href="stats.html"><span>📊</span><strong>Thống kê 34 Tỉnh</strong></a>
@@ -145,12 +148,89 @@
       </div>
     </section>
 
-    <!-- Side Zoom Controls -->
+    <!-- Side Zoom, GPS & Land Measure Controls -->
     <div class="side-controls">
+      <button id="btnSideGps" class="ctrl-btn gps-ctrl" type="button" aria-label="Vị trí hiện tại của tôi" title="Vị trí hiện tại (GPS) — Chạm lại để bám trực tiếp">🎯</button>
+      <button id="btnSideLand" class="ctrl-btn land-ctrl" type="button" aria-label="Đo diện tích đất &amp; khoảng cách" title="Đo đất &amp; Khoảng cách trực tiếp">📐</button>
       <button id="btnZoomIn" class="ctrl-btn" type="button" aria-label="Phóng to">+</button>
       <button id="btnZoomOut" class="ctrl-btn" type="button" aria-label="Thu nhỏ">−</button>
       <button id="btnToggleBounds" class="ctrl-btn active" type="button" title="Bật/tắt ranh giới 34 tỉnh">🗺</button>
       <button id="btnResetVn" class="ctrl-btn" type="button" title="Toàn cảnh Việt Nam">🇻🇳</button>
+    </div>
+
+    <!-- Center Reticle Crosshair when measuring land -->
+    <div id="landCrosshair" class="land-crosshair hidden" aria-hidden="true"></div>
+
+    <!-- Floating Pro Land Measurement HUD (v5.1) -->
+    <section id="landMeasureHud" class="land-hud hidden" aria-label="Thanh đo diện tích đất và khoảng cách trực tiếp">
+      <div class="land-hud-head">
+        <div class="land-mode-tabs">
+          <button id="btnLandModeArea" type="button" class="land-tab active">⬟ Đo đất</button>
+          <button id="btnLandModeDist" type="button" class="land-tab">📏 Khoảng cách</button>
+        </div>
+        <span id="landPtsBadge" class="land-pts-badge">0 điểm</span>
+        <button id="btnLandCollapse" type="button" class="ghost-icon land-icon-btn" title="Thu gọn / mở rộng">▾</button>
+        <button id="btnLandClose" type="button" class="ghost-icon land-icon-btn" title="Đóng đo đất (Esc)">✕</button>
+      </div>
+      <div id="landHudBody" class="land-hud-body">
+        <div class="land-metrics-card">
+          <div class="land-metric-top">
+            <strong id="landPrimaryMetric">Chạm góc đất trên bản đồ</strong>
+            <span id="landSubMetric" class="land-sub-metric">Kéo đỉnh để chỉnh · Chạm đôi đỉnh để xóa</span>
+          </div>
+          <div id="landUnitsRow" class="land-units-row hidden"></div>
+        </div>
+
+        <div class="land-act-row">
+          <button id="btnLandAddCenter" type="button" class="mini-btn ok" title="Chấm 1 đỉnh ngay tại tâm dấu cộng giữa bản đồ">🎯 + Tâm</button>
+          <button id="btnLandAddGps" type="button" class="mini-btn accent" title="Chấm 1 đỉnh ngay tại vị trí GPS bạn đang đứng">📡 + GPS</button>
+          <button id="btnLandUndo" type="button" class="mini-btn" title="Hoàn tác 1 đỉnh vừa chấm">↩ Lùi</button>
+          <button id="btnLandClear" type="button" class="mini-btn danger" title="Xóa toàn bộ đỉnh đang đo">🗑 Xóa</button>
+        </div>
+
+        <div class="land-act-row land-act-secondary">
+          <button id="btnLandPriceToggle" type="button" class="mini-btn warn">💰 Định giá</button>
+          <button id="btnLandSaveToggle" type="button" class="mini-btn">💾 Lưu thửa</button>
+          <button id="btnLandCopy" type="button" class="mini-btn">📋 Chép</button>
+          <button id="btnLandGeoJson" type="button" class="mini-btn">⬇ GeoJSON</button>
+          <button id="btnLandKml" type="button" class="mini-btn">🌍 KML</button>
+          <button id="btnLandElev" type="button" class="mini-btn">⛰️ Cao độ</button>
+        </div>
+
+        <!-- Inline Land Value Estimator -->
+        <div id="landPriceBox" class="land-sub-drawer hidden">
+          <div class="input-row">
+            <input id="landPriceInput" class="inp compact-inp" type="number" min="0" step="0.1" placeholder="Đơn giá (VD: 15)" />
+            <select id="landPriceUnit" class="inp compact-inp" style="max-width:155px">
+              <option value="m2">Triệu đ / m²</option>
+              <option value="cong_lon">Triệu đ / Công 1.296m²</option>
+              <option value="cong_nho">Triệu đ / Công 1.000m²</option>
+              <option value="sao_bac">Triệu đ / Sào Bắc 360m²</option>
+              <option value="sao_trung">Triệu đ / Sào Trung 500m²</option>
+              <option value="ha">Tỷ đ / ha</option>
+            </select>
+          </div>
+          <div id="landPriceResult" class="land-price-res">Nhập đơn giá để ước tính tổng giá trị thửa đất.</div>
+        </div>
+
+        <!-- Inline Saved Parcels Drawer -->
+        <div id="landSavedBox" class="land-sub-drawer hidden">
+          <div class="input-row">
+            <input id="landParcelName" class="inp compact-inp" type="text" maxlength="50" placeholder="Tên thửa đất (VD: Đất vườn Cà Mau)…" />
+            <button id="btnLandSaveNow" type="button" class="mini-btn ok">💾 Lưu</button>
+          </div>
+          <div id="landSavedList" class="land-saved-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live GPS Status Bar (v5.1) -->
+    <div id="gpsStatusChip" class="gps-status-chip hidden" aria-live="polite">
+      <span id="gpsStatusDot" class="gps-chip-dot"></span>
+      <span id="gpsStatusText" class="gps-chip-txt">Đang xác định vị trí…</span>
+      <button id="btnGpsFollowToggle" type="button" class="gps-mini-act" title="Bật/tắt tự động bám vị trí di chuyển">📡 Bám</button>
+      <button id="btnGpsMeasureHere" type="button" class="gps-mini-act ok" title="Mở công cụ đo đất ngay tại vị trí hiện tại">📐 Đo đất</button>
+      <button id="btnGpsClear" type="button" class="gps-mini-act danger" title="Ẩn chấm GPS">✕</button>
     </div>
 
     <!-- Wayback Control Strip (Pack 1) -->
@@ -442,15 +522,15 @@
 
       <!-- Tab GIS -->
       <div id="proTabGis" class="list-col">
-        <p class="hint-txt">Bật chế độ đo rồi <strong>chạm lần lượt trên bản đồ 2D</strong> để tính khoảng cách (m/km), diện tích (m²/ha/km²) &amp; <strong>Biểu đồ Độ cao địa hình</strong>.</p>
+        <p class="hint-txt">Đo diện tích đất (<strong>m², công tầm lớn 1.296m², công 1.000m², sào Bắc/Trung, ha</strong>), kéo chỉnh từng góc, chấm góc bằng GPS &amp; xuất KML/GeoJSON.</p>
         <div class="btn-row">
+          <button id="btnGisArea" type="button" class="mini-btn ok">⬟ Đo Đất (Diện Tích)</button>
           <button id="btnGisDist" type="button" class="mini-btn accent">📏 Đo Khoảng Cách</button>
-          <button id="btnGisArea" type="button" class="mini-btn ok">⬟ Đo Diện Tích</button>
           <button id="btnGisElev" type="button" class="mini-btn warn">⛰️ Độ cao tuyến</button>
           <button id="btnGisUndo" type="button" class="mini-btn">↩</button>
           <button id="btnGisClear" type="button" class="mini-btn danger">Xóa</button>
         </div>
-        <div id="gisReadout" class="merge-box">Chưa có điểm đo — hãy chọn 📏 Đo Khoảng Cách hoặc ⬟ Đo Diện Tích rồi chạm trên bản đồ.</div>
+        <div id="gisReadout" class="merge-box">Chưa có điểm đo — hãy chọn ⬟ Đo Đất hoặc 📏 Đo Khoảng Cách để mở thanh đo trực tiếp trên bản đồ.</div>
         <div id="gisElevChart"></div>
       </div>
 
@@ -699,13 +779,13 @@
     <!-- Liquid Glass Welcome Onboarding Modal (Pack 3) -->
     <div id="welcomeOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="modal-box glass-welcome">
-        <div class="welcome-badge">🇻🇳 VIỆT NAM SATELLITE PRO 2026 · v5.0 NATIONAL ATLAS</div>
-        <h2 class="welcome-title">Bản Đồ Vệ Tinh &amp; Atlat Quốc Gia 34/34 Tỉnh</h2>
-        <p class="hint-txt">Trọn bộ Atlat Việt Nam sau sáp nhập: <strong>Ranh giới 34/34 tỉnh chuẩn xác</strong>, <strong>Tự tải 3.320 Xã/Phường khi zoom gần</strong>, <strong>Bản đồ màu chuyên đề &amp; Đối chiếu 63↔34</strong>, <strong>Sông/Núi/Đèo/Di sản UNESCO</strong>, <strong>Địa hình 3D DEM</strong> &amp; <strong>Xuất ảnh Bản đồ HD</strong>.</p>
+        <div class="welcome-badge">🇻🇳 VIỆT NAM SATELLITE PRO 2026 · v5.1 GPS &amp; ĐO ĐẤT</div>
+        <h2 class="welcome-title">Bản Đồ Vệ Tinh 34 Tỉnh, GPS &amp; Đo Đất Pro</h2>
+        <p class="hint-txt">Nâng cấp <strong>v5.1</strong>: Định vị <strong>Vị trí hiện tại (GPS)</strong> 1 chạm nhận diện ngay Xã/Phường + Tỉnh mới, công cụ <strong>Đo đất chuyên nghiệp</strong> (m², <strong>Công 1.296m²/1.000m²</strong>, <strong>Sào Bắc/Trung</strong>, ha, chiều dài từng cạnh, kéo chỉnh góc, chấm góc GPS &amp; định giá) cùng trọn bộ Atlat 34/34 tỉnh &amp; 3D DEM.</p>
         <div class="btn-row" style="justify-content:center;width:100%">
-          <button id="btnWelGps" type="button" class="mini-btn ok">📍 Định vị Tỉnh tôi</button>
-          <button id="btnWelVoice" type="button" class="mini-btn warn">🎧 Nghe 3 Miền</button>
-          <button id="btnWelStart" type="button" class="mini-btn accent">🚀 Bắt đầu ngay</button>
+          <button id="btnWelGps" type="button" class="mini-btn ok">📍 Vị trí hiện tại</button>
+          <button id="btnWelLand" type="button" class="mini-btn warn">📐 Đo đất ngay</button>
+          <button id="btnWelStart" type="button" class="mini-btn accent">🚀 Vào bản đồ</button>
         </div>
       </div>
     </div>
@@ -741,6 +821,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=500"></script>
+  <script type="module" src="js/app.js?v=510"></script>
 </body>
 </html>

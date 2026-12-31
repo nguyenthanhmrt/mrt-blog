@@ -119,6 +119,22 @@ import {
   renderVietnamAtlasSnapshotPng
 } from "./vn-atlas-v5.js?v=500";
 import { trackVnFeature, trackVnVisit } from "./vn-analytics.js?v=500";
+import {
+  buildParcelReportText,
+  computeLandMetrics,
+  deleteLandParcel,
+  estimateLandValueVnd,
+  exportParcelGeoJson,
+  exportParcelKml,
+  fetchIpApproxLocation,
+  findCommuneInLoadedData,
+  formatAreaPrimary,
+  formatCompactAreaBadge,
+  formatEdgeLength,
+  formatVnDecimal,
+  loadSavedParcels,
+  saveLandParcel
+} from "./vn-land-gps.js?v=510";
 
 const THEME_KEY = "vn_sat_theme_v1";
 const $ = (id) => document.getElementById(id);
@@ -304,6 +320,34 @@ const el = {
   btnTheme: $("btnTheme"),
   btnVoice: $("btnVoice"),
   btnToggleBounds: $("btnToggleBounds"),
+  // v5.1 GPS Pro & Land Measure HUD
+  btnQuickGps: $("btnQuickGps"),
+  btnQuickMeasure: $("btnQuickMeasure"),
+  btnSideGps: $("btnSideGps"),
+  btnSideLand: $("btnSideLand"),
+  landCrosshair: $("landCrosshair"),
+  landMeasureHud: $("landMeasureHud"),
+  landHudBody: $("landHudBody"),
+  btnLandModeArea: $("btnLandModeArea"),
+  btnLandModeDist: $("btnLandModeDist"),
+  landPtsBadge: $("landPtsBadge"),
+  btnLandCollapse: $("btnLandCollapse"),
+  landPrimaryMetric: $("landPrimaryMetric"),
+  landSubMetric: $("landSubMetric"),
+  landUnitsRow: $("landUnitsRow"),
+  landPriceBox: $("landPriceBox"),
+  landPriceInput: $("landPriceInput"),
+  landPriceUnit: $("landPriceUnit"),
+  landPriceResult: $("landPriceResult"),
+  landSavedBox: $("landSavedBox"),
+  landParcelName: $("landParcelName"),
+  landSavedList: $("landSavedList"),
+  gpsStatusChip: $("gpsStatusChip"),
+  gpsStatusDot: $("gpsStatusDot"),
+  gpsStatusText: $("gpsStatusText"),
+  btnGpsFollowToggle: $("btnGpsFollowToggle"),
+  btnGpsMeasureHere: $("btnGpsMeasureHere"),
+  btnGpsClear: $("btnGpsClear"),
   toast: $("toast")
 };
 
@@ -382,6 +426,7 @@ const state = {
 let map, tileLayer, waybackLayer, radarLayer, boundsLayer, subUnitLayer, sovLayer, landmarkLayer, foodLayer, crmLayer, poiLayer, navLayer, gisLayer, gpsLayer, infraExpressLayer, infraAirportsLayer, infraSeaportsLayer, infraHsrLayer, planLayer;
 let smartLabelLayer, islandsLayer, riversLayer, peaksLayer, roadsLayer, heritageLayer, compare63Layer;
 let map3d = null;
+let map3dGpsMarker = null;
 let loupeMap = null;
 let loupeTileLayer = null;
 let windOverlay = null;
@@ -416,7 +461,7 @@ const ALL_PANELS = ["hubPanel", "atlasPanel", "comparePanel", "plannerPanel", "j
 function closePanels() {
   ALL_PANELS.forEach((k) => el[k]?.classList.add("hidden"));
   document.querySelectorAll(".tool-chip.active").forEach((b) => {
-    if (b.id !== "btnFlight" && b.id !== "btnWayback") b.classList.remove("active");
+    if (b.id !== "btnFlight" && b.id !== "btnWayback" && b.id !== "btnQuickMeasure" && b.id !== "btnQuickGps") b.classList.remove("active");
   });
 }
 
@@ -1535,39 +1580,293 @@ function renderPassportPanel() {
 }
 
 /* ============================================================================
-   GÓI 5 — GIS ĐO ĐẠC · HẢI VĂN & GIỜ VÀNG · SỔ ĐIỂM CRM 34 TỈNH
+   GÓI 5 — ĐO ĐẤT CHUYÊN NGHIỆP (v5.1) · HẢI VĂN & GIỜ VÀNG · SỔ ĐIỂM CRM 34 TỈNH
    ============================================================================ */
+function syncLandModeButtons() {
+  const on = Boolean(state.gisMode);
+  const isArea = state.gisMode === "area";
+  el.landMeasureHud?.classList.toggle("hidden", !on);
+  el.landCrosshair?.classList.toggle("hidden", !on);
+  el.btnQuickMeasure?.classList.toggle("active", on);
+  el.btnSideLand?.classList.toggle("active", on);
+  el.btnLandModeArea?.classList.toggle("active", isArea);
+  el.btnLandModeDist?.classList.toggle("active", on && !isArea);
+}
+
+function openLandMeasure(mode = "area", { keepPoints = false, silent = false } = {}) {
+  if (state.is3D) toggle3D(false);
+  if (state.waybackOn) toggleWaybackMode(false);
+  closePanels();
+  el.detailCard.classList.add("hidden");
+  state.gisMode = mode === "dist" ? "dist" : "area";
+  if (!keepPoints) {
+    state.gisPts = [];
+    if (el.gisElevChart) el.gisElevChart.innerHTML = "";
+  }
+  el.landMeasureHud?.classList.remove("collapsed");
+  if (el.btnLandCollapse) el.btnLandCollapse.textContent = "▾";
+  syncLandModeButtons();
+  renderGisOverlay();
+  renderSavedParcelsList();
+  trackVnFeature("gis");
+  if (!silent) {
+    showToast(
+      state.gisMode === "area"
+        ? "📐 Đo đất BẬT: chạm từng góc đất hoặc bấm 🎯 + Tâm / 📡 + GPS!"
+        : "📏 Đo khoảng cách BẬT: chạm các điểm trên bản đồ!",
+      3200
+    );
+  }
+}
+
+function closeLandMeasure({ clearPts = true } = {}) {
+  state.gisMode = null;
+  if (clearPts) {
+    state.gisPts = [];
+    gisLayer.clearLayers();
+    if (el.gisElevChart) el.gisElevChart.innerHTML = "";
+  }
+  el.landPriceBox?.classList.add("hidden");
+  el.landSavedBox?.classList.add("hidden");
+  syncLandModeButtons();
+  renderGisOverlay();
+}
+
 function addGisPoint(lat, lng) {
+  if (!state.gisMode) return;
   state.gisPts.push([lat, lng]);
   renderGisOverlay();
+}
+
+function updateLandPricePreview(metrics = null) {
+  if (!el.landPriceResult) return;
+  const m = metrics || computeLandMetrics(state.gisPts, state.gisMode || "area");
+  const raw = el.landPriceInput?.value;
+  if (!m.areaM2) {
+    el.landPriceResult.textContent = "Hãy chấm ≥ 3 góc thửa đất để ước tính giá trị.";
+    return;
+  }
+  if (!raw || Number(raw) <= 0) {
+    el.landPriceResult.textContent = `Diện tích hiện tại: ${formatAreaPrimary(m.areaM2)} — nhập đơn giá để tính tổng.`;
+    return;
+  }
+  const unit = el.landPriceUnit?.value || "m2";
+  const est = estimateLandValueVnd(m.areaM2, raw, unit);
+  el.landPriceResult.innerHTML = `💰 Ước tính tổng giá trị: <strong>${esc(est.formatted)}</strong>`;
+}
+
+function renderSavedParcelsList() {
+  if (!el.landSavedList) return;
+  const list = loadSavedParcels();
+  el.landSavedList.innerHTML = "";
+  if (!list.length) {
+    el.landSavedList.innerHTML = `<span class="hint-txt">Chưa có thửa đất nào được lưu trên máy.</span>`;
+    return;
+  }
+  list.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "land-saved-item";
+    const metaTxt = item.mode === "area"
+      ? `${formatAreaPrimary(item.areaM2)} · ${formatVnDecimal(item.areaM2 / 1296, 2)} công lớn`
+      : `Dài ${formatEdgeLength(item.totalLengthM)}`;
+    const locTxt = [item.communeName, item.provinceName].filter(Boolean).join(", ");
+    row.innerHTML = `
+      <div class="land-saved-meta" title="Bấm để mở lại trên bản đồ">
+        <strong>${item.mode === "area" ? "⬟" : "📏"} ${esc(item.name)}</strong>
+        <span>${esc(metaTxt)}${locTxt ? ` · ${esc(locTxt)}` : ""}</span>
+      </div>
+      <button type="button" class="mini-btn danger" data-del-parcel="${item.id}" style="min-height:26px;padding:0 7px">✕</button>
+    `;
+    row.querySelector(".land-saved-meta")?.addEventListener("click", () => {
+      if (state.is3D) toggle3D(false);
+      state.gisMode = item.mode === "dist" ? "dist" : "area";
+      state.gisPts = (item.pts || []).map((p) => [p[0], p[1]]);
+      syncLandModeButtons();
+      renderGisOverlay();
+      if (state.gisPts.length >= 2) {
+        map.fitBounds(L.latLngBounds(state.gisPts), { padding: [70, 70], maxZoom: 18 });
+      } else if (state.gisPts.length === 1) {
+        flyTo(state.gisPts[0][0], state.gisPts[0][1], 17);
+      }
+      showToast(`📂 Đã mở "${item.name}"`);
+    });
+    row.querySelector("[data-del-parcel]")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      deleteLandParcel(item.id);
+      renderSavedParcelsList();
+      showToast(`Đã xóa "${item.name}"`);
+    });
+    el.landSavedList.appendChild(row);
+  });
+}
+
+function getCurrentLandLocationLabels() {
+  const m = computeLandMetrics(state.gisPts, state.gisMode || "area");
+  const pt = m.centroid ? { lat: m.centroid[0], lng: m.centroid[1] } : getCenter();
+  const prov = findVnProvinceAt(pt.lat, pt.lng);
+  const commune = prov && state.loadedSubData?.prov?.id === prov.id
+    ? findCommuneInLoadedData(pt.lat, pt.lng, state.loadedSubData)
+    : null;
+  return {
+    provinceName: prov?.name || "Việt Nam",
+    communeName: commune?.n || ""
+  };
 }
 
 function renderGisOverlay() {
   gisLayer.clearLayers();
   const pts = state.gisPts;
-  pts.forEach((pt, idx) => {
-    L.circleMarker(pt, { radius: 6, color: "#fff", weight: 2, fillColor: state.gisMode === "area" ? "#10b981" : "#38bdf8", fillOpacity: 1 })
-      .bindTooltip(`Điểm ${idx + 1}`, { direction: "top" })
-      .addTo(gisLayer);
-  });
+  const isArea = state.gisMode === "area";
+  const metrics = computeLandMetrics(pts, isArea ? "area" : "dist");
+
+  // 1. Vẽ đa giác / đường gấp khúc
+  let activeShape = null;
   if (pts.length >= 2) {
-    if (state.gisMode === "area" && pts.length >= 3) {
-      L.polygon(pts, { color: "#34d399", weight: 3, fillColor: "#10b981", fillOpacity: 0.25 }).addTo(gisLayer);
+    if (isArea && pts.length >= 3) {
+      activeShape = L.polygon(pts, {
+        color: "#34d399",
+        weight: 3,
+        opacity: 0.96,
+        fillColor: "#10b981",
+        fillOpacity: 0.28
+      }).addTo(gisLayer);
     } else {
-      L.polyline(pts, { color: "#38bdf8", weight: 3.5, dashArray: "7 5" }).addTo(gisLayer);
+      activeShape = L.polyline(pts, {
+        color: isArea ? "#34d399" : "#38bdf8",
+        weight: 3.5,
+        dashArray: isArea ? "6 4" : "8 5"
+      }).addTo(gisLayer);
     }
   }
-  const lenM = computePolylineLengthM(pts);
-  const areaM2 = state.gisMode === "area" ? computePolygonAreaM2(pts) : 0;
-  if (!pts.length) {
-    el.gisReadout.innerHTML = state.gisMode
-      ? `✅ Chế độ <strong>${state.gisMode === "area" ? "Đo Diện Tích" : "Đo Khoảng Cách"}</strong> đang BẬT — chạm các điểm trên bản đồ 2D!`
-      : `Chưa bật chế độ đo — chọn 📏 Đo Khoảng Cách hoặc ⬟ Đo Diện Tích.`;
-  } else {
-    el.gisReadout.innerHTML = state.gisMode === "area"
-      ? `<strong>⬟ Diện tích (${pts.length} đỉnh):</strong> ${formatAreaVi(areaM2)}<br/>Chu vi: <strong>${formatDist(lenM)}</strong>`
-      : `<strong>📏 Tổng chiều dài (${pts.length} điểm):</strong> ${formatDist(lenM)}`;
+
+  // 2. Nhãn chiều dài từng cạnh trực tiếp trên bản đồ
+  metrics.segments.forEach((seg) => {
+    L.marker(seg.mid, {
+      interactive: false,
+      icon: L.divIcon({
+        className: "",
+        html: `<div class="land-edge-lbl${isArea ? "" : " dist-mode"}">${esc(seg.label)}</div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      })
+    }).addTo(gisLayer);
+  });
+
+  // 3. Nhãn diện tích ở tâm thửa đất
+  if (isArea && pts.length >= 3 && metrics.centroid) {
+    const badgeTxt = formatCompactAreaBadge(metrics);
+    if (badgeTxt) {
+      L.marker(metrics.centroid, {
+        interactive: false,
+        icon: L.divIcon({
+          className: "",
+          html: `<div class="land-area-badge">⬟ ${esc(badgeTxt)}</div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        })
+      }).addTo(gisLayer);
+    }
   }
+
+  // 4. Đỉnh đánh số có thể KÉO CHỈNH mượt mà & chạm đôi để xóa đỉnh
+  pts.forEach((pt, idx) => {
+    const marker = L.marker(pt, {
+      draggable: true,
+      icon: L.divIcon({
+        className: "",
+        html: `<div class="land-vertex-pin${isArea ? "" : " dist-mode"}">${idx + 1}</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      })
+    }).addTo(gisLayer);
+
+    marker.on("click", (ev) => L.DomEvent.stopPropagation(ev));
+    marker.on("drag", (ev) => {
+      const ll = ev.target.getLatLng();
+      state.gisPts[idx] = [ll.lat, ll.lng];
+      activeShape?.setLatLngs(state.gisPts);
+      updateLandMetricsTextOnly();
+    });
+    marker.on("dragend", (ev) => {
+      const ll = ev.target.getLatLng();
+      state.gisPts[idx] = [ll.lat, ll.lng];
+      renderGisOverlay();
+    });
+    marker.on("dblclick contextmenu", (ev) => {
+      L.DomEvent.stopPropagation(ev);
+      L.DomEvent.preventDefault(ev);
+      state.gisPts.splice(idx, 1);
+      renderGisOverlay();
+      showToast(`Đã xóa đỉnh #${idx + 1}`);
+    });
+  });
+
+  updateLandMetricsTextOnly(metrics);
+}
+
+function updateLandMetricsTextOnly(precomputed = null) {
+  const pts = state.gisPts;
+  const isArea = state.gisMode === "area";
+  const m = precomputed || computeLandMetrics(pts, isArea ? "area" : "dist");
+
+  if (el.landPtsBadge) {
+    el.landPtsBadge.textContent = `${pts.length} ${isArea ? "góc" : "điểm"}`;
+  }
+
+  if (!pts.length) {
+    if (el.landPrimaryMetric) {
+      el.landPrimaryMetric.textContent = isArea ? "Chạm các góc đất trên bản đồ" : "Chạm các điểm để đo khoảng cách";
+    }
+    if (el.landSubMetric) {
+      el.landSubMetric.textContent = "Hoặc rê dấu cộng + rồi bấm 🎯 + Tâm / 📡 + GPS";
+    }
+    el.landUnitsRow?.classList.add("hidden");
+  } else if (isArea) {
+    if (pts.length < 3) {
+      if (el.landPrimaryMetric) el.landPrimaryMetric.textContent = `Cần thêm ${3 - pts.length} góc để khép thửa`;
+      if (el.landSubMetric) el.landSubMetric.textContent = pts.length === 2 ? `Cạnh 1: ${m.perimeterLabel} · Chạm tiếp góc thứ 3` : "Đã chấm góc #1 · Chạm góc tiếp theo";
+      el.landUnitsRow?.classList.add("hidden");
+    } else {
+      if (el.landPrimaryMetric) el.landPrimaryMetric.textContent = `⬟ ${formatAreaPrimary(m.areaM2)}`;
+      if (el.landSubMetric) el.landSubMetric.textContent = `Chu vi: ${m.perimeterLabel} · Kéo đỉnh chỉnh góc · Chạm đôi đỉnh xóa`;
+      if (el.landUnitsRow) {
+        el.landUnitsRow.classList.remove("hidden");
+        el.landUnitsRow.innerHTML = `
+          <span class="land-unit-pill">Công lớn 1.296m²: <b>${formatVnDecimal(m.congLon, 2)}</b></span>
+          <span class="land-unit-pill">Công nhỏ 1.000m²: <b>${formatVnDecimal(m.congNho, 2)}</b></span>
+          <span class="land-unit-pill">Sào Bắc 360m²: <b>${formatVnDecimal(m.saoBac, 2)}</b></span>
+          <span class="land-unit-pill">Sào Trung 500m²: <b>${formatVnDecimal(m.saoTrung, 2)}</b></span>
+        `;
+      }
+    }
+  } else {
+    if (el.landPrimaryMetric) el.landPrimaryMetric.textContent = pts.length >= 2 ? `📏 Tổng dài: ${m.perimeterLabel}` : "Đã chấm điểm #1";
+    if (el.landSubMetric) {
+      el.landSubMetric.textContent = pts.length >= 2
+        ? `${pts.length} điểm (${m.segments.length} đoạn) · Kéo đỉnh để chỉnh`
+        : "Chạm tiếp điểm thứ 2 trên bản đồ";
+    }
+    el.landUnitsRow?.classList.add("hidden");
+  }
+
+  // Đồng bộ đọc số trong Studio Pro GIS tab
+  if (el.gisReadout) {
+    if (!pts.length) {
+      el.gisReadout.innerHTML = state.gisMode
+        ? `✅ Chế độ <strong>${isArea ? "Đo Đất (Diện Tích)" : "Đo Khoảng Cách"}</strong> đang BẬT — chạm các điểm trên bản đồ 2D!`
+        : `Chưa có điểm đo — hãy chọn ⬟ Đo Đất hoặc 📏 Đo Khoảng Cách để mở thanh đo trực tiếp.`;
+    } else if (isArea) {
+      el.gisReadout.innerHTML = `
+        <strong>⬟ Diện tích (${pts.length} góc):</strong> ${formatAreaPrimary(m.areaM2)}<br/>
+        Chu vi: <strong>${m.perimeterLabel}</strong> · Công lớn (1.296m²): <strong>${formatVnDecimal(m.congLon, 2)}</strong> · Công nhỏ (1.000m²): <strong>${formatVnDecimal(m.congNho, 2)}</strong><br/>
+        Sào Bắc (360m²): <strong>${formatVnDecimal(m.saoBac, 2)}</strong> · Sào Trung (500m²): <strong>${formatVnDecimal(m.saoTrung, 2)}</strong>
+      `;
+    } else {
+      el.gisReadout.innerHTML = `<strong>📏 Tổng chiều dài (${pts.length} điểm):</strong> ${m.perimeterLabel}`;
+    }
+  }
+
+  updateLandPricePreview(m);
 }
 
 function renderMarinePanel() {
@@ -1943,32 +2242,123 @@ async function openPostcardForCurrentPlace() {
   `);
 }
 
+function syncGpsFollowUi() {
+  const active = state.liveGpsWatchId !== null;
+  if (el.btnNavLiveGps) {
+    el.btnNavLiveGps.classList.toggle("ok", active);
+    el.btnNavLiveGps.textContent = active ? "📡 Đang bám…" : "📡 Bám GPS";
+  }
+  el.btnSideGps?.classList.toggle("following", active);
+  el.btnQuickGps?.classList.toggle("active", active);
+  el.gpsStatusChip?.classList.toggle("following", active);
+  if (el.btnGpsFollowToggle) {
+    el.btnGpsFollowToggle.classList.toggle("active", active);
+    el.btnGpsFollowToggle.textContent = active ? "📡 Đang bám" : "📡 Bám";
+  }
+}
+
+function renderGpsVisuals(lat, lng, { accuracy = 25, source = "gps", speed = null, following = false, province = null, communeName = "" } = {}) {
+  const isApprox = source === "ip";
+  gpsLayer.clearLayers();
+  const clampedAcc = Math.max(8, Math.min(isApprox ? 3500 : 1200, Math.round(accuracy || 25)));
+  L.circle([lat, lng], {
+    radius: clampedAcc,
+    color: following ? "#10b981" : isApprox ? "#f59e0b" : "#38bdf8",
+    weight: 1.5,
+    fillColor: following ? "#10b981" : isApprox ? "#f59e0b" : "#0ea5e9",
+    fillOpacity: isApprox ? 0.1 : 0.16,
+    interactive: false
+  }).addTo(gpsLayer);
+
+  const cls = following ? " following" : isApprox ? " approx" : "";
+  const tipTitle = [communeName, province?.name].filter(Boolean).join(" · ") || "Vị trí hiện tại của bạn";
+  const tipSub = isApprox ? "Vị trí gần đúng qua mạng IP" : `GPS chuẩn ±${Math.round(accuracy || 15)}m`;
+  L.marker([lat, lng], {
+    zIndexOffset: 900,
+    icon: L.divIcon({
+      className: "",
+      html: `<div class="gps-pulse-wrap${cls}"><span class="gps-pulse-ring"></span><span class="gps-pulse-core"></span></div>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
+    })
+  })
+    .bindTooltip(`<strong>📍 ${esc(tipTitle)}</strong><br/><span>${esc(tipSub)} · ${lat.toFixed(5)}, ${lng.toFixed(5)}</span>`, { direction: "top", className: "vn-prov-tip" })
+    .addTo(gpsLayer);
+
+  // Đồng bộ marker lên bản đồ 3D nếu đã khởi tạo
+  if (map3d && typeof window.maplibregl !== "undefined") {
+    try {
+      if (!map3dGpsMarker) {
+        const node = document.createElement("div");
+        node.className = `gps-pulse-wrap${cls}`;
+        node.innerHTML = `<span class="gps-pulse-ring"></span><span class="gps-pulse-core"></span>`;
+        map3dGpsMarker = new window.maplibregl.Marker({ element: node }).setLngLat([lng, lat]).addTo(map3d);
+      } else {
+        map3dGpsMarker.getElement().className = `gps-pulse-wrap${cls}`;
+        map3dGpsMarker.setLngLat([lng, lat]);
+      }
+    } catch {}
+  }
+
+  // Cập nhật thanh trạng thái GPS nổi
+  if (el.gpsStatusChip && el.gpsStatusText) {
+    el.gpsStatusChip.classList.remove("hidden");
+    el.gpsStatusChip.classList.toggle("approx", isApprox);
+    el.gpsStatusChip.classList.toggle("following", following);
+    const speedTxt = Number.isFinite(speed) && speed > 0.4 ? ` · ${Math.round(speed * 3.6)} km/h` : "";
+    const accTxt = isApprox ? " (~IP)" : ` (±${Math.round(accuracy || 15)}m)`;
+    el.gpsStatusText.textContent = `${tipTitle}${accTxt}${speedTxt}`;
+  }
+}
+
+function clearGpsVisuals() {
+  if (state.liveGpsWatchId !== null) {
+    navigator.geolocation?.clearWatch(state.liveGpsWatchId);
+    state.liveGpsWatchId = null;
+  }
+  gpsLayer.clearLayers();
+  if (map3dGpsMarker) { try { map3dGpsMarker.remove(); } catch {} map3dGpsMarker = null; }
+  el.gpsStatusChip?.classList.add("hidden");
+  syncGpsFollowUi();
+}
+
 function toggleLiveGpsFollow() {
   if (!navigator.geolocation) { showToast("Thiết bị không hỗ trợ GPS trực tiếp"); return; }
   if (state.liveGpsWatchId !== null) {
     navigator.geolocation.clearWatch(state.liveGpsWatchId);
     state.liveGpsWatchId = null;
-    el.btnNavLiveGps.classList.remove("ok");
-    el.btnNavLiveGps.textContent = "📡 Bám GPS";
+    syncGpsFollowUi();
+    if (state.userGps) {
+      const p = findVnProvinceAt(state.userGps.lat, state.userGps.lng);
+      renderGpsVisuals(state.userGps.lat, state.userGps.lng, { accuracy: state.userGps.accuracy, province: p, communeName: state.userGps.communeName || "", following: false });
+    }
     showToast("Đã tắt chế độ bám GPS trực tiếp");
     return;
   }
-  el.btnNavLiveGps.classList.add("ok");
-  el.btnNavLiveGps.textContent = "📡 Đang bám…";
   showToast("📡 Đang bám vị trí GPS thời gian thực!");
   state.liveGpsWatchId = navigator.geolocation.watchPosition(
     (pos) => {
-      const { latitude: lat, longitude: lng, speed } = pos.coords;
-      state.userGps = { lat, lng };
-      gpsLayer.clearLayers();
-      L.circleMarker([lat, lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#10b981", fillOpacity: 1 }).addTo(gpsLayer);
-      flyTo(lat, lng, 16);
+      const { latitude: lat, longitude: lng, speed, accuracy } = pos.coords;
+      const p = findVnProvinceAt(lat, lng);
+      const commune = p && state.loadedSubData?.prov?.id === p.id ? findCommuneInLoadedData(lat, lng, state.loadedSubData) : null;
+      state.userGps = { lat, lng, accuracy, source: "gps", communeName: commune?.n || "" };
+      renderGpsVisuals(lat, lng, { accuracy, speed, province: p, communeName: commune?.n || "", following: true });
+      const targetZoom = state.is3D ? 16 : Math.max(map.getZoom(), 16);
+      flyTo(lat, lng, targetZoom);
       const kmh = speed ? `${Math.round(speed * 3.6)} km/h` : "0 km/h";
-      el.provReadout.textContent = `📡 GPS trực tiếp · ${kmh}`;
+      el.provReadout.textContent = `📡 ${commune?.n ? `${commune.n} · ` : ""}${p ? p.shortName : "GPS"} · ${kmh}`;
     },
-    () => showToast("Không đọc được tín hiệu GPS trực tiếp"),
-    { enableHighAccuracy: true, maximumAge: 3000 }
+    (err) => {
+      if (state.liveGpsWatchId !== null) {
+        navigator.geolocation.clearWatch(state.liveGpsWatchId);
+        state.liveGpsWatchId = null;
+      }
+      syncGpsFollowUi();
+      showToast(err?.code === 1 ? "Bạn chưa cấp quyền Vị trí cho trình duyệt" : "Không đọc được tín hiệu GPS trực tiếp");
+    },
+    { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
   );
+  syncGpsFollowUi();
 }
 
 function maybeShowWelcomeOnboarding() {
@@ -2567,6 +2957,7 @@ function initKeyboardShortcuts() {
       if (state.cinemaOn) { stopCinemaMode(); return; }
       if (!el.lightboxOverlay.classList.contains("hidden")) { el.lightboxOverlay.classList.add("hidden"); return; }
       if (!el.modalOverlay.classList.contains("hidden")) { closeModal(); return; }
+      if (state.gisMode) { closeLandMeasure({ clearPts: false }); showToast("Đã ẩn thanh Đo đất (bấm 📐 để mở lại)"); return; }
       if (state.loupeOn) { toggleLoupe(false); return; }
       closePanels();
       el.detailCard.classList.add("hidden");
@@ -2576,6 +2967,9 @@ function initKeyboardShortcuts() {
     const k = ev.key.toLowerCase();
     if (ev.key === "/") { ev.preventDefault(); togglePanel("searchPanel"); setTimeout(() => el.searchInput.focus(), 50); }
     else if (ev.key === "?") { ev.preventDefault(); openShortcutsModal(); }
+    else if (k === "g") { ev.preventDefault(); locateGps(); }
+    else if (k === "m") { ev.preventDefault(); state.gisMode ? closeLandMeasure({ clearPts: false }) : openLandMeasure("area", { keepPoints: true }); }
+    else if ((ev.key === "Backspace" || ev.key === "Delete") && state.gisMode && state.gisPts.length) { ev.preventDefault(); state.gisPts.pop(); renderGisOverlay(); }
     else if (k === "3") { ev.preventDefault(); toggle3D(); }
     else if (k === "t") { ev.preventDefault(); toggleTerrain3D(); }
     else if (k === "w") { ev.preventDefault(); toggleWaybackMode(); }
@@ -2631,22 +3025,86 @@ function applyTheme(t) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#f1f5f9" : "#070d17");
 }
 
-function locateGps(onFound = null) {
-  if (!navigator.geolocation) { showToast("Trình duyệt không hỗ trợ định vị GPS"); return; }
-  showToast("📍 Đang xác định vị trí GPS của bạn…");
+async function locateGps(onFound = null, { allowIpFallback = true, zoom = 16, silent = false } = {}) {
+  const setLocating = (on) => {
+    el.btnQuickGps?.classList.toggle("locating", on);
+    el.btnSideGps?.classList.toggle("locating", on);
+  };
+
+  const applyResolvedLocation = async ({ lat, lng, accuracy = 25, source = "gps" }) => {
+    const p = findVnProvinceAt(lat, lng);
+    let communeName = "";
+    if (p) {
+      if (state.loadedSubData?.prov?.id === p.id) {
+        communeName = findCommuneInLoadedData(lat, lng, state.loadedSubData)?.n || "";
+      } else {
+        // Nhanh chóng tra Xã/Phường mới của tỉnh hiện tại để hiển thị đầy đủ
+        loadProvinceCommunes(p)
+          .then((data) => {
+            const c = findCommuneInLoadedData(lat, lng, data);
+            if (c && state.userGps && Math.abs(state.userGps.lat - lat) < 1e-4 && Math.abs(state.userGps.lng - lng) < 1e-4) {
+              state.userGps.communeName = c.n;
+              renderGpsVisuals(lat, lng, { accuracy, source, province: p, communeName: c.n, following: state.liveGpsWatchId !== null });
+            }
+          })
+          .catch(() => {});
+      }
+    }
+    state.userGps = { lat, lng, accuracy, source, communeName };
+    renderGpsVisuals(lat, lng, { accuracy, source, province: p, communeName, following: state.liveGpsWatchId !== null });
+    const targetZoom = source === "ip" ? Math.min(zoom, 12) : zoom;
+    flyTo(lat, lng, targetZoom);
+    if (onFound) {
+      onFound({ lat, lng, accuracy, source, province: p, communeName });
+    } else if (!silent) {
+      const placeLabel = [communeName, p?.name].filter(Boolean).join(" · ");
+      if (source === "ip") {
+        showToast(`🌐 Vị trí gần đúng theo mạng IP: ${placeLabel || `${lat.toFixed(3)}, ${lng.toFixed(3)}`} (bật GPS để chính xác từng mét)`, 3800);
+      } else {
+        showToast(placeLabel ? `📍 Vị trí hiện tại: ${placeLabel} (±${Math.round(accuracy)}m)` : `📍 Đã định vị vị trí hiện tại (±${Math.round(accuracy)}m)!`, 3200);
+      }
+    }
+  };
+
+  const handleFallback = async (reasonMsg) => {
+    if (allowIpFallback) {
+      const ipPos = await fetchIpApproxLocation();
+      setLocating(false);
+      if (ipPos) {
+        await applyResolvedLocation(ipPos);
+        return;
+      }
+    }
+    setLocating(false);
+    showToast(reasonMsg || "Không lấy được GPS — hãy bật Vị trí / cấp quyền trên trình duyệt", 3600);
+  };
+
+  setLocating(true);
+  if (!navigator.geolocation) {
+    await handleFallback("Trình duyệt không hỗ trợ GPS — đang thử định vị theo mạng IP…");
+    return;
+  }
+  if (!silent) showToast("📍 Đang xác định vị trí hiện tại (GPS)…", 2200);
+
   navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const { latitude: lat, longitude: lng } = pos.coords;
-      state.userGps = { lat, lng };
-      gpsLayer.clearLayers();
-      L.circleMarker([lat, lng], { radius: 8, color: "#fff", weight: 3, fillColor: "#0ea5e9", fillOpacity: 1 }).addTo(gpsLayer);
-      const p = findVnProvinceAt(lat, lng);
-      flyTo(lat, lng, 13);
-      if (onFound) onFound({ lat, lng, province: p });
-      else showToast(p ? `📍 Bạn đang ở ${p.name}!` : "📍 Đã định vị vị trí hiện tại!");
+    async (pos) => {
+      setLocating(false);
+      await applyResolvedLocation({
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: pos.coords.accuracy || 20,
+        source: "gps"
+      });
     },
-    () => showToast("Không lấy được GPS — vui lòng cấp quyền Vị trí"),
-    { enableHighAccuracy: true, timeout: 10000 }
+    async (err) => {
+      const msg = err?.code === 1
+        ? "Bạn chưa cấp quyền Vị trí — vào Cài đặt trình duyệt để cho phép GPS"
+        : !window.isSecureContext
+          ? "GPS yêu cầu kết nối HTTPS an toàn"
+          : "Tín hiệu GPS yếu — đang chuyển sang vị trí gần đúng theo IP";
+      await handleFallback(msg);
+    },
+    { enableHighAccuracy: true, timeout: 11000, maximumAge: 5000 }
   );
 }
 
@@ -2794,9 +3252,10 @@ function bindEvents() {
     el.welcomeOverlay.classList.add("hidden");
     try { localStorage.setItem("vn_sat_welcome_v3", "1"); } catch {}
   };
-  $("btnWelStart").addEventListener("click", dismissWelcome);
-  $("btnWelGps").addEventListener("click", () => { dismissWelcome(); locateGps(); });
-  $("btnWelVoice").addEventListener("click", () => {
+  $("btnWelStart")?.addEventListener("click", dismissWelcome);
+  $("btnWelGps")?.addEventListener("click", () => { dismissWelcome(); locateGps(); });
+  $("btnWelLand")?.addEventListener("click", () => { dismissWelcome(); openLandMeasure("area"); });
+  $("btnWelVoice")?.addEventListener("click", () => {
     dismissWelcome();
     speakRegionalGuide("", { clipId: "sample_nam", regionHint: "nam" });
     togglePanel("toursPanel", "btnTours");
@@ -2837,7 +3296,30 @@ function bindEvents() {
   $("btnFlight").addEventListener("click", toggleFlightCockpit);
   $("btnFlightClose").addEventListener("click", toggleFlightCockpit);
   $("btnFlToggle").addEventListener("click", toggleFlightPlay);
-  $("btnGps").addEventListener("click", () => locateGps());
+  $("btnGps").addEventListener("click", () => { closePanels(); locateGps(); });
+  $("btnQuickGps")?.addEventListener("click", () => { closePanels(); locateGps(); });
+  $("btnSideGps")?.addEventListener("click", () => {
+    if (state.liveGpsWatchId !== null) { toggleLiveGpsFollow(); return; }
+    locateGps();
+  });
+  $("btnGpsFollowToggle")?.addEventListener("click", toggleLiveGpsFollow);
+  $("btnGpsMeasureHere")?.addEventListener("click", () => {
+    if (state.userGps) flyTo(state.userGps.lat, state.userGps.lng, 18);
+    openLandMeasure("area", { keepPoints: true });
+  });
+  $("btnGpsClear")?.addEventListener("click", clearGpsVisuals);
+
+  const toggleQuickLand = () => {
+    if (state.gisMode) {
+      closeLandMeasure({ clearPts: false });
+      showToast("Đã ẩn thanh Đo đất (bấm 📐 để mở lại)");
+    } else {
+      openLandMeasure("area", { keepPoints: true });
+    }
+  };
+  $("btnQuickMeasure")?.addEventListener("click", toggleQuickLand);
+  $("btnSideLand")?.addEventListener("click", toggleQuickLand);
+  $("btnHubLand")?.addEventListener("click", () => openLandMeasure("area", { keepPoints: true }));
   $("btn3D").addEventListener("click", () => toggle3D());
   $("btnSvOpen").addEventListener("click", () => {
     const c = state.currentPlace || getCenter();
@@ -2986,35 +3468,113 @@ function bindEvents() {
     `);
   });
 
-  // GIS Measure actions
-  $("btnGisDist").addEventListener("click", () => {
-    if (state.is3D) toggle3D(false);
-    state.gisMode = "dist";
-    state.gisPts = [];
-    renderGisOverlay();
-    closePanels();
-    showToast("📏 Chạm các điểm trên bản đồ 2D để đo khoảng cách (mở lại Studio để xem/tắt)", 3400);
-  });
-  $("btnGisArea").addEventListener("click", () => {
-    if (state.is3D) toggle3D(false);
-    state.gisMode = "area";
-    state.gisPts = [];
-    renderGisOverlay();
-    closePanels();
-    showToast("⬟ Chạm ≥ 3 điểm bao quanh khu đất để đo diện tích (m² / ha / km²)", 3400);
-  });
-  $("btnGisElev").addEventListener("click", async () => {
-    if (state.gisPts.length < 2) { showToast("Hãy chấm ít nhất 2 điểm đo GIS trên bản đồ trước!"); return; }
-    el.gisElevChart.innerHTML = `<div class="hint-txt">⛰️ Đang lấy độ cao địa hình tuyến đo…</div>`;
+  // GIS & Pro Land Measurement actions (v5.1)
+  $("btnGisDist").addEventListener("click", () => openLandMeasure("dist", { keepPoints: false }));
+  $("btnGisArea").addEventListener("click", () => openLandMeasure("area", { keepPoints: false }));
+  const runLandElevationProfile = async () => {
+    if (state.gisPts.length < 2) { showToast("Hãy chấm ít nhất 2 điểm trên bản đồ trước!"); return; }
+    showToast("⛰️ Đang lấy độ cao địa hình tuyến đo…", 2400);
+    if (el.gisElevChart) el.gisElevChart.innerHTML = `<div class="hint-txt">⛰️ Đang lấy độ cao địa hình tuyến đo…</div>`;
     try {
       const prof = await fetchElevationProfile(state.gisPts, 24);
-      el.gisElevChart.innerHTML = prof ? renderElevationSvg(prof) : "";
+      if (!prof) { showToast("Không lấy được độ cao lúc này."); return; }
+      const svg = renderElevationSvg(prof);
+      if (el.gisElevChart) el.gisElevChart.innerHTML = svg;
+      openModal("⛰️ Biểu Đồ Độ Cao Tuyến Đo", `<div style="width:100%">${svg}</div>`);
     } catch {
-      el.gisElevChart.innerHTML = `<div class="hint-txt">Không lấy được độ cao lúc này.</div>`;
+      if (el.gisElevChart) el.gisElevChart.innerHTML = `<div class="hint-txt">Không lấy được độ cao lúc này.</div>`;
+      showToast("Không lấy được độ cao lúc này.");
+    }
+  };
+  $("btnGisElev").addEventListener("click", runLandElevationProfile);
+  $("btnGisUndo").addEventListener("click", () => { state.gisPts.pop(); renderGisOverlay(); });
+  $("btnGisClear").addEventListener("click", () => { closeLandMeasure({ clearPts: true }); showToast("Đã tắt & xóa đường đo đất"); });
+
+  // Floating Land HUD controls
+  el.btnLandModeArea?.addEventListener("click", () => openLandMeasure("area", { keepPoints: true, silent: true }));
+  el.btnLandModeDist?.addEventListener("click", () => openLandMeasure("dist", { keepPoints: true, silent: true }));
+  el.btnLandCollapse?.addEventListener("click", () => {
+    const c = el.landMeasureHud?.classList.toggle("collapsed");
+    if (el.btnLandCollapse) el.btnLandCollapse.textContent = c ? "▸" : "▾";
+  });
+  $("btnLandClose")?.addEventListener("click", () => { closeLandMeasure({ clearPts: true }); showToast("Đã đóng & xóa kết quả đo đất"); });
+  $("btnLandAddCenter")?.addEventListener("click", () => {
+    const c = getCenter();
+    addGisPoint(c.lat, c.lng);
+    showToast(`🎯 Đã chấm đỉnh #${state.gisPts.length} tại tâm bản đồ`, 1500);
+  });
+  $("btnLandAddGps")?.addEventListener("click", () => {
+    locateGps(({ lat, lng, accuracy }) => {
+      addGisPoint(lat, lng);
+      showToast(`📡 Đã chấm đỉnh #${state.gisPts.length} tại GPS (±${Math.round(accuracy || 15)}m)`, 2200);
+    }, { allowIpFallback: false, zoom: Math.max(map.getZoom(), 18), silent: true });
+  });
+  $("btnLandUndo")?.addEventListener("click", () => {
+    if (!state.gisPts.length) return;
+    state.gisPts.pop();
+    renderGisOverlay();
+  });
+  $("btnLandClear")?.addEventListener("click", () => {
+    state.gisPts = [];
+    renderGisOverlay();
+    showToast("🗑 Đã xóa các điểm đang đo");
+  });
+  $("btnLandPriceToggle")?.addEventListener("click", () => {
+    el.landSavedBox?.classList.add("hidden");
+    el.landPriceBox?.classList.toggle("hidden");
+    updateLandPricePreview();
+  });
+  el.landPriceInput?.addEventListener("input", () => updateLandPricePreview());
+  el.landPriceUnit?.addEventListener("change", () => updateLandPricePreview());
+  $("btnLandSaveToggle")?.addEventListener("click", () => {
+    el.landPriceBox?.classList.add("hidden");
+    el.landSavedBox?.classList.toggle("hidden");
+    renderSavedParcelsList();
+  });
+  $("btnLandSaveNow")?.addEventListener("click", () => {
+    const minPts = state.gisMode === "area" ? 3 : 2;
+    if (state.gisPts.length < minPts) { showToast(`Cần ít nhất ${minPts} điểm trước khi lưu!`); return; }
+    const loc = getCurrentLandLocationLabels();
+    const defaultName = `${state.gisMode === "area" ? "Thửa đất" : "Tuyến đo"} ${loc.communeName || loc.provinceName}`;
+    const name = el.landParcelName?.value.trim() || defaultName;
+    saveLandParcel({ name, mode: state.gisMode || "area", pts: state.gisPts, ...loc });
+    if (el.landParcelName) el.landParcelName.value = "";
+    renderSavedParcelsList();
+    showToast(`💾 Đã lưu "${name}" vào máy!`);
+  });
+  $("btnLandCopy")?.addEventListener("click", async () => {
+    if (state.gisPts.length < 2) { showToast("Hãy chấm ít nhất 2 điểm trước khi sao chép!"); return; }
+    const m = computeLandMetrics(state.gisPts, state.gisMode || "area");
+    const loc = getCurrentLandLocationLabels();
+    const priceRaw = el.landPriceInput?.value;
+    const priceText = priceRaw && Number(priceRaw) > 0
+      ? estimateLandValueVnd(m.areaM2, priceRaw, el.landPriceUnit?.value || "m2").formatted
+      : "";
+    const txt = buildParcelReportText(m, { name: el.landParcelName?.value.trim(), ...loc, priceText });
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast("📋 Đã sao chép báo cáo đo đất (dán gửi Zalo/SMS ngay)!", 2800);
+    } catch {
+      openModal("📋 Báo Cáo Đo Đất", `<textarea class="inp" style="width:100%;height:190px;padding:8px;font-size:12px" readonly>${esc(txt)}</textarea>`);
     }
   });
-  $("btnGisUndo").addEventListener("click", () => { state.gisPts.pop(); renderGisOverlay(); });
-  $("btnGisClear").addEventListener("click", () => { state.gisMode = null; state.gisPts = []; el.gisElevChart.innerHTML = ""; renderGisOverlay(); showToast("Đã tắt & xóa đường đo GIS"); });
+  $("btnLandGeoJson")?.addEventListener("click", () => {
+    if (state.gisPts.length < 2) { showToast("Hãy chấm ít nhất 2 điểm để xuất GeoJSON!"); return; }
+    const loc = getCurrentLandLocationLabels();
+    const name = el.landParcelName?.value.trim() || "Thua-dat-Viet-Nam";
+    const json = exportParcelGeoJson({ name, mode: state.gisMode || "area", pts: state.gisPts, ...loc });
+    downloadBlob(`Do-Dat-${Date.now()}.geojson`, json, "application/geo+json;charset=utf-8");
+    showToast("⬇ Đã tải file GeoJSON ranh đất!");
+  });
+  $("btnLandKml")?.addEventListener("click", () => {
+    if (state.gisPts.length < 2) { showToast("Hãy chấm ít nhất 2 điểm để xuất KML!"); return; }
+    const loc = getCurrentLandLocationLabels();
+    const name = el.landParcelName?.value.trim() || "Thua-dat-Viet-Nam";
+    const kml = exportParcelKml({ name, mode: state.gisMode || "area", pts: state.gisPts, ...loc });
+    downloadBlob(`Do-Dat-${Date.now()}.kml`, kml, "application/vnd.google-earth.kml+xml;charset=utf-8");
+    showToast("🌍 Đã tải file KML (mở trực tiếp trên Google Earth)!");
+  });
+  $("btnLandElev")?.addEventListener("click", runLandElevationProfile);
 
   // v5.0 National Atlas controls
   $("btnAtlasOpen").addEventListener("click", () => { togglePanel("atlasPanel"); renderAtlasThemeButtons(); });
