@@ -2995,9 +2995,16 @@ function openTwin3D(options = {}) {
   closeMapActionSheet();
   closeFlightSimHud(false);
   stopRouteFly3D(false);
+  if (state.tourActive) stopTour(false);
   if (state.swipeActive) toggleSwipe(false);
 
   const target = resolveTwin3DTarget(options);
+  try {
+    globe3D?.stopOrbit?.();
+    globe3D?.stopFlightSim?.(false);
+  } catch {}
+  if (state.is3D) toggle3D(false, true);
+
   const params = new URLSearchParams();
   params.set(
     "v",
