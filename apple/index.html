@@ -971,6 +971,10 @@
   </div>
 
   <div class="drawer-grid">
+    <div class="app-bubble" onclick="openApp('bridge')">
+      <div class="app-orb orb-teal">📡</div>
+      <div class="app-name">Cầu nối ĐT</div>
+    </div>
     <div class="app-bubble" onclick="openApp('zalo')">
       <div class="app-orb orb-zalo">💬</div>
       <div class="app-name">Zalo</div>
@@ -1456,12 +1460,17 @@
   </div>
 
   <div id="ttStage" class="vid-stage">
+    <video id="ttVideo" playsinline webkit-playsinline controls style="width:100%;max-height:170px;background:#000;display:none;"></video>
     <img id="ttPoster" class="vid-thumb" src="" alt="" referrerpolicy="no-referrer">
     <div class="vid-meta">
       <div id="ttTitle" class="title" style="font-size:10.5px;margin-bottom:5px;">Đang chọn video...</div>
       <div class="grid2" style="margin-bottom:4px;">
-        <a id="ttDirectLink" class="btn btn-xs btn-orange" href="#">🔗 Mở TikTok</a>
+        <button id="ttPlayInlineBtn" class="btn btn-xs btn-orange" onclick="playCurTikTokInline()">▶ Phát ngay</button>
         <a id="ttAudioLink" class="btn btn-xs btn-teal" href="#">🎧 Nghe MP3</a>
+      </div>
+      <div class="grid2" style="margin-bottom:4px;">
+        <a id="ttDirectLink" class="btn btn-xs" href="#">🔗 Mở TikTok</a>
+        <button class="btn btn-xs btn-blue" onclick="sendCurTtToPhone()">📱 Mở trên ĐT</button>
       </div>
       <div class="grid3">
         <button class="btn btn-xs" onclick="stepTikTok(-1)">⏮</button>
@@ -1573,8 +1582,95 @@
 
   <div class="card" style="padding:8px;">
     <div class="title" style="color:var(--teal);">⌚ One UI Watch 44mm Web OS</div>
-    <div class="sub" style="margin-bottom:6px;">Phiên bản v6.3 Độc lập • Apple Watch 44mm + GPS 3 tầng, Lịch Âm VN, Báo AI & Nhạc Mini.</div>
+    <div class="sub" style="margin-bottom:6px;">Phiên bản v6.4 • 19 ứng dụng (Độc lập + Cầu nối Android WatchBridge Ultra WSS thời gian thực, Zalo Quick Reply, TikTok phát trực tiếp, GPS 3 tầng, Lịch Âm VN).</div>
     <button class="btn btn-xs btn-red" onclick="clearWatchData()">🗑 Xóa dữ liệu đã lưu</button>
+  </div>
+</div>
+
+<!-- ==================== 14. APP: CẦU NỐI ĐIỆN THOẠI ANDROID (WATCHBRIDGE ULTRA WSS LIVE) ==================== -->
+<div id="screen-bridge" class="screen">
+  <div class="oui-top">
+    <button class="oui-back" onclick="goHome()">‹</button>
+    <div class="oui-hdr-title" style="color:var(--teal);">📡 Cầu nối ĐT</div>
+    <button class="oui-action-btn" onclick="wbConnect(true)">↻</button>
+    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
+  </div>
+
+  <div class="card" style="padding:7px;">
+    <div class="row" style="justify-content:space-between;margin-bottom:5px;">
+      <div id="wbStatusBadge" style="font-size:10.5px;font-weight:800;color:var(--orange);">● Chưa kết nối</div>
+      <div id="wbPhoneBatt" class="sub">ĐT: --%</div>
+    </div>
+    <div class="row" style="margin-bottom:5px;">
+      <input id="wbPinInput" type="text" inputmode="numeric" maxlength="6" placeholder="PIN 6 số (vd: 248690)">
+      <button class="btn btn-sm btn-blue" onclick="wbSaveAndConnect()">Nối</button>
+    </div>
+    <div id="wbRoomMeta" class="sub">Mở WatchBridge Ultra trên Android → nhập đúng mã PIN 6 số để đồng bộ thời gian thực 100% HTTPS/WSS.</div>
+  </div>
+
+  <div id="wbCallCard" class="card" style="display:none;border:1.5px solid var(--green);background:rgba(46,230,107,0.12);padding:8px;">
+    <div style="font-size:10px;font-weight:800;color:var(--green);">📞 CUỘC GỌI ĐẾN TRÊN ĐIỆN THOẠI</div>
+    <div id="wbCallName" class="title" style="font-size:13px;margin:3px 0;">Người gọi</div>
+    <div id="wbCallNum" class="sub" style="margin-bottom:6px;"></div>
+    <div class="grid2">
+      <button class="btn btn-xs btn-orange" onclick="wbSendCmd({type:'CALL_ACTION',action:'SILENCE'})">🔕 Tắt chuông</button>
+      <button class="btn btn-xs btn-red" onclick="wbSendCmd({type:'CALL_ACTION',action:'REJECT'})">✖ Từ chối</button>
+    </div>
+  </div>
+
+  <div id="wbClipCard" class="card" style="display:none;border:1px solid var(--blue-hi);padding:7px;">
+    <div style="font-size:10px;font-weight:800;color:var(--blue-hi);">📋 CLIPBOARD / OTP TỪ ĐT</div>
+    <div id="wbClipOtp" style="font-size:16px;font-weight:900;color:var(--yellow);letter-spacing:2px;"></div>
+    <div id="wbClipText" class="sub" style="color:#fff;margin-top:2px;word-break:break-word;"></div>
+  </div>
+
+  <div id="wbSharedVidCard" class="card" style="display:none;border:1px solid var(--pink);padding:7px;">
+    <div style="font-size:10px;font-weight:800;color:var(--pink);">▶ VIDEO TỪ ĐIỆN THOẠI</div>
+    <div id="wbSharedVidTitle" class="title" style="font-size:10.5px;margin:3px 0;"></div>
+    <div class="grid2">
+      <a id="wbSharedVidLink" class="btn btn-xs btn-orange" href="#">▶ Mở xem</a>
+      <button class="btn btn-xs btn-blue" onclick="wbOpenCurVidOnPhone()">📱 Phát trên ĐT</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:7px;">
+    <div style="font-size:10.5px;font-weight:800;color:var(--orange);margin-bottom:4px;">🎵 Nhạc & Điều khiển ĐT</div>
+    <div id="wbMediaTitle" style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Chưa phát nhạc</div>
+    <div id="wbMediaArtist" class="sub" style="margin-bottom:5px;">WatchBridge Ultra</div>
+    <div class="grid3" style="margin-bottom:5px;">
+      <button class="btn btn-xs" onclick="wbSendCmd({type:'MEDIA_CMD',action:'PREV'})">⏮</button>
+      <button class="btn btn-xs btn-orange" onclick="wbSendCmd({type:'MEDIA_CMD',action:'PLAY_PAUSE'})">⏯</button>
+      <button class="btn btn-xs" onclick="wbSendCmd({type:'MEDIA_CMD',action:'NEXT'})">⏭</button>
+    </div>
+    <div class="grid2" style="margin-bottom:5px;">
+      <button class="btn btn-xs" onclick="wbSendCmd({type:'MEDIA_CMD',action:'VOL_DOWN'})">🔉 Giảm</button>
+      <button class="btn btn-xs" onclick="wbSendCmd({type:'MEDIA_CMD',action:'VOL_UP'})">🔊 Tăng</button>
+    </div>
+    <div class="grid3">
+      <button class="btn btn-xs btn-red" onclick="wbToggleFindPhone()">🔔 Tìm ĐT</button>
+      <button class="btn btn-xs btn-yellow" onclick="wbSendCmd({type:'TOGGLE_TORCH'})">🔦 Đèn ĐT</button>
+      <button class="btn btn-xs btn-teal" onclick="wbSendCmd({type:'CAMERA_SHUTTER',delaySec:3})">📷 Chụp 3s</button>
+    </div>
+  </div>
+
+  <div id="wbReplyBox" class="card" style="display:none;border:1.5px solid var(--blue-hi);padding:7px;">
+    <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+      <div id="wbReplyWho" style="font-size:10.5px;font-weight:800;color:var(--blue-hi);">Trả lời Zalo</div>
+      <button class="btn btn-xs" onclick="wbCloseReply()">✖</button>
+    </div>
+    <div class="row" style="margin-bottom:5px;">
+      <input id="wbReplyInput" type="text" placeholder="Nói / nhập trả lời...">
+      <button class="btn btn-sm btn-blue" onclick="wbSubmitReply()">Gửi</button>
+    </div>
+    <div id="wbQuickReplyChips" class="chips"></div>
+  </div>
+
+  <div class="card" style="padding:7px;">
+    <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+      <div style="font-size:10.5px;font-weight:800;color:var(--blue-hi);">💬 Thông báo Zalo & App</div>
+      <span id="wbNotifCount" class="sub">0 tin</span>
+    </div>
+    <div id="wbNotifList"><div class="sub">Nhập PIN 6 số giống trên Android WatchBridge Ultra để nhận thông báo Zalo & trả lời nhanh thời gian thực.</div></div>
   </div>
 </div>
 
@@ -1883,6 +1979,7 @@
     if (name === 'tiktok' && !ttItems.length) loadTikTok('');
     if (name === 'youtube') renderBookmarks();
     if (name === 'zalo') renderZaloContacts();
+    if (name === 'bridge') wbRenderAll();
     if (name === 'notes') { renderChecklist(); renderNotes(); }
     if (name === 'workout') renderWorkout();
     if (name === 'home') drawCurrentCanvasFace(new Date());
@@ -2656,6 +2753,7 @@
         au: (x.author && x.author.nickname) || 'TikTok',
         d: x.duration ? (x.duration + 's') : '',
         cover: x.cover || x.origin_cover || '',
+        play: x.play || x.wmplay || '',
         audio: x.music || '',
         u: 'https://www.tiktok.com/@user/video/' + (x.video_id || x.id || '')
       }));
@@ -2678,14 +2776,36 @@
     ttIdx = (idx + ttItems.length) % ttItems.length;
     const it = ttItems[ttIdx];
     document.getElementById('ttStage').style.display = 'block';
+    const vid = document.getElementById('ttVideo');
     const poster = document.getElementById('ttPoster');
+    if (vid) { vid.pause(); vid.style.display = 'none'; vid.removeAttribute('src'); }
     poster.src = it.cover || ''; poster.style.display = it.cover ? 'block' : 'none';
     setText('ttTitle', '🎵 ' + it.t);
     document.getElementById('ttDirectLink').href = it.u || '#';
     const aud = document.getElementById('ttAudioLink');
     if (it.audio) { aud.href = it.audio; aud.style.display = 'inline-flex'; }
     else aud.style.display = 'none';
+    const pb = document.getElementById('ttPlayInlineBtn');
+    if (pb) pb.style.display = it.play ? 'inline-flex' : 'none';
     window.scrollTo(0, 0);
+  }
+  function playCurTikTokInline() {
+    const it = ttItems[ttIdx];
+    if (!it || !it.play) { toast('Video này không có link phát trực tiếp'); return; }
+    const vid = document.getElementById('ttVideo');
+    const poster = document.getElementById('ttPoster');
+    if (!vid) return;
+    poster.style.display = 'none';
+    vid.style.display = 'block';
+    vid.src = it.play;
+    vid.play().catch(() => toast('Chạm nút Play trên video để phát'));
+  }
+  function sendCurTtToPhone() {
+    const it = ttItems[ttIdx];
+    if (!it || !it.u) return;
+    if (!wbState.connected) { toast('Chưa nối Cầu nối ĐT — mở 📡 Cầu nối ĐT'); return; }
+    wbSendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: it.u });
+    toast('📱 Đã gửi mở TikTok trên điện thoại!');
   }
   function stepTikTok(d) { selectTikTok(ttIdx + d); }
   function bookmarkCurTt() {
@@ -3808,6 +3928,342 @@
     if (tm.active) updateTimerUi();
   }
 
+  /* ===== CẦU NỐI THỜI GIAN THỰC ANDROID WATCHBRIDGE ULTRA (MQTT 3.1.1 OVER WSS — 100% HTTPS) ===== */
+  const WB_PIN_KEY = 'wb_v64_pin';
+  const WB_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  let wbWs = null, wbBrokerIdx = 0, wbReconnectTimer = null, wbPingTimer = null, wbPingSentAt = 0;
+  let wbRxBuf = new Uint8Array(0), wbLastNotifSig = '', wbLastWctlSeq = 0, wbReplyTarget = null;
+  let wbState = {
+    pin: (new URLSearchParams(location.search).get('pin') || localStorage.getItem(WB_PIN_KEY) || '').trim(),
+    room: '',
+    connected: false,
+    brokerName: '',
+    rttMs: 0,
+    data: null
+  };
+  if (wbState.pin) { try { localStorage.setItem(WB_PIN_KEY, wbState.pin); } catch (e) {} }
+
+  async function wbSha256Hex(str) {
+    const bytes = new TextEncoder().encode(str);
+    if (window.crypto && crypto.subtle) {
+      const hash = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // Minimal pure-JS fallback SHA-256 if crypto.subtle unavailable
+    const K256 = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const l = bytes.length, bitLen = l * 8;
+    const padLen = ((l + 9 + 63) & ~63);
+    const m = new Uint8Array(padLen); m.set(bytes); m[l] = 0x80;
+    const dv = new DataView(m.buffer); dv.setUint32(padLen - 4, bitLen >>> 0, false);
+    const rr = (n, x) => (x >>> n) | (x << (32 - n));
+    const W = new Int32Array(64);
+    for (let o = 0; o < padLen; o += 64) {
+      for (let i = 0; i < 16; i++) W[i] = dv.getInt32(o + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rr(7, W[i-15]) ^ rr(18, W[i-15]) ^ (W[i-15] >>> 3);
+        const s1 = rr(17, W[i-2]) ^ rr(19, W[i-2]) ^ (W[i-2] >>> 10);
+        W[i] = (W[i-16] + s0 + W[i-7] + s1) | 0;
+      }
+      let [a,b,c,d,e,f,g,h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rr(6,e)^rr(11,e)^rr(25,e), ch = (e&f)^((~e)&g), t1 = (h+S1+ch+K256[i]+W[i])|0;
+        const S0 = rr(2,a)^rr(13,a)^rr(22,a), maj = (a&b)^(a&c)^(b&c), t2 = (S0+maj)|0;
+        h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+      }
+      H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  function mqttEncRemLen(n) {
+    const out = [];
+    do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; out.push(b); } while (n > 0);
+    return out;
+  }
+  function mqttEncStr(s) {
+    const b = new TextEncoder().encode(s);
+    return [b.length >> 8, b.length & 255, ...b];
+  }
+  function mqttConnectPkt(cid) {
+    const vh = [0, 4, 77, 81, 84, 84, 4, 2, 0, 45];
+    const pl = mqttEncStr(cid);
+    return new Uint8Array([0x10, ...mqttEncRemLen(vh.length + pl.length), ...vh, ...pl]);
+  }
+  function mqttSubscribePkt(pid, topics) {
+    const body = [pid >> 8, pid & 255];
+    topics.forEach(t => { body.push(...mqttEncStr(t), 0); });
+    return new Uint8Array([0x82, ...mqttEncRemLen(body.length), ...body]);
+  }
+  function mqttPublishPkt(topic, payloadStr) {
+    const tb = mqttEncStr(topic);
+    const pb = new TextEncoder().encode(payloadStr);
+    const rem = mqttEncRemLen(tb.length + pb.length);
+    const out = new Uint8Array(1 + rem.length + tb.length + pb.length);
+    let o = 0; out[o++] = 0x30;
+    out.set(rem, o); o += rem.length;
+    out.set(tb, o); o += tb.length;
+    out.set(pb, o);
+    return out;
+  }
+  function mqttDecodeAll(buf) {
+    const pkts = [];
+    let off = 0;
+    while (off + 2 <= buf.length) {
+      const hdr = buf[off], type = hdr >> 4;
+      let mul = 1, rem = 0, idx = off + 1, ok = false;
+      while (idx < buf.length && idx < off + 5) {
+        const b = buf[idx++];
+        rem += (b & 127) * mul;
+        if ((b & 128) === 0) { ok = true; break; }
+        mul *= 128;
+      }
+      if (!ok || idx + rem > buf.length) break;
+      const body = buf.subarray(idx, idx + rem);
+      if (type === 2 && body.length >= 2) pkts.push({ type: 'CONNACK', rc: body[1] });
+      else if (type === 13) pkts.push({ type: 'PINGRESP' });
+      else if (type === 3 && body.length >= 2) {
+        const tlen = (body[0] << 8) | body[1];
+        const qos = (hdr >> 1) & 3;
+        let po = 2 + tlen + (qos > 0 ? 2 : 0);
+        if (po <= body.length) {
+          const topic = new TextDecoder().decode(body.subarray(2, 2 + tlen));
+          const payload = new TextDecoder().decode(body.subarray(po));
+          pkts.push({ type: 'PUBLISH', topic, payload });
+        }
+      }
+      off = idx + rem;
+    }
+    return { pkts, rest: buf.subarray(off) };
+  }
+
+  function wbSaveAndConnect() {
+    const inp = document.getElementById('wbPinInput');
+    const pin = (inp ? inp.value : '').trim();
+    if (pin.length < 4) { toast('Nhập đúng mã PIN 6 số trên Android'); return; }
+    wbState.pin = pin;
+    try { localStorage.setItem(WB_PIN_KEY, pin); } catch (e) {}
+    wbConnect(true);
+  }
+
+  async function wbConnect(manual) {
+    if (!wbState.pin) { wbRenderAll(); return; }
+    clearTimeout(wbReconnectTimer);
+    clearInterval(wbPingTimer);
+    if (wbWs) { try { wbWs.onclose = null; wbWs.close(); } catch (e) {} wbWs = null; }
+    const hash = await wbSha256Hex('watchbridge-v54:' + wbState.pin);
+    wbState.room = 'wb54-' + hash.slice(0, 10);
+    const url = WB_BROKERS[wbBrokerIdx % WB_BROKERS.length];
+    wbState.brokerName = url.includes('emqx') ? 'WSS EMQX' : 'WSS HiveMQ';
+    wbState.connected = false;
+    wbRxBuf = new Uint8Array(0);
+    if (manual) toast('📡 Đang nối ' + wbState.brokerName + '...');
+    wbRenderAll();
+
+    try {
+      const ws = new WebSocket(url, ['mqtt']);
+      ws.binaryType = 'arraybuffer';
+      wbWs = ws;
+      ws.onopen = () => {
+        wbPingSentAt = Date.now();
+        const cid = 'wbw_' + wbState.room + '_' + (Date.now() % 100000);
+        ws.send(mqttConnectPkt(cid));
+      };
+      ws.onmessage = (ev) => {
+        const chunk = new Uint8Array(ev.data);
+        const merged = new Uint8Array(wbRxBuf.length + chunk.length);
+        merged.set(wbRxBuf); merged.set(chunk, wbRxBuf.length);
+        const { pkts, rest } = mqttDecodeAll(merged);
+        wbRxBuf = rest;
+        pkts.forEach(p => {
+          if (p.type === 'CONNACK' && p.rc === 0) {
+            wbState.connected = true;
+            wbState.rttMs = Math.max(1, Date.now() - wbPingSentAt);
+            const stTopic = 'wb54/' + wbState.room + '/st';
+            const vidTopic = 'wb54/' + wbState.room + '/vid';
+            ws.send(mqttSubscribePkt(1, [stTopic, vidTopic]));
+            wbSendCmd({ type: 'PING', watchName: 'Apple Watch 44mm Web v6.4' });
+            wbPingTimer = setInterval(() => {
+              if (ws.readyState === 1) { wbPingSentAt = Date.now(); ws.send(new Uint8Array([0xC0, 0x00])); }
+            }, 25000);
+            wbRenderAll();
+          } else if (p.type === 'PINGRESP') {
+            wbState.rttMs = Math.max(1, Date.now() - wbPingSentAt);
+            wbRenderAll();
+          } else if (p.type === 'PUBLISH') {
+            wbHandlePublish(p.topic, p.payload);
+          }
+        });
+      };
+      ws.onerror = () => {};
+      ws.onclose = () => {
+        wbState.connected = false;
+        clearInterval(wbPingTimer);
+        wbRenderAll();
+        wbBrokerIdx++;
+        wbReconnectTimer = setTimeout(() => wbConnect(false), 3500);
+      };
+    } catch (e) {
+      wbReconnectTimer = setTimeout(() => wbConnect(false), 4500);
+    }
+  }
+
+  function wbSendCmd(cmdObj) {
+    if (!wbWs || wbWs.readyState !== 1 || !wbState.room) {
+      toast('Chưa nối được điện thoại!');
+      return false;
+    }
+    const env = JSON.stringify({
+      type: 'CMD',
+      id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      pin: wbState.pin,
+      cmd: cmdObj
+    });
+    wbWs.send(mqttPublishPkt('wb54/' + wbState.room + '/cmd', env));
+    return true;
+  }
+
+  function wbHandlePublish(topic, payload) {
+    try {
+      const obj = JSON.parse(payload);
+      if (topic.endsWith('/st')) {
+        wbState.data = obj;
+        const notifs = obj.notifs || [];
+        if (notifs.length > 0) {
+          const n0 = notifs[0];
+          const sig = (n0.k || '') + '|' + (n0.m || '');
+          if (wbLastNotifSig && sig !== wbLastNotifSig) {
+            toast('💬 ' + (n0.a || 'TB') + ' • ' + (n0.t || '') + ': ' + (n0.m || '').slice(0, 42));
+          }
+          wbLastNotifSig = sig;
+        }
+        if (obj.call && obj.call.r && activeScreen !== 'bridge') {
+          openApp('bridge');
+        }
+        if (obj.wctl && obj.wctl.seq && obj.wctl.seq > wbLastWctlSeq) {
+          wbLastWctlSeq = obj.wctl.seq;
+          if (obj.wctl.al) toast('🔔 ĐT: ' + obj.wctl.al);
+          if (typeof obj.wctl.br === 'number') setWatchBrightness(obj.wctl.br, false);
+        }
+        wbRenderAll();
+      }
+    } catch (e) {}
+  }
+
+  function wbToggleFindPhone() {
+    const ringing = !!(wbState.data && wbState.data.ctrl && wbState.data.ctrl.f);
+    wbSendCmd({ type: ringing ? 'STOP_FIND_PHONE' : 'FIND_PHONE' });
+    toast(ringing ? 'Đã tắt chuông tìm ĐT' : '🔔 Đang đổ chuông điện thoại...');
+  }
+  function wbOpenCurVidOnPhone() {
+    const u = wbState.data && wbState.data.vid && wbState.data.vid.u;
+    if (u) { wbSendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: u }); toast('📱 Đã mở trên ĐT'); }
+  }
+  function wbOpenReply(idx) {
+    const list = (wbState.data && wbState.data.notifs) || [];
+    const n = list[idx];
+    if (!n) return;
+    wbReplyTarget = n;
+    document.getElementById('wbReplyBox').style.display = 'block';
+    setText('wbReplyWho', '💬 Trả lời ' + (n.a || '') + ': ' + (n.t || ''));
+    const presets = (n.rp && n.rp.length) ? n.rp : ['Ok bạn nhé 👍', 'Đang chạy xe, lát gọi lại', 'Đợi mình 5 phút'];
+    document.getElementById('wbQuickReplyChips').innerHTML = presets.map(p =>
+      '<button class="chip" onclick="wbSendQuickReply(' + JSON.stringify(p) + ')">' + esc(p) + '</button>'
+    ).join('');
+  }
+  function wbCloseReply() {
+    wbReplyTarget = null;
+    document.getElementById('wbReplyBox').style.display = 'none';
+  }
+  function wbSubmitReply() {
+    const inp = document.getElementById('wbReplyInput');
+    const txt = (inp ? inp.value : '').trim();
+    if (!txt) return;
+    wbSendQuickReply(txt);
+    inp.value = '';
+  }
+  function wbSendQuickReply(txt) {
+    if (!wbReplyTarget) return;
+    if (wbSendCmd({ type: 'QUICK_REPLY', key: wbReplyTarget.k || '', text: txt })) {
+      toast('✓ Đã gửi trả lời tới ' + (wbReplyTarget.t || 'Zalo'));
+      wbCloseReply();
+    }
+  }
+
+  function wbRenderAll() {
+    const pinInp = document.getElementById('wbPinInput');
+    if (pinInp && document.activeElement !== pinInp && wbState.pin) pinInp.value = wbState.pin;
+    const badge = document.getElementById('wbStatusBadge');
+    if (badge) {
+      if (wbState.connected) {
+        badge.style.color = 'var(--green)';
+        badge.textContent = '● LIVE • ' + wbState.brokerName + ' (' + wbState.rttMs + 'ms)';
+      } else if (wbState.pin) {
+        badge.style.color = 'var(--orange)';
+        badge.textContent = '● Đang nối ' + (wbState.brokerName || 'WSS') + '...';
+      } else {
+        badge.style.color = 'var(--muted)';
+        badge.textContent = '● Chưa nhập PIN';
+      }
+    }
+    const d = wbState.data;
+    if (!d) return;
+    setText('wbRoomMeta', (d.dev || 'Android') + ' • Phòng ' + wbState.room + ' • Cập nhật thời gian thực');
+    if (d.batt) {
+      setText('wbPhoneBatt', 'ĐT: ' + (d.batt.a || '--') + '%' + (d.batt.ac ? '⚡' : '') + (d.batt.t ? (' • ' + d.batt.t + '°C') : ''));
+    }
+    const callCard = document.getElementById('wbCallCard');
+    if (callCard) {
+      if (d.call && d.call.r) {
+        callCard.style.display = 'block';
+        setText('wbCallName', d.call.n || 'Cuộc gọi đến');
+        setText('wbCallNum', d.call.num || '');
+      } else callCard.style.display = 'none';
+    }
+    const clipCard = document.getElementById('wbClipCard');
+    if (clipCard) {
+      if (d.clip && (d.clip.o || d.clip.t)) {
+        clipCard.style.display = 'block';
+        setText('wbClipOtp', d.clip.o ? ('OTP: ' + d.clip.o) : '');
+        setText('wbClipText', d.clip.t || '');
+      } else clipCard.style.display = 'none';
+    }
+    const vidCard = document.getElementById('wbSharedVidCard');
+    if (vidCard) {
+      if (d.vid && d.vid.u) {
+        vidCard.style.display = 'block';
+        setText('wbSharedVidTitle', '[' + (d.vid.p || 'Video') + '] ' + (d.vid.t || d.vid.u));
+        document.getElementById('wbSharedVidLink').href = d.vid.u;
+      } else vidCard.style.display = 'none';
+    }
+    if (d.media) {
+      setText('wbMediaTitle', d.media.t || 'Chưa phát nhạc');
+      setText('wbMediaArtist', (d.media.a || 'Android') + (d.media.p ? ' • Đang phát' : '') + (d.media.v != null ? (' • Vol ' + d.media.v + '%') : ''));
+    }
+    const notifs = d.notifs || [];
+    setText('wbNotifCount', notifs.length + ' tin');
+    const nl = document.getElementById('wbNotifList');
+    if (nl) {
+      if (!notifs.length) {
+        nl.innerHTML = '<div class="sub">Chưa có thông báo mới trên điện thoại.</div>';
+      } else {
+        nl.innerHTML = notifs.map((n, i) => {
+          const isZ = (n.a || '').toLowerCase().includes('zalo');
+          return '<div class="card" style="padding:6px;margin-bottom:5px;border-left:3px solid ' + (isZ ? '#0068FF' : 'var(--orange)') + ';" onclick="wbOpenReply(' + i + ')">' +
+            '<div class="row" style="justify-content:space-between;">' +
+              '<span style="font-size:10px;font-weight:800;color:' + (isZ ? '#4DA3FF' : 'var(--orange)') + ';">' + esc(n.a || 'App') + (n.c > 1 ? (' (' + n.c + ')') : '') + '</span>' +
+              (n.hl ? ('<span style="font-size:9px;font-weight:800;color:var(--yellow);">' + esc(n.hl) + '</span>') : '') +
+            '</div>' +
+            '<div style="font-size:11px;font-weight:800;margin:1px 0;">' + esc(n.t || '') + '</div>' +
+            '<div class="sub" style="color:#E5E5EA;">' + esc(n.m || '') + '</div>' +
+            (n.r ? '<div style="font-size:9.5px;color:var(--blue-hi);margin-top:2px;">↩ Chạm để trả lời nhanh</div>' : '') +
+          '</div>';
+        }).join('');
+      }
+    }
+  }
+
   /* ===== KHỞI ĐỘNG HỆ ĐIỀU HÀNH ONE UI WATCH 44mm ===== */
   applyTheme();
   applyHourFmt();
@@ -3830,6 +4286,7 @@
   tick();
   setInterval(tick, 250);
   fetchWeather(false);
+  if (wbState.pin) wbConnect(false);
 </script>
 </body>
 </html>
