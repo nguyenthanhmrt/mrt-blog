@@ -1585,20 +1585,87 @@
       border-radius: 18px !important;
       padding: 6px !important;
     }
-    /* Mặt đồng hồ Modular Ultra vừa khít 100% 1 khung 184x224px - 198x242px không cần cuộn */
+    /* v11.4: Cho phép window cuộn thật trên watchOS để tự ẩn thanh địa chỉ + Sticky Home không bị trôi + Compact Fit khi thanh địa chỉ đang mở */
+    html, body {
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      height: auto !important;
+    }
+    body.watch-home-scroll {
+      padding-bottom: 92px !important;
+    }
+    .awu-stage, .awu-watch-rig, .awu-case, .awu-viewport {
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+    }
     #screen-home.active {
-      height: 100dvh;
-      min-height: 100dvh;
-      max-height: 100dvh;
+      position: sticky;
+      top: 0;
+      height: var(--watch-vh, 100dvh);
+      min-height: var(--watch-vh, 100dvh);
+      max-height: var(--watch-vh, 100dvh);
       overflow: hidden;
-      padding: 3px !important;
+      padding: 2px !important;
     }
     .mu-face {
       height: 100%;
-      min-height: calc(100dvh - 6px);
-      padding: 10px 7px 9px !important;
-      border-radius: 34px !important;
+      min-height: 0 !important;
+      padding: 7px 6px 6px !important;
+      border-radius: 30px !important;
       background: #000000 !important;
+      justify-content: space-between !important;
+      gap: 1px !important;
+    }
+    /* Chế độ Compact Auto-Fit: khi thanh địa chỉ watchOS đang hiện (chiều cao khả dụng <= 198px), co vừa khít 100% đủ cả 3 nút đáy! */
+    body.watch-compact .mu-face {
+      padding: 4px 5px 4px !important;
+      border-radius: 24px !important;
+      gap: 0 !important;
+    }
+    body.watch-compact .mu-comp-circle {
+      width: 31px !important;
+      height: 31px !important;
+    }
+    body.watch-compact .mu-comp-val { font-size: 9px !important; }
+    body.watch-compact .mu-comp-lbl { font-size: 6.5px !important; }
+    body.watch-compact .mu-date-day { font-size: 9.5px !important; }
+    body.watch-compact .mu-date-lunar { font-size: 7.5px !important; }
+    body.watch-compact .mu-time-hero .wf-time {
+      font-size: 31px !important;
+      line-height: 0.90 !important;
+    }
+    body.watch-compact .mu-time-hero .wf-sec { font-size: 9.5px !important; }
+    body.watch-compact .mu-time-hero .wf-stacked-h,
+    body.watch-compact .mu-time-hero .wf-stacked-m { font-size: 26px !important; line-height: 0.88 !important; }
+    body.watch-compact .mu-time-hero .wf-analog { width: 78px !important; height: 78px !important; }
+    body.watch-compact .mu-mid-band {
+      padding: 3px 6px !important;
+      border-radius: 11px !important;
+    }
+    body.watch-compact .mu-rings-mini { width: 18px !important; height: 18px !important; }
+    body.watch-compact #wfFaceTag { font-size: 7.5px !important; }
+    body.watch-compact .mu-bot-row { padding: 0 2px !important; }
+    body.watch-compact .mu-app-shortcut {
+      width: 32px !important;
+      height: 32px !important;
+    }
+    body.watch-compact .mu-app-shortcut svg { width: 15px !important; height: 15px !important; }
+    body.watch-compact .wf-cyber-sub { display: none !important; }
+    @media (max-height: 198px) {
+      .mu-face { padding: 4px 5px 4px !important; border-radius: 24px !important; gap: 0 !important; }
+      .mu-comp-circle { width: 31px !important; height: 31px !important; }
+      .mu-comp-val { font-size: 9px !important; }
+      .mu-comp-lbl { font-size: 6.5px !important; }
+      .mu-date-day { font-size: 9.5px !important; }
+      .mu-date-lunar { font-size: 7.5px !important; }
+      .mu-time-hero .wf-time { font-size: 31px !important; line-height: 0.90 !important; }
+      .mu-time-hero .wf-sec { font-size: 9.5px !important; }
+      .mu-mid-band { padding: 3px 6px !important; border-radius: 11px !important; }
+      .mu-rings-mini { width: 18px !important; height: 18px !important; }
+      .mu-app-shortcut { width: 32px !important; height: 32px !important; }
+      .mu-app-shortcut svg { width: 15px !important; height: 15px !important; }
+      .wf-cyber-sub { display: none !important; }
     }
     .mu-comp-circle {
       width: 38px !important;
@@ -3257,7 +3324,12 @@
     if (target) target.classList.add('active');
     const vp = document.getElementById('awuViewport');
     if (vp) vp.scrollTop = 0;
-    window.scrollTo(0, 0);
+    document.body.classList.toggle('watch-home-scroll', name === 'home');
+    if (window.innerWidth <= 260 && name === 'home') {
+      try { syncWatchViewportLayout(true); } catch (e) {}
+    } else {
+      window.scrollTo(0, 0);
+    }
     const isContent = !['home', 'apps', 'quick', 'faces'].includes(name);
     if (autoAppFs && isContent) setFullScreen(true);
     else if (!autoAppFs && isFullScreen && name !== 'home') setFullScreen(false);
@@ -6432,9 +6504,40 @@
     } catch (e) {}
   }
 
+  /* ===== v11.4 WATCHOS ADDRESS BAR AUTO-HIDE & EXACT VISUAL VIEWPORT FIT ===== */
+  function syncWatchViewportLayout(tryHideBar) {
+    if (window.innerWidth > 260) {
+      document.body.classList.remove('watch-compact', 'watch-home-scroll');
+      document.documentElement.style.removeProperty('--watch-vh');
+      return;
+    }
+    const vh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 200);
+    document.documentElement.style.setProperty('--watch-vh', vh + 'px');
+    document.body.classList.toggle('watch-compact', vh <= 198);
+    document.body.classList.toggle('watch-home-scroll', activeScreen === 'home');
+    if (tryHideBar && activeScreen === 'home') {
+      setTimeout(() => {
+        try { window.scrollTo(0, 64); } catch (e) {}
+        setTimeout(() => {
+          const vh2 = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || vh);
+          document.documentElement.style.setProperty('--watch-vh', vh2 + 'px');
+          document.body.classList.toggle('watch-compact', vh2 <= 198);
+        }, 260);
+      }, 160);
+    }
+  }
+  window.addEventListener('resize', () => syncWatchViewportLayout(false), { passive: true });
+  window.addEventListener('scroll', () => {
+    if (window.innerWidth <= 260) syncWatchViewportLayout(false);
+  }, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => syncWatchViewportLayout(false), { passive: true });
+  }
+
   /* ===== KHỞI ĐỘNG 2 GIAI ĐOẠN SIÊU NHANH (<20ms FIRST PAINT — v11.1) ===== */
   // Stage 1: Critical Home Watch Face & Gestures (instant)
   [
+    () => syncWatchViewportLayout(true),
     injectWatchOSMiniClocks,
     applyTheme,
     applyUltraNight,
