@@ -1,76 +1,116 @@
-/* nguyenthanhazt.tech — Thiết kế tối giản cao cấp phong cách Linear / Vercel (Dark-first + Light Mode).
-   Hệ thống Design Token đầy đủ, kính mờ tinh tế, chiều sâu ánh sáng, chuẩn tiếp cận WCAG AA. */
+/* nguyenthanhazt.tech — Thiết kế Apple Watch Ultra 3 Titanium + Cam International Orange (#FF5E00) + watchOS 27 Liquid Glass + Night Mode Red. */
 :root{
   color-scheme:dark;
-  --bg0:#040508;
-  --bg:#06070b;
-  --bg2:rgba(16,19,28,.76);
-  --bg2-solid:#10131c;
-  --bg3:rgba(255,255,255,.045);
-  --bg3-hover:rgba(255,255,255,.085);
-  --ink:#f4f6fb;
-  --ink2:#a1a8ba;
-  --ink3:#737c91;
-  --line:rgba(255,255,255,.085);
-  --line2:rgba(255,255,255,.055);
-  --line3:rgba(255,255,255,.16);
-  --a:#60a5fa;
-  --a-rgb:96,165,250;
-  --b:#60a5fa;
-  --b-rgb:96,165,250;
-  --c:#34d399;
-  --w:#fbbf24;
-  --neg:#f87171;
+  --bg0:#000000;
+  --bg:#000000;
+  --bg2:rgba(24,25,29,.68);
+  --bg2-solid:#121317;
+  --bg3:rgba(224,219,210,.065);
+  --bg3-hover:rgba(224,219,210,.12);
+  --titan:#d8d3c8;
+  --ink:#f7f5f0;
+  --ink2:#b3afa6;
+  --ink3:#827e76;
+  --line:rgba(216,211,200,.16);
+  --line2:rgba(216,211,200,.09);
+  --line3:rgba(216,211,200,.28);
+  --a:#ff5e00;
+  --a-rgb:255,94,0;
+  --b:#ff7a29;
+  --b-rgb:255,122,41;
+  --c:#30d158;
+  --w:#ffd60a;
+  --neg:#ff2d3a;
   --glass:var(--bg2);
   --glass2:var(--bg2);
-  --bar-bg:rgba(9,11,18,.78);
-  --card-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 8px 32px -12px rgba(0,0,0,.55);
-  --card-shadow-hover:0 1px 0 rgba(255,255,255,.11) inset, 0 18px 42px -14px rgba(0,0,0,.7), 0 0 0 1px rgba(var(--a-rgb),.18);
-  --btn-primary-bg:#f4f6fb;
-  --btn-primary-fg:#06070b;
-  --btn-primary-hover:#ffffff;
-  --spot-1:rgba(96,165,250,.15);
-  --spot-2:rgba(52,211,153,.06);
-  --grid-dot:rgba(255,255,255,.055);
-  --viz-bg:#080a10;
-  --r:16px;
+  --bar-bg:rgba(16,17,20,.74);
+  --card-shadow:0 1px 0 rgba(235,230,220,.22) inset, 0 14px 38px -12px rgba(0,0,0,.78);
+  --card-shadow-hover:0 1px 0 rgba(255,122,41,.38) inset, 0 22px 48px -14px rgba(0,0,0,.88), 0 0 0 1px rgba(255,94,0,.38);
+  --btn-primary-bg:linear-gradient(180deg,#ff6f1c 0%,#ff5e00 100%);
+  --btn-primary-fg:#ffffff;
+  --btn-primary-hover:linear-gradient(180deg,#ff8036 0%,#ff660a 100%);
+  --spot-1:rgba(255,94,0,.16);
+  --spot-2:rgba(216,211,200,.09);
+  --grid-dot:rgba(216,211,200,.075);
+  --viz-bg:#050608;
+  --r:22px;
   --maxw:1180px;
   --ease:cubic-bezier(.22,1,.36,1);
-  --font:"Be Vietnam Pro","Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Leelawadee UI","Noto Sans Thai",Tahoma,system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;
+  --font:"Be Vietnam Pro",-apple-system,"SF Pro Display","SF Pro Rounded","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+
+/* Chế độ Đêm Đỏ (Apple Watch Ultra Night Mode Red — bảo vệ thị lực ban đêm) */
+html[data-theme="night"]{
+  color-scheme:dark;
+  --bg0:#000000;
+  --bg:#000000;
+  --bg2:rgba(24,4,6,.76);
+  --bg2-solid:#120304;
+  --bg3:rgba(255,36,36,.08);
+  --bg3-hover:rgba(255,36,36,.16);
+  --titan:#ff453a;
+  --ink:#ff3b30;
+  --ink2:#d92b24;
+  --ink3:#991c18;
+  --line:rgba(255,59,48,.28);
+  --line2:rgba(255,59,48,.16);
+  --line3:rgba(255,59,48,.48);
+  --a:#ff2424;
+  --a-rgb:255,36,36;
+  --b:#ff453a;
+  --b-rgb:255,69,58;
+  --c:#ff3b30;
+  --w:#ff453a;
+  --neg:#ff2424;
+  --bar-bg:rgba(14,2,3,.86);
+  --card-shadow:0 1px 0 rgba(255,59,48,.26) inset, 0 12px 34px -10px rgba(0,0,0,.92);
+  --card-shadow-hover:0 1px 0 rgba(255,59,48,.45) inset, 0 18px 40px -12px rgba(255,36,36,.24), 0 0 0 1px rgba(255,59,48,.5);
+  --btn-primary-bg:linear-gradient(180deg,#ff3b30 0%,#c81612 100%);
+  --btn-primary-fg:#000000;
+  --btn-primary-hover:linear-gradient(180deg,#ff5147 0%,#dc1c16 100%);
+  --spot-1:rgba(255,36,36,.18);
+  --spot-2:rgba(255,59,48,.07);
+  --grid-dot:rgba(255,59,48,.12);
+  --viz-bg:#070102;
+}
+html[data-theme="night"] img,
+html[data-theme="night"] canvas{
+  filter:sepia(1) hue-rotate(-52deg) saturate(4.2) brightness(.86) contrast(1.1);
 }
 
 html[data-theme="light"]{
   color-scheme:light;
-  --bg0:#eef1f7;
-  --bg:#f8f9fc;
-  --bg2:rgba(255,255,255,.86);
+  --bg0:#ebe9e3;
+  --bg:#f4f3ef;
+  --bg2:rgba(255,255,255,.82);
   --bg2-solid:#ffffff;
-  --bg3:rgba(15,23,42,.04);
-  --bg3-hover:rgba(15,23,42,.08);
-  --ink:#0b0f19;
-  --ink2:#475569;
-  --ink3:#64748b;
-  --line:rgba(15,23,42,.09);
-  --line2:rgba(15,23,42,.06);
-  --line3:rgba(15,23,42,.18);
-  --a:#2563eb;
-  --a-rgb:37,99,235;
-  --b:#2563eb;
-  --b-rgb:37,99,235;
-  --c:#059669;
+  --bg3:rgba(24,24,27,.045);
+  --bg3-hover:rgba(24,24,27,.09);
+  --titan:#6f6a60;
+  --ink:#111214;
+  --ink2:#4a4843;
+  --ink3:#737068;
+  --line:rgba(24,24,27,.11);
+  --line2:rgba(24,24,27,.07);
+  --line3:rgba(24,24,27,.22);
+  --a:#e65100;
+  --a-rgb:230,81,0;
+  --b:#ff5e00;
+  --b-rgb:255,94,0;
+  --c:#16a34a;
   --w:#d97706;
   --neg:#dc2626;
-  --bar-bg:rgba(255,255,255,.84);
-  --card-shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -12px rgba(15,23,42,.08);
-  --card-shadow-hover:0 2px 6px rgba(15,23,42,.06), 0 18px 36px -14px rgba(15,23,42,.12), 0 0 0 1px rgba(var(--a-rgb),.22);
-  --btn-primary-bg:#0b0f19;
+  --bar-bg:rgba(247,246,242,.82);
+  --card-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 10px 28px -12px rgba(24,24,27,.10);
+  --card-shadow-hover:0 1px 0 rgba(255,255,255,1) inset, 0 18px 36px -14px rgba(24,24,27,.16), 0 0 0 1px rgba(230,81,0,.28);
+  --btn-primary-bg:linear-gradient(180deg,#ff6a14 0%,#e65100 100%);
   --btn-primary-fg:#ffffff;
-  --btn-primary-hover:#1e293b;
-  --spot-1:rgba(37,99,235,.075);
-  --spot-2:rgba(5,150,105,.045);
-  --grid-dot:rgba(15,23,42,.055);
-  --viz-bg:#0b0e17;
+  --btn-primary-hover:linear-gradient(180deg,#ff7d30 0%,#f05a00 100%);
+  --spot-1:rgba(255,94,0,.10);
+  --spot-2:rgba(111,106,96,.08);
+  --grid-dot:rgba(24,24,27,.06);
+  --viz-bg:#111216;
 }
 
 *{box-sizing:border-box}
@@ -100,68 +140,78 @@ p{margin:0;text-wrap:pretty}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:8px}
 .num,.trust b,.stamp{font-variant-numeric:tabular-nums}
 
-/* ---- bề mặt kính mờ tinh tế ---- */
+/* ---- bề mặt kính lỏng Titanium Apple Watch Ultra 3 ---- */
 .glass{
-  background:var(--bg2);
+  background:linear-gradient(155deg,rgba(232,226,216,.09) 0%,var(--bg2) 48%,rgba(10,11,14,.84) 100%);
   border:1px solid var(--line);
   border-radius:var(--r);
   box-shadow:var(--card-shadow);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(22px) saturate(185%);
+  -webkit-backdrop-filter:blur(22px) saturate(185%);
+}
+html[data-theme="light"] .glass{
+  background:linear-gradient(155deg,rgba(255,255,255,.94) 0%,var(--bg2) 100%);
 }
 
-/* ---- header ---- */
+/* ---- header Titanium Bezel Capsule ---- */
 .hdr{position:fixed;top:0;left:0;right:0;z-index:50;padding:12px 0}
 .hdr .bar{
-  display:flex;align-items:center;gap:8px;height:58px;padding:0 10px 0 16px;
-  border-radius:14px;background:var(--bar-bg);
-  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
-  border:1px solid var(--line);box-shadow:var(--card-shadow);
+  display:flex;align-items:center;gap:8px;height:58px;padding:0 10px 0 14px;
+  border-radius:999px;background:var(--bar-bg);
+  backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);
+  border:1px solid var(--line3);
+  box-shadow:0 1px 0 rgba(235,230,220,.24) inset, 0 12px 34px -10px rgba(0,0,0,.72);
 }
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;white-space:nowrap}
 .brand i{
-  width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
-  font-style:normal;font-family:var(--mono);font-size:12px;font-weight:600;
-  color:var(--ink);background:linear-gradient(145deg,var(--bg3-hover),var(--bg3));
-  border:1px solid var(--line3);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  width:36px;height:36px;border-radius:999px;display:grid;place-items:center;
+  font-style:normal;font-family:var(--mono);font-size:12px;font-weight:700;
+  color:#ffffff;background:linear-gradient(145deg,#ff7726,#ff5e00);
+  border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 1px rgba(255,255,255,.42), 0 4px 14px rgba(255,94,0,.42);
 }
-.brand small{display:block;font-size:11.5px;font-weight:400;color:var(--ink3);margin-top:-1px}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--titan);letter-spacing:.03em;margin-top:-1px}
 .nav{display:flex;gap:3px;margin-left:auto;align-items:center}
 .nav a{
-  padding:0 11px;height:36px;display:inline-flex;align-items:center;border-radius:9px;
-  font-size:14px;font-weight:500;color:var(--ink2);
+  padding:0 12px;height:36px;display:inline-flex;align-items:center;border-radius:999px;
+  font-size:13.5px;font-weight:500;color:var(--ink2);
   transition:color .18s var(--ease),background-color .18s var(--ease);white-space:nowrap;
 }
+.nav a.nav-ultra{
+  color:#fff;background:rgba(var(--a-rgb),.18);border:1px solid rgba(var(--a-rgb),.45);
+  font-family:var(--mono);font-size:12.5px;font-weight:600;
+}
+.nav a.nav-ultra:hover{background:rgba(var(--a-rgb),.32);color:#fff}
 @media (max-width:1180px){.brand small{display:none}.nav a{padding:0 8px;font-size:13px}.cta{padding:0 12px;font-size:13px}}
 .nav a:hover{color:var(--ink);background:var(--bg3)}
 .nav a[aria-current="page"]{
   color:var(--ink);background:var(--bg3-hover);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
 }
 
-/* nút chuyển Sáng / Tối */
+/* nút chuyển chế độ Ultra Titanium / Đêm Đỏ / Sáng */
 .theme-toggle{
-  width:36px;height:36px;border-radius:9px;border:1px solid var(--line);
+  width:36px;height:36px;border-radius:999px;border:1px solid var(--line3);
   background:var(--bg3);color:var(--ink2);display:grid;place-items:center;
   cursor:pointer;flex-shrink:0;
   transition:color .18s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),transform .15s var(--ease);
 }
-.theme-toggle:hover{color:var(--ink);background:var(--bg3-hover);border-color:var(--line3)}
+.theme-toggle:hover{color:var(--a);background:var(--bg3-hover);border-color:rgba(var(--a-rgb),.55)}
 .theme-toggle:active{transform:scale(.95)}
 
 .cta{
-  border:0;cursor:pointer;font:inherit;font-weight:500;font-size:13.5px;
-  color:var(--btn-primary-fg);height:36px;padding:0 15px;
-  display:inline-flex;align-items:center;gap:7px;border-radius:9px;
+  border:1px solid rgba(255,255,255,.22);cursor:pointer;font:inherit;font-weight:600;font-size:13.5px;
+  color:var(--btn-primary-fg);height:36px;padding:0 16px;
+  display:inline-flex;align-items:center;gap:7px;border-radius:999px;
   background:var(--btn-primary-bg);
-  transition:background-color .18s var(--ease),transform .15s var(--ease),box-shadow .18s var(--ease);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 6px 18px -6px rgba(var(--a-rgb),.58);
+  transition:background .18s var(--ease),transform .15s var(--ease),box-shadow .18s var(--ease);
   white-space:nowrap;flex-shrink:0;
 }
-.cta:hover{background:var(--btn-primary-hover);box-shadow:0 6px 20px -6px rgba(var(--a-rgb),.45)}
-.cta:active{transform:scale(.98)}
+.cta:hover{background:var(--btn-primary-hover);box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 8px 24px -6px rgba(var(--a-rgb),.72)}
+.cta:active{transform:scale(.97)}
 .burger{
-  display:none;width:40px;height:40px;border-radius:9px;
-  border:1px solid var(--line);background:var(--bg3);color:var(--ink);cursor:pointer;flex-shrink:0;
+  display:none;width:40px;height:40px;border-radius:999px;
+  border:1px solid var(--line3);background:var(--bg3);color:var(--ink);cursor:pointer;flex-shrink:0;
 }
 @media (max-width:1040px){
   .brand{margin-right:auto}
@@ -180,22 +230,24 @@ p{margin:0;text-wrap:pretty}
 }
 .cta-m{display:none;margin-top:8px;height:44px}
 
-/* ---- nút ---- */
+/* ---- nút Action Button & Titanium Pill ---- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  height:44px;padding:0 20px;border-radius:10px;font-weight:500;font-size:14.5px;
+  height:44px;padding:0 22px;border-radius:999px;font-weight:600;font-size:14.5px;
   border:1px solid var(--line3);cursor:pointer;
-  transition:background-color .18s var(--ease),border-color .18s var(--ease),transform .15s var(--ease),box-shadow .18s var(--ease);
+  transition:background .18s var(--ease),border-color .18s var(--ease),transform .15s var(--ease),box-shadow .18s var(--ease);
   font-family:inherit;color:var(--ink);background:var(--bg3);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
 }
-.btn:hover{background:var(--bg3-hover);border-color:rgba(var(--a-rgb),.45);transform:translateY(-1px)}
-.btn:active{transform:scale(.98)}
+.btn:hover{background:var(--bg3-hover);border-color:rgba(var(--a-rgb),.58);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
 .btn.primary{
-  color:var(--btn-primary-fg);border-color:transparent;background:var(--btn-primary-bg);box-shadow:none;
+  color:var(--btn-primary-fg);border:1px solid rgba(255,255,255,.26);background:var(--btn-primary-bg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 8px 24px -8px rgba(var(--a-rgb),.62);
 }
-.btn.primary:hover{background:var(--btn-primary-hover);box-shadow:0 8px 24px -8px rgba(var(--a-rgb),.5)}
-.btn.sm{height:34px;padding:0 13px;font-size:13px;border-radius:8px}
+.btn.primary:hover{background:var(--btn-primary-hover);box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 12px 28px -8px rgba(var(--a-rgb),.78)}
+.btn.sm{height:34px;padding:0 14px;font-size:13px;border-radius:999px}
 
 /* ---- section ---- */
 main{padding-top:82px}
@@ -244,7 +296,15 @@ section[id]{scroll-margin-top:96px}
 }
 .trust b{display:block;color:var(--ink);font-size:24px;font-weight:600;line-height:1.15;margin-bottom:3px;letter-spacing:-.02em}
 
-.holo{padding:0;position:relative;overflow:hidden;border-radius:18px}
+.holo{
+  padding:0;position:relative;overflow:hidden;border-radius:28px;
+  border:1.5px solid var(--line3);
+  box-shadow:inset 0 1.5px 0 rgba(235,230,220,.32), 0 0 0 4px rgba(216,211,200,.06), 0 24px 60px -16px rgba(0,0,0,.9);
+}
+.holo::before{
+  content:"";position:absolute;left:-2px;top:76px;width:4px;height:52px;border-radius:0 4px 4px 0;
+  background:linear-gradient(180deg,#ff7726,#ff5e00);box-shadow:0 0 14px rgba(255,94,0,.75);z-index:2;
+}
 .holo .win{
   display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;
   border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--ink3);

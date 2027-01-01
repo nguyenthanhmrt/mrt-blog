@@ -1,4 +1,4 @@
-// Quản lý giao diện Sáng / Tối (mặc định Dark-first kiểu Linear / Vercel, lưu vào localStorage, không nháy màn hình).
+// Quản lý giao diện Apple Watch Ultra 3: Ultra Titanium (dark) -> Đêm Đỏ (night) -> Titanium Sáng (light).
 (function () {
   'use strict';
   var KEY = 'nt_theme_v2';
@@ -8,16 +8,16 @@
   function getSaved() {
     try {
       var v = localStorage.getItem(KEY);
-      if (v === 'light' || v === 'dark') return v;
+      if (v === 'light' || v === 'dark' || v === 'night') return v;
     } catch (e) {}
     return 'dark';
   }
 
   function apply(theme, persist) {
-    var t = theme === 'light' ? 'light' : 'dark';
+    var t = (theme === 'light' || theme === 'night') ? theme : 'dark';
     document.documentElement.setAttribute('data-theme', t);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'light' ? '#f8f9fc' : '#06070b');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#f4f3ef' : '#000000');
     if (persist) {
       try { localStorage.setItem(KEY, t); } catch (e) {}
     }
@@ -32,6 +32,10 @@
   window.NTTheme = {
     get: function () { return document.documentElement.getAttribute('data-theme') || 'dark'; },
     set: function (t) { return apply(t, true); },
-    toggle: function () { return apply(this.get() === 'light' ? 'dark' : 'light', true); }
+    toggle: function () {
+      var cur = this.get();
+      var next = cur === 'dark' ? 'night' : (cur === 'night' ? 'light' : 'dark');
+      return apply(next, true);
+    }
   };
 })();
