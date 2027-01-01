@@ -6,7 +6,7 @@
 <meta name="disabled-adaptations" content="watch">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>One UI Watch 44mm</title>
+<title>watchOS 27 • Liquid Glass 44mm</title>
 <style>
   :root {
     --bg: #000000;
@@ -796,6 +796,126 @@
     .map-canvas { height: 146px; }
     .map-fab { width: 24px; height: 24px; font-size: 11.5px; }
   }
+
+  /* ===== watchOS 27 LIQUID GLASS ULTRA DESIGN SYSTEM (v7.0) ===== */
+  :root {
+    --bg: #000000;
+    --surface: rgba(28, 30, 38, 0.58);
+    --surface2: rgba(48, 52, 66, 0.56);
+    --pill: rgba(34, 38, 48, 0.66);
+    --border: rgba(255, 255, 255, 0.18);
+    --blue: #0A84FF;
+    --blue-hi: #5AC8FA;
+    --teal: #30D5C8;
+    --green: #30D158;
+    --orange: #FF9F0A;
+    --red: #FF375F;
+    --pink: #FF2D55;
+    --purple: #BF5AF2;
+    --yellow: #FFD60A;
+  }
+  html, body {
+    font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', 'SF Compact Rounded', system-ui, sans-serif;
+    background: radial-gradient(120% 80% at 50% -10%, rgba(10,132,255,0.22) 0%, rgba(191,90,242,0.10) 36%, #000000 72%), #000000;
+    background-attachment: fixed;
+  }
+  body.light {
+    background: radial-gradient(120% 80% at 50% -10%, rgba(10,132,255,0.18) 0%, #EAF0F8 70%);
+  }
+  .screen {
+    animation: wos27Spring 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes wos27Spring {
+    from { opacity: 0; transform: scale(0.94) translateY(6px); filter: blur(3px); }
+    to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+  }
+  .oui-top {
+    background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 100%);
+    backdrop-filter: blur(20px) saturate(190%);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 999px;
+    padding: 3px 5px;
+    margin-bottom: 6px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), 0 6px 18px rgba(0,0,0,0.45);
+  }
+  .oui-back, .oui-fs-btn, .oui-action-btn {
+    border-radius: 999px !important;
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s;
+  }
+  .oui-back:active, .oui-fs-btn:active, .oui-action-btn:active,
+  .btn:active, .chip:active, .app-bubble:active, .qp-item:active {
+    transform: scale(0.93);
+  }
+  .card, .vid-stage {
+    background: linear-gradient(155deg, rgba(255,255,255,0.11) 0%, rgba(28,32,42,0.56) 45%, rgba(16,18,24,0.72) 100%);
+    backdrop-filter: blur(22px) saturate(185%);
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 8px 24px rgba(0,0,0,0.48);
+  }
+  #wfShell {
+    background: radial-gradient(100% 90% at 50% 0%, rgba(255,255,255,0.12) 0%, rgba(16,20,30,0.68) 60%, rgba(0,0,0,0.92) 100%) !important;
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    border: 1px solid rgba(255,255,255,0.20) !important;
+    border-radius: 28px !important;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.34), 0 12px 32px rgba(0,0,0,0.65);
+  }
+  .wf-time {
+    text-shadow: 0 2px 14px rgba(255,255,255,0.28);
+    letter-spacing: -0.02em;
+  }
+  .btn {
+    border-radius: 999px !important;
+    backdrop-filter: blur(14px) saturate(170%);
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 3px 10px rgba(0,0,0,0.32);
+    transition: transform 0.12s ease, opacity 0.15s;
+  }
+  .chip {
+    border-radius: 999px !important;
+    background: rgba(255,255,255,0.11);
+    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  .app-orb, .qp-circle {
+    border: 1px solid rgba(255,255,255,0.28);
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.42), inset 0 -3px 6px rgba(0,0,0,0.35), 0 6px 14px rgba(0,0,0,0.52);
+  }
+  .drawer-grid {
+    gap: 8px 6px;
+  }
+  .app-name {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+  }
+  input[type="text"], input[type="search"], input[type="number"], textarea {
+    border-radius: 14px !important;
+    background: rgba(12, 14, 20, 0.72) !important;
+    border: 1px solid rgba(255,255,255,0.18) !important;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.45);
+  }
+  .toast {
+    background: linear-gradient(135deg, rgba(10,132,255,0.86), rgba(90,200,250,0.78));
+    backdrop-filter: blur(18px) saturate(200%);
+    -webkit-backdrop-filter: blur(18px) saturate(200%);
+    border: 1px solid rgba(255,255,255,0.35);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 24px rgba(0,0,0,0.6);
+  }
+  .mini-bar {
+    background: rgba(24, 26, 34, 0.76) !important;
+    backdrop-filter: blur(22px) saturate(200%);
+    -webkit-backdrop-filter: blur(22px) saturate(200%);
+    border: 1px solid rgba(255,255,255,0.22) !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), 0 8px 24px rgba(0,0,0,0.6);
+  }
 </style>
 </head>
 <body>
@@ -971,9 +1091,13 @@
   </div>
 
   <div class="drawer-grid">
-    <div class="app-bubble" onclick="openApp('bridge')">
-      <div class="app-orb orb-teal">📡</div>
-      <div class="app-name">Cầu nối ĐT</div>
+    <div class="app-bubble" onclick="openApp('youtube')">
+      <div class="app-orb orb-red">▶</div>
+      <div class="app-name">YouTube</div>
+    </div>
+    <div class="app-bubble" onclick="openApp('tiktok')">
+      <div class="app-orb orb-pink">🎵</div>
+      <div class="app-name">TikTok</div>
     </div>
     <div class="app-bubble" onclick="openApp('zalo')">
       <div class="app-orb orb-zalo">💬</div>
@@ -1027,25 +1151,21 @@
       <div class="app-orb orb-green">💪</div>
       <div class="app-name">Thể thao</div>
     </div>
-    <div class="app-bubble" onclick="openApp('tiktok')">
-      <div class="app-orb orb-pink">🎵</div>
-      <div class="app-name">TikTok</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('youtube')">
-      <div class="app-orb orb-red">▶</div>
-      <div class="app-name">YouTube</div>
-    </div>
     <div class="app-bubble" onclick="openApp('web')">
       <div class="app-orb orb-cyan">🌐</div>
       <div class="app-name">Web</div>
     </div>
     <div class="app-bubble" onclick="openApp('tiles')">
       <div class="app-orb orb-zalo">🧩</div>
-      <div class="app-name">Tiles</div>
+      <div class="app-name">Smart Stack</div>
     </div>
     <div class="app-bubble" onclick="openApp('settings')">
       <div class="app-orb orb-gray">⚙️</div>
       <div class="app-name">Cài đặt</div>
+    </div>
+    <div class="app-bubble" onclick="openApp('bridge')">
+      <div class="app-orb orb-teal">📡</div>
+      <div class="app-name">Cầu nối ĐT</div>
     </div>
   </div>
 </div>
@@ -1496,37 +1616,54 @@
   </div>
 </div>
 
-<!-- ==================== 12. APP: YOUTUBE ĐỘC LẬP 44mm + KHO LINK ==================== -->
+<!-- ==================== 12. APP: YOUTUBE TRỰC TIẾP 44mm (TÌM & XEM NGAY TRONG WEB) ==================== -->
 <div id="screen-youtube" class="screen">
   <div class="oui-top">
-    <button class="oui-back" onclick="goHome()">‹</button>
+    <button class="oui-back" onclick="closeYtPlayer();goHome()">‹</button>
     <div class="oui-hdr-title" style="color:var(--red);">▶ YouTube</div>
+    <button class="oui-action-btn" onclick="searchYoutubeInline('nhạc trẻ remix việt nam')">🔥 Hot</button>
     <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
   </div>
 
-  <div class="card" style="padding:7px;">
-    <div class="row">
-      <input id="ytSearch" type="text" placeholder="Tìm trên YouTube...">
-      <button class="btn btn-sm btn-red" onclick="openYtSearch()">Tìm</button>
-    </div>
-    <div id="ytSearchCard" style="display:none;margin-top:6px;">
-      <div class="grid2">
-        <a id="ytSearchLink" class="btn btn-xs btn-red" href="#">▶ Mở kết quả</a>
-        <button class="btn btn-xs btn-yellow" onclick="saveYtSearchBookmark()">⭐ Lưu link</button>
+  <div id="ytStage" class="vid-stage" style="border-color:var(--red);">
+    <iframe id="ytIframe" src="about:blank" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;height:128px;background:#000;display:block;"></iframe>
+    <video id="ytNativeVideo" playsinline webkit-playsinline controls style="width:100%;max-height:145px;background:#000;display:none;"></video>
+    <div class="vid-meta">
+      <div id="ytNowTitle" class="title" style="font-size:10.5px;margin-bottom:5px;">Đang phát YouTube...</div>
+      <div class="grid3" style="margin-bottom:4px;">
+        <button class="btn btn-xs" onclick="stepYt(-1)">⏮</button>
+        <button class="btn btn-xs btn-orange" onclick="tryYtNativeStream()">🎬 MP4</button>
+        <button class="btn btn-xs" onclick="stepYt(1)">⏭</button>
+      </div>
+      <div class="grid3">
+        <button class="btn btn-xs btn-yellow" onclick="bookmarkCurYt()">⭐ Lưu</button>
+        <a id="ytWatchOrigin" class="btn btn-xs" href="#">🔗 Gốc</a>
+        <button class="btn btn-xs btn-red" onclick="closeYtPlayer()">✖ Đóng</button>
       </div>
     </div>
   </div>
 
   <div class="card" style="padding:7px;">
-    <div class="sub" style="font-weight:800;color:var(--red);margin-bottom:4px;">Kênh & Chủ đề VN nhanh</div>
-    <div class="grid2">
-      <a class="btn btn-xs" href="https://m.youtube.com/feed/trending">🔥 Thịnh hành</a>
-      <a class="btn btn-xs" href="https://m.youtube.com/results?search_query=nhac+tre+remix+vn">🎵 Nhạc Remix</a>
-      <a class="btn btn-xs" href="https://m.youtube.com/results?search_query=bolero+mien+tay">🎶 Bolero</a>
-      <a class="btn btn-xs" href="https://m.youtube.com/results?search_query=du+lich+ca+mau">🗺 Cà Mau</a>
-      <a class="btn btn-xs" href="https://m.youtube.com/results?search_query=thoi+su+vtv24+hom+nay">📰 VTV24</a>
-      <a class="btn btn-xs" href="https://m.youtube.com/results?search_query=lofi+chill+viet+nam">☕ Lofi Chill</a>
+    <div class="row">
+      <input id="ytSearch" type="text" placeholder="Tìm YouTube hoặc dán link..." onkeydown="if(event.key==='Enter')openYtSearch()">
+      <button class="btn btn-sm btn-red" onclick="openYtSearch()">Tìm</button>
     </div>
+    <div class="chips" style="margin-top:5px;">
+      <button class="chip" onclick="searchYoutubeInline('nhạc trẻ remix việt nam 2026')">🎵 Remix</button>
+      <button class="chip" onclick="searchYoutubeInline('bolero trữ tình hay nhất')">🎶 Bolero</button>
+      <button class="chip" onclick="searchYoutubeInline('thời sự vtv24 hôm nay')">📰 VTV24</button>
+      <button class="chip" onclick="searchYoutubeInline('du lịch cà mau')">🗺 Cà Mau</button>
+      <button class="chip" onclick="searchYoutubeInline('lofi chill việt nam')">☕ Lofi</button>
+      <button class="chip" onclick="searchYoutubeInline('hài ngắn shorts việt nam')">😂 Shorts</button>
+    </div>
+    <div id="ytStatus" class="sub" style="margin-top:4px;">Nhập từ khóa hoặc chạm chủ đề để xem trực tiếp ngay trong web.</div>
+    <div id="ytSearchCard" style="display:none;margin-top:5px;">
+      <div class="grid2">
+        <a id="ytSearchLink" class="btn btn-xs btn-red" href="#">▶ Mở m.youtube.com</a>
+        <button class="btn btn-xs btn-yellow" onclick="saveYtSearchBookmark()">⭐ Lưu tìm kiếm</button>
+      </div>
+    </div>
+    <div id="ytList" style="margin-top:4px;"></div>
   </div>
 
   <div class="card" style="padding:7px;">
@@ -1581,8 +1718,8 @@
   </div>
 
   <div class="card" style="padding:8px;">
-    <div class="title" style="color:var(--teal);">⌚ One UI Watch 44mm Web OS</div>
-    <div class="sub" style="margin-bottom:6px;">Phiên bản v6.4 • 19 ứng dụng (Độc lập + Cầu nối Android WatchBridge Ultra WSS thời gian thực, Zalo Quick Reply, TikTok phát trực tiếp, GPS 3 tầng, Lịch Âm VN).</div>
+    <div class="title" style="color:var(--blue-hi);">⌚ watchOS 27 Liquid Glass • 44mm</div>
+    <div class="sub" style="margin-bottom:6px;">Phiên bản v7.0 • Giao diện Kính Lỏng watchOS 27, mở web chạy luôn: YouTube & TikTok phát trực tiếp, Zalo Web, GPS 3 tầng, Lịch Âm VN, Báo AI, Nhạc Mini + Cầu nối Android tùy chọn.</div>
     <button class="btn btn-xs btn-red" onclick="clearWatchData()">🗑 Xóa dữ liệu đã lưu</button>
   </div>
 </div>
@@ -1977,7 +2114,7 @@
     if (name === 'news' && !newsItems.length) loadNews('new', false);
     if (name === 'music') renderMusicList();
     if (name === 'tiktok' && !ttItems.length) loadTikTok('');
-    if (name === 'youtube') renderBookmarks();
+    if (name === 'youtube') { renderBookmarks(); if (!ytItems.length) searchYoutubeInline('nhạc trẻ remix việt nam 2026'); }
     if (name === 'zalo') renderZaloContacts();
     if (name === 'bridge') wbRenderAll();
     if (name === 'notes') { renderChecklist(); renderNotes(); }
@@ -2771,15 +2908,17 @@
       selectTikTok(0);
     } catch (e) { st.textContent = 'Lỗi tải TikTok — bấm 🔥 Hot thử lại.'; }
   }
-  function selectTikTok(idx) {
+  function selectTikTok(idx, autoPlayNow) {
     if (!ttItems.length) return;
     ttIdx = (idx + ttItems.length) % ttItems.length;
     const it = ttItems[ttIdx];
     document.getElementById('ttStage').style.display = 'block';
     const vid = document.getElementById('ttVideo');
     const poster = document.getElementById('ttPoster');
-    if (vid) { vid.pause(); vid.style.display = 'none'; vid.removeAttribute('src'); }
-    poster.src = it.cover || ''; poster.style.display = it.cover ? 'block' : 'none';
+    if (vid) {
+      vid.pause();
+      vid.onended = () => stepTikTok(1);
+    }
     setText('ttTitle', '🎵 ' + it.t);
     document.getElementById('ttDirectLink').href = it.u || '#';
     const aud = document.getElementById('ttAudioLink');
@@ -2787,6 +2926,16 @@
     else aud.style.display = 'none';
     const pb = document.getElementById('ttPlayInlineBtn');
     if (pb) pb.style.display = it.play ? 'inline-flex' : 'none';
+    if (it.play && autoPlayNow !== false && vid) {
+      poster.style.display = 'none';
+      vid.poster = it.cover || '';
+      vid.style.display = 'block';
+      vid.src = it.play;
+      vid.play().catch(() => {});
+    } else {
+      if (vid) { vid.style.display = 'none'; vid.removeAttribute('src'); }
+      poster.src = it.cover || ''; poster.style.display = it.cover ? 'block' : 'none';
+    }
     window.scrollTo(0, 0);
   }
   function playCurTikTokInline() {
@@ -2796,6 +2945,7 @@
     const poster = document.getElementById('ttPoster');
     if (!vid) return;
     poster.style.display = 'none';
+    vid.poster = it.cover || '';
     vid.style.display = 'block';
     vid.src = it.play;
     vid.play().catch(() => toast('Chạm nút Play trên video để phát'));
@@ -2807,21 +2957,159 @@
     wbSendCmd({ type: 'OPEN_VIDEO_ON_PHONE', url: it.u });
     toast('📱 Đã gửi mở TikTok trên điện thoại!');
   }
-  function stepTikTok(d) { selectTikTok(ttIdx + d); }
+  function stepTikTok(d) { selectTikTok(ttIdx + d, true); }
   function bookmarkCurTt() {
     const it = ttItems[ttIdx];
     if (it) addBookmark('🎵 ' + it.t.slice(0, 32), it.u);
   }
 
-  let lastYtQuery = '';
+  let lastYtQuery = '', ytItems = [], ytIdx = 0;
+  const YT_PIPED_APIS = ['https://api.piped.private.coffee', 'https://pipedapi.kavin.rocks'];
+  const YT_INVIDIOUS_APIS = ['https://inv.nadeko.net', 'https://yewtu.be'];
+
+  function extractYtId(txt) {
+    const m = String(txt || '').match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+  function fmtDur(sec) {
+    const s = parseInt(sec, 10) || 0;
+    if (s <= 0) return '';
+    const m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + String(r).padStart(2, '0');
+  }
   function openYtSearch() {
     const q = (document.getElementById('ytSearch').value || '').trim();
-    if (!q) { toast('Nhập từ khóa tìm YouTube'); return; }
-    lastYtQuery = q;
-    const url = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(q);
+    if (!q) { toast('Nhập từ khóa hoặc link YouTube'); return; }
+    const directId = extractYtId(q);
+    if (directId) {
+      ytItems = [{ id: directId, t: 'Video YouTube (' + directId + ')', au: 'YouTube', d: '', thumb: 'https://i.ytimg.com/vi/' + directId + '/mqdefault.jpg' }];
+      renderYtList();
+      playYtIndex(0);
+      return;
+    }
+    searchYoutubeInline(q);
+  }
+  async function searchYoutubeInline(q) {
+    const query = (q || '').trim();
+    if (!query) return;
+    lastYtQuery = query;
+    const inp = document.getElementById('ytSearch');
+    if (inp) inp.value = query;
+    const st = document.getElementById('ytStatus');
+    const lb = document.getElementById('ytList');
+    const url = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(query);
     document.getElementById('ytSearchLink').href = url;
     document.getElementById('ytSearchCard').style.display = 'block';
-    toast('✓ Đã tạo link tìm: ' + q);
+    st.textContent = '⏳ Đang tìm "' + query + '"...';
+    lb.innerHTML = '';
+
+    let found = [];
+    for (const base of YT_PIPED_APIS) {
+      try {
+        const res = await fetch(base + '/search?q=' + encodeURIComponent(query) + '&filter=videos');
+        if (!res.ok) continue;
+        const data = await res.json();
+        const arr = (data && data.items) || [];
+        found = arr.map(x => {
+          const id = extractYtId(x.url || '') || (x.url || '').replace('/watch?v=', '').slice(0, 11);
+          return id.length === 11 ? { id, t: x.title || 'YouTube', au: x.uploaderName || 'YouTube', d: fmtDur(x.duration), thumb: x.thumbnail || ('https://i.ytimg.com/vi/' + id + '/mqdefault.jpg') } : null;
+        }).filter(Boolean).slice(0, 10);
+        if (found.length) break;
+      } catch (e) {}
+    }
+    if (!found.length) {
+      for (const base of YT_INVIDIOUS_APIS) {
+        try {
+          const res = await fetch(base + '/api/v1/search?q=' + encodeURIComponent(query) + '&type=video');
+          if (!res.ok) continue;
+          const arr = await res.json();
+          if (Array.isArray(arr)) {
+            found = arr.filter(x => x && x.videoId).slice(0, 10).map(x => ({
+              id: x.videoId,
+              t: x.title || 'YouTube',
+              au: x.author || 'YouTube',
+              d: fmtDur(x.lengthSeconds),
+              thumb: 'https://i.ytimg.com/vi/' + x.videoId + '/mqdefault.jpg'
+            }));
+          }
+          if (found.length) break;
+        } catch (e) {}
+      }
+    }
+
+    if (found.length) {
+      ytItems = found;
+      st.textContent = 'Tìm thấy ' + found.length + ' video — chạm để xem trực tiếp:';
+      renderYtList();
+    } else {
+      st.textContent = 'API tìm kiếm đang bận — bấm ▶ Mở m.youtube.com hoặc dán link YouTube vào ô tìm!';
+    }
+  }
+  function renderYtList() {
+    const lb = document.getElementById('ytList');
+    if (!lb) return;
+    lb.innerHTML = ytItems.map((it, idx) =>
+      '<div class="vid-item" onclick="playYtIndex(' + idx + ')">' +
+        '<img class="vid-mini-img" src="' + esc(it.thumb) + '" referrerpolicy="no-referrer">' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:10.5px;font-weight:800;line-height:1.2;">' + esc(it.t.slice(0, 48)) + '</div>' +
+          '<div class="sub">' + esc(it.au) + (it.d ? (' • ' + it.d) : '') + '</div>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+  }
+  function playYtIndex(idx) {
+    if (!ytItems.length) return;
+    ytIdx = (idx + ytItems.length) % ytItems.length;
+    const it = ytItems[ytIdx];
+    const stage = document.getElementById('ytStage');
+    const iframe = document.getElementById('ytIframe');
+    const nv = document.getElementById('ytNativeVideo');
+    stage.style.display = 'block';
+    if (nv) { nv.pause(); nv.style.display = 'none'; nv.removeAttribute('src'); }
+    iframe.style.display = 'block';
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(it.id) + '?playsinline=1&autoplay=1&rel=0';
+    setText('ytNowTitle', '▶ ' + it.t);
+    document.getElementById('ytWatchOrigin').href = 'https://m.youtube.com/watch?v=' + it.id;
+    window.scrollTo(0, 0);
+  }
+  async function tryYtNativeStream() {
+    const it = ytItems[ytIdx];
+    if (!it) return;
+    toast('⏳ Đang lấy luồng MP4 trực tiếp...');
+    for (const base of YT_PIPED_APIS) {
+      try {
+        const res = await fetch(base + '/streams/' + it.id);
+        if (!res.ok) continue;
+        const d = await res.json();
+        const streamUrl = d.hls || ((d.videoStreams || []).find(s => !s.videoOnly && s.url) || {}).url;
+        if (streamUrl) {
+          const iframe = document.getElementById('ytIframe');
+          const nv = document.getElementById('ytNativeVideo');
+          iframe.src = 'about:blank';
+          iframe.style.display = 'none';
+          nv.style.display = 'block';
+          nv.src = streamUrl;
+          nv.play().catch(() => {});
+          toast('🎬 Đang phát luồng MP4/HLS!');
+          return;
+        }
+      } catch (e) {}
+    }
+    toast('Giữ nguyên trình phát YouTube chuẩn');
+  }
+  function stepYt(d) { playYtIndex(ytIdx + d); }
+  function closeYtPlayer() {
+    const stage = document.getElementById('ytStage');
+    const iframe = document.getElementById('ytIframe');
+    const nv = document.getElementById('ytNativeVideo');
+    if (iframe) iframe.src = 'about:blank';
+    if (nv) { nv.pause(); nv.removeAttribute('src'); nv.style.display = 'none'; }
+    if (stage) stage.style.display = 'none';
+  }
+  function bookmarkCurYt() {
+    const it = ytItems[ytIdx];
+    if (it) addBookmark('▶ ' + it.t.slice(0, 32), 'https://m.youtube.com/watch?v=' + it.id);
   }
   function saveYtSearchBookmark() {
     if (!lastYtQuery) return;
