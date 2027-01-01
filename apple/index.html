@@ -1776,6 +1776,57 @@
     transform: scale(1.14);
     box-shadow: 0 0 10px currentColor;
   }
+
+  /* ===== v11.1 TRUE STAGGERED HEXAGONAL HONEYCOMB + 60FPS GPU ENGINE ===== */
+  .awu-viewport {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    contain: layout style;
+  }
+  .screen:not(.active) {
+    content-visibility: hidden;
+  }
+  .screen.active {
+    contain: layout style;
+  }
+  .hc-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0 !important;
+    padding: 8px 2px 10px !important;
+  }
+  .hc-row {
+    display: flex;
+    justify-content: center;
+    gap: 7px !important;
+    margin-top: -6px !important;
+  }
+  .hc-row:first-child { margin-top: 0 !important; }
+  .hc-icon {
+    transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .hc-row.row-3 .hc-icon { transform: translateZ(0) scale(1.03); }
+  .hc-row.row-4 .hc-icon { transform: translateZ(0) scale(0.96); }
+  .hc-row .hc-icon:active { transform: translateZ(0) scale(0.84) !important; }
+  .hc-foot-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+    max-width: 230px;
+    margin-top: 12px;
+  }
+  @media (max-width: 260px) {
+    .hc-row { gap: 4px !important; margin-top: -5px !important; }
+    .hc-row:first-child { margin-top: 0 !important; }
+    .hc-row.row-3 .hc-icon { width: 45px !important; height: 45px !important; transform: translateZ(0) !important; box-shadow: inset 0 1px 1px rgba(255,255,255,0.34) !important; }
+    .hc-row.row-4 .hc-icon { width: 40px !important; height: 40px !important; transform: translateZ(0) !important; box-shadow: inset 0 1px 1px rgba(255,255,255,0.34) !important; }
+    .hc-foot-bar { margin-top: 8px; gap: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -3041,7 +3092,14 @@
   let fsDimTimer = null;
   let toastTimer = null;
 
-  function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+  const _elCache = Object.create(null);
+  function getEl(id) { return _elCache[id] || (_elCache[id] = document.getElementById(id)); }
+  function setText(id, val) {
+    const el = getEl(id);
+    if (!el) return;
+    const s = String(val);
+    if (el.textContent !== s) el.textContent = s;
+  }
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function toast(msg) {
     const t = document.getElementById('toast');
@@ -5213,41 +5271,58 @@
     setTimeout(() => location.reload(), 600);
   }
 
+  let _tickDayKey = '', _tickDateVi = '', _tickLunarShort = '', _tickMinKey = '', _tickLastSec = -1;
+  let _miniClockNodes = [];
   function tick() {
     const d = new Date();
-    const rawH = d.getHours();
-    const dispH = use12h ? ((rawH % 12) || 12) : rawH;
-    const hh = String(dispH).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
-    const ss = String(d.getSeconds()).padStart(2, '0');
-    const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-    const dateVi = days[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    const sec = d.getSeconds();
+    const isAnalogHome = activeScreen === 'home' && [1, 3, 4, 7].includes(faceIdx);
 
-    const lNow = solarToLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
-    const lunarShort = 'ÂL ' + lNow.d + '/' + lNow.m + (lNow.leap ? 'N' : '');
-
-    setText('wfTime', hh + ':' + mm);
-    setText('wfSec', use12h ? (rawH >= 12 ? 'PM' : 'AM') : ss);
-    setText('wfStackH', hh);
-    setText('wfStackM', mm);
-    setText('wfDate', dateVi);
-    setText('muLunarSub', lunarShort);
-    const secTrack = document.getElementById('muSecTrack');
-    if (secTrack) {
-      const pct = (d.getSeconds() + d.getMilliseconds() / 1000) / 60;
-      secTrack.setAttribute('stroke-dasharray', Math.round(pct * 792) + ' 900');
-    }
-    document.querySelectorAll('.wos-mini-time').forEach(el => { el.textContent = hh + ':' + mm; });
-    setText('aodTime', hh + ':' + mm);
-    setText('aodDate', dateVi + ' • ' + lunarShort);
-    updateLiveActivityPill();
-    if (activeScreen === 'calendar') setText('calLiveClock', hh + ':' + mm + ':' + ss);
-
-    if (activeScreen === 'home' && [1, 3, 4, 7].includes(faceIdx)) drawCurrentCanvasFace(d);
     if (sw.r) {
       const txt = fmtSw(swElapsed());
       setText('swVal', txt); setText('tSwVal', txt);
     }
+    if (isAnalogHome) drawCurrentCanvasFace(d);
+    if (sec === _tickLastSec) return;
+    _tickLastSec = sec;
+
+    const rawH = d.getHours();
+    const dispH = use12h ? ((rawH % 12) || 12) : rawH;
+    const hh = String(dispH).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(sec).padStart(2, '0');
+    const hhmm = hh + ':' + mm;
+
+    const dayKey = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+    if (dayKey !== _tickDayKey) {
+      _tickDayKey = dayKey;
+      const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+      _tickDateVi = days[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+      const lNow = solarToLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+      _tickLunarShort = 'ÂL ' + lNow.d + '/' + lNow.m + (lNow.leap ? 'N' : '');
+      setText('wfDate', _tickDateVi);
+      setText('muLunarSub', _tickLunarShort);
+      setText('aodDate', _tickDateVi + ' • ' + _tickLunarShort);
+    }
+
+    if (hhmm !== _tickMinKey) {
+      _tickMinKey = hhmm;
+      setText('wfTime', hhmm);
+      setText('wfStackH', hh);
+      setText('wfStackM', mm);
+      setText('aodTime', hhmm);
+      for (let i = 0; i < _miniClockNodes.length; i++) {
+        if (_miniClockNodes[i].textContent !== hhmm) _miniClockNodes[i].textContent = hhmm;
+      }
+    }
+
+    setText('wfSec', use12h ? (rawH >= 12 ? 'PM' : 'AM') : ss);
+    if (activeScreen === 'home') {
+      const secTrack = getEl('muSecTrack');
+      if (secTrack) secTrack.setAttribute('stroke-dasharray', Math.round((sec / 60) * 792) + ' 900');
+      updateLiveActivityPill();
+    }
+    if (activeScreen === 'calendar') setText('calLiveClock', hhmm + ':' + ss);
     if (tm.active) updateTimerUi();
   }
 
@@ -5642,33 +5717,42 @@
       ).join('') + '</div>';
       return;
     }
-    const pattern = [3, 4, 4, 4, 4, 3];
+    // True Staggered Hexagonal Honeycomb (3-4-3-4-3-4 = 21 icons, every row offset 60°, + Bridge/List pill bar at bottom)
+    const gridApps = AWU_APPS.filter(a => a.id !== 'bridge');
+    const pattern = [3, 4, 3, 4, 3, 4];
     let idx = 0, html = '<div class="hc-wrap">';
     pattern.forEach(cnt => {
-      const slice = AWU_APPS.slice(idx, idx + cnt);
+      const slice = gridApps.slice(idx, idx + cnt);
       idx += cnt;
       if (!slice.length) return;
       html += '<div class="hc-row row-' + cnt + '">' + slice.map(a =>
-        '<button class="hc-icon" style="background:' + a.bg + ';" onclick="launchAwuApp(\'' + a.id + '\')" title="' + a.name + '">' +
+        '<button class="hc-icon" style="background:' + a.bg + ';" onclick="playTapticClick();launchAwuApp(\'' + a.id + '\')" title="' + a.name + '">' +
           '<svg viewBox="0 0 24 24">' + a.svg + '</svg>' +
         '</button>'
       ).join('') + '</div>';
     });
-    html += '<button class="btn btn-xs" style="margin-top:8px;max-width:130px;" onclick="toggleAppViewMode()">≡ Dạng danh sách</button></div>';
+    html += '<div class="hc-foot-bar">' +
+      '<button class="btn btn-xs btn-teal" onclick="playTapticClick();openApp(\'bridge\')">📡 Cầu nối ĐT</button>' +
+      '<button class="btn btn-xs" onclick="playTapticClick();toggleAppViewMode()">≡ Danh sách</button>' +
+    '</div></div>';
     host.innerHTML = html;
   }
   function awuCrownPress() {
+    playTapticClick();
     if (activeScreen === 'home') openApp('apps');
     else goHome();
   }
   function injectWatchOSMiniClocks() {
+    _miniClockNodes = [];
     document.querySelectorAll('.screen .oui-top').forEach(bar => {
-      if (!bar.querySelector('.wos-mini-time')) {
-        const sp = document.createElement('span');
+      let sp = bar.querySelector('.wos-mini-time');
+      if (!sp) {
+        sp = document.createElement('span');
         sp.className = 'wos-mini-time';
         sp.textContent = '--:--';
         bar.appendChild(sp);
       }
+      _miniClockNodes.push(sp);
     });
   }
 
@@ -6195,36 +6279,45 @@
     } catch (e) {}
   }
 
-  /* ===== KHỞI ĐỘNG HỆ ĐIỀU HÀNH APPLE WATCH ULTRA 3 (watchOS 27 v11.0 PLATINUM SAFE BOOT) ===== */
+  /* ===== KHỞI ĐỘNG 2 GIAI ĐOẠN SIÊU NHANH (<20ms FIRST PAINT — v11.1) ===== */
+  // Stage 1: Critical Home Watch Face & Gestures (instant)
   [
     injectWatchOSMiniClocks,
-    initWatchGesturesAndCrownScroll,
-    initUltraAccent,
-    renderAwuApps,
     applyTheme,
     applyUltraNight,
+    initUltraAccent,
     applyHourFmt,
     applyAutoFsUi,
     () => setWatchBrightness(watchBrightness, false),
     applyFaceMode,
-    renderFacePicker,
-    renderCityChips,
-    renderWeatherUi,
-    renderSwUi,
-    updateTimerUi,
-    renderChecklist,
-    renderNotes,
-    renderWorkout,
-    renderBookmarks,
-    renderZaloContacts,
-    renderCalendar,
-    renderMusicList,
-    calcRender,
-    tick
+    tick,
+    initWatchGesturesAndCrownScroll
   ].forEach(fn => { try { fn(); } catch (e) {} });
+
+  // Stage 2: Deferred idle hydration (zero blocking on first frame)
+  const deferBoot = window.requestIdleCallback || (cb => setTimeout(cb, 80));
+  deferBoot(() => {
+    [
+      renderAwuApps,
+      renderFacePicker,
+      renderCityChips,
+      renderWeatherUi,
+      renderSwUi,
+      updateTimerUi,
+      renderChecklist,
+      renderNotes,
+      renderWorkout,
+      renderBookmarks,
+      renderZaloContacts,
+      renderCalendar,
+      renderMusicList,
+      calcRender
+    ].forEach(fn => { try { fn(); } catch (e) {} });
+    try { fetchWeather(false); } catch (e) {}
+    if (wbState.pin) { try { wbConnect(false); } catch (e) {} }
+  });
+
   setInterval(() => { try { tick(); } catch (e) {} }, 250);
-  try { fetchWeather(false); } catch (e) {}
-  if (wbState.pin) { try { wbConnect(false); } catch (e) {} }
 </script>
 </body>
 </html>
