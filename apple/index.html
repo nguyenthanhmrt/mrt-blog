@@ -2836,6 +2836,8 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const target = document.getElementById('screen-' + name);
     if (target) target.classList.add('active');
+    const vp = document.getElementById('awuViewport');
+    if (vp) vp.scrollTop = 0;
     window.scrollTo(0, 0);
     const isContent = !['home', 'apps', 'quick', 'faces'].includes(name);
     if (autoAppFs && isContent) setFullScreen(true);
@@ -4964,8 +4966,11 @@
   const WB_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   let wbWs = null, wbBrokerIdx = 0, wbReconnectTimer = null, wbPingTimer = null, wbPingSentAt = 0;
   let wbRxBuf = new Uint8Array(0), wbLastNotifSig = '', wbLastWctlSeq = 0, wbReplyTarget = null;
+  let wbSavedPin = '';
+  try { wbSavedPin = new URLSearchParams(location.search).get('pin') || ''; } catch (e) {}
+  if (!wbSavedPin) { try { wbSavedPin = localStorage.getItem(WB_PIN_KEY) || ''; } catch (e) {} }
   let wbState = {
-    pin: (new URLSearchParams(location.search).get('pin') || localStorage.getItem(WB_PIN_KEY) || '').trim(),
+    pin: wbSavedPin.trim(),
     room: '',
     connected: false,
     brokerName: '',
@@ -5680,33 +5685,35 @@
     }
   }
 
-  /* ===== KHỞI ĐỘNG HỆ ĐIỀU HÀNH APPLE WATCH ULTRA 3 (watchOS 27 v10.0) ===== */
-  injectWatchOSMiniClocks();
-  initWatchGesturesAndCrownScroll();
-  renderAwuApps();
-  applyTheme();
-  applyUltraNight();
-  applyHourFmt();
-  applyAutoFsUi();
-  setWatchBrightness(watchBrightness, false);
-  applyFaceMode();
-  renderFacePicker();
-  renderCityChips();
-  renderWeatherUi();
-  renderSwUi();
-  updateTimerUi();
-  renderChecklist();
-  renderNotes();
-  renderWorkout();
-  renderBookmarks();
-  renderZaloContacts();
-  renderCalendar();
-  renderMusicList();
-  calcRender();
-  tick();
-  setInterval(tick, 250);
-  fetchWeather(false);
-  if (wbState.pin) wbConnect(false);
+  /* ===== KHỞI ĐỘNG HỆ ĐIỀU HÀNH APPLE WATCH ULTRA 3 (watchOS 27 v10.1 SAFE BOOT) ===== */
+  [
+    injectWatchOSMiniClocks,
+    initWatchGesturesAndCrownScroll,
+    renderAwuApps,
+    applyTheme,
+    applyUltraNight,
+    applyHourFmt,
+    applyAutoFsUi,
+    () => setWatchBrightness(watchBrightness, false),
+    applyFaceMode,
+    renderFacePicker,
+    renderCityChips,
+    renderWeatherUi,
+    renderSwUi,
+    updateTimerUi,
+    renderChecklist,
+    renderNotes,
+    renderWorkout,
+    renderBookmarks,
+    renderZaloContacts,
+    renderCalendar,
+    renderMusicList,
+    calcRender,
+    tick
+  ].forEach(fn => { try { fn(); } catch (e) {} });
+  setInterval(() => { try { tick(); } catch (e) {} }, 250);
+  try { fetchWeather(false); } catch (e) {}
+  if (wbState.pin) { try { wbConnect(false); } catch (e) {} }
 </script>
 </body>
 </html>
