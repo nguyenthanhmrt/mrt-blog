@@ -1827,6 +1827,59 @@
     .hc-row.row-4 .hc-icon { width: 40px !important; height: 40px !important; transform: translateZ(0) !important; box-shadow: inset 0 1px 1px rgba(255,255,255,0.34) !important; }
     .hc-foot-bar { margin-top: 8px; gap: 4px; }
   }
+
+  /* ===== v11.2 TRUE WATCHOS STICKY HEADER, APPLE DARK PLATTER, SMOOTH GPU TRANSITION ===== */
+  .screen {
+    animation: wosNativeIn 0.16s cubic-bezier(0.25, 1, 0.5, 1) !important;
+    will-change: transform, opacity;
+  }
+  @keyframes wosNativeIn {
+    from { opacity: 0.25; transform: translate3d(0, 8px, 0) scale(0.97); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  /* Sticky watchOS header: nút Back tròn + Tiêu đề + Giờ góc phải luôn nổi khi cuộn */
+  .screen .oui-top {
+    position: sticky !important;
+    top: 0;
+    z-index: 30;
+    margin: -4px -5px 6px -5px !important;
+    padding: 6px 6px 10px 6px !important;
+    background: linear-gradient(180deg, rgba(0,0,0,0.96) 62%, rgba(0,0,0,0.72) 86%, rgba(0,0,0,0) 100%) !important;
+  }
+  body.light .screen .oui-top {
+    background: linear-gradient(180deg, rgba(237,242,248,0.96) 65%, rgba(237,242,248,0) 100%) !important;
+  }
+  /* Apple watchOS Platter Cards: sạch viền thừa, độ tương phản cao, cực nhẹ GPU */
+  .card {
+    background: #1C1C1E !important;
+    border: 1px solid rgba(255,255,255,0.09) !important;
+    border-radius: 18px !important;
+    box-shadow: none !important;
+    margin-bottom: 6px;
+  }
+  body.light .card {
+    background: #FFFFFF !important;
+    border-color: rgba(15,23,42,0.09) !important;
+  }
+  body.ultra-night .card {
+    background: #140203 !important;
+    border-color: rgba(255,45,45,0.28) !important;
+  }
+  .hc-icon {
+    transition: transform 0.08s linear, opacity 0.1s linear;
+  }
+  .hc-wrap {
+    padding: 12px 2px 24px !important;
+  }
+  .mu-face {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .mu-date-day {
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.03em;
+  }
 </style>
 </head>
 <body>
@@ -3198,6 +3251,7 @@
     if (name === 'bridge') wbRenderAll();
     if (name === 'wallet') { loadSavedQrToUi(); }
     if (name === 'compass') { updateCompassGps(); }
+    if (name === 'apps') { requestAnimationFrame(updateHoneycombFisheye); }
     if (name === 'notes') { renderChecklist(); renderNotes(); }
     if (name === 'workout') renderWorkout();
     if (name === 'home') drawCurrentCanvasFace(new Date());
@@ -5794,11 +5848,36 @@
       }, { passive: true });
     }
 
+    // Swipe from left edge on any sub-screen -> Back to Home (native watchOS gesture)
+    const vpEl = document.getElementById('awuViewport');
+    if (vpEl) {
+      let bsx = 0, bsy = 0;
+      vpEl.addEventListener('touchstart', e => {
+        if (e.touches && e.touches[0]) { bsx = e.touches[0].clientX; bsy = e.touches[0].clientY; }
+      }, { passive: true });
+      vpEl.addEventListener('touchend', e => {
+        if (activeScreen === 'home' || !e.changedTouches || !e.changedTouches[0]) return;
+        const rect = vpEl.getBoundingClientRect();
+        const relX = bsx - rect.left;
+        const dx = e.changedTouches[0].clientX - bsx;
+        const dy = e.changedTouches[0].clientY - bsy;
+        if (relX <= 36 && dx > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          playTapticClick();
+          if (activeScreen === 'youtube') closeYtPlayer();
+          goHome();
+        }
+      }, { passive: true });
+    }
+
     const vp = document.getElementById('awuViewport');
     const bar = document.getElementById('awuCrownScroll');
     const thumb = document.getElementById('awuCrownThumb');
-    let hideT = null;
+    let hideT = null, hcRafPending = false;
     function onScrollUpdate(el) {
+      if (activeScreen === 'apps' && !hcRafPending) {
+        hcRafPending = true;
+        requestAnimationFrame(() => { hcRafPending = false; updateHoneycombFisheye(); });
+      }
       if (!bar || !thumb) return;
       const st = el === window ? window.scrollY : el.scrollTop;
       const max = el === window
@@ -5813,6 +5892,29 @@
     }
     if (vp) vp.addEventListener('scroll', () => onScrollUpdate(vp), { passive: true });
     window.addEventListener('scroll', () => onScrollUpdate(window), { passive: true });
+  }
+
+  /* Real-time watchOS Honeycomb Fisheye Scaling (GPU translate3d + scale, zero layout thrash) */
+  function updateHoneycombFisheye() {
+    if (activeScreen !== 'apps' || appListMode) return;
+    const host = document.getElementById('awuAppsHost');
+    const vp = document.getElementById('awuViewport');
+    if (!host || !vp) return;
+    const icons = host.querySelectorAll('.hc-icon');
+    if (!icons.length) return;
+    const vr = vp.getBoundingClientRect();
+    const isSmallWatch = window.innerWidth <= 260;
+    const centerY = isSmallWatch ? (window.innerHeight * 0.5) : (vr.top + vr.height * 0.52);
+    const halfH = Math.max(80, (isSmallWatch ? window.innerHeight : vr.height) * 0.52);
+    for (let i = 0; i < icons.length; i++) {
+      const r = icons[i].getBoundingClientRect();
+      const iconCenterY = r.top + r.height * 0.5;
+      const dist = Math.min(1, Math.abs(iconCenterY - centerY) / halfH);
+      const sc = (1.06 - dist * dist * 0.34).toFixed(3);
+      const op = (1 - dist * dist * 0.32).toFixed(2);
+      icons[i].style.transform = 'translate3d(0,0,0) scale(' + sc + ')';
+      icons[i].style.opacity = op;
+    }
   }
 
   /* ===== v10.0 GÓI 3: TRỢ LÝ GIỌNG NÓI AI & DỊCH NHANH TIẾNG VIỆT ===== */
@@ -6317,7 +6419,20 @@
     if (wbState.pin) { try { wbConnect(false); } catch (e) {} }
   });
 
-  setInterval(() => { try { tick(); } catch (e) {} }, 250);
+  // Adaptive 1Hz normal timer + smooth 60FPS rAF loop only when Analog clock or Stopwatch is actively visible
+  setInterval(() => { try { tick(); } catch (e) {} }, 1000);
+  (function smoothLoop() {
+    try {
+      if (sw && sw.r) {
+        const txt = fmtSw(swElapsed());
+        setText('swVal', txt); setText('tSwVal', txt);
+      }
+      if (activeScreen === 'home' && [1, 3, 4, 7].includes(faceIdx)) {
+        drawCurrentCanvasFace(new Date());
+      }
+    } catch (e) {}
+    requestAnimationFrame(smoothLoop);
+  })();
 </script>
 </body>
 </html>
