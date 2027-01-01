@@ -1875,10 +1875,32 @@
     justify-content: space-between;
     gap: 2px;
   }
-  .mu-date-day {
-    font-size: 11px !important;
-    font-weight: 900 !important;
-    letter-spacing: 0.03em;
+  /* ===== v11.3 ZERO-JANK 60FPS SMOOTH ENGINE (NO REFLOW, NO IDLE RAF, ZERO 300ms TAP DELAY) ===== */
+  button, a, .hc-icon, .mu-comp-circle, .mu-app-shortcut, .cc-pill, .vid-item, .chip {
+    touch-action: manipulation;
+  }
+  .screen {
+    animation: wosUltraClean 0.11s ease-out !important;
+    will-change: auto !important;
+  }
+  @keyframes wosUltraClean {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+  }
+  .hc-icon {
+    transition: none !important;
+    will-change: auto !important;
+  }
+  .hc-icon:active {
+    transform: scale(0.88) !important;
+  }
+  @media (max-width: 260px) {
+    .screen { animation: none !important; }
+    .screen .oui-top, .toast, .mini-bar {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .mu-bezel-svg { display: block; }
   }
 </style>
 </head>
@@ -2568,19 +2590,19 @@
   </div>
 
   <div id="ytStage" class="vid-stage" style="border-color:var(--red);">
-    <iframe id="ytIframe" src="about:blank" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;height:128px;background:#000;display:block;"></iframe>
-    <video id="ytNativeVideo" playsinline webkit-playsinline controls style="width:100%;max-height:145px;background:#000;display:none;"></video>
+    <iframe id="ytIframe" src="about:blank" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen style="width:100%;height:132px;background:#000;display:block;"></iframe>
+    <video id="ytNativeVideo" playsinline webkit-playsinline controls style="width:100%;max-height:150px;background:#000;display:none;"></video>
     <div class="vid-meta">
-      <div id="ytNowTitle" class="title" style="font-size:10.5px;margin-bottom:5px;">Đang phát YouTube...</div>
+      <div id="ytNowTitle" class="title" style="font-size:10.5px;margin-bottom:5px;">Đang chọn YouTube...</div>
       <div class="grid3" style="margin-bottom:4px;">
         <button class="btn btn-xs" onclick="stepYt(-1)">⏮</button>
-        <button class="btn btn-xs btn-orange" onclick="tryYtNativeStream()">🎬 MP4</button>
+        <a id="ytWatchOrigin" class="btn btn-xs btn-red" target="_blank" rel="noopener" href="#">▶ Mở YT</a>
         <button class="btn btn-xs" onclick="stepYt(1)">⏭</button>
       </div>
       <div class="grid3">
+        <button class="btn btn-xs btn-orange" onclick="switchYtEmbedHost()">↻ Đổi server</button>
         <button class="btn btn-xs btn-yellow" onclick="bookmarkCurYt()">⭐ Lưu</button>
-        <a id="ytWatchOrigin" class="btn btn-xs" href="#">🔗 Gốc</a>
-        <button class="btn btn-xs btn-red" onclick="closeYtPlayer()">✖ Đóng</button>
+        <button class="btn btn-xs" onclick="closeYtPlayer()">✖ Đóng</button>
       </div>
     </div>
   </div>
@@ -2591,17 +2613,17 @@
       <button class="btn btn-sm btn-red" onclick="openYtSearch()">Tìm</button>
     </div>
     <div class="chips" style="margin-top:5px;">
-      <button class="chip" onclick="searchYoutubeInline('nhạc trẻ remix việt nam 2026')">🎵 Remix</button>
+      <button class="chip" onclick="loadYtTrendingVN()">🔥 Hot VN</button>
+      <button class="chip" onclick="searchYoutubeInline('nhạc trẻ remix việt nam')">🎵 Remix</button>
       <button class="chip" onclick="searchYoutubeInline('bolero trữ tình hay nhất')">🎶 Bolero</button>
-      <button class="chip" onclick="searchYoutubeInline('thời sự vtv24 hôm nay')">📰 VTV24</button>
-      <button class="chip" onclick="searchYoutubeInline('du lịch cà mau')">🗺 Cà Mau</button>
+      <button class="chip" onclick="searchYoutubeInline('vtv24 thời sự hôm nay')">📰 VTV24</button>
+      <button class="chip" onclick="searchMvDirect('Sơn Tùng M-TP')">🎬 MV MP4</button>
       <button class="chip" onclick="searchYoutubeInline('lofi chill việt nam')">☕ Lofi</button>
-      <button class="chip" onclick="searchYoutubeInline('hài ngắn shorts việt nam')">😂 Shorts</button>
     </div>
-    <div id="ytStatus" class="sub" style="margin-top:4px;">Nhập từ khóa hoặc chạm chủ đề để xem trực tiếp ngay trong web.</div>
+    <div id="ytStatus" class="sub" style="margin-top:4px;">Chạm 1 video để xem trực tiếp (hoặc bấm 🎬 MV MP4 phát trực tiếp trên Watch).</div>
     <div id="ytSearchCard" style="display:none;margin-top:5px;">
       <div class="grid2">
-        <a id="ytSearchLink" class="btn btn-xs btn-red" href="#">▶ Mở m.youtube.com</a>
+        <a id="ytSearchLink" class="btn btn-xs btn-red" target="_blank" rel="noopener" href="#">▶ Mở m.youtube.com</a>
         <button class="btn btn-xs btn-yellow" onclick="saveYtSearchBookmark()">⭐ Lưu tìm kiếm</button>
       </div>
     </div>
@@ -3246,7 +3268,7 @@
     if (name === 'news' && !newsItems.length) loadNews('new', false);
     if (name === 'music') renderMusicList();
     if (name === 'tiktok' && !ttItems.length) loadTikTok('');
-    if (name === 'youtube') { renderBookmarks(); if (!ytItems.length) searchYoutubeInline('nhạc trẻ remix việt nam 2026'); }
+    if (name === 'youtube') { renderBookmarks(); if (!ytItems.length) loadYtTrendingVN(); }
     if (name === 'zalo') renderZaloContacts();
     if (name === 'bridge') wbRenderAll();
     if (name === 'wallet') { loadSavedQrToUi(); }
@@ -4100,9 +4122,16 @@
     if (it) addBookmark('🎵 ' + it.t.slice(0, 32), it.u);
   }
 
-  let lastYtQuery = '', ytItems = [], ytIdx = 0;
-  const YT_PIPED_APIS = ['https://api.piped.private.coffee', 'https://pipedapi.kavin.rocks'];
-  const YT_INVIDIOUS_APIS = ['https://inv.nadeko.net', 'https://yewtu.be'];
+  let lastYtQuery = '', ytItems = [], ytIdx = 0, ytUseNoCookie = false;
+  const YT_PIPED_LIVE = 'https://api.piped.private.coffee';
+  const YT_FALLBACK_VN = [
+    { id: 'jfKfPfyJRdk', t: 'Lofi Girl — Nhạc Lofi Chill 24/7', au: 'Lofi Girl', d: 'LIVE', thumb: 'https://i.ytimg.com/vi/jfKfPfyJRdk/mqdefault.jpg' },
+    { id: 'FN7ALfpGxiI', t: 'Nơi Này Có Anh — Sơn Tùng M-TP', au: 'Sơn Tùng M-TP', d: '4:38', thumb: 'https://i.ytimg.com/vi/FN7ALfpGxiI/mqdefault.jpg' },
+    { id: 'knW7-x7Y7RE', t: 'Hãy Trao Cho Anh — Sơn Tùng M-TP', au: 'Sơn Tùng M-TP', d: '4:22', thumb: 'https://i.ytimg.com/vi/knW7-x7Y7RE/mqdefault.jpg' },
+    { id: 'xypzmu5mMPY', t: 'Muộn Rồi Mà Sao Còn — Sơn Tùng M-TP', au: 'Sơn Tùng M-TP', d: '4:48', thumb: 'https://i.ytimg.com/vi/xypzmu5mMPY/mqdefault.jpg' },
+    { id: 'abPmRFsNgd4', t: 'Đừng Làm Trái Tim Anh Đau — Sơn Tùng M-TP', au: 'Sơn Tùng M-TP', d: '5:26', thumb: 'https://i.ytimg.com/vi/abPmRFsNgd4/mqdefault.jpg' },
+    { id: 'kTJczUoc26U', t: 'STAY — The Kid LAROI & Justin Bieber', au: 'The Kid LAROI', d: '2:38', thumb: 'https://i.ytimg.com/vi/kTJczUoc26U/mqdefault.jpg' }
+  ];
 
   function extractYtId(txt) {
     const m = String(txt || '').match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{11})/);
@@ -4114,9 +4143,14 @@
     const m = Math.floor(s / 60), r = s % 60;
     return m + ':' + String(r).padStart(2, '0');
   }
+  function fetchWithTimeout(url, ms) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => ctrl.abort(), ms || 5500) : null;
+    return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).finally(() => { if (t) clearTimeout(t); });
+  }
   function openYtSearch() {
     const q = (document.getElementById('ytSearch').value || '').trim();
-    if (!q) { toast('Nhập từ khóa hoặc link YouTube'); return; }
+    if (!q) { loadYtTrendingVN(); return; }
     const directId = extractYtId(q);
     if (directId) {
       ytItems = [{ id: directId, t: 'Video YouTube (' + directId + ')', au: 'YouTube', d: '', thumb: 'https://i.ytimg.com/vi/' + directId + '/mqdefault.jpg' }];
@@ -4126,6 +4160,29 @@
     }
     searchYoutubeInline(q);
   }
+  async function loadYtTrendingVN() {
+    const st = document.getElementById('ytStatus');
+    st.textContent = '⏳ Đang tải YouTube Thịnh hành VN...';
+    try {
+      const res = await fetchWithTimeout(YT_PIPED_LIVE + '/trending?region=VN', 5500);
+      if (res.ok) {
+        const arr = await res.json();
+        const found = (Array.isArray(arr) ? arr : []).map(x => {
+          const id = extractYtId(x.url || '') || (x.url || '').replace('/watch?v=', '').slice(0, 11);
+          return id.length === 11 ? { id, t: x.title || 'YouTube', au: x.uploaderName || 'YouTube', d: fmtDur(x.duration), thumb: x.thumbnail || ('https://i.ytimg.com/vi/' + id + '/mqdefault.jpg') } : null;
+        }).filter(Boolean).slice(0, 12);
+        if (found.length) {
+          ytItems = found;
+          st.textContent = '🔥 Thịnh hành Việt Nam (' + found.length + ' video) — chạm để xem:';
+          renderYtList();
+          return;
+        }
+      }
+    } catch (e) {}
+    ytItems = YT_FALLBACK_VN.slice();
+    st.textContent = '🔥 Video YouTube nổi bật — chạm để xem ngay:';
+    renderYtList();
+  }
   async function searchYoutubeInline(q) {
     const query = (q || '').trim();
     if (!query) return;
@@ -4133,61 +4190,65 @@
     const inp = document.getElementById('ytSearch');
     if (inp) inp.value = query;
     const st = document.getElementById('ytStatus');
-    const lb = document.getElementById('ytList');
     const url = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(query);
     document.getElementById('ytSearchLink').href = url;
     document.getElementById('ytSearchCard').style.display = 'block';
-    st.textContent = '⏳ Đang tìm "' + query + '"...';
-    lb.innerHTML = '';
+    st.textContent = '⏳ Đang tìm YouTube "' + query + '"...';
 
-    let found = [];
-    for (const base of YT_PIPED_APIS) {
-      try {
-        const res = await fetch(base + '/search?q=' + encodeURIComponent(query) + '&filter=videos');
-        if (!res.ok) continue;
+    try {
+      const res = await fetchWithTimeout(YT_PIPED_LIVE + '/search?q=' + encodeURIComponent(query) + '&filter=videos', 6000);
+      if (res.ok) {
         const data = await res.json();
         const arr = (data && data.items) || [];
-        found = arr.map(x => {
+        const found = arr.map(x => {
           const id = extractYtId(x.url || '') || (x.url || '').replace('/watch?v=', '').slice(0, 11);
           return id.length === 11 ? { id, t: x.title || 'YouTube', au: x.uploaderName || 'YouTube', d: fmtDur(x.duration), thumb: x.thumbnail || ('https://i.ytimg.com/vi/' + id + '/mqdefault.jpg') } : null;
-        }).filter(Boolean).slice(0, 10);
-        if (found.length) break;
-      } catch (e) {}
-    }
-    if (!found.length) {
-      for (const base of YT_INVIDIOUS_APIS) {
-        try {
-          const res = await fetch(base + '/api/v1/search?q=' + encodeURIComponent(query) + '&type=video');
-          if (!res.ok) continue;
-          const arr = await res.json();
-          if (Array.isArray(arr)) {
-            found = arr.filter(x => x && x.videoId).slice(0, 10).map(x => ({
-              id: x.videoId,
-              t: x.title || 'YouTube',
-              au: x.author || 'YouTube',
-              d: fmtDur(x.lengthSeconds),
-              thumb: 'https://i.ytimg.com/vi/' + x.videoId + '/mqdefault.jpg'
-            }));
-          }
-          if (found.length) break;
-        } catch (e) {}
+        }).filter(Boolean).slice(0, 12);
+        if (found.length) {
+          ytItems = found;
+          st.textContent = '✓ Tìm thấy ' + found.length + ' video YouTube — chạm để xem:';
+          renderYtList();
+          return;
+        }
       }
-    }
-
-    if (found.length) {
-      ytItems = found;
-      st.textContent = 'Tìm thấy ' + found.length + ' video — chạm để xem trực tiếp:';
-      renderYtList();
-    } else {
-      st.textContent = 'API tìm kiếm đang bận — bấm ▶ Mở m.youtube.com hoặc dán link YouTube vào ô tìm!';
-    }
+    } catch (e) {}
+    // Fallback sang MV MP4 phát trực tiếp (iTunes CORS=* 100% sống) nếu tìm YouTube bị nghẽn mạng
+    searchMvDirect(query);
+  }
+  async function searchMvDirect(q) {
+    const query = (q || '').trim() || 'nhạc việt';
+    const st = document.getElementById('ytStatus');
+    st.textContent = '⏳ Đang tải MV MP4 phát trực tiếp cho "' + query + '"...';
+    try {
+      const res = await fetchWithTimeout('https://itunes.apple.com/search?term=' + encodeURIComponent(query) + '&country=VN&media=musicVideo&limit=10', 6000);
+      if (res.ok) {
+        const d = await res.json();
+        const found = ((d && d.results) || []).filter(x => x && x.previewUrl).map(x => ({
+          id: 'mv_' + (x.trackId || Date.now()),
+          t: x.trackName || 'MV',
+          au: x.artistName || 'MV MP4',
+          d: 'MP4',
+          thumb: x.artworkUrl100 || '',
+          mp4: x.previewUrl
+        }));
+        if (found.length) {
+          ytItems = found;
+          st.textContent = '🎬 ' + found.length + ' MV MP4 phát trực tiếp 100% trên Watch:';
+          renderYtList();
+          return;
+        }
+      }
+    } catch (e) {}
+    ytItems = YT_FALLBACK_VN.slice();
+    st.textContent = 'Chạm video bên dưới để phát hoặc bấm ▶ Mở m.youtube.com:';
+    renderYtList();
   }
   function renderYtList() {
     const lb = document.getElementById('ytList');
     if (!lb) return;
     lb.innerHTML = ytItems.map((it, idx) =>
       '<div class="vid-item" onclick="playYtIndex(' + idx + ')">' +
-        '<img class="vid-mini-img" src="' + esc(it.thumb) + '" referrerpolicy="no-referrer">' +
+        '<img class="vid-mini-img" src="' + esc(it.thumb) + '" loading="lazy" referrerpolicy="no-referrer">' +
         '<div style="flex:1;min-width:0;">' +
           '<div style="font-size:10.5px;font-weight:800;line-height:1.2;">' + esc(it.t.slice(0, 48)) + '</div>' +
           '<div class="sub">' + esc(it.au) + (it.d ? (' • ' + it.d) : '') + '</div>' +
@@ -4203,37 +4264,30 @@
     const iframe = document.getElementById('ytIframe');
     const nv = document.getElementById('ytNativeVideo');
     stage.style.display = 'block';
-    if (nv) { nv.pause(); nv.style.display = 'none'; nv.removeAttribute('src'); }
-    iframe.style.display = 'block';
-    iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(it.id) + '?playsinline=1&autoplay=1&rel=0';
-    setText('ytNowTitle', '▶ ' + it.t);
-    document.getElementById('ytWatchOrigin').href = 'https://m.youtube.com/watch?v=' + it.id;
+    setText('ytNowTitle', (it.mp4 ? '🎬 ' : '▶ ') + it.t);
+    if (it.mp4) {
+      iframe.src = 'about:blank';
+      iframe.style.display = 'none';
+      nv.style.display = 'block';
+      nv.poster = it.thumb || '';
+      nv.src = it.mp4;
+      nv.play().catch(() => {});
+      document.getElementById('ytWatchOrigin').href = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(it.t + ' ' + it.au);
+    } else {
+      if (nv) { nv.pause(); nv.style.display = 'none'; nv.removeAttribute('src'); }
+      iframe.style.display = 'block';
+      const host = ytUseNoCookie ? 'https://www.youtube-nocookie.com/embed/' : 'https://www.youtube.com/embed/';
+      iframe.src = host + encodeURIComponent(it.id) + '?playsinline=1&rel=0&modestbranding=1';
+      document.getElementById('ytWatchOrigin').href = 'https://m.youtube.com/watch?v=' + it.id;
+    }
+    const vp = document.getElementById('awuViewport');
+    if (vp) vp.scrollTop = 0;
     window.scrollTo(0, 0);
   }
-  async function tryYtNativeStream() {
-    const it = ytItems[ytIdx];
-    if (!it) return;
-    toast('⏳ Đang lấy luồng MP4 trực tiếp...');
-    for (const base of YT_PIPED_APIS) {
-      try {
-        const res = await fetch(base + '/streams/' + it.id);
-        if (!res.ok) continue;
-        const d = await res.json();
-        const streamUrl = d.hls || ((d.videoStreams || []).find(s => !s.videoOnly && s.url) || {}).url;
-        if (streamUrl) {
-          const iframe = document.getElementById('ytIframe');
-          const nv = document.getElementById('ytNativeVideo');
-          iframe.src = 'about:blank';
-          iframe.style.display = 'none';
-          nv.style.display = 'block';
-          nv.src = streamUrl;
-          nv.play().catch(() => {});
-          toast('🎬 Đang phát luồng MP4/HLS!');
-          return;
-        }
-      } catch (e) {}
-    }
-    toast('Giữ nguyên trình phát YouTube chuẩn');
+  function switchYtEmbedHost() {
+    ytUseNoCookie = !ytUseNoCookie;
+    playYtIndex(ytIdx);
+    toast(ytUseNoCookie ? 'Đổi sang youtube-nocookie' : 'Đổi sang youtube.com chuẩn');
   }
   function stepYt(d) { playYtIndex(ytIdx + d); }
   function closeYtPlayer() {
@@ -4246,7 +4300,7 @@
   }
   function bookmarkCurYt() {
     const it = ytItems[ytIdx];
-    if (it) addBookmark('▶ ' + it.t.slice(0, 32), 'https://m.youtube.com/watch?v=' + it.id);
+    if (it) addBookmark('▶ ' + it.t.slice(0, 32), it.mp4 ? ('https://m.youtube.com/results?search_query=' + encodeURIComponent(it.t)) : ('https://m.youtube.com/watch?v=' + it.id));
   }
   function saveYtSearchBookmark() {
     if (!lastYtQuery) return;
@@ -5894,26 +5948,23 @@
     window.addEventListener('scroll', () => onScrollUpdate(window), { passive: true });
   }
 
-  /* Real-time watchOS Honeycomb Fisheye Scaling (GPU translate3d + scale, zero layout thrash) */
+  /* Zero-reflow Honeycomb Fisheye (disabled on <=260px S7 Watch for pure native 60FPS scroll, cached offsets on >260px) */
+  let _hcCachedIcons = null, _hcCachedTops = null;
   function updateHoneycombFisheye() {
-    if (activeScreen !== 'apps' || appListMode) return;
+    if (activeScreen !== 'apps' || appListMode || window.innerWidth <= 260) return;
     const host = document.getElementById('awuAppsHost');
     const vp = document.getElementById('awuViewport');
     if (!host || !vp) return;
-    const icons = host.querySelectorAll('.hc-icon');
-    if (!icons.length) return;
-    const vr = vp.getBoundingClientRect();
-    const isSmallWatch = window.innerWidth <= 260;
-    const centerY = isSmallWatch ? (window.innerHeight * 0.5) : (vr.top + vr.height * 0.52);
-    const halfH = Math.max(80, (isSmallWatch ? window.innerHeight : vr.height) * 0.52);
-    for (let i = 0; i < icons.length; i++) {
-      const r = icons[i].getBoundingClientRect();
-      const iconCenterY = r.top + r.height * 0.5;
-      const dist = Math.min(1, Math.abs(iconCenterY - centerY) / halfH);
-      const sc = (1.06 - dist * dist * 0.34).toFixed(3);
-      const op = (1 - dist * dist * 0.32).toFixed(2);
-      icons[i].style.transform = 'translate3d(0,0,0) scale(' + sc + ')';
-      icons[i].style.opacity = op;
+    if (!_hcCachedIcons || !_hcCachedIcons.length || !host.contains(_hcCachedIcons[0])) {
+      _hcCachedIcons = Array.from(host.querySelectorAll('.hc-icon'));
+      _hcCachedTops = _hcCachedIcons.map(el => el.offsetTop + el.offsetHeight * 0.5);
+    }
+    const centerInScroll = vp.scrollTop + vp.clientHeight * 0.5;
+    const halfH = Math.max(90, vp.clientHeight * 0.54);
+    for (let i = 0; i < _hcCachedIcons.length; i++) {
+      const dist = Math.min(1, Math.abs(_hcCachedTops[i] - centerInScroll) / halfH);
+      const sc = (1.05 - dist * dist * 0.28).toFixed(3);
+      _hcCachedIcons[i].style.transform = 'translate3d(0,0,0) scale(' + sc + ')';
     }
   }
 
@@ -6419,20 +6470,18 @@
     if (wbState.pin) { try { wbConnect(false); } catch (e) {} }
   });
 
-  // Adaptive 1Hz normal timer + smooth 60FPS rAF loop only when Analog clock or Stopwatch is actively visible
+  // Zero-idle-CPU 1Hz clock tick; only runs fast interval when stopwatch/analog face is active
   setInterval(() => { try { tick(); } catch (e) {} }, 1000);
-  (function smoothLoop() {
+  setInterval(() => {
     try {
       if (sw && sw.r) {
         const txt = fmtSw(swElapsed());
         setText('swVal', txt); setText('tSwVal', txt);
-      }
-      if (activeScreen === 'home' && [1, 3, 4, 7].includes(faceIdx)) {
+      } else if (activeScreen === 'home' && [1, 3, 4, 7].includes(faceIdx)) {
         drawCurrentCanvasFace(new Date());
       }
     } catch (e) {}
-    requestAnimationFrame(smoothLoop);
-  })();
+  }, 100);
 </script>
 </body>
 </html>
