@@ -980,9 +980,379 @@
     border-radius: 999px !important;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), 0 8px 24px rgba(0,0,0,0.6);
   }
+
+  /* ===== v9.0 TRUE APPLE WATCH ULTRA 3 CHASSIS + MODULAR ULTRA + HONEYCOMB ===== */
+  .awu-stage {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .awu-case {
+    position: relative;
+    width: 100%;
+    min-height: 100dvh;
+  }
+  .awu-viewport {
+    position: relative;
+    width: 100%;
+    min-height: 100dvh;
+    background: #000000;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+  .awu-viewport::-webkit-scrollbar { display: none; }
+  .awu-hw-btn { display: none; }
+  .awu-desktop-hint { display: none; }
+
+  /* Trên Điện thoại / PC (>280px): Hiện vỏ Apple Watch Ultra 3 Titanium 49mm thật có nút Crown & Action Button bấm được */
+  @media (min-width: 281px) {
+    html, body {
+      max-width: none !important;
+      background: radial-gradient(70% 55% at 50% 25%, rgba(255,94,0,0.14) 0%, rgba(16,18,22,0.92) 55%, #000000 100%) !important;
+    }
+    .awu-stage {
+      padding: 18px 26px 22px;
+      gap: 12px;
+    }
+    .awu-case {
+      width: 316px;
+      height: 384px;
+      min-height: 384px;
+      padding: 13px;
+      border-radius: 68px;
+      background: linear-gradient(145deg, #e5e0d5 0%, #9f9a90 22%, #c9c4ba 50%, #736f67 82%, #b8b3a8 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255,255,255,0.72),
+        inset 0 -3px 6px rgba(0,0,0,0.55),
+        0 30px 70px rgba(0,0,0,0.88),
+        0 0 0 1px rgba(255,255,255,0.22);
+    }
+    .awu-viewport {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      border-radius: 56px;
+      border: 4px solid #090a0c;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    .awu-viewport .screen {
+      min-height: 100% !important;
+      padding: 6px 8px 26px 8px !important;
+    }
+    .awu-viewport #screen-home.active {
+      min-height: 100% !important;
+      height: 100%;
+      padding: 6px !important;
+    }
+    .awu-hw-btn {
+      display: block;
+      position: absolute;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .awu-hw-btn:active { transform: scaleX(0.75); }
+    /* Action Button Cam International Orange bên trái */
+    .awu-action-btn {
+      left: -8px;
+      top: 108px;
+      width: 9px;
+      height: 76px;
+      border-radius: 6px 0 0 6px;
+      background: linear-gradient(180deg, #ff7e29 0%, #ff5e00 50%, #d44900 100%);
+      box-shadow: -2px 0 12px rgba(255,94,0,0.55), inset 1px 0 1px rgba(255,255,255,0.5);
+    }
+    /* Digital Crown Titanium viền cam bên phải */
+    .awu-crown-btn {
+      right: -13px;
+      top: 84px;
+      width: 14px;
+      height: 66px;
+      border-radius: 0 7px 7px 0;
+      background: repeating-linear-gradient(180deg, #d8d3c8 0px, #d8d3c8 2px, #858077 2px, #858077 4px);
+      border-left: 3px solid #ff5e00;
+      box-shadow: 3px 0 12px rgba(0,0,0,0.65), inset -1px 0 2px rgba(255,255,255,0.45);
+    }
+    /* Side Button bên phải dưới */
+    .awu-side-btn {
+      right: -7px;
+      top: 184px;
+      width: 8px;
+      height: 74px;
+      border-radius: 0 5px 5px 0;
+      background: linear-gradient(180deg, #cfc9be, #8f8a80);
+      box-shadow: 2px 0 8px rgba(0,0,0,0.6);
+    }
+    .awu-desktop-hint {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 11px;
+      color: #a8a399;
+      font-weight: 600;
+    }
+    .awu-desktop-hint span {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .awu-desktop-hint b { color: #ff6e1a; }
+    .toast, .mini-bar, .torch-stage, .alarm-pop, .fs-float {
+      position: absolute !important;
+    }
+  }
+
+  /* ===== MODULAR ULTRA WATCH FACE (TRÀN VIỀN OLED 100%) ===== */
+  .mu-face {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 10px 10px;
+    border-radius: 44px;
+    background: #000000;
+    overflow: hidden;
+  }
+  .mu-bezel-svg {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .mu-layer { position: relative; z-index: 1; }
+  .mu-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .mu-comp-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 2px;
+    transition: transform 0.12s;
+  }
+  .mu-comp-circle:active { transform: scale(0.9); }
+  .mu-comp-val { font-size: 11px; font-weight: 800; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
+  .mu-comp-lbl { font-size: 8px; font-weight: 700; color: var(--orange); letter-spacing: 0.02em; margin-top: 1px; }
+  .mu-date-center {
+    text-align: center;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 12px;
+  }
+  .mu-date-day {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--orange);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .mu-date-lunar {
+    font-size: 9px;
+    font-weight: 700;
+    color: #98989D;
+    margin-top: 1px;
+  }
+  .mu-time-hero {
+    text-align: center;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .mu-time-hero .wf-time {
+    font-size: 54px;
+    font-weight: 900;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    color: #FFFFFF;
+    text-shadow: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-time-hero .wf-sec {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--orange);
+    vertical-align: top;
+    margin-left: 2px;
+  }
+  .mu-mid-band {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 6px 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .mu-mid-band:active { transform: scale(0.97); }
+  .mu-bot-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+  }
+  .mu-app-shortcut {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.35), 0 4px 12px rgba(0,0,0,0.65);
+    transition: transform 0.12s;
+  }
+  .mu-app-shortcut:active { transform: scale(0.9); }
+  .mu-app-shortcut.honey {
+    background: linear-gradient(145deg, #2c2c30, #16161a);
+    border-color: rgba(255,94,0,0.55);
+  }
+  .mu-app-shortcut svg { width: 22px; height: 22px; display: block; }
+
+  @media (max-width: 260px) {
+    .mu-face { padding: 8px 6px 7px; border-radius: 26px; }
+    .mu-time-hero .wf-time { font-size: 42px; }
+    .mu-comp-circle { width: 38px; height: 38px; }
+    .mu-app-shortcut { width: 40px; height: 40px; }
+    .mu-app-shortcut svg { width: 18px; height: 18px; }
+  }
+
+  /* ===== HONEYCOMB APP GRID (LƯỚI TỔ ONG SO LE 3-4-3-4 CHUẨN APPLE WATCH) ===== */
+  .hc-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 2px 10px;
+  }
+  .hc-row {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+  }
+  .hc-row.row-4 { margin: -2px 0; }
+  .hc-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.42), inset 0 -3px 6px rgba(0,0,0,0.35), 0 6px 14px rgba(0,0,0,0.58);
+    transition: transform 0.14s cubic-bezier(0.22,1,0.36,1);
+    position: relative;
+  }
+  .hc-icon:active { transform: scale(0.86); }
+  .hc-icon svg { width: 25px; height: 25px; display: block; }
+  @media (max-width: 260px) {
+    .hc-row { gap: 5px; }
+    .hc-icon { width: 41px; height: 41px; }
+    .hc-icon svg { width: 20px; height: 20px; }
+  }
+  .wos-list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 2px 10px;
+  }
+  .wos-list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.14);
+    cursor: pointer;
+  }
+  .wos-list-item:active { transform: scale(0.96); }
+  .wos-list-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .wos-list-ico svg { width: 18px; height: 18px; }
+  .wos-list-name { font-size: 13px; font-weight: 700; color: #fff; }
+
+  /* ===== HEADER CHUẨN watchOS (NÚT BACK TRÒN + ĐỒNG HỒ GÓC PHẢI) ===== */
+  .oui-top {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 2px 2px 6px !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .oui-back {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px;
+    border-radius: 50% !important;
+    background: rgba(255,255,255,0.14) !important;
+    font-size: 17px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .oui-hdr-title {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wos-mini-time {
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+    padding-right: 2px;
+  }
 </style>
 </head>
 <body>
+<div class="awu-stage">
+<div class="awu-case">
+  <button class="awu-hw-btn awu-action-btn" onclick="toggleUltraNight()" title="Action Button — Đêm Đỏ Night Mode"></button>
+  <button class="awu-hw-btn awu-crown-btn" onclick="awuCrownPress()" title="Digital Crown — Mặt đồng hồ ↔ Tổ ong"></button>
+  <button class="awu-hw-btn awu-side-btn" onclick="openApp(activeScreen==='quick'?'home':'quick')" title="Side Button — Trung tâm điều khiển"></button>
+  <div class="awu-viewport">
 <div id="dimOverlay" class="dim-overlay"></div>
 <div id="toast" class="toast"></div>
 <audio id="miniAudio" playsinline preload="none"></audio>
@@ -1016,68 +1386,77 @@
   <button class="fs-mini-btn exit" onclick="setFullScreen(false)">⤢</button>
 </div>
 
-<!-- ==================== 0. MÀN HÌNH CHÍNH: MẶT ĐỒNG HỒ ONE UI 44mm (VỪA KHÍT 1 KHUNG) ==================== -->
+<!-- ==================== 0. MÀN HÌNH CHÍNH: MODULAR ULTRA TRÀN VIỀN APPLE WATCH ULTRA 3 ==================== -->
 <div id="screen-home" class="screen active">
-  <div class="wf-bar home-chrome">
-    <button class="status-pill qp" onclick="openApp('quick')">⌄ Nhanh</button>
-    <button id="homeWxPill" class="status-pill wx" onclick="openApp('weather')">⛅ --°</button>
-    <button id="ultraNightBtn" class="status-pill ultra-night-pill" onclick="toggleUltraNight()" title="Chế độ Đêm Đỏ Watch Ultra">🔴</button>
-    <button class="status-pill" onclick="toggleFullScreen()" title="Full Screen">⛶</button>
-  </div>
-
   <div id="homeTimerPill" class="home-timer-pill home-chrome" onclick="openApp('timer')">
     <span id="homeTimerLbl">⏳ Hẹn giờ</span>
     <span id="homeTimerVal" style="font-family:monospace;">00:00</span>
   </div>
 
-  <div id="wfShell" class="wf-shell" onclick="cycleFace()">
-    <div id="wfDate" class="wf-date">One UI Watch • 44mm</div>
+  <div id="wfShell" class="mu-face">
+    <!-- Vòng bezel 60 vạch kỹ thuật Apple Watch Ultra -->
+    <svg class="mu-bezel-svg" viewBox="0 0 200 244" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="3" y="3" width="194" height="238" rx="40" ry="40" fill="none" stroke="rgba(255,94,0,0.28)" stroke-width="2" stroke-dasharray="2 4.5"/>
+      <rect id="muSecTrack" x="3" y="3" width="194" height="238" rx="40" ry="40" fill="none" stroke="#FF5E00" stroke-width="2.5" stroke-dasharray="0 900" stroke-linecap="round"/>
+    </svg>
 
-    <div id="wfDigitalRow" class="wf-time-row">
-      <span id="wfTime" class="wf-time">--:--</span>
-      <span id="wfSec" class="wf-sec">00</span>
-    </div>
-
-    <div id="wfStacked" class="wf-stacked">
-      <div id="wfStackH" class="wf-stacked-h">09</div>
-      <div id="wfStackM" class="wf-stacked-m">30</div>
-    </div>
-
-    <canvas id="analogCanvas" class="wf-analog" width="240" height="240"></canvas>
-
-    <div id="wfCyberSub" class="wf-cyber-sub">CÀ MAU --°C • ĐỘ ẨM --%</div>
-
-    <div id="wfComps" class="wf-comps">
-      <div class="comp-ring wx" onclick="event.stopPropagation();openApp('weather')">
-        <span id="compWx" class="comp-v" style="color:var(--teal);">--°C</span>
-        <span id="compWxSub" class="comp-l">Thời tiết</span>
+    <!-- Hàng Complication Trên -->
+    <div class="mu-top-row mu-layer">
+      <div class="mu-comp-circle" onclick="openApp('weather')" title="Thời tiết">
+        <span id="homeWxPill" class="mu-comp-val" style="color:#5AC8FA;">--°</span>
+        <span class="mu-comp-lbl">ĐỘ C</span>
       </div>
-      <div class="comp-ring chk" onclick="event.stopPropagation();openApp('notes')">
-        <span id="compChk" class="comp-v" style="color:var(--green);">0/0</span>
-        <span class="comp-l">Việc làm</span>
+      <div class="mu-date-center" onclick="openApp('calendar')" title="Lịch Âm Việt Nam">
+        <div id="wfDate" class="mu-date-day">T5 01/01</div>
+        <div id="muLunarSub" class="mu-date-lunar">ÂL --/--</div>
       </div>
-      <div class="comp-ring rep" onclick="event.stopPropagation();openApp('workout')">
-        <span id="compRep" class="comp-v" style="color:var(--orange);">0</span>
-        <span class="comp-l">Lượt tập</span>
+      <div class="mu-comp-circle" onclick="openApp('quick')" title="Trung tâm điều khiển">
+        <span id="ultraNightBtn" class="mu-comp-val" style="color:var(--orange);">⚡</span>
+        <span class="mu-comp-lbl">ULTRA</span>
       </div>
     </div>
 
-    <div id="wfFaceTag" class="wf-face-tag">1/10 • Ultra Info</div>
-  </div>
+    <!-- Trung tâm: Đồng hồ số lớn Modular Ultra (chạm để đổi 10 mặt đồng hồ) -->
+    <div class="mu-time-hero mu-layer" onclick="cycleFace()">
+      <div id="wfDigitalRow" class="wf-time-row">
+        <span id="wfTime" class="wf-time">--:--</span>
+        <span id="wfSec" class="wf-sec">00</span>
+      </div>
+      <div id="wfStacked" class="wf-stacked">
+        <div id="wfStackH" class="wf-stacked-h">09</div>
+        <div id="wfStackM" class="wf-stacked-m">30</div>
+      </div>
+      <canvas id="analogCanvas" class="wf-analog" width="240" height="240"></canvas>
+      <div id="wfCyberSub" class="wf-cyber-sub">CÀ MAU --°C • ĐỘ ẨM --%</div>
+    </div>
 
-  <div class="os-dock home-chrome">
-    <button class="dock-btn" onclick="openApp('faces')">
-      <span class="dock-ico">🎨</span>
-      <span>Mặt ĐH</span>
-    </button>
-    <button class="dock-btn primary" onclick="openApp('apps')">
-      <span class="dock-ico">⊞</span>
-      <span>Ứng dụng</span>
-    </button>
-    <button class="dock-btn" onclick="openApp('tiles')">
-      <span class="dock-ico">🧩</span>
-      <span>Tiles</span>
-    </button>
+    <!-- Khung Modular Widget giữa-dưới (Smart Stack) -->
+    <div id="wfComps" class="mu-mid-band mu-layer" onclick="openApp('tiles')">
+      <div style="text-align:left;min-width:0;flex:1;">
+        <div id="wfFaceTag" style="font-size:9px;font-weight:800;color:var(--orange);letter-spacing:0.04em;text-transform:uppercase;">MODULAR ULTRA</div>
+        <div style="font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          <span id="compWx">--°C</span> · Việc <span id="compChk">0/0</span> · Tập <span id="compRep">0</span>
+        </div>
+      </div>
+      <span id="compWxSub" style="font-size:10px;color:#8E8E93;font-weight:700;">›</span>
+    </div>
+
+    <!-- Hàng Complication Dưới: YouTube • Lưới Tổ Ong Honeycomb • TikTok -->
+    <div class="mu-bot-row mu-layer">
+      <button class="mu-app-shortcut" style="background:linear-gradient(145deg,#FF3B30,#C81422);" onclick="openApp('youtube')" title="YouTube">
+        <svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg>
+      </button>
+      <button class="mu-app-shortcut honey" onclick="openApp('apps')" title="Ứng dụng (Tổ ong)">
+        <svg viewBox="0 0 24 24" fill="#FF5E00">
+          <circle cx="12" cy="12" r="2.7"/><circle cx="12" cy="5.2" r="2.2"/><circle cx="12" cy="18.8" r="2.2"/>
+          <circle cx="6.2" cy="8.6" r="2.2"/><circle cx="17.8" cy="8.6" r="2.2"/>
+          <circle cx="6.2" cy="15.4" r="2.2"/><circle cx="17.8" cy="15.4" r="2.2"/>
+        </svg>
+      </button>
+      <button class="mu-app-shortcut" style="background:linear-gradient(145deg,#1A1A22,#08080C);border-color:rgba(255,45,85,0.55);" onclick="openApp('tiktok')" title="TikTok">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M14 4v10.2a3.3 3.3 0 1 1-2.4-3.2V8.2a6 6 0 1 0 5 5.9V9.3c1.1.8 2.4 1.3 3.9 1.3V7.9c-2.2 0-4-1.7-4.2-3.9H14z" fill="#FF2D55"/><path d="M13.2 4.6v10.2a3.3 3.3 0 1 1-2.4-3.2V8.8a6 6 0 1 0 5 5.9V9.9c1.1.8 2.4 1.3 3.9 1.3V8.5c-2.2 0-4-1.7-4.2-3.9h-2.3z" fill="#00F2EA" opacity="0.85"/></svg>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1147,92 +1526,14 @@
   </div>
 </div>
 
-<!-- ==================== 2. NGĂN KÉO 18 ỨNG DỤNG ĐỘC LẬP 44mm ==================== -->
+<!-- ==================== 2. LƯỚI TỔ ONG HONEYCOMB / LIST VIEW CHUẨN APPLE WATCH ==================== -->
 <div id="screen-apps" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
-    <div class="oui-hdr-title">Ứng dụng</div>
-    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
+    <div class="oui-hdr-title" style="color:var(--orange);">Ứng dụng</div>
+    <button id="appViewModeBtn" class="oui-action-btn" onclick="toggleAppViewMode()" title="Đổi Tổ ong / Danh sách">≡</button>
   </div>
-
-  <div class="drawer-grid">
-    <div class="app-bubble" onclick="openApp('youtube')">
-      <div class="app-orb orb-red">▶</div>
-      <div class="app-name">YouTube</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('tiktok')">
-      <div class="app-orb orb-pink">🎵</div>
-      <div class="app-name">TikTok</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('zalo')">
-      <div class="app-orb orb-zalo">💬</div>
-      <div class="app-name">Zalo</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('map')">
-      <div class="app-orb orb-green">🗺</div>
-      <div class="app-name">Bản đồ</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('calendar')">
-      <div class="app-orb orb-red">📅</div>
-      <div class="app-name">Lịch Âm</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('news')">
-      <div class="app-orb orb-cyan">📰</div>
-      <div class="app-name">Báo AI</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('music')">
-      <div class="app-orb orb-purple">🎧</div>
-      <div class="app-name">Nhạc Mini</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('weather')">
-      <div class="app-orb orb-sky">⛅</div>
-      <div class="app-name">Thời tiết</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('faces')">
-      <div class="app-orb orb-gold">🎨</div>
-      <div class="app-name">Mặt ĐH</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('stopwatch')">
-      <div class="app-orb orb-teal">⏱</div>
-      <div class="app-name">Bấm giờ</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('timer')">
-      <div class="app-orb orb-orange">⏳</div>
-      <div class="app-name">Hẹn giờ</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('calc')">
-      <div class="app-orb orb-indigo">🧮</div>
-      <div class="app-name">Máy tính</div>
-    </div>
-    <div class="app-bubble" onclick="openTorch(0)">
-      <div class="app-orb orb-white">🔦</div>
-      <div class="app-name">Đèn pin</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('notes')">
-      <div class="app-orb orb-yellow">📝</div>
-      <div class="app-name">Ghi chú</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('workout')">
-      <div class="app-orb orb-green">💪</div>
-      <div class="app-name">Thể thao</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('web')">
-      <div class="app-orb orb-cyan">🌐</div>
-      <div class="app-name">Web</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('tiles')">
-      <div class="app-orb orb-zalo">🧩</div>
-      <div class="app-name">Smart Stack</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('settings')">
-      <div class="app-orb orb-gray">⚙️</div>
-      <div class="app-name">Cài đặt</div>
-    </div>
-    <div class="app-bubble" onclick="openApp('bridge')">
-      <div class="app-orb orb-teal">📡</div>
-      <div class="app-name">Cầu nối ĐT</div>
-    </div>
-  </div>
+  <div id="awuAppsHost"></div>
 </div>
 
 <!-- ==================== 3. ONE UI TILES CAROUSEL (5 THẺ TỰ CHẠY 100%) ==================== -->
@@ -2047,6 +2348,14 @@
     <div id="muTrackList" style="margin-top:3px;"></div>
   </div>
 </div>
+  </div><!-- /.awu-viewport -->
+</div><!-- /.awu-case -->
+<div class="awu-desktop-hint">
+  <span><b>Nút Cam (trái):</b> Chế độ Đêm Đỏ</span>
+  <span><b>Crown (phải trên):</b> Mặt ĐH ↔ Tổ ong</span>
+  <span><b>Nút bên (phải dưới):</b> Bảng nhanh</span>
+</div>
+</div><!-- /.awu-stage -->
 
 <script>
   /* ===== LƯU TRỮ CỤC BỘ 100% TRÊN APPLE WATCH (localStorage) ===== */
@@ -4270,7 +4579,14 @@
     setText('wfSec', use12h ? (rawH >= 12 ? 'PM' : 'AM') : ss);
     setText('wfStackH', hh);
     setText('wfStackM', mm);
-    setText('wfDate', dateVi + ' • ' + lunarShort);
+    setText('wfDate', dateVi);
+    setText('muLunarSub', lunarShort);
+    const secTrack = document.getElementById('muSecTrack');
+    if (secTrack) {
+      const pct = (d.getSeconds() + d.getMilliseconds() / 1000) / 60;
+      secTrack.setAttribute('stroke-dasharray', Math.round(pct * 792) + ' 900');
+    }
+    document.querySelectorAll('.wos-mini-time').forEach(el => { el.textContent = hh + ':' + mm; });
     if (activeScreen === 'calendar') setText('calLiveClock', hh + ':' + mm + ':' + ss);
 
     if (activeScreen === 'home' && [1, 3, 4, 7].includes(faceIdx)) drawCurrentCanvasFace(d);
@@ -4617,6 +4933,85 @@
     }
   }
 
+  /* ===== LƯỚI TỔ ONG HONEYCOMB (3-4-3-4) + ICON SVG CHUẨN APPLE WATCH + DIGITAL CROWN ===== */
+  const AWU_APPS = [
+    { id:'youtube', name:'YouTube', bg:'linear-gradient(145deg,#FF3B30,#C21322)', svg:'<path fill="#fff" d="M8 5.5v13l11-6.5z"/>' },
+    { id:'tiktok', name:'TikTok', bg:'linear-gradient(145deg,#1C1C24,#0A0A0E)', svg:'<path fill="#FF2D55" d="M14 4v10.2a3.3 3.3 0 1 1-2.4-3.2V8.2a6 6 0 1 0 5 5.9V9.3c1.1.8 2.4 1.3 3.9 1.3V7.9c-2.2 0-4-1.7-4.2-3.9H14z"/><path fill="#00F2EA" opacity=".88" d="M13.2 4.6v10.2a3.3 3.3 0 1 1-2.4-3.2V8.8a6 6 0 1 0 5 5.9V9.9c1.1.8 2.4 1.3 3.9 1.3V8.5c-2.2 0-4-1.7-4.2-3.9h-2.3z"/>' },
+    { id:'zalo', name:'Zalo', bg:'linear-gradient(145deg,#1A8CFF,#005CE6)', svg:'<path fill="#fff" d="M4 11.5C4 7.4 7.6 4 12 4s8 3.4 8 7.5-3.6 7.5-8 7.5c-1.1 0-2.2-.2-3.2-.6L5 20l.9-3.2C4.7 15.4 4 13.5 4 11.5z"/>' },
+    { id:'map', name:'Bản đồ GPS', bg:'linear-gradient(145deg,#34C759,#168A3E)', svg:'<path fill="#fff" d="M12 3a6.5 6.5 0 0 0-6.5 6.5c0 4.6 6.5 11.5 6.5 11.5s6.5-6.9 6.5-11.5A6.5 6.5 0 0 0 12 3zm0 9a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>' },
+    { id:'calendar', name:'Lịch Âm VN', bg:'linear-gradient(145deg,#FF453A,#BF1B16)', svg:'<rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" d="M4 10h16M8 3v4M16 3v4"/>' },
+    { id:'news', name:'Đọc báo AI', bg:'linear-gradient(145deg,#32ADE6,#0A69B8)', svg:'<rect x="4" y="5" width="16" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" d="M7.5 9.5h9M7.5 13h9M7.5 16h5"/>' },
+    { id:'music', name:'Nhạc Mini', bg:'linear-gradient(145deg,#FA2D48,#C81442)', svg:'<path fill="#fff" d="M10 17.5a2.5 2.5 0 1 1-1.5-2.3V7l10-2v8.5a2.5 2.5 0 1 1-1.5-2.3V8.4l-7 1.4v7.7z"/>' },
+    { id:'weather', name:'Thời tiết', bg:'linear-gradient(145deg,#38B6FF,#0066CC)', svg:'<circle cx="9.5" cy="9.5" r="3.5" fill="#FFD60A"/><path fill="#fff" d="M16.5 18H9a3.5 3.5 0 0 1-.4-7A4.5 4.5 0 0 1 17.2 12a3 3 0 0 1-.7 6z"/>' },
+    { id:'stopwatch', name:'Bấm giờ', bg:'linear-gradient(145deg,#FF9F0A,#D95B00)', svg:'<circle cx="12" cy="13" r="7" fill="none" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M12 13V9.5M9.5 3.5h5"/>' },
+    { id:'timer', name:'Hẹn giờ', bg:'linear-gradient(145deg,#FF6B00,#C43E00)', svg:'<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M7 4h10M7 20h10M8 4c0 4 4 5 4 8s-4 4-4 8M16 4c0 4-4 5-4 8s4 4 4 8"/>' },
+    { id:'calc', name:'Máy tính', bg:'linear-gradient(145deg,#3A3A40,#1E1E22)', svg:'<rect x="5" y="4" width="14" height="16" rx="2.5" fill="none" stroke="#fff" stroke-width="1.8"/><path stroke="#FF9F0A" stroke-width="2" d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"/>' },
+    { id:'torch', name:'Đèn pin', bg:'linear-gradient(145deg,#F2F2F7,#AEAEB2)', svg:'<path fill="#111" d="M9 4h6l-1 5v11h-4V9L9 4z"/>', fn: () => openTorch(0) },
+    { id:'notes', name:'Ghi chú', bg:'linear-gradient(145deg,#FFD60A,#D49B00)', svg:'<rect x="5" y="4" width="14" height="16" rx="2.5" fill="none" stroke="#111" stroke-width="2"/><path stroke="#111" stroke-width="2" d="M8 9h8M8 13h8M8 17h5"/>' },
+    { id:'workout', name:'Thể thao', bg:'linear-gradient(145deg,#A4FF00,#4CD964)', svg:'<circle cx="14.5" cy="5.5" r="2" fill="#000"/><path fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 15l4-3 3 2 2 5M9 10l4-1 3 2"/>' },
+    { id:'faces', name:'10 Mặt ĐH', bg:'linear-gradient(145deg,#FF5E00,#A83200)', svg:'<rect x="6" y="4" width="12" height="16" rx="3.5" fill="none" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M12 8v4l2.5 1.5"/>' },
+    { id:'web', name:'Trình duyệt', bg:'linear-gradient(145deg,#0A84FF,#004BB5)', svg:'<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="1.8"/><path fill="#fff" d="M15.5 8.5l-2.2 5.2-5.2 2.2 2.2-5.2z"/>' },
+    { id:'settings', name:'Cài đặt', bg:'linear-gradient(145deg,#8E8E93,#48484A)', svg:'<circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="2"/><path fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2.5 2.5" d="M12 4.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15z"/>' },
+    { id:'tiles', name:'Smart Stack', bg:'linear-gradient(145deg,#5856D6,#3634A3)', svg:'<rect x="5" y="5" width="14" height="5" rx="2" fill="#fff"/><rect x="5" y="12" width="14" height="7" rx="2" fill="rgba(255,255,255,0.65)"/>' },
+    { id:'bridge', name:'Cầu nối ĐT', bg:'linear-gradient(145deg,#30D158,#008A5E)', svg:'<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M7.5 16.5a6.5 6.5 0 0 1 0-9M16.5 7.5a6.5 6.5 0 0 1 0 9M10 14a3 3 0 0 1 0-4M14 10a3 3 0 0 1 0 4"/><circle cx="12" cy="12" r="1.4" fill="#fff"/>' }
+  ];
+  let appListMode = false;
+  try { appListMode = localStorage.getItem('awu_app_list_v9') === '1'; } catch (e) {}
+
+  function toggleAppViewMode() {
+    appListMode = !appListMode;
+    try { localStorage.setItem('awu_app_list_v9', appListMode ? '1' : '0'); } catch (e) {}
+    renderAwuApps();
+  }
+  function launchAwuApp(id) {
+    const a = AWU_APPS.find(x => x.id === id);
+    if (!a) return;
+    if (a.fn) a.fn(); else openApp(a.id);
+  }
+  function renderAwuApps() {
+    const host = document.getElementById('awuAppsHost');
+    const btn = document.getElementById('appViewModeBtn');
+    if (btn) btn.textContent = appListMode ? '⬡' : '≡';
+    if (!host) return;
+    if (appListMode) {
+      host.innerHTML = '<div class="wos-list-wrap">' + AWU_APPS.map(a =>
+        '<div class="wos-list-item" onclick="launchAwuApp(\'' + a.id + '\')">' +
+          '<div class="wos-list-ico" style="background:' + a.bg + ';"><svg viewBox="0 0 24 24">' + a.svg + '</svg></div>' +
+          '<div class="wos-list-name">' + a.name + '</div>' +
+        '</div>'
+      ).join('') + '</div>';
+      return;
+    }
+    const pattern = [3, 4, 3, 4, 3, 2];
+    let idx = 0, html = '<div class="hc-wrap">';
+    pattern.forEach(cnt => {
+      const slice = AWU_APPS.slice(idx, idx + cnt);
+      idx += cnt;
+      if (!slice.length) return;
+      html += '<div class="hc-row row-' + cnt + '">' + slice.map(a =>
+        '<button class="hc-icon" style="background:' + a.bg + ';" onclick="launchAwuApp(\'' + a.id + '\')" title="' + a.name + '">' +
+          '<svg viewBox="0 0 24 24">' + a.svg + '</svg>' +
+        '</button>'
+      ).join('') + '</div>';
+    });
+    html += '<button class="btn btn-xs" style="margin-top:8px;max-width:130px;" onclick="toggleAppViewMode()">≡ Dạng danh sách</button></div>';
+    host.innerHTML = html;
+  }
+  function awuCrownPress() {
+    if (activeScreen === 'home') openApp('apps');
+    else goHome();
+  }
+  function injectWatchOSMiniClocks() {
+    document.querySelectorAll('.screen .oui-top').forEach(bar => {
+      if (!bar.querySelector('.wos-mini-time')) {
+        const sp = document.createElement('span');
+        sp.className = 'wos-mini-time';
+        sp.textContent = '--:--';
+        bar.appendChild(sp);
+      }
+    });
+  }
+
   /* ===== CHẾ ĐỘ ĐÊM ĐỎ APPLE WATCH ULTRA (NIGHT MODE RED) ===== */
   const ULTRA_NIGHT_KEY = 'wb_ultra_night_v8';
   let ultraNightOn = false;
@@ -4624,16 +5019,18 @@
   function applyUltraNight() {
     document.body.classList.toggle('ultra-night', ultraNightOn);
     const b = document.getElementById('ultraNightBtn');
-    if (b) b.textContent = ultraNightOn ? '☀️' : '🔴';
+    if (b) b.textContent = ultraNightOn ? '🔴' : '⚡';
   }
   function toggleUltraNight() {
     ultraNightOn = !ultraNightOn;
     try { localStorage.setItem(ULTRA_NIGHT_KEY, ultraNightOn ? '1' : '0'); } catch (e) {}
     applyUltraNight();
-    toast(ultraNightOn ? '🔴 Bật Chế độ Đêm Đỏ (Watch Ultra)' : '⌚ Tắt Chế độ Đêm Đỏ (Titan Ultra)');
+    toast(ultraNightOn ? '🔴 Chế độ Đêm Đỏ (Night Mode)' : '⌚ Apple Watch Ultra Titanium');
   }
 
-  /* ===== KHỞI ĐỘNG HỆ ĐIỀU HÀNH ONE UI WATCH 44mm ===== */
+  /* ===== KHỞI ĐỘNG HỆ ĐIỀU HÀNH APPLE WATCH ULTRA 3 (watchOS 27) ===== */
+  injectWatchOSMiniClocks();
+  renderAwuApps();
   applyTheme();
   applyUltraNight();
   applyHourFmt();
