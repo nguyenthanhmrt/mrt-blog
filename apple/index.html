@@ -1344,10 +1344,134 @@
     flex-shrink: 0;
     padding-right: 2px;
   }
+
+  /* ===== v9.5 ULTRA VISUAL POLISH (ALPINE LOOP, SAPPHIRE GLINT, ACTIVITY RINGS, CONTROL CENTER 2-COL) ===== */
+  :root {
+    --sub: #B2B2BA;
+  }
+  .awu-band { display: none; }
+  @media (min-width: 281px) {
+    .awu-stage {
+      padding: 12px 24px 18px;
+      gap: 10px;
+    }
+    .awu-watch-rig {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .awu-band {
+      display: block;
+      width: 174px;
+      height: 36px;
+      position: relative;
+      z-index: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 2px, transparent 2px, transparent 5px),
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.16) 0px, rgba(255,255,255,0.16) 4px, rgba(0,0,0,0.18) 4px, rgba(0,0,0,0.18) 9px),
+        linear-gradient(90deg, #c24200 0%, #ff5e00 22%, #ff7926 50%, #ff5e00 78%, #b83d00 100%);
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.45);
+    }
+    .awu-band.top {
+      border-radius: 20px 20px 4px 4px;
+      margin-bottom: -10px;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 58%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 58%);
+    }
+    .awu-band.bot {
+      border-radius: 4px 4px 20px 20px;
+      margin-top: -10px;
+      mask-image: linear-gradient(to top, transparent 0%, #000 58%);
+      -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 58%);
+    }
+    .awu-case {
+      z-index: 2;
+      width: min(330px, calc(100vw - 54px));
+      height: min(402px, calc(100dvh - 120px));
+      min-height: 368px;
+    }
+    .awu-viewport::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 52px;
+      background: linear-gradient(140deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.02) 22%, transparent 45%);
+      pointer-events: none;
+      z-index: 40;
+    }
+    body.ultra-night .awu-band {
+      filter: saturate(1.4) brightness(0.32) hue-rotate(-14deg);
+    }
+  }
+
+  /* Complication Gauge Rings & Activity Mini Rings */
+  .mu-comp-circle {
+    background: radial-gradient(circle at 35% 25%, rgba(255,255,255,0.16), rgba(28,30,36,0.72));
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.28), 0 4px 10px rgba(0,0,0,0.55);
+  }
+  .mu-comp-circle.wx-ring { border: 1.5px solid rgba(90,200,250,0.65); }
+  .mu-comp-circle.act-ring { border: 1.5px solid rgba(255,94,0,0.72); }
+  .mu-mid-band {
+    background: linear-gradient(155deg, rgba(255,255,255,0.11), rgba(24,26,32,0.72));
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  .mu-rings-mini {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  /* Fisheye Honeycomb Polish */
+  .hc-row.row-3 .hc-icon { transform: scale(1.03); }
+  .hc-row.row-4 .hc-icon { transform: scale(0.95); }
+  .hc-row.row-2 .hc-icon { transform: scale(0.92); }
+  .hc-row .hc-icon:active { transform: scale(0.84) !important; }
+
+  /* watchOS 27 Control Center 2-Column Glass Pills */
+  .cc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+  .cc-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 10px 6px;
+    border-radius: 22px;
+    background: linear-gradient(155deg, rgba(255,255,255,0.13), rgba(30,32,40,0.68));
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 6px 16px rgba(0,0,0,0.45);
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .cc-pill:active { transform: scale(0.92); }
+  .cc-pill.cc-orange {
+    background: linear-gradient(155deg, rgba(255,112,28,0.42), rgba(255,94,0,0.22));
+    border-color: rgba(255,94,0,0.65);
+  }
+  .cc-pill.cc-red {
+    background: linear-gradient(155deg, rgba(255,45,58,0.40), rgba(180,18,28,0.26));
+    border-color: rgba(255,59,48,0.62);
+  }
+  .cc-pill.cc-green {
+    background: linear-gradient(155deg, rgba(48,209,88,0.34), rgba(20,110,48,0.22));
+    border-color: rgba(48,209,88,0.52);
+  }
+  .cc-ico { font-size: 18px; line-height: 1; }
+  .cc-lbl { font-size: 10px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.01em; }
 </style>
 </head>
 <body>
 <div class="awu-stage">
+<div class="awu-watch-rig">
+<div class="awu-band top" aria-hidden="true"></div>
 <div class="awu-case">
   <button class="awu-hw-btn awu-action-btn" onclick="toggleUltraNight()" title="Action Button — Đêm Đỏ Night Mode"></button>
   <button class="awu-hw-btn awu-crown-btn" onclick="awuCrownPress()" title="Digital Crown — Mặt đồng hồ ↔ Tổ ong"></button>
@@ -1402,7 +1526,7 @@
 
     <!-- Hàng Complication Trên -->
     <div class="mu-top-row mu-layer">
-      <div class="mu-comp-circle" onclick="openApp('weather')" title="Thời tiết">
+      <div class="mu-comp-circle wx-ring" onclick="openApp('weather')" title="Thời tiết">
         <span id="homeWxPill" class="mu-comp-val" style="color:#5AC8FA;">--°</span>
         <span class="mu-comp-lbl">ĐỘ C</span>
       </div>
@@ -1410,7 +1534,7 @@
         <div id="wfDate" class="mu-date-day">T5 01/01</div>
         <div id="muLunarSub" class="mu-date-lunar">ÂL --/--</div>
       </div>
-      <div class="mu-comp-circle" onclick="openApp('quick')" title="Trung tâm điều khiển">
+      <div class="mu-comp-circle act-ring" onclick="openApp('quick')" title="Trung tâm điều khiển">
         <span id="ultraNightBtn" class="mu-comp-val" style="color:var(--orange);">⚡</span>
         <span class="mu-comp-lbl">ULTRA</span>
       </div>
@@ -1430,15 +1554,23 @@
       <div id="wfCyberSub" class="wf-cyber-sub">CÀ MAU --°C • ĐỘ ẨM --%</div>
     </div>
 
-    <!-- Khung Modular Widget giữa-dưới (Smart Stack) -->
+    <!-- Khung Modular Widget giữa-dưới (Smart Stack + 3 Vòng Hoạt Động Apple Watch) -->
     <div id="wfComps" class="mu-mid-band mu-layer" onclick="openApp('tiles')">
+      <svg class="mu-rings-mini" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,45,85,0.25)" stroke-width="3.2"/>
+        <circle cx="18" cy="18" r="15" fill="none" stroke="#FF2D55" stroke-width="3.2" stroke-dasharray="74 96" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+        <circle cx="18" cy="18" r="10.6" fill="none" stroke="rgba(164,255,0,0.25)" stroke-width="3.2"/>
+        <circle cx="18" cy="18" r="10.6" fill="none" stroke="#A4FF00" stroke-width="3.2" stroke-dasharray="48 68" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+        <circle cx="18" cy="18" r="6.2" fill="none" stroke="rgba(0,229,255,0.25)" stroke-width="3.2"/>
+        <circle cx="18" cy="18" r="6.2" fill="none" stroke="#00E5FF" stroke-width="3.2" stroke-dasharray="30 40" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+      </svg>
       <div style="text-align:left;min-width:0;flex:1;">
-        <div id="wfFaceTag" style="font-size:9px;font-weight:800;color:var(--orange);letter-spacing:0.04em;text-transform:uppercase;">MODULAR ULTRA</div>
+        <div id="wfFaceTag" style="font-size:9px;font-weight:800;color:var(--orange);letter-spacing:0.05em;text-transform:uppercase;">MODULAR ULTRA</div>
         <div style="font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
           <span id="compWx">--°C</span> · Việc <span id="compChk">0/0</span> · Tập <span id="compRep">0</span>
         </div>
       </div>
-      <span id="compWxSub" style="font-size:10px;color:#8E8E93;font-weight:700;">›</span>
+      <span id="compWxSub" style="font-size:12px;color:#8E8E93;font-weight:700;">›</span>
     </div>
 
     <!-- Hàng Complication Dưới: YouTube • Lưới Tổ Ong Honeycomb • TikTok -->
@@ -1470,48 +1602,55 @@
   <div id="facePickerGrid" class="face-grid"></div>
 </div>
 
-<!-- ==================== 1. BẢNG ĐIỀU KHIỂN NHANH (3 CỘT CHUẨN 44mm) ==================== -->
+<!-- ==================== 1. CONTROL CENTER CHUẨN watchOS 27 (2 CỘT VIÊN THUỐC KÍNH LỎNG) ==================== -->
 <div id="screen-quick" class="screen">
   <div class="oui-top">
     <button class="oui-back" onclick="goHome()">‹</button>
-    <div class="oui-hdr-title">Bảng nhanh</div>
-    <button class="oui-fs-btn" onclick="toggleFullScreen()">⛶</button>
+    <div class="oui-hdr-title" style="color:var(--orange);">Điều khiển</div>
+  </div>
+
+  <div class="cc-grid">
+    <div class="cc-pill cc-red" onclick="toggleUltraNight()">
+      <span class="cc-ico">🔴</span>
+      <span class="cc-lbl">Đêm Đỏ</span>
+    </div>
+    <div class="cc-pill cc-orange" onclick="openTorch(0)">
+      <span class="cc-ico">🔦</span>
+      <span class="cc-lbl">Đèn pin</span>
+    </div>
+    <div class="cc-pill cc-green" onclick="openApp('bridge')">
+      <span class="cc-ico">📡</span>
+      <span class="cc-lbl">Cầu nối ĐT</span>
+    </div>
+    <div class="cc-pill" onclick="openApp('faces')">
+      <span class="cc-ico">⌚</span>
+      <span class="cc-lbl">10 Mặt ĐH</span>
+    </div>
+    <div class="cc-pill" onclick="toggleTheme()">
+      <span id="qpTheme" class="cc-ico">☀️</span>
+      <span class="cc-lbl">Sáng / Tối</span>
+    </div>
+    <div class="cc-pill" onclick="toggleFullScreen()">
+      <span id="qpFs" class="cc-ico">⛶</span>
+      <span class="cc-lbl">Full Screen</span>
+    </div>
+    <div class="cc-pill" onclick="openApp('calc')">
+      <span class="cc-ico">🧮</span>
+      <span class="cc-lbl">Máy tính</span>
+    </div>
+    <div class="cc-pill" onclick="openApp('settings')">
+      <span class="cc-ico">⚙️</span>
+      <span class="cc-lbl">Cài đặt</span>
+    </div>
   </div>
 
   <div class="card" style="padding:7px 9px;" onclick="openApp('weather')">
     <div class="row" style="justify-content:space-between;">
       <div>
-        <div id="qpWxMain" class="title" style="color:var(--teal);margin:0;">⛅ Cà Mau • --°C</div>
+        <div id="qpWxMain" class="title" style="color:var(--blue-hi);margin:0;">⛅ Cà Mau • --°C</div>
         <div id="qpWxSub" class="sub">Chạm xem dự báo chi tiết</div>
       </div>
-      <span style="font-size:16px;">›</span>
-    </div>
-  </div>
-
-  <div class="qp-grid">
-    <div class="qp-item" onclick="openTorch(0)">
-      <div class="qp-circle on-yellow">🔦</div>
-      <div class="qp-lbl">Đèn pin</div>
-    </div>
-    <div class="qp-item" onclick="toggleFullScreen()">
-      <div id="qpFs" class="qp-circle">⛶</div>
-      <div class="qp-lbl">Full</div>
-    </div>
-    <div class="qp-item" onclick="toggleTheme()">
-      <div id="qpTheme" class="qp-circle">☀️</div>
-      <div class="qp-lbl">Sáng/Tối</div>
-    </div>
-    <div class="qp-item" onclick="openApp('faces')">
-      <div class="qp-circle">🎨</div>
-      <div class="qp-lbl">10 Mặt</div>
-    </div>
-    <div class="qp-item" onclick="openApp('calc')">
-      <div class="qp-circle">🧮</div>
-      <div class="qp-lbl">Máy tính</div>
-    </div>
-    <div class="qp-item" onclick="openApp('settings')">
-      <div class="qp-circle">⚙️</div>
-      <div class="qp-lbl">Cài đặt</div>
+      <span style="font-size:14px;color:var(--sub);">›</span>
     </div>
   </div>
 
@@ -2350,6 +2489,8 @@
 </div>
   </div><!-- /.awu-viewport -->
 </div><!-- /.awu-case -->
+<div class="awu-band bot" aria-hidden="true"></div>
+</div><!-- /.awu-watch-rig -->
 <div class="awu-desktop-hint">
   <span><b>Nút Cam (trái):</b> Chế độ Đêm Đỏ</span>
   <span><b>Crown (phải trên):</b> Mặt ĐH ↔ Tổ ong</span>
