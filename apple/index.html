@@ -1656,6 +1656,126 @@
     .qr-fs-modal img { width: 154px !important; height: 154px !important; }
     .awu-crown-scroll { right: 2px; top: 24px; height: 42px; }
   }
+
+  /* ===== v11.0 PLATINUM FLAGSHIP: LIVE ACTIVITY, AOD, COMPASS WAYFINDER, SIREN & ACCENT STUDIO ===== */
+  .live-act-pill {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 0 auto 2px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 94, 0, 0.22);
+    border: 1px solid rgba(255, 94, 0, 0.58);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    cursor: pointer;
+    max-width: 92%;
+  }
+  .live-act-pill.show { display: inline-flex; }
+  .eq-bars { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 9px; }
+  .eq-bars i {
+    display: block; width: 2px; background: var(--orange); border-radius: 2px;
+    animation: eqPulse 0.7s ease-in-out infinite alternate;
+  }
+  .eq-bars i:nth-child(2) { animation-delay: 0.2s; }
+  .eq-bars i:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes eqPulse { from { height: 2px; } to { height: 9px; } }
+
+  /* Always-On Display (OLED Power Saver) */
+  .aod-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    z-index: 988;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+  }
+  .aod-overlay.show { display: flex; }
+  .aod-time {
+    font-size: 52px;
+    font-weight: 200;
+    color: rgba(255,255,255,0.62);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .aod-date {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,94,0,0.68);
+    margin-top: 2px;
+  }
+  .aod-hint {
+    font-size: 8.5px;
+    color: rgba(255,255,255,0.28);
+    margin-top: 14px;
+  }
+
+  /* Wayfinder Compass & Siren */
+  .compass-dial-wrap {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin: 4px auto 6px;
+  }
+  .compass-dial-svg {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.16s ease-out;
+  }
+  .compass-needle-fixed {
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 9px solid var(--orange);
+    z-index: 3;
+  }
+  .compass-center-readout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .siren-active {
+    animation: sirenFlash 0.36s steps(2, end) infinite;
+  }
+  @keyframes sirenFlash {
+    0% { box-shadow: inset 0 0 0 4px #FF2D3A; }
+    100% { box-shadow: inset 0 0 0 4px #FF9F0A; }
+  }
+  .accent-dots {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 6px 0;
+  }
+  .accent-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.25);
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .accent-dot.on {
+    border-color: #FFFFFF;
+    transform: scale(1.14);
+    box-shadow: 0 0 10px currentColor;
+  }
 </style>
 </head>
 <body>
@@ -1672,6 +1792,11 @@
   <div id="qrFsTitle" style="color:#111;font-weight:900;font-size:12px;margin-bottom:4px;">VietQR</div>
   <img id="qrFsImg" src="" alt="QR Code">
   <div id="qrFsSub" style="color:#555;font-size:10px;font-weight:700;margin-top:5px;">Chạm bất kỳ để đóng</div>
+</div>
+<div id="aodOverlay" class="aod-overlay" onclick="toggleAodMode(false)">
+  <div id="aodTime" class="aod-time">--:--</div>
+  <div id="aodDate" class="aod-date">Apple Watch Ultra</div>
+  <div class="aod-hint">Always-On OLED • Chạm để đánh thức</div>
 </div>
 <div id="dimOverlay" class="dim-overlay"></div>
 <div id="toast" class="toast"></div>
@@ -1738,6 +1863,10 @@
 
     <!-- Trung tâm: Đồng hồ số lớn Modular Ultra (chạm để đổi 10 mặt đồng hồ) -->
     <div class="mu-time-hero mu-layer" onclick="cycleFace()">
+      <div id="liveActPill" class="live-act-pill" onclick="event.stopPropagation();openLiveActivityTarget()">
+        <span class="eq-bars"><i></i><i></i><i></i></span>
+        <span id="liveActText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">LIVE</span>
+      </div>
       <div id="wfDigitalRow" class="wf-time-row">
         <span id="wfTime" class="wf-time">--:--</span>
         <span id="wfSec" class="wf-sec">00</span>
@@ -1818,6 +1947,14 @@
       <span class="cc-ico">📡</span>
       <span class="cc-lbl">Cầu nối ĐT</span>
     </div>
+    <div class="cc-pill" onclick="toggleAodMode(true)">
+      <span class="cc-ico">🌙</span>
+      <span class="cc-lbl">Always-On</span>
+    </div>
+    <div class="cc-pill" onclick="openApp('compass')">
+      <span class="cc-ico">🧭</span>
+      <span class="cc-lbl">La bàn & Còi</span>
+    </div>
     <div class="cc-pill" onclick="openApp('faces')">
       <span class="cc-ico">⌚</span>
       <span class="cc-lbl">10 Mặt ĐH</span>
@@ -1830,13 +1967,13 @@
       <span id="qpFs" class="cc-ico">⛶</span>
       <span class="cc-lbl">Full Screen</span>
     </div>
-    <div class="cc-pill" onclick="openApp('calc')">
-      <span class="cc-ico">🧮</span>
-      <span class="cc-lbl">Máy tính</span>
-    </div>
     <div class="cc-pill" onclick="openApp('settings')">
       <span class="cc-ico">⚙️</span>
       <span class="cc-lbl">Cài đặt</span>
+    </div>
+    <div class="cc-pill cc-red" onclick="toggleUltraSiren()">
+      <span id="ccSirenIco" class="cc-ico">🚨</span>
+      <span class="cc-lbl">Còi Siren</span>
     </div>
   </div>
 
@@ -2419,8 +2556,27 @@
   </div>
 
   <div class="card" style="padding:8px;">
-    <div class="title" style="color:var(--orange);">⌚ Apple Watch S7 44mm • Ultra OS</div>
-    <div class="sub" style="margin-bottom:6px;">Phiên bản v10.2 • Tối ưu riêng cho màn hình 44mm/45mm (184–198px, LTPO OLED 60FPS, không tràn mép), 21 ứng dụng tổ ong + Vuốt watchOS + AI & Dịch + Ví VietQR + YouTube/TikTok trực tiếp.</div>
+    <div class="sub" style="font-weight:800;margin-bottom:3px;">🎨 Màu chủ đạo Ultra Accent</div>
+    <div class="accent-dots">
+      <button class="accent-dot" style="background:#FF5E00;color:#FF5E00;" onclick="setUltraAccent('#FF5E00')" title="Cam Ultra"></button>
+      <button class="accent-dot" style="background:#0A84FF;color:#0A84FF;" onclick="setUltraAccent('#0A84FF')" title="Xanh Ocean"></button>
+      <button class="accent-dot" style="background:#30D158;color:#30D158;" onclick="setUltraAccent('#30D158')" title="Xanh Trail"></button>
+      <button class="accent-dot" style="background:#FFD60A;color:#FFD60A;" onclick="setUltraAccent('#FFD60A')" title="Vàng Gold"></button>
+      <button class="accent-dot" style="background:#BF5AF2;color:#BF5AF2;" onclick="setUltraAccent('#BF5AF2')" title="Tím Kính Lỏng"></button>
+      <button class="accent-dot" style="background:#FF2D55;color:#FF2D55;" onclick="setUltraAccent('#FF2D55')" title="Đỏ Ruby"></button>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);">
+      <div>
+        <div class="title" style="margin:0;">🔊 Âm chạm Taptic</div>
+        <div class="sub">Tiếng click nhẹ khi bấm nút</div>
+      </div>
+      <button id="tapticBtn" class="btn btn-sm" onclick="toggleTapticSound()">Tắt</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:8px;">
+    <div class="title" style="color:var(--orange);">⌚ Apple Watch S7 44mm • Ultra Platinum</div>
+    <div class="sub" style="margin-bottom:6px;">Phiên bản v11.0 • 22 ứng dụng tổ ong lục giác (3-4-4-4-4-3), Live Activity, Always-On OLED, La bàn Wayfinder + Backtrack + Còi Siren 86dB, 6 màu Ultra Accent, AI & Dịch, Ví VietQR, YouTube/TikTok trực tiếp.</div>
     <button class="btn btn-xs btn-red" onclick="clearWatchData()">🗑 Xóa dữ liệu đã lưu</button>
   </div>
 </div>
@@ -2801,6 +2957,40 @@
     </div>
   </div>
 </div>
+
+<!-- ==================== 17. APP: LA BÀN WAYFINDER ULTRA + BACKTRACK + CÒI SIREN (v11.0) ==================== -->
+<div id="screen-compass" class="screen">
+  <div class="oui-top">
+    <button class="oui-back" onclick="goHome()">‹</button>
+    <div class="oui-hdr-title" style="color:var(--orange);">La bàn Ultra</div>
+  </div>
+
+  <div class="card" style="padding:8px;text-align:center;">
+    <div class="compass-dial-wrap">
+      <div class="compass-needle-fixed"></div>
+      <svg id="compassDialSvg" class="compass-dial-svg" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="74" fill="#07080B" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+        <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,94,0,0.45)" stroke-width="3" stroke-dasharray="1.5 5.4"/>
+        <text x="80" y="25" text-anchor="middle" fill="#FF3B30" font-size="13" font-weight="900">B</text>
+        <text x="139" y="85" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">Đ</text>
+        <text x="80" y="145" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">N</text>
+        <text x="21" y="85" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">T</text>
+        <polygon id="compassBacktrackArrow" points="80,28 74,42 86,42" fill="#30D158" style="display:none;"/>
+      </svg>
+      <div class="compass-center-readout">
+        <div id="compassDeg" style="font-size:24px;font-weight:900;color:#fff;line-height:1;">0°</div>
+        <div id="compassDir" style="font-size:10px;font-weight:800;color:var(--orange);margin-top:2px;">BẮC</div>
+      </div>
+    </div>
+    <div id="compassCoords" class="sub" style="font-family:monospace;font-size:9.5px;margin-bottom:5px;">GPS: Chưa khóa • Độ cao --m</div>
+    <div class="grid2" style="margin-bottom:5px;">
+      <button class="btn btn-xs btn-blue" onclick="enableCompassSensor()">🧭 Bật cảm biến</button>
+      <button class="btn btn-xs btn-green" onclick="pinCompassWaypoint()">📌 Ghim đỗ xe</button>
+    </div>
+    <div id="compassWaypointInfo" class="sub" style="margin-bottom:6px;">Bấm 📌 Ghim đỗ xe để lưu điểm Backtrack dẫn đường ngược về.</div>
+    <button id="sirenMainBtn" class="btn btn-xs btn-red" onclick="toggleUltraSiren()">🚨 Bật Còi Báo Động Siren (86dB)</button>
+  </div>
+</div>
   </div><!-- /.awu-viewport -->
 </div><!-- /.awu-case -->
 <div class="awu-band bot" aria-hidden="true"></div>
@@ -2949,6 +3139,7 @@
     if (name === 'zalo') renderZaloContacts();
     if (name === 'bridge') wbRenderAll();
     if (name === 'wallet') { loadSavedQrToUi(); }
+    if (name === 'compass') { updateCompassGps(); }
     if (name === 'notes') { renderChecklist(); renderNotes(); }
     if (name === 'workout') renderWorkout();
     if (name === 'home') drawCurrentCanvasFace(new Date());
@@ -5047,6 +5238,9 @@
       secTrack.setAttribute('stroke-dasharray', Math.round(pct * 792) + ' 900');
     }
     document.querySelectorAll('.wos-mini-time').forEach(el => { el.textContent = hh + ':' + mm; });
+    setText('aodTime', hh + ':' + mm);
+    setText('aodDate', dateVi + ' • ' + lunarShort);
+    updateLiveActivityPill();
     if (activeScreen === 'calendar') setText('calLiveClock', hh + ':' + mm + ':' + ss);
 
     if (activeScreen === 'home' && [1, 3, 4, 7].includes(faceIdx)) drawCurrentCanvasFace(d);
@@ -5403,6 +5597,7 @@
     { id:'zalo', name:'Zalo', bg:'linear-gradient(145deg,#1A8CFF,#005CE6)', svg:'<path fill="#fff" d="M4 11.5C4 7.4 7.6 4 12 4s8 3.4 8 7.5-3.6 7.5-8 7.5c-1.1 0-2.2-.2-3.2-.6L5 20l.9-3.2C4.7 15.4 4 13.5 4 11.5z"/>' },
     { id:'ai', name:'AI & Dịch', bg:'linear-gradient(145deg,#BF5AF2,#5E5CE6)', svg:'<path fill="#fff" d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3zm6.5 12l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1 1-2.5z"/>' },
     { id:'wallet', name:'Ví QR & Giá', bg:'linear-gradient(145deg,#30D158,#0E8A43)', svg:'<rect x="3.5" y="5.5" width="17" height="13" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" d="M3.5 10h17"/><circle cx="16.5" cy="14" r="1.4" fill="#FFD60A"/>' },
+    { id:'compass', name:'La bàn Ultra', bg:'linear-gradient(145deg,#FF5E00,#1C1C22)', svg:'<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="1.8"/><polygon points="12,5 14.5,12 12,11 9.5,12" fill="#FF3B30"/><polygon points="12,19 14.5,12 12,13 9.5,12" fill="#fff"/>' },
     { id:'map', name:'Bản đồ GPS', bg:'linear-gradient(145deg,#34C759,#168A3E)', svg:'<path fill="#fff" d="M12 3a6.5 6.5 0 0 0-6.5 6.5c0 4.6 6.5 11.5 6.5 11.5s6.5-6.9 6.5-11.5A6.5 6.5 0 0 0 12 3zm0 9a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>' },
     { id:'calendar', name:'Lịch Âm VN', bg:'linear-gradient(145deg,#FF453A,#BF1B16)', svg:'<rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" d="M4 10h16M8 3v4M16 3v4"/>' },
     { id:'news', name:'Đọc báo AI', bg:'linear-gradient(145deg,#32ADE6,#0A69B8)', svg:'<rect x="4" y="5" width="16" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" d="M7.5 9.5h9M7.5 13h9M7.5 16h5"/>' },
@@ -5447,7 +5642,7 @@
       ).join('') + '</div>';
       return;
     }
-    const pattern = [3, 4, 3, 4, 3, 4];
+    const pattern = [3, 4, 4, 4, 4, 3];
     let idx = 0, html = '<div class="hc-wrap">';
     pattern.forEach(cnt => {
       const slice = AWU_APPS.slice(idx, idx + cnt);
@@ -5781,10 +5976,230 @@
     }
   }
 
-  /* ===== KHỞI ĐỘNG HỆ ĐIỀU HÀNH APPLE WATCH ULTRA 3 (watchOS 27 v10.1 SAFE BOOT) ===== */
+  /* ===== v11.0 PLATINUM: LIVE ACTIVITY, AOD, ULTRA ACCENT, TAPTIC SYNTH, COMPASS & SIREN ===== */
+  let liveActTargetApp = 'home';
+  function updateLiveActivityPill() {
+    const pill = document.getElementById('liveActPill');
+    const txt = document.getElementById('liveActText');
+    if (!pill || !txt) return;
+    const audio = document.getElementById('miniAudio');
+    if (audio && !audio.paused && audio.src) {
+      liveActTargetApp = 'music';
+      txt.textContent = '🎵 ' + ((musicList[musicIdx] && musicList[musicIdx].title) || 'Đang phát nhạc').slice(0, 18);
+      pill.classList.add('show');
+    } else if (sw && sw.r) {
+      liveActTargetApp = 'stopwatch';
+      txt.textContent = '⏱ ' + fmtSw(swElapsed());
+      pill.classList.add('show');
+    } else if (tm && tm.active) {
+      liveActTargetApp = 'timer';
+      txt.textContent = '⏳ Đang hẹn giờ';
+      pill.classList.add('show');
+    } else if (wbState && wbState.connected) {
+      liveActTargetApp = 'bridge';
+      txt.textContent = '📡 LIVE • ' + wbState.rttMs + 'ms';
+      pill.classList.add('show');
+    } else {
+      pill.classList.remove('show');
+    }
+  }
+  function openLiveActivityTarget() {
+    playTapticClick();
+    openApp(liveActTargetApp || 'home');
+  }
+
+  function toggleAodMode(on) {
+    const ov = document.getElementById('aodOverlay');
+    if (!ov) return;
+    ov.classList.toggle('show', !!on);
+    playTapticClick();
+  }
+
+  const ACCENT_KEY = 'awu_accent_v11';
+  const TAPTIC_KEY = 'awu_taptic_v11';
+  let tapticEnabled = false;
+  try { tapticEnabled = localStorage.getItem(TAPTIC_KEY) === '1'; } catch (e) {}
+  let tapticCtx = null;
+
+  function playTapticClick() {
+    if (!tapticEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!tapticCtx) tapticCtx = new AC();
+      if (tapticCtx.state === 'suspended') tapticCtx.resume();
+      const osc = tapticCtx.createOscillator();
+      const gain = tapticCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1600, tapticCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(320, tapticCtx.currentTime + 0.008);
+      gain.gain.setValueAtTime(0.08, tapticCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, tapticCtx.currentTime + 0.009);
+      osc.connect(gain); gain.connect(tapticCtx.destination);
+      osc.start(); osc.stop(tapticCtx.currentTime + 0.01);
+    } catch (e) {}
+  }
+  function applyTapticUi() {
+    const b = document.getElementById('tapticBtn');
+    if (!b) return;
+    b.textContent = tapticEnabled ? 'Đang bật' : 'Tắt';
+    b.className = 'btn btn-sm ' + (tapticEnabled ? 'btn-orange' : '');
+  }
+  function toggleTapticSound() {
+    tapticEnabled = !tapticEnabled;
+    try { localStorage.setItem(TAPTIC_KEY, tapticEnabled ? '1' : '0'); } catch (e) {}
+    applyTapticUi();
+    if (tapticEnabled) playTapticClick();
+    toast(tapticEnabled ? '🔊 Đã bật âm chạm Taptic' : '🔇 Đã tắt âm chạm Taptic');
+  }
+  function setUltraAccent(hex, silent) {
+    if (!hex) return;
+    document.documentElement.style.setProperty('--orange', hex);
+    const sec = document.getElementById('muSecTrack');
+    if (sec) sec.setAttribute('stroke', hex);
+    document.querySelectorAll('.accent-dot').forEach(d => {
+      d.classList.toggle('on', (d.style.background || '').toLowerCase() === hex.toLowerCase() || (d.getAttribute('onclick') || '').includes(hex));
+    });
+    try { localStorage.setItem(ACCENT_KEY, hex); } catch (e) {}
+    if (!silent) { playTapticClick(); toast('🎨 Đã đổi màu chủ đạo Ultra'); }
+  }
+  function initUltraAccent() {
+    let saved = '#FF5E00';
+    try { saved = localStorage.getItem(ACCENT_KEY) || '#FF5E00'; } catch (e) {}
+    setUltraAccent(saved, true);
+    applyTapticUi();
+  }
+
+  // Compass Wayfinder + Backtrack + Siren 86dB
+  const WP_KEY = 'awu_compass_wp_v11';
+  let compassHeading = 0, compassSensorOn = false, compassWp = null;
+  try { compassWp = JSON.parse(localStorage.getItem(WP_KEY) || 'null'); } catch (e) {}
+  let sirenOn = false, sirenCtx = null, sirenTimer = null;
+
+  function headingLabelVN(deg) {
+    const dirs = ['BẮC', 'ĐÔNG BẮC', 'ĐÔNG', 'ĐÔNG NAM', 'NAM', 'TÂY NAM', 'TÂY', 'TÂY BẮC'];
+    return dirs[Math.round(((deg % 360) / 45)) % 8];
+  }
+  function updateCompassDial(deg) {
+    compassHeading = ((deg % 360) + 360) % 360;
+    const svg = document.getElementById('compassDialSvg');
+    if (svg) svg.style.transform = 'rotate(' + (-compassHeading) + 'deg)';
+    setText('compassDeg', Math.round(compassHeading) + '°');
+    setText('compassDir', headingLabelVN(compassHeading));
+  }
+  function handleDeviceOrient(ev) {
+    let h = null;
+    if (typeof ev.webkitCompassHeading === 'number') h = ev.webkitCompassHeading;
+    else if (typeof ev.alpha === 'number') h = (360 - ev.alpha) % 360;
+    if (h !== null && isFinite(h)) updateCompassDial(h);
+  }
+  function enableCompassSensor() {
+    playTapticClick();
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(st => {
+        if (st === 'granted') {
+          window.addEventListener('deviceorientation', handleDeviceOrient, true);
+          compassSensorOn = true;
+          toast('🧭 Đã bật cảm biến La bàn!');
+        } else toast('Chưa cấp quyền La bàn');
+      }).catch(() => toast('Trình duyệt không hỗ trợ cảm biến hướng'));
+    } else if (typeof window.DeviceOrientationEvent !== 'undefined') {
+      window.addEventListener('deviceorientationabsolute', handleDeviceOrient, true);
+      window.addEventListener('deviceorientation', handleDeviceOrient, true);
+      compassSensorOn = true;
+      toast('🧭 Đã bật La bàn cảm biến');
+    } else {
+      toast('Không có cảm biến — dùng GPS Backtrack');
+    }
+    updateCompassGps();
+  }
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLon/2)**2;
+    return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+  function calcBearing(lat1, lon1, lat2, lon2) {
+    const rad = Math.PI / 180;
+    const y = Math.sin((lon2 - lon1) * rad) * Math.cos(lat2 * rad);
+    const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) - Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos((lon2 - lon1) * rad);
+    return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+  }
+  function updateCompassGps() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lat = pos.coords.latitude, lng = pos.coords.longitude;
+      const alt = pos.coords.altitude != null ? Math.round(pos.coords.altitude) + 'm' : '--m';
+      setText('compassCoords', lat.toFixed(4) + '°N, ' + lng.toFixed(4) + '°E • Cao ' + alt);
+      if (compassWp) {
+        const dist = haversineMeters(lat, lng, compassWp.lat, compassWp.lng);
+        const brg = calcBearing(lat, lng, compassWp.lat, compassWp.lng);
+        const arrow = document.getElementById('compassBacktrackArrow');
+        if (arrow) {
+          arrow.style.display = 'block';
+          arrow.setAttribute('transform', 'rotate(' + Math.round(brg) + ' 80 80)');
+        }
+        setText('compassWaypointInfo', '📌 Xe cách ' + dist + 'm • Hướng ' + Math.round(brg) + '° ' + headingLabelVN(brg));
+      }
+    }, () => {}, { enableHighAccuracy: true, timeout: 6000 });
+  }
+  function pinCompassWaypoint() {
+    playTapticClick();
+    if (!navigator.geolocation) { toast('Thiếu GPS'); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+      compassWp = { lat: pos.coords.latitude, lng: pos.coords.longitude, ts: Date.now() };
+      try { localStorage.setItem(WP_KEY, JSON.stringify(compassWp)); } catch (e) {}
+      toast('📌 Đã ghim tọa độ đỗ xe (Backtrack)!');
+      updateCompassGps();
+    }, () => toast('Chưa lấy được GPS — hãy cấp quyền Vị trí'), { enableHighAccuracy: true, timeout: 7000 });
+  }
+  function toggleUltraSiren() {
+    const vp = document.getElementById('awuViewport');
+    const btn = document.getElementById('sirenMainBtn');
+    const cc = document.getElementById('ccSirenIco');
+    if (sirenOn) {
+      sirenOn = false;
+      clearInterval(sirenTimer);
+      try { if (sirenCtx) { sirenCtx.close(); sirenCtx = null; } } catch (e) {}
+      if (vp) vp.classList.remove('siren-active');
+      if (btn) btn.textContent = '🚨 Bật Còi Báo Động Siren (86dB)';
+      if (cc) cc.textContent = '🚨';
+      toast('Đã tắt Còi Siren');
+      return;
+    }
+    sirenOn = true;
+    if (vp) vp.classList.add('siren-active');
+    if (btn) btn.textContent = '⏹ TẮT CÒI BÁO ĐỘNG SIREN';
+    if (cc) cc.textContent = '⏹';
+    toast('🚨 CÒI SIREN ĐANG PHÁT!');
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        sirenCtx = new AC();
+        let hi = true;
+        const beep = () => {
+          if (!sirenOn || !sirenCtx) return;
+          const osc = sirenCtx.createOscillator();
+          const g = sirenCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(hi ? 2650 : 1850, sirenCtx.currentTime);
+          g.gain.setValueAtTime(0.18, sirenCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.01, sirenCtx.currentTime + 0.32);
+          osc.connect(g); g.connect(sirenCtx.destination);
+          osc.start(); osc.stop(sirenCtx.currentTime + 0.34);
+          hi = !hi;
+        };
+        beep();
+        sirenTimer = setInterval(beep, 380);
+      }
+    } catch (e) {}
+  }
+
+  /* ===== KHỞI ĐỘNG HỆ ĐIỀU HÀNH APPLE WATCH ULTRA 3 (watchOS 27 v11.0 PLATINUM SAFE BOOT) ===== */
   [
     injectWatchOSMiniClocks,
     initWatchGesturesAndCrownScroll,
+    initUltraAccent,
     renderAwuApps,
     applyTheme,
     applyUltraNight,
