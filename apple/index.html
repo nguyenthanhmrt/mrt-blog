@@ -1560,6 +1560,102 @@
     border-top: 1px solid rgba(255,255,255,0.1);
   }
   .rate-row:first-child { border-top: none; }
+
+  /* ===== v10.2 TỐI ƯU CHUYÊN SÂU CHO APPLE WATCH S7 44mm / 45mm (184–198px CSS, CHIP S7 60FPS OLED) ===== */
+  @media (max-width: 260px) {
+    html, body {
+      background: #000000 !important;
+      font-size: 11px;
+    }
+    .screen {
+      padding: 4px 5px 18px 5px !important;
+      animation: wosS7Fast 0.12s ease-out !important;
+    }
+    @keyframes wosS7Fast {
+      from { opacity: 0.65; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    /* Tối ưu GPU chip S7 & tiết kiệm pin LTPO OLED */
+    .card, .vid-stage, .btn, .cc-pill, #wfShell, .mu-mid-band {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .card, .vid-stage {
+      background: #14151A !important;
+      border-radius: 18px !important;
+      padding: 6px !important;
+    }
+    /* Mặt đồng hồ Modular Ultra vừa khít 100% 1 khung 184x224px - 198x242px không cần cuộn */
+    #screen-home.active {
+      height: 100dvh;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      padding: 3px !important;
+    }
+    .mu-face {
+      height: 100%;
+      min-height: calc(100dvh - 6px);
+      padding: 10px 7px 9px !important;
+      border-radius: 34px !important;
+      background: #000000 !important;
+    }
+    .mu-comp-circle {
+      width: 38px !important;
+      height: 38px !important;
+    }
+    .mu-comp-val { font-size: 10px !important; }
+    .mu-comp-lbl { font-size: 7px !important; }
+    .mu-date-day { font-size: 10px !important; }
+    .mu-date-lunar { font-size: 8.5px !important; }
+    .mu-time-hero .wf-time {
+      font-size: 40px !important;
+      line-height: 0.94 !important;
+    }
+    .mu-time-hero .wf-sec { font-size: 11px !important; }
+    .mu-mid-band {
+      padding: 5px 7px !important;
+      border-radius: 14px !important;
+      background: #181920 !important;
+    }
+    .mu-rings-mini { width: 24px !important; height: 24px !important; }
+    .mu-bot-row { padding: 0 2px !important; }
+    .mu-app-shortcut {
+      width: 42px !important;
+      height: 42px !important;
+    }
+    .mu-app-shortcut svg { width: 19px !important; height: 19px !important; }
+
+    /* Lưới Tổ Ong Honeycomb 3-4-3-4 vừa khít chiều ngang 184px (0 tràn viền) */
+    .hc-wrap { gap: 4px !important; padding: 3px 0 8px !important; }
+    .hc-row { gap: 4px !important; }
+    .hc-row.row-3 .hc-icon { width: 44px !important; height: 44px !important; transform: none !important; }
+    .hc-row.row-4 .hc-icon { width: 39px !important; height: 39px !important; transform: none !important; }
+    .hc-row.row-4 .hc-icon svg { width: 18px !important; height: 18px !important; }
+    .hc-row.row-3 .hc-icon svg { width: 21px !important; height: 21px !important; }
+
+    /* Header & Control Center chuẩn S7 44mm */
+    .oui-back { width: 28px !important; height: 28px !important; min-width: 28px !important; font-size: 16px !important; }
+    .oui-hdr-title { font-size: 12.5px !important; }
+    .wos-mini-time { font-size: 11px !important; }
+    .cc-grid { gap: 5px !important; }
+    .cc-pill { padding: 8px 4px !important; border-radius: 16px !important; background: #1A1C24 !important; }
+    .cc-ico { font-size: 16px !important; }
+    .cc-lbl { font-size: 9px !important; }
+
+    /* Video / YouTube / TikTok / Form / QR vừa khít S7 44mm */
+    #ytIframe { height: 108px !important; }
+    #ttVideo, #ytNativeVideo { max-height: 136px !important; }
+    input[type="text"], input[type="search"], input[type="number"], input[type="tel"], select {
+      font-size: 12px !important;
+      padding: 6px 8px !important;
+      min-height: 32px;
+    }
+    .btn { min-height: 32px; padding: 6px 8px; }
+    .btn.btn-xs { min-height: 28px; padding: 4px 6px; font-size: 9.5px; }
+    .qr-fs-modal img { width: 154px !important; height: 154px !important; }
+    .awu-crown-scroll { right: 2px; top: 24px; height: 42px; }
+  }
 </style>
 </head>
 <body>
@@ -2323,8 +2419,8 @@
   </div>
 
   <div class="card" style="padding:8px;">
-    <div class="title" style="color:var(--orange);">⌚ Apple Watch Ultra 3 • watchOS 27</div>
-    <div class="sub" style="margin-bottom:6px;">Phiên bản v8.0 • Khung Titanium Grade 5 + Cam International Orange + Chế độ Đêm Đỏ (Night Mode Red) + Kính Lỏng watchOS 27, YouTube & TikTok phát trực tiếp.</div>
+    <div class="title" style="color:var(--orange);">⌚ Apple Watch S7 44mm • Ultra OS</div>
+    <div class="sub" style="margin-bottom:6px;">Phiên bản v10.2 • Tối ưu riêng cho màn hình 44mm/45mm (184–198px, LTPO OLED 60FPS, không tràn mép), 21 ứng dụng tổ ong + Vuốt watchOS + AI & Dịch + Ví VietQR + YouTube/TikTok trực tiếp.</div>
     <button class="btn btn-xs btn-red" onclick="clearWatchData()">🗑 Xóa dữ liệu đã lưu</button>
   </div>
 </div>
